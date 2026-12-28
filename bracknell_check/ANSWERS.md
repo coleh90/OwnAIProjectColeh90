@@ -50,3 +50,12 @@
 - **held** — sure — Once `S['n'] > 3`, `_tick` performs a second `line_trace_single` for railings/subway walls every frame even if the player is not moving; run it only after the pawn position changes and cache the slid position until the next moved band.
 - **GRASS / ARRIVE / TRAFFIC** — sure — Grass, arrival streaming and traffic receive ticks every frame before the walking motion is finalized, and they can do scene/data work even when the player is barely moving or in a black/loading state; gate these with a movement/position change and a lower 0.1-0.5 s cadence.
 - **_tick (fly)** — sure — In fly mode `_tick` adjusts Unreal movement speed/acceleration/deceleration every frame and repeatedly calls `add_actor_world_offset` for ascent; set those properties only on key changes and use a smoother but lower-cadence ascent update.
+
+# 9_grass_r1.py
+
+- **_plan** — sure — Every ring loops over its full `n x n` cell grid every frame and rebuilds/sorts `r['todo']` whenever its moving window changes; keep `_plan` only until the predicted eye moves more than half a cell and cache the sorted todo set.
+- **tick** — sure — `_pictures` updates `_near`-derived texture state and calls `set_force_mip_levels_to_be_resident` every frame for nearby square textures; cache texture residency and update once per 0.25-0.5 s or when the square changes.
+- **_pictures** — sure — At startup `_pictures` opens up to three square textures and calls `cells(k)` every frame until the queue is empty; keep only 1-2 sequential loads per frame and preload one-time decompressed cell tables outside the frame loop.
+- **tick** — sure — `_around` reads multiple module state dictionaries and writes MPC parameters every quarter-second when `slow`, plus on car-pressure changes; sample these external modules at 1-4 Hz and reuse the last vector values.
+- **_top** — sure — `_top` loops nine square samples only every 0.25 seconds, which is already a bounded cost; keep it at 1 Hz for walking and reuse the previous height while the camera is inside the same small grid.
+- **tick / _lay** — sure — `_lay` can update an Unreal actor location, hidden state and dynamic material for up to `MOVES=24` cells every frame; batch from a position threshold and update no more than 4-8 distant ring cells per frame.
