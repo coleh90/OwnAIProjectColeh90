@@ -24,3 +24,10 @@
 - **_tick** — sure — The candidate selection, `_in_sight`, `_well_in`, and the complete shown-distance sort run whenever the candidate scan empties, with up to `NEAR` replacements and a furthest-first scan; cache candidate state and update the near/far list on a 0.25-0.5 s interval.
 - **_tick** — sure — Four wheel and steering transforms are recalculated for every vehicle below `WHEELS` every frame, including the two fronts and identical rear spin; for a vehicle more than a few metres away, cache wheel yaw/spin and update wheels at 10-20 Hz.
 - **_tick** — sure — The real head-light loop is only changed every eighth frame, but `_glow` and glow-instance transforms are still evaluated for every nearby car every frame; update glow/driver/wheel instances at a 10-20 Hz cadence and reuse the previous transform.
+
+# 5_trains_old_r1.py
+
+- **_start_seconds** — sure — `start='08:34:30'` is parsed with `str(start).split(':')[:2]`, so seconds are discarded and the sequence starts at `08:34:00` instead of `08:34:30`; include the third component in the time calculation.
+- **_jump** — not sure — `_jump` converts an hour passed as `24.0` to hour key `'24'`, but generated hour keys are two-digit clock hours and there is no 24 key; a midnight value can therefore return False and leave old trains at their previous time, so normalize 24.0 to `'00'` or validate the hour range.
+- **patch_ride** — sure — `patch_ride` identifies an older 165 coach only as `SM_Train165B_M`, but the boarding scripts in `_under` recognize `SM_Train165_M`/`SM_Train165_DM`; the patched bodies are added to R1, yet the passenger/ride logic may never classify `SM_Train165B_M` as a train coach and may leave it or fail to attach.
+- **_seconds** — not sure — `_seconds(P)` assumes `P.get_current_time()` is always a valid time object and only reads frame/rate fields; if a sequence player has not started or the sequence is missing, this call can raise and abort `use()`, so guard `P` and the frame/rate fields before switching.
