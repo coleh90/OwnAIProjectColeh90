@@ -59,3 +59,9 @@
 - **tick** — sure — `_around` reads multiple module state dictionaries and writes MPC parameters every quarter-second when `slow`, plus on car-pressure changes; sample these external modules at 1-4 Hz and reuse the last vector values.
 - **_top** — sure — `_top` loops nine square samples only every 0.25 seconds, which is already a bounded cost; keep it at 1 Hz for walking and reuse the previous height while the camera is inside the same small grid.
 - **tick / _lay** — sure — `_lay` can update an Unreal actor location, hidden state and dynamic material for up to `MOVES=24` cells every frame; batch from a position threshold and update no more than 4-8 distant ring cells per frame.
+
+# 3_rail_signals_r1.py
+
+- **tick / _begin** — sure — `_begin` stores `a[name] = c` even when `get_component_by_class(unreal.StaticMeshComponent)` returns `None`; `tick` then calls `c.set_material(...)` for that signal and increments the fault counter, so one malformed or wrong-class actor stops its lamp updates but leaves the other signals working.
+- **_clock** — not sure — `_clock` prefers the current `sound_r2.S['clk']` whenever it is non-`None` and only falls back to `ride_r2._clock(w)`, even when the sound module is stale or from a previous/restarted world; this can feed signals an old or incrementing elapsed clock and leave lamps wrong after a map change or missing sound module.
+- **tick** — sure — Missing or unloaded lamp paint assets are detected only by `S['paint'].get(k)`, but the code never removes or disables the current signal state, so an unloaded red/yellow/green asset causes repeated retry attempts every 0.4 seconds and no fallback colour is shown.
