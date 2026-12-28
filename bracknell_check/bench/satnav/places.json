@@ -1,0 +1,1247 @@
+[
+{
+"name": "The Golden Retriever",
+"east": 485463.2,
+"north": 166022.4
+},
+{
+"name": "Tesco, Martins Heron",
+"east": 488724.1,
+"north": 168475.3
+},
+{
+"name": "Tesco, Warfield",
+"east": 488251.0,
+"north": 170475.4
+},
+{
+"name": "Sainsbury's",
+"east": 487675.8,
+"north": 166735.1
+},
+{
+"name": "Waitrose",
+"east": 486823.7,
+"north": 169518.9
+},
+{
+"name": "Morrisons",
+"east": 486466.9,
+"north": 169072.4
+},
+{
+"name": "Lidl, Crowthorne",
+"east": 484121.6,
+"north": 164052.9
+},
+{
+"name": "Aldi, Birch Hill",
+"east": 486893.2,
+"north": 166606.7
+},
+{
+"name": "M&S, The Lexicon",
+"east": 486953.3,
+"north": 169492.0
+},
+{
+"name": "Spar, Binfield Road",
+"east": 486396.1,
+"north": 169889.5
+},
+{
+"name": "Co-op, Buckler's Park",
+"east": 484675.8,
+"north": 165333.9
+},
+{
+"name": "Co-op, Crowthorne",
+"east": 484095.6,
+"north": 163968.7
+},
+{
+"name": "Shell, Bagshot Road",
+"east": 487184.8,
+"north": 168072.7
+},
+{
+"name": "BP, Bagshot Road",
+"east": 487397.4,
+"north": 167345.4
+},
+{
+"name": "Sainsbury's petrol station",
+"east": 487568.3,
+"north": 166716.1
+},
+{
+"name": "Esso, Binfield Road",
+"east": 486441.5,
+"north": 169868.8
+},
+{
+"name": "Esso, Downshire Way",
+"east": 486307.5,
+"north": 169206.6
+},
+{
+"name": "BP, Wokingham Road",
+"east": 486265.4,
+"north": 169486.8
+},
+{
+"name": "Esso, London Road",
+"east": 488158.6,
+"north": 169210.0
+},
+{
+"name": "BP, Crowthorne",
+"east": 484312.8,
+"north": 164214.4
+},
+{
+"name": "Tesco petrol station, Warfield",
+"east": 488183.0,
+"north": 170516.5
+},
+{
+"name": "The Golden Retriever, inside",
+"east": 485454.0,
+"north": 166004.5
+},
+{
+"name": "Tesco, Martins Heron, inside",
+"east": 488747.0,
+"north": 168469.2
+},
+{
+"name": "Tesco, Warfield, inside",
+"east": 488267.3,
+"north": 170487.3
+},
+{
+"name": "Sainsbury's, inside",
+"east": 487686.4,
+"north": 166724.7
+},
+{
+"name": "Waitrose, inside",
+"east": 486841.2,
+"north": 169518.5
+},
+{
+"name": "Morrisons, inside",
+"east": 486454.9,
+"north": 169062.4
+},
+{
+"name": "Lidl, Crowthorne, inside",
+"east": 484113.8,
+"north": 164035.8
+},
+{
+"name": "Aldi, Birch Hill, inside",
+"east": 486890.6,
+"north": 166622.9
+},
+{
+"name": "M&S, The Lexicon, inside",
+"east": 486951.7,
+"north": 169506.8
+},
+{
+"name": "Spar, Binfield Road, inside",
+"east": 486383.6,
+"north": 169880.3
+},
+{
+"name": "Co-op, Buckler's Park, inside",
+"east": 484676.8,
+"north": 165346.3
+},
+{
+"name": "Co-op, Crowthorne, inside",
+"east": 484110.3,
+"north": 163962.2
+},
+{
+"name": "Shell, Bagshot Road, inside",
+"east": 487195.2,
+"north": 168094.6
+},
+{
+"name": "BP, Bagshot Road, inside",
+"east": 487418.1,
+"north": 167328.5
+},
+{
+"name": "Sainsbury's petrol station, inside",
+"east": 487571.1,
+"north": 166727.1
+},
+{
+"name": "Esso, Binfield Road, inside",
+"east": 486453.3,
+"north": 169862.5
+},
+{
+"name": "Esso, Downshire Way, inside",
+"east": 486321.5,
+"north": 169232.9
+},
+{
+"name": "BP, Wokingham Road, inside",
+"east": 486242.4,
+"north": 169492.2
+},
+{
+"name": "Esso, London Road, inside",
+"east": 488183.7,
+"north": 169195.3
+},
+{
+"name": "BP, Crowthorne, inside",
+"east": 484311.9,
+"north": 164189.1
+},
+{
+"name": "Tesco petrol station, Warfield, inside",
+"east": 488205.2,
+"north": 170510.0
+},
+{
+"name": "The Golden Retriever, at the bar",
+"east": 485454.7,
+"north": 166001.9
+},
+{
+"name": "The Golden Retriever, by the fire",
+"east": 485445.9,
+"north": 165991.5
+},
+{
+"name": "The medical centre by Sainsbury's",
+"east": 487624.4,
+"north": 166787.1
+},
+{
+"name": "The medical centre, the waiting room",
+"east": 487623.9,
+"north": 166804.3
+},
+{
+"name": "The Old Manor, the bar",
+"east": 487330.9,
+"north": 169345.9
+},
+{
+"name": "The Old Manor, the lounge",
+"east": 487313.9,
+"north": 169354.6
+},
+{
+"name": "The Old Manor, the courtyard",
+"east": 487326.9,
+"north": 169351.1
+},
+{
+"name": "The Bull, at the bar",
+"east": 486962.1,
+"north": 169399.6
+},
+{
+"name": "The Bull, the old bar room",
+"east": 486965.2,
+"north": 169382.5
+},
+{
+"name": "Bracknell station",
+"east": 486862.2,
+"north": 168953.7
+},
+{
+"name": "Bracknell station, platform 1",
+"east": 486911.0,
+"north": 168958.2
+},
+{
+"name": "Bracknell station, platform 2",
+"east": 486889.8,
+"north": 168952.9
+},
+{
+"name": "Bracknell station, the ramp to the footbridge",
+"east": 486963.9,
+"north": 168991.9
+},
+{
+"name": "Martins Heron station",
+"east": 488682.5,
+"north": 168457.0
+},
+{
+"name": "Martins Heron station, platform 1",
+"east": 488818.0,
+"north": 168377.8
+},
+{
+"name": "Martins Heron station, platform 2",
+"east": 488802.5,
+"north": 168372.6
+},
+{
+"name": "Martins Heron, the bridge over the railway",
+"east": 488825.0,
+"north": 168348.6
+},
+{
+"name": "Crowthorne station",
+"east": 482300.0,
+"north": 163771.5
+},
+{
+"name": "Crowthorne station, the platform",
+"east": 482300.2,
+"north": 163705.9
+},
+{
+"name": "Bus station",
+"east": 486967.0,
+"north": 169006.5
+},
+{
+"name": "Crown Wood shops, the bus stop",
+"east": 488088.8,
+"north": 167164.5
+},
+{
+"name": "The new bus road by the bus station",
+"east": 486942.8,
+"north": 169083.8
+},
+{
+"name": "The railway arch, Broad Lane",
+"east": 487792.5,
+"north": 168704.4
+},
+{
+"name": "The railway huts, Whitmoor Bog",
+"east": 489827.9,
+"north": 168302.0
+},
+{
+"name": "Garth Hill College",
+"east": 486986.2,
+"north": 169636.9
+},
+{
+"name": "Garth Hill College, the Inner Link",
+"east": 487011.0,
+"north": 169731.4
+},
+{
+"name": "Garth Hill College, the student reception",
+"east": 487001.6,
+"north": 169734.3
+},
+{
+"name": "Garth Hill College, the medical room",
+"east": 486994.4,
+"north": 169736.5
+},
+{
+"name": "Garth Hill College, the LRC",
+"east": 486990.6,
+"north": 169737.2
+},
+{
+"name": "Garth Hill College, the dining hall",
+"east": 487035.8,
+"north": 169749.2
+},
+{
+"name": "Meadow Vale Primary School",
+"east": 485734.0,
+"north": 170050.5
+},
+{
+"name": "Meadow Vale's hall",
+"east": 485759.3,
+"north": 170017.8
+},
+{
+"name": "Bracknell and Wokingham College",
+"east": 487317.8,
+"north": 169312.6
+},
+{
+"name": "Bracknell and Wokingham College, inside",
+"east": 487394.6,
+"north": 169315.6
+},
+{
+"name": "Ranelagh School",
+"east": 487230.9,
+"north": 168828.9
+},
+{
+"name": "Wellington College",
+"east": 483214.8,
+"north": 163438.2
+},
+{
+"name": "Crowthorne, the old school hall",
+"east": 484018.0,
+"north": 164195.1
+},
+{
+"name": "Holy Trinity Church",
+"east": 487341.5,
+"north": 169287.7
+},
+{
+"name": "St Michael's Church, Easthampstead",
+"east": 486297.9,
+"north": 167635.9
+},
+{
+"name": "St Joseph's Church, Stanley Walk",
+"east": 487097.5,
+"north": 169171.8
+},
+{
+"name": "Bracknell Methodist Church, Shepherds Lane",
+"east": 486671.5,
+"north": 170107.2
+},
+{
+"name": "The cemetery chapel, Larges Lane",
+"east": 487533.2,
+"north": 168967.2
+},
+{
+"name": "St John the Baptist, Crowthorne",
+"east": 483792.7,
+"north": 163956.4
+},
+{
+"name": "Crowthorne Methodist Church",
+"east": 484159.2,
+"north": 164177.7
+},
+{
+"name": "Crowthorne Baptist Church",
+"east": 484062.5,
+"north": 163910.5
+},
+{
+"name": "Winkfield Row, the old chapel",
+"east": 489642.2,
+"north": 171310.3
+},
+{
+"name": "The lychgate, Warfield Memorial Ground",
+"east": 487332.0,
+"north": 171262.2
+},
+{
+"name": "The Look Out",
+"east": 487710.3,
+"north": 166118.3
+},
+{
+"name": "The Look Out, the science hall",
+"east": 487682.7,
+"north": 166089.4
+},
+{
+"name": "The Look Out, the cafe",
+"east": 487699.8,
+"north": 166084.0
+},
+{
+"name": "Forest by The Look Out",
+"east": 487599.0,
+"north": 166141.0
+},
+{
+"name": "Main ride in the forest",
+"east": 487834.5,
+"north": 165829.5
+},
+{
+"name": "The Look Out, the boardwalk",
+"east": 487753.6,
+"north": 165949.9
+},
+{
+"name": "The Look Out, start of the bike trails",
+"east": 487558.4,
+"north": 166153.4
+},
+{
+"name": "The Look Out, the signpost in the wood",
+"east": 487590.2,
+"north": 166022.8
+},
+{
+"name": "The Look Out, the old pines",
+"east": 487743.6,
+"north": 166040.2
+},
+{
+"name": "The Look Out, the car park",
+"east": 487743.6,
+"north": 166201.7
+},
+{
+"name": "South Hill Park",
+"east": 487075.8,
+"north": 166866.9
+},
+{
+"name": "South Hill Park, the lake",
+"east": 487075.4,
+"north": 166655.2
+},
+{
+"name": "Lily Hill House",
+"east": 488666.8,
+"north": 169355.6
+},
+{
+"name": "Lily Hill Park, the spring garden",
+"east": 488564.4,
+"north": 169280.2
+},
+{
+"name": "Lily Hill Park, the boardwalk",
+"east": 488573.6,
+"north": 169194.9
+},
+{
+"name": "Lily Hill Park, the shelter",
+"east": 488832.8,
+"north": 169068.0
+},
+{
+"name": "Mill Pond, from the dam",
+"east": 485887.4,
+"north": 168225.9
+},
+{
+"name": "Mill Pond, the boardwalk in the reeds",
+"east": 485925.5,
+"north": 168150.0
+},
+{
+"name": "Mill Park, the play ship",
+"east": 485926.2,
+"north": 167929.8
+},
+{
+"name": "Savernake Pond",
+"east": 488651.3,
+"north": 167765.0
+},
+{
+"name": "The Bull Brook in Forest Park",
+"east": 488520.7,
+"north": 167490.7
+},
+{
+"name": "World's End, the hoop in the clearing",
+"east": 488572.9,
+"north": 167074.1
+},
+{
+"name": "Queen Anne's Gulley, Caesar's Camp",
+"east": 486324.0,
+"north": 165988.3
+},
+{
+"name": "Wykery Copse, the boardwalk",
+"east": 485133.3,
+"north": 168634.3
+},
+{
+"name": "Hedgehog Park, Birch Hill",
+"east": 486999.0,
+"north": 166643.3
+},
+{
+"name": "Bluebell Hill",
+"east": 488242.3,
+"north": 169747.3
+},
+{
+"name": "Farley Moor Lake",
+"east": 485443.2,
+"north": 169472.7
+},
+{
+"name": "Helicopter Park, Great Hollands",
+"east": 485015.8,
+"north": 166931.0
+},
+{
+"name": "The icehouse, The Chestnuts",
+"east": 488615.0,
+"north": 169944.6
+},
+{
+"name": "The Banked Curve, Buckler's Forest",
+"east": 485370.5,
+"north": 165897.1
+},
+{
+"name": "The fire watch tower, Buckler's Forest",
+"east": 484738.8,
+"north": 165146.9
+},
+{
+"name": "Swinley Forest, the Devil's Highway",
+"east": 486070.0,
+"north": 164448.5
+},
+{
+"name": "The sawmill, Blane's Farm",
+"east": 489952.0,
+"north": 167094.7
+},
+{
+"name": "Pyegrove Chase",
+"east": 488361.4,
+"north": 166963.8
+},
+{
+"name": "Tarnbrook Way",
+"east": 488394.0,
+"north": 166848.0
+},
+{
+"name": "Hope Avenue",
+"east": 488395.2,
+"north": 166909.4
+},
+{
+"name": "Bowland Drive",
+"east": 488366.5,
+"north": 166885.0
+},
+{
+"name": "Burn Moor Chase",
+"east": 488444.3,
+"north": 166798.4
+},
+{
+"name": "Wyresdale",
+"east": 488538.5,
+"north": 166906.1
+},
+{
+"name": "Bruton Way",
+"east": 488149.7,
+"north": 166630.0
+},
+{
+"name": "Warwick",
+"east": 488263.5,
+"north": 167036.4
+},
+{
+"name": "Nuneaton",
+"east": 488182.2,
+"north": 166975.1
+},
+{
+"name": "Loughborough",
+"east": 488159.0,
+"north": 167070.8
+},
+{
+"name": "Slaidburn Green",
+"east": 488310.2,
+"north": 166840.5
+},
+{
+"name": "Mallowdale Road",
+"east": 488308.2,
+"north": 166778.4
+},
+{
+"name": "Crown Wood shops",
+"east": 488017.2,
+"north": 167082.4
+},
+{
+"name": "The Crown Wood",
+"east": 488038.8,
+"north": 167109.5
+},
+{
+"name": "Forest Park shops",
+"east": 488509.2,
+"north": 167299.7
+},
+{
+"name": "The Woodcutters, Forest Park",
+"east": 488490.9,
+"north": 167249.7
+},
+{
+"name": "Opladen Way, the red strip",
+"east": 488093.7,
+"north": 167157.0
+},
+{
+"name": "The Bull and The Lexicon",
+"east": 486976.5,
+"north": 169369.0
+},
+{
+"name": "Union Square, The Lexicon",
+"east": 487069.2,
+"north": 169354.1
+},
+{
+"name": "Princess Square",
+"east": 487031.6,
+"north": 169184.6
+},
+{
+"name": "The Old Manor",
+"east": 487340.7,
+"north": 169313.8
+},
+{
+"name": "High Street",
+"east": 487186.2,
+"north": 169334.0
+},
+{
+"name": "The square by St Joseph's Church",
+"east": 487036.3,
+"north": 169191.0
+},
+{
+"name": "The Avenue, The Lexicon",
+"east": 486991.0,
+"north": 169490.0
+},
+{
+"name": "Bond Square, The Lexicon",
+"east": 486894.7,
+"north": 169488.7
+},
+{
+"name": "The Market Inn",
+"east": 486890.7,
+"north": 169020.0
+},
+{
+"name": "The old Red Lion, High Street",
+"east": 486879.3,
+"north": 169380.5
+},
+{
+"name": "The library, Town Square",
+"east": 487141.9,
+"north": 169491.0
+},
+{
+"name": "The old post office, High Street",
+"east": 487221.3,
+"north": 169322.8
+},
+{
+"name": "Whynscar, The Ring",
+"east": 487257.3,
+"north": 169332.7
+},
+{
+"name": "Coppid Hall, Warfield Road",
+"east": 487390.2,
+"north": 169605.9
+},
+{
+"name": "Wick Hill House",
+"east": 487459.4,
+"north": 169837.2
+},
+{
+"name": "The telephone exchange, Market Street",
+"east": 486799.6,
+"north": 169336.9
+},
+{
+"name": "The Boot, Park Road",
+"east": 487863.4,
+"north": 169675.2
+},
+{
+"name": "The milestone, High Street",
+"east": 486873.9,
+"north": 169394.3
+},
+{
+"name": "Old Bracknell House",
+"east": 486862.2,
+"north": 168678.8
+},
+{
+"name": "Crowthorne, High Street",
+"east": 484073.0,
+"north": 163901.5
+},
+{
+"name": "The village clock, Crowthorne",
+"east": 484085.3,
+"north": 163931.3
+},
+{
+"name": "The Millennium Garden, Crowthorne",
+"east": 484184.4,
+"north": 164178.2
+},
+{
+"name": "Crowthorne, the church from Waterloo Road",
+"east": 483826.0,
+"north": 163916.0
+},
+{
+"name": "The old telephone exchange, Crowthorne",
+"east": 483964.3,
+"north": 163947.7
+},
+{
+"name": "The fire station, Crowthorne",
+"east": 484008.3,
+"north": 163777.4
+},
+{
+"name": "Church Street, Crowthorne",
+"east": 483763.8,
+"north": 163971.4
+},
+{
+"name": "Church Street, Crowthorne, the terrace",
+"east": 483950.2,
+"north": 163815.1
+},
+{
+"name": "Greenwood Road shops, Crowthorne",
+"east": 483641.6,
+"north": 164938.1
+},
+{
+"name": "Buckler's Park",
+"east": 484475.5,
+"north": 165440.0
+},
+{
+"name": "The pub at Fosters Lane, Buckler's Park",
+"east": 484296.5,
+"north": 165157.9
+},
+{
+"name": "Buckler's Park, the community hub",
+"east": 484585.5,
+"north": 165200.2
+},
+{
+"name": "Crowthorne House",
+"east": 484670.9,
+"north": 165597.5
+},
+{
+"name": "Edgcumbe Park",
+"east": 483061.5,
+"north": 164290.0
+},
+{
+"name": "The Plough and Harrow, Newell Green",
+"east": 487308.3,
+"north": 171227.0
+},
+{
+"name": "Brownlow Memorial Hall, Newell Green",
+"east": 487317.1,
+"north": 171186.7
+},
+{
+"name": "Newell Hall, Warfield Street",
+"east": 487469.8,
+"north": 171195.3
+},
+{
+"name": "South Lodge, Warfield Hall",
+"east": 486953.3,
+"north": 171492.6
+},
+{
+"name": "Horseshoe House, Warfield Street",
+"east": 487757.8,
+"north": 171146.4
+},
+{
+"name": "Littlecourt, Warfield Road",
+"east": 487370.6,
+"north": 170231.7
+},
+{
+"name": "Pear Tree Cottage, Warfield",
+"east": 488040.2,
+"north": 171105.6
+},
+{
+"name": "West End Farmhouse, Warfield",
+"east": 486583.3,
+"north": 171060.2
+},
+{
+"name": "The Stag and Hounds, Forest Road",
+"east": 485045.5,
+"north": 171191.1
+},
+{
+"name": "The gates of Binfield Manor",
+"east": 485461.8,
+"north": 171229.8
+},
+{
+"name": "Pitt's Bridge, Forest Road",
+"east": 485349.8,
+"north": 171247.6
+},
+{
+"name": "Manor Farmhouse, Binfield Road",
+"east": 486006.1,
+"north": 170365.1
+},
+{
+"name": "Osborne Lane bridge",
+"east": 487457.8,
+"north": 171758.8
+},
+{
+"name": "The brickworks chimney, Goddard Way",
+"east": 487638.8,
+"north": 170607.7
+},
+{
+"name": "Whitegrove, library and youth centre",
+"east": 488288.7,
+"north": 170446.7
+},
+{
+"name": "The old White Horse, Winkfield Row",
+"east": 489670.4,
+"north": 171223.9
+},
+{
+"name": "The milestone, Newell Green",
+"east": 487202.9,
+"north": 171352.2
+},
+{
+"name": "The milestone, Forest Road",
+"east": 485744.1,
+"north": 171296.1
+},
+{
+"name": "The milestone, Hayley Green",
+"east": 488668.6,
+"north": 171440.1
+},
+{
+"name": "Winkfield Row, the cottages",
+"east": 489651.3,
+"north": 171282.8
+},
+{
+"name": "Leisure centre",
+"east": 487247.6,
+"north": 167708.4
+},
+{
+"name": "Leisure centre, the padel courts",
+"east": 487115.7,
+"north": 167745.9
+},
+{
+"name": "Coral Reef",
+"east": 487890.0,
+"north": 166412.0
+},
+{
+"name": "Great Hollands Recreation Ground",
+"east": 485146.8,
+"north": 166341.0
+},
+{
+"name": "Great Hollands, the splash pad",
+"east": 485159.2,
+"north": 166370.0
+},
+{
+"name": "Mill Park, the pavilion",
+"east": 485885.7,
+"north": 167963.5
+},
+{
+"name": "Allsmoor, the outdoor gym",
+"east": 488784.9,
+"north": 168694.5
+},
+{
+"name": "Birch Hill Recreation Ground",
+"east": 487602.8,
+"north": 166409.6
+},
+{
+"name": "The health club, Nine Mile Ride",
+"east": 487614.7,
+"north": 166263.6
+},
+{
+"name": "Harmans Water Square",
+"east": 488223.3,
+"north": 168206.7
+},
+{
+"name": "Birch Hill Centre",
+"east": 486905.8,
+"north": 166607.8
+},
+{
+"name": "Great Hollands Square",
+"east": 485594.5,
+"north": 167384.8
+},
+{
+"name": "Priestwood Square",
+"east": 485970.2,
+"north": 169900.5
+},
+{
+"name": "Wildridings Square",
+"east": 486179.6,
+"north": 168268.3
+},
+{
+"name": "Bullbrook shops",
+"east": 488136.8,
+"north": 169353.0
+},
+{
+"name": "Rectory Row shops, Easthampstead",
+"east": 486655.0,
+"north": 168003.3
+},
+{
+"name": "Point Royal",
+"east": 486838.6,
+"north": 168035.9
+},
+{
+"name": "The Horse and Groom, Bagshot Road",
+"east": 487195.6,
+"north": 168386.5
+},
+{
+"name": "The Green Man, Crowthorne Road",
+"east": 486406.2,
+"north": 168267.0
+},
+{
+"name": "The Downshire Arms, Downshire Way",
+"east": 486399.7,
+"north": 168875.3
+},
+{
+"name": "Forge Cottage, Easthampstead",
+"east": 486537.6,
+"north": 167819.9
+},
+{
+"name": "White Cottage, Crowthorne Road",
+"east": 486464.9,
+"north": 167619.6
+},
+{
+"name": "Church Cottage, Crowthorne Road",
+"east": 486321.1,
+"north": 167623.2
+},
+{
+"name": "Frog Lane, the old cottages",
+"east": 486422.6,
+"north": 168703.5
+},
+{
+"name": "The crescent, Rectory Lane",
+"east": 486697.5,
+"north": 168096.5
+},
+{
+"name": "Reeds Hill Farmhouse",
+"east": 486594.1,
+"north": 167530.6
+},
+{
+"name": "Bridgewell, Ladybank",
+"east": 486863.4,
+"north": 166457.6
+},
+{
+"name": "Mallorys, Broad Lane",
+"east": 487332.3,
+"north": 168633.1
+},
+{
+"name": "Brackworth, Broad Lane",
+"east": 487503.3,
+"north": 168667.7
+},
+{
+"name": "Coopers Hill, the new homes",
+"east": 486918.1,
+"north": 168847.2
+},
+{
+"name": "Spring Lanes House, Holly Spring Lane",
+"east": 487787.7,
+"north": 169844.3
+},
+{
+"name": "The office tower, Lovelace Road",
+"east": 485278.3,
+"north": 168327.2
+},
+{
+"name": "The Quelm Stone, Quelm Park",
+"east": 486965.2,
+"north": 170867.7
+},
+{
+"name": "The milestone, London Road",
+"east": 488680.5,
+"north": 168963.0
+},
+{
+"name": "The red phone box, London Road",
+"east": 488725.2,
+"north": 168967.7
+},
+{
+"name": "The mast like a pine tree, Bagshot Road",
+"east": 488713.8,
+"north": 166150.1
+},
+{
+"name": "Nicholson Park, the green",
+"east": 487794.0,
+"north": 168584.7
+},
+{
+"name": "John Nike ski slope",
+"east": 484468.0,
+"north": 169150.0
+},
+{
+"name": "Coppid Beech Hotel",
+"east": 484345.0,
+"north": 169197.0
+},
+{
+"name": "John Nike Way",
+"east": 484389.8,
+"north": 169190.1
+},
+{
+"name": "Cain Road, Amen Corner",
+"east": 484884.2,
+"north": 169126.7
+},
+{
+"name": "London Road, Amen Corner",
+"east": 484559.2,
+"north": 169558.2
+},
+{
+"name": "Jennett's Park, Sparrowhawk Way",
+"east": 484719.0,
+"north": 168153.0
+},
+{
+"name": "Jennett's Park, the shop and school",
+"east": 484735.0,
+"north": 168031.5
+},
+{
+"name": "Peacock Farm",
+"east": 484800.0,
+"north": 168551.5
+},
+{
+"name": "Jennett's Park, Webster Close",
+"east": 484669.4,
+"north": 168598.6
+},
+{
+"name": "Binfield village, the shops",
+"east": 484190.0,
+"north": 170885.0
+},
+{
+"name": "Binfield library and Memorial Hall",
+"east": 484160.0,
+"north": 170932.0
+},
+{
+"name": "The Victoria Arms",
+"east": 484264.0,
+"north": 171350.0
+},
+{
+"name": "The Jack o'Newbury",
+"east": 484522.2,
+"north": 171862.7
+},
+{
+"name": "Binfield, Stevenson Drive",
+"east": 484129.2,
+"north": 171370.8
+},
+{
+"name": "Binfield, Red Rose",
+"east": 484460.3,
+"north": 171263.1
+},
+{
+"name": "St Mark's Church, Popeswood",
+"east": 484517.1,
+"north": 170048.4
+},
+{
+"name": "Newbold College",
+"east": 484590.0,
+"north": 170215.0
+},
+{
+"name": "Popeswood Road",
+"east": 484720.3,
+"north": 169932.7
+},
+{
+"name": "King's Academy Easthampstead Park",
+"east": 484717.3,
+"north": 167251.5
+},
+{
+"name": "Easthampstead Park",
+"east": 484420.0,
+"north": 167385.0
+}
+]

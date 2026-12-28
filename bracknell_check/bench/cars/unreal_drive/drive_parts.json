@@ -1,0 +1,1097 @@
+{
+ "note": "One file per mesh, metres, same settings as unreal2; paint slot cr_paint is slot 0 of the body.",
+ "parts": {
+  "SM_Drive_bigsuv_body": {
+   "file": "fbx/SM_Drive_bigsuv_body.fbx",
+   "triangles": 52453,
+   "materials": [
+    "cr_paint",
+    "cr_trim",
+    "cr_dark",
+    "cr_chrome",
+    "cr_black",
+    "cr_inside",
+    "cr_seal",
+    "cr_frit",
+    "cr_lining",
+    "cr_lampdk",
+    "cr_bulb",
+    "cr_lampin",
+    "cr_drl",
+    "cr_amber",
+    "cr_lamp_red",
+    "cr_alloy_dk",
+    "cr_plate_w",
+    "cr_plate_y",
+    "cr_reflector",
+    "cr_under",
+    "cr_mirror",
+    "cr_alloy",
+    "cr_seat",
+    "cr_board",
+    "cr_decal_white",
+    "cr_decal_red",
+    "cr_slate",
+    "cr_plate_k"
+   ],
+   "MB": 2.26,
+   "box_cm": [
+    -234.8,
+    -115.5,
+    14.5,
+    235.9,
+    115.5,
+    179.8
+   ]
+  },
+  "SM_Drive_bigsuv_glass": {
+   "file": "fbx/SM_Drive_bigsuv_glass.fbx",
+   "triangles": 2484,
+   "materials": [
+    "cr_glass",
+    "cr_glass_dark",
+    "cr_lens",
+    "cr_lens_red",
+    "cr_lens_amber"
+   ],
+   "MB": 0.12,
+   "box_cm": [
+    -221.4,
+    -114.9,
+    46.0,
+    227.0,
+    114.9,
+    157.2
+   ]
+  },
+  "SM_Drive_bigsuv_wheel_l": {
+   "file": "fbx/SM_Drive_bigsuv_wheel_l.fbx",
+   "triangles": 2298,
+   "materials": [
+    "cr_tyre",
+    "cr_alloy",
+    "cr_alloy_dk",
+    "cr_disc",
+    "cr_dark"
+   ],
+   "MB": 0.1,
+   "box_cm": [
+    -37.0,
+    -12.0,
+    -37.0,
+    37.0,
+    11.6,
+    37.0
+   ]
+  },
+  "SM_Drive_bigsuv_wheel_r": {
+   "file": "fbx/SM_Drive_bigsuv_wheel_r.fbx",
+   "triangles": 2298,
+   "materials": [
+    "cr_tyre",
+    "cr_alloy",
+    "cr_alloy_dk",
+    "cr_disc",
+    "cr_dark"
+   ],
+   "MB": 0.1,
+   "box_cm": [
+    -37.0,
+    -11.6,
+    -37.0,
+    37.0,
+    12.0,
+    37.0
+   ]
+  },
+  "SM_Drive_estate_body": {
+   "file": "fbx/SM_Drive_estate_body.fbx",
+   "triangles": 51594,
+   "materials": [
+    "cr_paint",
+    "cr_trim",
+    "cr_dark",
+    "cr_seal",
+    "cr_black",
+    "cr_inside",
+    "cr_frit",
+    "cr_lining",
+    "cr_lampdk",
+    "cr_lampin",
+    "cr_bulb",
+    "cr_amber",
+    "cr_lamp_red",
+    "cr_alloy",
+    "cr_chrome",
+    "cr_plate_w",
+    "cr_plate_y",
+    "cr_reflector",
+    "cr_under",
+    "cr_mirror",
+    "cr_seat",
+    "cr_board",
+    "cr_alloy_dk",
+    "cr_decal_white",
+    "cr_decal_red",
+    "cr_slate",
+    "cr_drl",
+    "cr_plate_k"
+   ],
+   "MB": 2.22,
+   "box_cm": [
+    -230.8,
+    -110.2,
+    12.6,
+    232.0,
+    110.2,
+    159.2
+   ]
+  },
+  "SM_Drive_estate_glass": {
+   "file": "fbx/SM_Drive_estate_glass.fbx",
+   "triangles": 2630,
+   "materials": [
+    "cr_glass",
+    "cr_lens",
+    "cr_lens_red",
+    "cr_lens_amber"
+   ],
+   "MB": 0.13,
+   "box_cm": [
+    -216.7,
+    -109.6,
+    32.6,
+    224.5,
+    109.6,
+    135.6
+   ]
+  },
+  "SM_Drive_estate_wheel_l": {
+   "file": "fbx/SM_Drive_estate_wheel_l.fbx",
+   "triangles": 2437,
+   "materials": [
+    "cr_tyre",
+    "cr_alloy",
+    "cr_alloy_dk",
+    "cr_disc",
+    "cr_dark"
+   ],
+   "MB": 0.11,
+   "box_cm": [
+    -32.5,
+    -10.7,
+    -32.5,
+    32.5,
+    10.4,
+    32.5
+   ]
+  },
+  "SM_Drive_estate_wheel_r": {
+   "file": "fbx/SM_Drive_estate_wheel_r.fbx",
+   "triangles": 2437,
+   "materials": [
+    "cr_tyre",
+    "cr_alloy",
+    "cr_alloy_dk",
+    "cr_disc",
+    "cr_dark"
+   ],
+   "MB": 0.11,
+   "box_cm": [
+    -32.5,
+    -10.4,
+    -32.5,
+    32.5,
+    10.7,
+    32.5
+   ]
+  },
+  "SM_Drive_family_body": {
+   "file": "fbx/SM_Drive_family_body.fbx",
+   "triangles": 51253,
+   "materials": [
+    "cr_paint",
+    "cr_trim",
+    "cr_dark",
+    "cr_seal",
+    "cr_black",
+    "cr_inside",
+    "cr_frit",
+    "cr_lining",
+    "cr_lampdk",
+    "cr_bulb",
+    "cr_lampin",
+    "cr_drl",
+    "cr_amber",
+    "cr_lamp_red",
+    "cr_chrome",
+    "cr_plate_w",
+    "cr_plate_y",
+    "cr_reflector",
+    "cr_under",
+    "cr_mirror",
+    "cr_seat",
+    "cr_board",
+    "cr_alloy_dk",
+    "cr_decal_white",
+    "cr_decal_red",
+    "cr_slate",
+    "cr_alloy",
+    "cr_plate_k"
+   ],
+   "MB": 2.22,
+   "box_cm": [
+    -214.7,
+    -109.7,
+    12.2,
+    216.0,
+    109.7,
+    156.6
+   ]
+  },
+  "SM_Drive_family_glass": {
+   "file": "fbx/SM_Drive_family_glass.fbx",
+   "triangles": 2054,
+   "materials": [
+    "cr_glass",
+    "cr_lens",
+    "cr_lens_red",
+    "cr_lens_amber"
+   ],
+   "MB": 0.1,
+   "box_cm": [
+    -202.8,
+    -109.1,
+    65.4,
+    208.4,
+    109.1,
+    134.5
+   ]
+  },
+  "SM_Drive_family_wheel_l": {
+   "file": "fbx/SM_Drive_family_wheel_l.fbx",
+   "triangles": 2284,
+   "materials": [
+    "cr_tyre",
+    "cr_alloy",
+    "cr_alloy_dk",
+    "cr_disc",
+    "cr_dark"
+   ],
+   "MB": 0.1,
+   "box_cm": [
+    -31.8,
+    -10.5,
+    -31.8,
+    31.8,
+    10.1,
+    31.8
+   ]
+  },
+  "SM_Drive_family_wheel_r": {
+   "file": "fbx/SM_Drive_family_wheel_r.fbx",
+   "triangles": 2284,
+   "materials": [
+    "cr_tyre",
+    "cr_alloy",
+    "cr_alloy_dk",
+    "cr_disc",
+    "cr_dark"
+   ],
+   "MB": 0.1,
+   "box_cm": [
+    -31.8,
+    -10.1,
+    -31.8,
+    31.8,
+    10.5,
+    31.8
+   ]
+  },
+  "SM_Drive_hatch_body": {
+   "file": "fbx/SM_Drive_hatch_body.fbx",
+   "triangles": 49392,
+   "materials": [
+    "cr_paint",
+    "cr_trim",
+    "cr_dark",
+    "cr_seal",
+    "cr_black",
+    "cr_inside",
+    "cr_frit",
+    "cr_lining",
+    "cr_lampdk",
+    "cr_lampin",
+    "cr_bulb",
+    "cr_drl",
+    "cr_amber",
+    "cr_lamp_red",
+    "cr_plate_w",
+    "cr_plate_y",
+    "cr_reflector",
+    "cr_under",
+    "cr_chrome",
+    "cr_mirror",
+    "cr_seat",
+    "cr_board",
+    "cr_alloy_dk",
+    "cr_decal_white",
+    "cr_decal_red",
+    "cr_slate",
+    "cr_alloy",
+    "cr_plate_k"
+   ],
+   "MB": 2.12,
+   "box_cm": [
+    -202.7,
+    -107.3,
+    12.0,
+    203.9,
+    107.3,
+    157.9
+   ]
+  },
+  "SM_Drive_hatch_glass": {
+   "file": "fbx/SM_Drive_hatch_glass.fbx",
+   "triangles": 2206,
+   "materials": [
+    "cr_glass",
+    "cr_lens",
+    "cr_lens_red",
+    "cr_lens_amber"
+   ],
+   "MB": 0.11,
+   "box_cm": [
+    -188.9,
+    -106.7,
+    32.2,
+    195.9,
+    106.7,
+    135.6
+   ]
+  },
+  "SM_Drive_hatch_wheel_l": {
+   "file": "fbx/SM_Drive_hatch_wheel_l.fbx",
+   "triangles": 2085,
+   "materials": [
+    "cr_tyre",
+    "cr_alloy",
+    "cr_alloy_dk",
+    "cr_disc",
+    "cr_dark"
+   ],
+   "MB": 0.09,
+   "box_cm": [
+    -31.2,
+    -10.0,
+    -31.2,
+    31.2,
+    9.6,
+    31.2
+   ]
+  },
+  "SM_Drive_hatch_wheel_r": {
+   "file": "fbx/SM_Drive_hatch_wheel_r.fbx",
+   "triangles": 2085,
+   "materials": [
+    "cr_tyre",
+    "cr_alloy",
+    "cr_alloy_dk",
+    "cr_disc",
+    "cr_dark"
+   ],
+   "MB": 0.09,
+   "box_cm": [
+    -31.2,
+    -9.6,
+    -31.2,
+    31.2,
+    10.0,
+    31.2
+   ]
+  },
+  "SM_Drive_mini_body": {
+   "file": "fbx/SM_Drive_mini_body.fbx",
+   "triangles": 47214,
+   "materials": [
+    "cr_paint",
+    "cr_trim",
+    "cr_dark",
+    "cr_seal",
+    "cr_black",
+    "cr_inside",
+    "cr_frit",
+    "cr_lining",
+    "cr_lampdk",
+    "cr_lampin",
+    "cr_bulb",
+    "cr_drl",
+    "cr_amber",
+    "cr_lamp_red",
+    "cr_plate_w",
+    "cr_plate_y",
+    "cr_reflector",
+    "cr_under",
+    "cr_chrome",
+    "cr_mirror",
+    "cr_seat",
+    "cr_board",
+    "cr_alloy_dk",
+    "cr_decal_white",
+    "cr_decal_red",
+    "cr_slate",
+    "cr_alloy",
+    "cr_plate_k"
+   ],
+   "MB": 2.03,
+   "box_cm": [
+    -182.7,
+    -100.7,
+    11.1,
+    184.0,
+    100.7,
+    161.4
+   ]
+  },
+  "SM_Drive_mini_glass": {
+   "file": "fbx/SM_Drive_mini_glass.fbx",
+   "triangles": 2430,
+   "materials": [
+    "cr_glass",
+    "cr_lens",
+    "cr_lens_red",
+    "cr_lens_amber"
+   ],
+   "MB": 0.12,
+   "box_cm": [
+    -171.5,
+    -100.2,
+    33.0,
+    178.4,
+    100.2,
+    139.1
+   ]
+  },
+  "SM_Drive_mini_wheel_l": {
+   "file": "fbx/SM_Drive_mini_wheel_l.fbx",
+   "triangles": 2073,
+   "materials": [
+    "cr_tyre",
+    "cr_dark",
+    "cr_cover"
+   ],
+   "MB": 0.09,
+   "box_cm": [
+    -29.0,
+    -8.9,
+    -29.0,
+    29.0,
+    8.5,
+    29.0
+   ]
+  },
+  "SM_Drive_mini_wheel_r": {
+   "file": "fbx/SM_Drive_mini_wheel_r.fbx",
+   "triangles": 2073,
+   "materials": [
+    "cr_tyre",
+    "cr_dark",
+    "cr_cover"
+   ],
+   "MB": 0.09,
+   "box_cm": [
+    -29.0,
+    -8.5,
+    -29.0,
+    29.0,
+    8.9,
+    29.0
+   ]
+  },
+  "SM_Drive_mpv_body": {
+   "file": "fbx/SM_Drive_mpv_body.fbx",
+   "triangles": 50783,
+   "materials": [
+    "cr_paint",
+    "cr_trim",
+    "cr_dark",
+    "cr_seal",
+    "cr_black",
+    "cr_inside",
+    "cr_frit",
+    "cr_lining",
+    "cr_lampdk",
+    "cr_bulb",
+    "cr_lampin",
+    "cr_drl",
+    "cr_amber",
+    "cr_lamp_red",
+    "cr_chrome",
+    "cr_plate_w",
+    "cr_plate_y",
+    "cr_reflector",
+    "cr_under",
+    "cr_mirror",
+    "cr_seat",
+    "cr_board",
+    "cr_alloy_dk",
+    "cr_decal_white",
+    "cr_decal_red",
+    "cr_slate",
+    "cr_alloy",
+    "cr_plate_k"
+   ],
+   "MB": 2.2,
+   "box_cm": [
+    -224.6,
+    -111.2,
+    12.6,
+    226.0,
+    111.2,
+    176.2
+   ]
+  },
+  "SM_Drive_mpv_glass": {
+   "file": "fbx/SM_Drive_mpv_glass.fbx",
+   "triangles": 2698,
+   "materials": [
+    "cr_glass",
+    "cr_glass_dark",
+    "cr_lens",
+    "cr_lens_red",
+    "cr_lens_amber"
+   ],
+   "MB": 0.13,
+   "box_cm": [
+    -211.9,
+    -110.6,
+    33.2,
+    218.3,
+    110.6,
+    153.3
+   ]
+  },
+  "SM_Drive_mpv_wheel_l": {
+   "file": "fbx/SM_Drive_mpv_wheel_l.fbx",
+   "triangles": 2300,
+   "materials": [
+    "cr_tyre",
+    "cr_alloy",
+    "cr_alloy_dk",
+    "cr_disc",
+    "cr_dark"
+   ],
+   "MB": 0.1,
+   "box_cm": [
+    -32.5,
+    -10.5,
+    -32.5,
+    32.5,
+    10.1,
+    32.5
+   ]
+  },
+  "SM_Drive_mpv_wheel_r": {
+   "file": "fbx/SM_Drive_mpv_wheel_r.fbx",
+   "triangles": 2300,
+   "materials": [
+    "cr_tyre",
+    "cr_alloy",
+    "cr_alloy_dk",
+    "cr_disc",
+    "cr_dark"
+   ],
+   "MB": 0.1,
+   "box_cm": [
+    -32.5,
+    -10.1,
+    -32.5,
+    32.5,
+    10.5,
+    32.5
+   ]
+  },
+  "SM_Drive_needle": {
+   "file": "fbx/SM_Drive_needle.fbx",
+   "triangles": 84,
+   "materials": [
+    "cr_decal_orange",
+    "cr_inside"
+   ],
+   "MB": 0.02,
+   "box_cm": [
+    -0.6,
+    -0.6,
+    -0.9,
+    -0.1,
+    0.6,
+    3.8
+   ]
+  },
+  "SM_Drive_panelvan_body": {
+   "file": "fbx/SM_Drive_panelvan_body.fbx",
+   "triangles": 45834,
+   "materials": [
+    "cr_paint",
+    "cr_dark",
+    "cr_trim",
+    "cr_seal",
+    "cr_frit",
+    "cr_inside",
+    "cr_lining",
+    "cr_lampdk",
+    "cr_bulb",
+    "cr_lampin",
+    "cr_amber",
+    "cr_lamp_red",
+    "cr_plate_w",
+    "cr_plate_y",
+    "cr_reflector",
+    "cr_under",
+    "cr_chrome",
+    "cr_mirror",
+    "cr_black",
+    "cr_disc",
+    "cr_seat",
+    "cr_board",
+    "cr_alloy_dk",
+    "cr_decal_white",
+    "cr_decal_red",
+    "cr_slate",
+    "cr_alloy",
+    "cr_drl",
+    "cr_plate_k"
+   ],
+   "MB": 1.98,
+   "box_cm": [
+    -248.9,
+    -118.8,
+    13.2,
+    249.5,
+    118.8,
+    203.5
+   ]
+  },
+  "SM_Drive_panelvan_glass": {
+   "file": "fbx/SM_Drive_panelvan_glass.fbx",
+   "triangles": 1753,
+   "materials": [
+    "cr_glass",
+    "cr_lens",
+    "cr_lens_red",
+    "cr_lens_amber"
+   ],
+   "MB": 0.09,
+   "box_cm": [
+    -231.6,
+    -118.4,
+    35.7,
+    238.4,
+    118.4,
+    179.3
+   ]
+  },
+  "SM_Drive_panelvan_glass_bars": {
+   "file": "fbx/SM_Drive_panelvan_glass_bars.fbx",
+   "triangles": 3913,
+   "materials": [
+    "cr_glass",
+    "cr_lens",
+    "cr_lens_red",
+    "cr_lens_amber",
+    "cr_alloy",
+    "cr_trim"
+   ],
+   "MB": 0.17,
+   "box_cm": [
+    -231.6,
+    -118.4,
+    35.7,
+    238.4,
+    118.4,
+    204.6
+   ]
+  },
+  "SM_Drive_panelvan_wheel_l": {
+   "file": "fbx/SM_Drive_panelvan_wheel_l.fbx",
+   "triangles": 2068,
+   "materials": [
+    "cr_tyre",
+    "cr_dark",
+    "cr_cover"
+   ],
+   "MB": 0.09,
+   "box_cm": [
+    -34.5,
+    -11.0,
+    -34.5,
+    34.5,
+    10.6,
+    34.5
+   ]
+  },
+  "SM_Drive_panelvan_wheel_r": {
+   "file": "fbx/SM_Drive_panelvan_wheel_r.fbx",
+   "triangles": 2068,
+   "materials": [
+    "cr_tyre",
+    "cr_dark",
+    "cr_cover"
+   ],
+   "MB": 0.09,
+   "box_cm": [
+    -34.5,
+    -10.6,
+    -34.5,
+    34.5,
+    11.0,
+    34.5
+   ]
+  },
+  "SM_Drive_saloon_body": {
+   "file": "fbx/SM_Drive_saloon_body.fbx",
+   "triangles": 50649,
+   "materials": [
+    "cr_paint",
+    "cr_trim",
+    "cr_dark",
+    "cr_chrome",
+    "cr_black",
+    "cr_inside",
+    "cr_seal",
+    "cr_frit",
+    "cr_lining",
+    "cr_lampdk",
+    "cr_bulb",
+    "cr_lampin",
+    "cr_drl",
+    "cr_amber",
+    "cr_lamp_red",
+    "cr_plate_w",
+    "cr_plate_y",
+    "cr_reflector",
+    "cr_under",
+    "cr_mirror",
+    "cr_seat",
+    "cr_board",
+    "cr_alloy_dk",
+    "cr_decal_white",
+    "cr_decal_red",
+    "cr_slate",
+    "cr_alloy",
+    "cr_plate_k"
+   ],
+   "MB": 2.19,
+   "box_cm": [
+    -232.8,
+    -110.7,
+    12.7,
+    233.9,
+    110.7,
+    146.6
+   ]
+  },
+  "SM_Drive_saloon_glass": {
+   "file": "fbx/SM_Drive_saloon_glass.fbx",
+   "triangles": 2281,
+   "materials": [
+    "cr_glass",
+    "cr_lens",
+    "cr_lens_red",
+    "cr_lens_amber"
+   ],
+   "MB": 0.11,
+   "box_cm": [
+    -224.7,
+    -110.1,
+    31.9,
+    226.7,
+    110.1,
+    136.5
+   ]
+  },
+  "SM_Drive_saloon_wheel_l": {
+   "file": "fbx/SM_Drive_saloon_wheel_l.fbx",
+   "triangles": 2257,
+   "materials": [
+    "cr_tyre",
+    "cr_alloy",
+    "cr_alloy_dk",
+    "cr_disc",
+    "cr_dark"
+   ],
+   "MB": 0.1,
+   "box_cm": [
+    -32.8,
+    -11.0,
+    -32.8,
+    32.8,
+    10.6,
+    32.8
+   ]
+  },
+  "SM_Drive_saloon_wheel_r": {
+   "file": "fbx/SM_Drive_saloon_wheel_r.fbx",
+   "triangles": 2257,
+   "materials": [
+    "cr_tyre",
+    "cr_alloy",
+    "cr_alloy_dk",
+    "cr_disc",
+    "cr_dark"
+   ],
+   "MB": 0.1,
+   "box_cm": [
+    -32.8,
+    -10.6,
+    -32.8,
+    32.8,
+    11.0,
+    32.8
+   ]
+  },
+  "SM_Drive_steering": {
+   "file": "fbx/SM_Drive_steering.fbx",
+   "triangles": 3008,
+   "materials": [
+    "cr_trim",
+    "cr_inside",
+    "cr_alloy_dk",
+    "cr_black",
+    "cr_decal_white"
+   ],
+   "MB": 0.12,
+   "box_cm": [
+    -1.7,
+    -19.7,
+    -18.7,
+    9.5,
+    19.7,
+    19.7
+   ]
+  },
+  "SM_Drive_suv_body": {
+   "file": "fbx/SM_Drive_suv_body.fbx",
+   "triangles": 52761,
+   "materials": [
+    "cr_paint",
+    "cr_trim",
+    "cr_dark",
+    "cr_seal",
+    "cr_black",
+    "cr_inside",
+    "cr_frit",
+    "cr_lining",
+    "cr_lampdk",
+    "cr_bulb",
+    "cr_lampin",
+    "cr_drl",
+    "cr_amber",
+    "cr_lamp_red",
+    "cr_plate_w",
+    "cr_plate_y",
+    "cr_reflector",
+    "cr_under",
+    "cr_chrome",
+    "cr_mirror",
+    "cr_seat",
+    "cr_board",
+    "cr_alloy_dk",
+    "cr_decal_white",
+    "cr_decal_red",
+    "cr_slate",
+    "cr_alloy",
+    "cr_plate_k"
+   ],
+   "MB": 2.28,
+   "box_cm": [
+    -218.8,
+    -111.7,
+    13.3,
+    220.1,
+    111.7,
+    173.5
+   ]
+  },
+  "SM_Drive_suv_glass": {
+   "file": "fbx/SM_Drive_suv_glass.fbx",
+   "triangles": 2343,
+   "materials": [
+    "cr_glass",
+    "cr_glass_dark",
+    "cr_lens",
+    "cr_lens_red",
+    "cr_lens_amber"
+   ],
+   "MB": 0.12,
+   "box_cm": [
+    -206.9,
+    -111.1,
+    43.4,
+    212.0,
+    111.1,
+    151.0
+   ]
+  },
+  "SM_Drive_suv_wheel_l": {
+   "file": "fbx/SM_Drive_suv_wheel_l.fbx",
+   "triangles": 2596,
+   "materials": [
+    "cr_tyre",
+    "cr_alloy",
+    "cr_alloy_dk",
+    "cr_disc",
+    "cr_dark"
+   ],
+   "MB": 0.12,
+   "box_cm": [
+    -34.5,
+    -11.2,
+    -34.5,
+    34.5,
+    10.8,
+    34.5
+   ]
+  },
+  "SM_Drive_suv_wheel_r": {
+   "file": "fbx/SM_Drive_suv_wheel_r.fbx",
+   "triangles": 2596,
+   "materials": [
+    "cr_tyre",
+    "cr_alloy",
+    "cr_alloy_dk",
+    "cr_disc",
+    "cr_dark"
+   ],
+   "MB": 0.12,
+   "box_cm": [
+    -34.5,
+    -10.8,
+    -34.5,
+    34.5,
+    11.2,
+    34.5
+   ]
+  },
+  "SM_Drive_van_body": {
+   "file": "fbx/SM_Drive_van_body.fbx",
+   "triangles": 44321,
+   "materials": [
+    "cr_paint",
+    "cr_dark",
+    "cr_trim",
+    "cr_seal",
+    "cr_frit",
+    "cr_inside",
+    "cr_lining",
+    "cr_lampdk",
+    "cr_lampin",
+    "cr_bulb",
+    "cr_amber",
+    "cr_lamp_red",
+    "cr_plate_w",
+    "cr_plate_y",
+    "cr_reflector",
+    "cr_under",
+    "cr_chrome",
+    "cr_mirror",
+    "cr_black",
+    "cr_disc",
+    "cr_seat",
+    "cr_board",
+    "cr_alloy_dk",
+    "cr_decal_white",
+    "cr_decal_red",
+    "cr_slate",
+    "cr_alloy",
+    "cr_drl",
+    "cr_plate_k"
+   ],
+   "MB": 1.92,
+   "box_cm": [
+    -221.4,
+    -110.0,
+    12.1,
+    222.0,
+    110.0,
+    189.3
+   ]
+  },
+  "SM_Drive_van_glass": {
+   "file": "fbx/SM_Drive_van_glass.fbx",
+   "triangles": 2112,
+   "materials": [
+    "cr_glass",
+    "cr_lens",
+    "cr_lens_red",
+    "cr_lens_amber"
+   ],
+   "MB": 0.1,
+   "box_cm": [
+    -209.2,
+    -109.6,
+    33.3,
+    214.7,
+    109.6,
+    165.7
+   ]
+  },
+  "SM_Drive_van_glass_bars": {
+   "file": "fbx/SM_Drive_van_glass_bars.fbx",
+   "triangles": 3732,
+   "materials": [
+    "cr_glass",
+    "cr_lens",
+    "cr_lens_red",
+    "cr_lens_amber",
+    "cr_alloy",
+    "cr_trim"
+   ],
+   "MB": 0.16,
+   "box_cm": [
+    -209.2,
+    -109.6,
+    33.3,
+    214.7,
+    109.6,
+    189.8
+   ]
+  },
+  "SM_Drive_van_wheel_l": {
+   "file": "fbx/SM_Drive_van_wheel_l.fbx",
+   "triangles": 2067,
+   "materials": [
+    "cr_tyre",
+    "cr_dark",
+    "cr_cover"
+   ],
+   "MB": 0.09,
+   "box_cm": [
+    -31.8,
+    -10.0,
+    -31.8,
+    31.8,
+    9.6,
+    31.8
+   ]
+  },
+  "SM_Drive_van_wheel_r": {
+   "file": "fbx/SM_Drive_van_wheel_r.fbx",
+   "triangles": 2067,
+   "materials": [
+    "cr_tyre",
+    "cr_dark",
+    "cr_cover"
+   ],
+   "MB": 0.09,
+   "box_cm": [
+    -31.8,
+    -9.6,
+    -31.8,
+    31.8,
+    10.0,
+    31.8
+   ]
+  }
+ }
+}
