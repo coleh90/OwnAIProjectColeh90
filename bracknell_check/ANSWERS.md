@@ -41,3 +41,12 @@
 - **_rooms** — sure — `_rooms` is consulted every 0.1 seconds and can walk room/house lists and create indoor blends; cache indoor room membership and only recalculate on position/grid changes.
 - **_water** — sure — `_water` processes all nearby water entries in `S['wat']` every 0.1 seconds and makes a weighted energy sum; cache entries by grid cell and only recompute when the player enters a neighboring grid or wet state changes.
 - **_voices** — sure — `_voices` merges and sorts candidates and starts/stops Unreal audio components every sound step, and `_voice` setup is still done for the nearest top candidates; increase the 0.1-second step to 0.2-0.25 seconds for distant/background sources.
+
+# 7_walk_r7.py
+
+- **_tick** — sure — `_key` constructs a fresh Unreal `Key` object for every key check and `_tick` repeats these checks for the H/T/R/N/B/V/C/X/J/K/L/P/I and location-key sets every frame; cache keys once as in the other scripts.
+- **_tick** — sure — `_tick` calls the major optional systems (grass, weather/sky, arrivals, sound, traffic, rides, cars, tours, winter and boards) every frame, even when the relevant module is disabled or its state is unchanged; call expensive systems only on their own cadence and keep the last state.
+- **_tick** — sure — The walking branch performs a 3000 cm downward line trace every frame to place the eye on the ground; cache the ground height while the player is stationary or within a small XY band and trace only after movement crosses that band or at a lower 10-20 Hz cadence.
+- **held** — sure — Once `S['n'] > 3`, `_tick` performs a second `line_trace_single` for railings/subway walls every frame even if the player is not moving; run it only after the pawn position changes and cache the slid position until the next moved band.
+- **GRASS / ARRIVE / TRAFFIC** — sure — Grass, arrival streaming and traffic receive ticks every frame before the walking motion is finalized, and they can do scene/data work even when the player is barely moving or in a black/loading state; gate these with a movement/position change and a lower 0.1-0.5 s cadence.
+- **_tick (fly)** — sure — In fly mode `_tick` adjusts Unreal movement speed/acceleration/deceleration every frame and repeatedly calls `add_actor_world_offset` for ascent; set those properties only on key changes and use a smoother but lower-cadence ascent update.
