@@ -69,3 +69,12 @@
 # 4_w9_rail_signals.py
 
 No sure or not-sure findings found.
+
+# 10_street_names.md
+
+- **Pheonix Rise** — sure — It is misspelt: Crowthorne records and postcode data use **Phoenix Rise**.
+- **Hougomont Gate** — sure — It is written two ways in the Crowthorne entries as `Hougomont Gate` and `Hougoumont Gate`; the latter is the established name, **Hougoumont Gate**.
+- **Ferard Coner** — sure — It is misspelt; the Warfield street is **Ferard Corner**.
+- **Littlewodd Place** — sure — It is misspelt; the property/postcode record uses **Littlewood Place**.
+- **Deacon Groove** — sure — It is misspelt; the Warfield street is **Deacon Grove**.
+- **Chesnut Chase** — sure — The Warfield Park street is also written as **Chestnut Chase**; the spelling with `Chest` is established as **Chestnut Chase**.
