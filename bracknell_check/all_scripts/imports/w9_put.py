@@ -116,7 +116,7 @@ def bridges(file='bridges.json', name='Bridge_flats'):
     clear_places(J['gone'], J['cells'], sorted(J['cells']))
 
 def felled():
-    """woods felled since the tree survey (woods check by Chaoss's Claude: laser survey and Sentinel-2 pictures): the trees go, a few stay, stumps and brash are left"""
+    """woods felled since the tree survey (woods check by a friend's Claude: laser survey and Sentinel-2 pictures): the trees go, a few stay, stumps and brash are left"""
     import random
     J = json.load(open(HERE + r'\felled.json')); R = random.Random(27); L = [a for a in ea().get_all_level_actors() if isinstance(a, unreal.PCGVolume) and ' trees E' in a.get_actor_label()]; M = meshes({'SM_Forest_W_Stump_a', 'SM_Forest_W_Branch_a'}); done = {}
     def inside(P, x, y):

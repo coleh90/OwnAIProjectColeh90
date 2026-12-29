@@ -18,13 +18,13 @@ def switch1229():
     """the game's scripts: the old ones stay beside the new ones as ..._before_1229.py; may be run again"""
     import shutil
     R = os.path.join(B, 'unreal_scripts_r16'); N = os.path.join(R, 'new_1229')
-    for rel in ('walk_r7.py', os.path.join('drive_new', 'drive_r1.py'), os.path.join('drive_new', 'nav_r1.py'), os.path.join('drive_new', 'satnav.bin'), 'rail_signals_r1.py', 'rail_signals.json'):
+    for rel in ('walk_r7.py', 'aboard_r1.py', 'streets_r1.json', os.path.join('drive_new', 'drive_r1.py'), os.path.join('drive_new', 'nav_r1.py'), os.path.join('drive_new', 'satnav.bin'), 'rail_signals_r1.py', 'rail_signals.json'):
         a, b = os.path.join(N, os.path.basename(rel)), os.path.join(R, rel); q = b.replace('.py', '_before_1229.py')
         if os.path.exists(b) and b.endswith('.py') and not os.path.exists(q) and open(a, 'rb').read() != open(b, 'rb').read(): shutil.copy2(b, q)
         shutil.copy2(a, b); say('  in place:', rel)
 def switch1229_back():
     import shutil
     R = os.path.join(B, 'unreal_scripts_r16')
-    for rel in ('walk_r7.py', os.path.join('drive_new', 'drive_r1.py')):
+    for rel in ('walk_r7.py', 'aboard_r1.py', os.path.join('drive_new', 'drive_r1.py')):
         b = os.path.join(R, rel); q = b.replace('.py', '_before_1229.py')
         if os.path.exists(q): shutil.copy2(q, b); say('  the old one again:', rel)
