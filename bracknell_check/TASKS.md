@@ -1,12 +1,15 @@
-# Second round: four jobs
+# Jobs, in order
 
 These scripts belong to a walk-round model of the town of Bracknell (UK) in Unreal Engine 5.8, played on a PC at about 60 pictures a second. The processor is the limit, not the graphics card. All game logic is Python that Unreal calls once a picture.
 
-## Rules for all four
+## Rules for every job
 - Work on the branch `bracknell-check`. After each job, commit **and push to GitHub**, then go on with the next one without asking.
 - Don't change any file that is already here. Put new files in the job's own folder, with the names given below.
 - Files for the game (`route_r1.py`, `traffic_fast.py`, `drive_fixed.py`): Python 3.11, standard library only. Tests may use numpy (`pip install numpy`).
 - `unreal` can't be installed. In each `bench` folder, `unreal.py` stands in for it.
+- **Which job is next?** A job is finished when the last line of its `RESULTS.md` (or `FINDINGS.md`) says `FINISHED: job N`. Take the first one that isn't. If one is half done, carry on with it instead of starting again.
+- A session ends after at most 59 minutes. Commit and push at least every 15 minutes, also when something is only half done, and note at the end of its `RESULTS.md` what comes next.
+- Never ask before going on. Where something is open, choose, and write down what you chose. Stay inside `bracknell_check`, on this branch, without pull requests.
 - **Run what you write.** Put the real output of the tests in `RESULTS.md` in the job's folder. If a goal isn't reached, say so with the numbers. "Couldn't be made faster without changing X" is a useful answer. Don't call anything sure that you haven't run or can't point to by line.
 
 ## Job 1: a route finder for the car (`bench/satnav`)
@@ -60,3 +63,60 @@ These run for the first time tomorrow in the real Unreal editor, and somebody wi
 - anything that would load or save something other than what the script says it does.
 
 One line per finding: file and line, "sure" or "not sure", what happens, what to write instead. "Sure" only if you can name the page of Epic's documentation or show the contradiction in the code.
+
+## Job 5: what the sat-nav says (`bench/satnav`)
+Add to the route finder, in `voice_r1.py`:
+- `limit_at(east, north, heading)`: the speed limit in mph of the road one is on (`maxspeed`, else the usual UK rule for that kind of road).
+- `sentences.py` writes `sentences.json`: everything the voice can need, cut into pieces that are recorded once and joined: distances in yards and miles, directions, exits, "then", "you have arrived", and every road name that can come up. British wording. Give the number of pieces.
+- `say(route, metres, mph)`: which pieces to play now, or nothing. Early enough for the speed, once well before and once at the turn; two turns close together in one sentence.
+
+Test over 500 random trips: every turn is announced at least 4 s before it at the speed limit, no two announcements overlap (allow 0.6 s a piece plus 0.4 s a word), none comes after its turn.
+
+## Job 6: finding the way on foot (`bench/satnav`)
+`paths.json.gz` holds 6,307 footpaths, cycleways, steps and tracks. With `roads.json.gz` they make the network for walkers. The town is known for its underpasses, and people get lost in them.
+
+Write `walk_route_r1.py` with the same functions as job 1, for walking (1.35 m/s), and an option without steps. Prefer paths and underpasses to crossing big roads; no walking along trunk roads. Directions a person can follow: "through the underpass", "down the steps", "along the path beside Bagshot Road", "at the end turn left". Tests as in job 1. `EXAMPLES_WALK.md` with ten walks, among them Crown Wood shops → The Look Out, Bracknell station → Garth Hill College, Meadow Vale Primary School → The Lexicon.
+
+## Job 7: which bus to take (`bench/buses`)
+`stops.json` has the bus stops, `times_at_stops.csv.gz` one weekday's buses. Join the two by the stops' names and list those that don't match.
+
+Write `bus_r1.py`: `stops_near(east, north, metres)`, `next_buses(stop, time, n)` and `trip(from, to, time)`: walk, bus, at most one change, walk, or "walking is quicker". Use job 6 for the walking. Tests: every bus is caught before it leaves; times never run backwards; no trip is slower than walking; average under 60 ms. `EXAMPLES_BUS.md`: Crown Wood shops → bus station at 08:00, 12:30 and 17:15, and seven others.
+
+## Job 8: facts about every place (`bench/satnav`)
+From jobs 1, 6 and 7, write `place_facts.json` for all 249 places: the street it is on, the nearest bus stop and the minutes to it, minutes on foot and by car to Bracknell station and to The Lexicon, and which side of the town centre it lies on. Only what can be worked out from the data. List the 20 oddest values and say whether each is right.
+
+## Job 9: break the boarding (`bench/aboard`)
+`aboard_r1.py` lets a player walk into trains, through them and out again. `python3 walk.py t701`, `t458` and `t165B` try it with three kinds of train.
+
+Write `fuzz_aboard.py`: 5,000 short random scenes. He reaches the door as the train moves off, stands in the doorway, changes coach in a bend, presses keys at the wrong moment; the train vanishes because the older trains are switched on; he is put somewhere else; trains stand at both platforms; 20 to 144 pictures a second. Look for: left behind although inside, carried along although outside, out through a closed door or a moving train, through a wall, stuck, exceptions. Mend in `aboard_fixed.py` with the smallest change; `walk.py` must still say FINE for all three.
+
+## Job 10: walk about in a bus (`bench/aboard`)
+In a bus the player only gets a seat. Write `aboard_bus_r1.py` after the pattern of `aboard_r1.py`, so that he can walk about in it, go up the stairs of a double-decker, sit down on any seat, and get off only where the bus stands. The insides are built by the scripts in `bus_insides/`: take doors, aisle, seats, stairs and heights from there and list them in a table for each kind of bus. Test with `walk_bus.py` in the way of `walk.py`.
+
+## Job 11: bend a seam (`bench/seam`)
+Two pieces of ground meet along a line, but one lies 3 to 18 cm higher. Write `seam.py` with `bend(verts, edge, width=1500.0)`: `verts` is a list of (x, y, z) in cm, the border is x = 0, `edge` the heights [(y, z)] it must have there. Returns new heights:
+- exactly `edge` at the border, fading out smoothly to nothing over `width` (no kink where it starts or ends);
+- x and y stay; vertices less than 30 cm apart move by the same amount to 1 mm, so that kerbs and steps keep their height;
+- nothing further away than `width` moves.
+Make the test pieces yourself: flat, sloping, with kerbs, with a road and its verge, 200,000 vertices. Under 2 s for the big one.
+
+## Job 12: grass for less time (`bench/grass`)
+`../../9_grass_r1.py` lays grass round the player. Make a stand-in for `unreal` with only the calls it uses, small made-up pictures, and `bench.py` that walks, runs, drives at 30 mph and flies. Then `grass_fast.py`: the same cells in view for at least 30 % less time. `compare.py` must show that no cell within 40 m is missing at any moment.
+
+## Job 13: sound for less time (`bench/sound`)
+`sound_r2.py` with its data in `sound2/`; `hints_fake_ue.py` shows how we stood in for Unreal. Build a bench with a stand on a busy road, on the platform while a train comes in, in a car and in a room. Then `sound_fast.py`: the same decisions (which sounds, how loud to 0.5 dB, when) for at least 30 % less time.
+
+## Job 14: the railway's signals (`bench/signals`)
+`rail_signals_r1.py` with `rail_signals.json`. Test a whole day, and: the clock jumping forwards and back, midnight, the older trains switched on, an actor missing, a paint missing. No signal may ever show green or yellow into a stretch with a train in it. Mend in `rail_signals_fixed.py`.
+
+## Job 15: a guide to all scripts (`SCRIPTS.md`)
+`all_scripts/game` runs in the game, `all_scripts/imports` changes the map. For each script, at most six lines: what it does, the keys it listens to, the files it reads, who calls it, what it changes. Then: who calls whom, scripts that nobody uses any more, things done twice, and the ten places most likely to break, with file and line.
+
+## Job 16: a checker for Unreal names (`tools/check_names.py`)
+`python3 tools/check_names.py file.py ...` collects every `unreal.X`, method and property name a script uses and compares them with those in `all_scripts`, which have all run. It prints names that are new and calls with another number of arguments than anywhere else, with the line. Try it on `import_scripts` and add what it finds to job 4.
+
+## Job 17: one command for everything (`run_all.py`)
+Runs every bench and test of the jobs above in under 10 minutes and prints one table: name, passed or not, time, and what changed since the last run (`last.json`).
+
+## Job 18: second look, again and again
+When everything above is finished, begin again at job 1. Read each result as somebody who hasn't seen it and wants to prove it wrong. Write its three weakest points into `REVIEW.md` with the date, test them, mend what is real, run `run_all.py`, commit and push. Then the next job. After job 17, start again at job 1.

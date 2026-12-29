@@ -386,7 +386,8 @@ def _move(w, c, x, y, yaw, dt):
     if min(up) < -45.0 - far * .45: c['why'] = 'drop'; return 0.0
     h, gp, gr = plane(c, g)
     if abs(gp) > 24.0 and abs(gp) > abs(c['gp']) or abs(gr) > 21.0 and abs(gr) > abs(c['gr']): c['why'] = 'steep'; return 0.0
-    if surface(x + math.cos(yaw * D2R) * c['K']['wheels']['fl'][0], y + math.sin(yaw * D2R) * c['K']['wheels']['fl'][0]) == 3 and c['v'] > 0: c['why'] = 'water'; return 0.0
+    q = c['K']['wheels']['fl' if c['v'] >= 0 else 'rl'][0]          # the wheels that go first
+    if surface(x + math.cos(yaw * D2R) * q, y + math.sin(yaw * D2R) * q) == 3 and c['v']: c['why'] = 'water'; return 0.0
     # things with a known place
     f = 1.0; more = set(c['skip'])
     for _ in range(5):

@@ -1,0 +1,127 @@
+"""Walk round Bracknell at eye height, get into a parked car and drive (F), jump to a place with a number key, change the time of day (T) and the weather (R).   Claude, 25 December 2026, for Project Bracknell.
+In Unreal: open the map, then in the Output Log's Python line (or let Claude do it):   import walk_r5; walk_r5.on()
+Press Play (Alt+P) and click into the picture.  W A S D to walk, mouse to look, hold Left Shift to go faster, H shows the list, Esc to stop.
+Number keys jump: 1 to 9 and 0; with Left Ctrl held the second list; M is Meadow Vale.  T is the next time of day (sky_r1).  walk_r5.off() puts Play back to flying.
+Nothing is saved or changed in the project: while the game runs this keeps the player 1.65 m above whatever is underfoot, indoors too (slim enough for doors, and low beams are not taken for the floor)."""
+import importlib, unreal
+try: import sky_r1 as SKY
+except Exception as e: SKY = None; unreal.log_warning('no time of day: %r' % e)
+try: import drive_r1 as CAR
+except Exception as e: CAR = None; unreal.log_warning('no driving: %r' % e)
+try: import rain_r1 as RAIN
+except Exception as e: RAIN = None; unreal.log_warning('no weather: %r' % e)
+try: import sound_r1 as SOUND
+except Exception as e: SOUND = None; unreal.log_warning('no sound: %r' % e)
+try: import ride_r1 as RIDE
+except Exception as e: RIDE = None; unreal.log_warning('no bus rides: %r' % e)
+EYE, WALK, RUN, SLIM = 165.0, 170.0, 620.0, 16.0
+# name, x, y, z of the eye (Unreal cm; the height is put right by the ground), which way (yaw), up or down (pitch)
+SPOTS = (('Pyegrove Chase', 37360.0, 104760.0, 8540.0, -8.0, 2.0), ('Forest by The Look Out', -40100.0, 185900.0, 10570.0, 53.3, 0.0), ('The Old Manor', -65930.0, -131380.0, 8435.0, -124.7, 4.0), ('The college', -68220.0, -131260.0, 8493.0, -9.6, 5.0),
+         ('The Bull and The Lexicon', -102500.0, -136450.0, 7490.0, -126.0, 5.0), ('Princess Square', -96840.0, -118460.0, 7704.0, 120.9, 4.0), ('Bracknell station', -113781.0, -95373.0, 7765.0, -19.1, 6.0), ('South Hill Park', -92417.0, 113307.0, 8130.0, 78.2, 5.0),
+         ('Coral Reef', -11000.0, 158800.0, 9760.0, -40.0, 3.0), ('Point Royal', -116140.0, -3590.0, 7843.0, 147.1, 8.0))
+MORE = (('The Look Out', -28970.0, 188170.0, 10550.0, 128.2, 3.0), ('Main ride in the forest', -16550.0, 217050.0, 10690.0, -125.4, 1.0), ('Union Square', -93079.0, -135407.0, 7787.0, -79.8, 3.0), ('Holy Trinity Church', -65850.0, -128770.0, 8365.0, 157.5, 6.0),
+        ('Bus station', -103300.0, -100650.0, 7958.0, -71.1, 2.0), ('Martins Heron', 68245.0, -45701.0, 7366.0, 7.8, 2.0), ("St Michael's Church", -170210.0, 36410.0, 7915.0, -19.7, 10.0), ('Harmans Water Square', 22330.0, -20670.0, 8171.0, -22.1, 6.0), ('Leisure centre', -75240.0, 29160.0, 8125.0, 122.2, 5.0), ('Garth Hill College', -101380.0, -163690.0, 6667.0, -58.7, 5.0))
+THIRD = {'M': ('Meadow Vale Primary School', -226600.0, -205050.0, 5844.0, 60.0, -2.0)}
+KEYS = ('One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Zero')
+S = dict(h=None, who=None, n=0, last=None, down=set(), hold=0, sky=True, car=True, snd=True, bus=True)
+def _key(n):
+    k = unreal.Key(); k.set_editor_property('key_name', n); return k
+def _tell(w):
+    L = ['WASD walk   mouse look   Left Shift faster   H this list   Esc stop'] + ['%d  %s' % ((i + 1) % 10, s[0]) for i, s in enumerate(SPOTS)] + ['Ctrl + %d  %s' % ((i + 1) % 10, s[0]) for i, s in enumerate(MORE) if s[3]] + ['%s  %s' % (k, v[0]) for k, v in THIRD.items()] + (['T  next time of day   (Left Shift + T  back)'] if SKY else []) + (['R  next weather'] if RAIN else []) + (['N  sound off or on'] if SOUND else []) + (['B  get on the nearest bus, Left Shift + B  on the nearest train   (V another seat, B again: off at the next stop)'] if RIDE and any(a.get_actor_label() in RUNS for a in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.LevelSequenceActor)) else []) + (['F  get into the nearest parked car   (W A S D drive, Space handbrake, V view, F get out)'] if CAR else [])
+    for i, l in enumerate(reversed(L)): unreal.SystemLibrary.print_string(w, l, True, False, unreal.LinearColor(1.0, .95, .75, 1.0), 14.0, 'walk%02d' % i)
+def jump(pc, p, s):
+    p.set_actor_location(unreal.Vector(s[1], s[2], s[3]), False, True); pc.set_control_rotation(unreal.Rotator(roll=0.0, pitch=s[5], yaw=s[4])); S['n'] = 0; S['hold'] = 40
+    unreal.SystemLibrary.print_string(pc.get_world(), s[0], True, False, unreal.LinearColor(1.0, .95, .75, 1.0), 4.0, 'walkto')
+# the buses and trains follow the clock of the T key: which hours their sequences hold stands in the file that made them
+import json, os
+HERE = os.path.dirname(os.path.abspath(__file__)); RUNS = {'Live buses player': os.path.join(HERE, '..', 'buses_live', 'live', 'made_in_unreal.json'), 'Live trains player': os.path.join(HERE, '..', 'trains_live', 'live', 'made_in_unreal.json')}
+def clock(w, hour):
+    """puts the driving buses and trains to this time of the day (14.5 = half past two)"""
+    n = 0
+    for a in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.LevelSequenceActor):
+        f = RUNS.get(a.get_actor_label())
+        if not f or not os.path.isfile(f): continue
+        H = json.load(open(f))['hours']; h = '%02d' % int(hour); P = a.get_sequence_player() if hasattr(a, 'get_sequence_player') else a.get_editor_property('sequence_player')
+        if h not in H or P is None: continue
+        q = unreal.MovieSceneSequencePlaybackParams(); q.set_editor_property('time', H.index(h) * 3600.0 + (hour % 1.0) * 3600.0); q.set_editor_property('position_type', unreal.MovieScenePositionType.TIME); q.set_editor_property('update_method', unreal.UpdatePositionMethod.JUMP); P.set_playback_position(q); P.play(); n += 1
+    return n
+# bridge railings, subway walls and the like are part of the ground's own meshes, which the slim player would walk through: feel ahead at knee height and slide along them
+BLOCK = ('SM_Subway', 'SM_Rail_E', 'SM_Bridge')
+def held(w, p, a, last):
+    """last: eye of the frame before.  Gives the place the player may go to: the same, or slid along the railing"""
+    dx, dy = a.x - last[0], a.y - last[1]; d = (dx * dx + dy * dy) ** .5
+    if d < .2 or d > 250.0: return None
+    z = last[2] - EYE + 72.0; k = (d + 26.0) / d
+    h = unreal.SystemLibrary.line_trace_single(w, unreal.Vector(last[0], last[1], z), unreal.Vector(last[0] + dx * k, last[1] + dy * k, z), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [p], unreal.DrawDebugTrace.NONE, True)
+    if not h: return None
+    t = h.to_tuple(); m = t[10].get_editor_property('static_mesh') if isinstance(t[10], unreal.StaticMeshComponent) else None
+    if m is None or not m.get_name().startswith(BLOCK): return None
+    nx, ny = t[7].x, t[7].y; q = (nx * nx + ny * ny) ** .5
+    if q < .55: return None          # a slope or a step, not a railing
+    nx, ny = nx / q, ny / q; o = dx * nx + dy * ny; sx, sy = dx - nx * o, dy - ny * o
+    return (last[0] + sx * .98 + nx * .4, last[1] + sy * .98 + ny * .4)
+def _tick(dt):
+    try:
+        w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_game_world()
+        if not w:
+            S['who'] = None
+            for X in (SKY, RAIN):
+                if X: X.S['a'] = None; X.S.pop('press', None)          # the next game has a new sky
+            return
+        pc = unreal.GameplayStatics.get_player_controller(w, 0); p = pc.get_controlled_pawn() if pc else None
+        if not p: return
+        mv = p.get_component_by_class(unreal.FloatingPawnMovement)
+        if S['who'] != p.get_name():
+            S['who'] = p.get_name(); S['n'] = 0; S['down'] = set(); S['sky'] = True; S['car'] = True; S['snd'] = True; S['bus'] = True; RIDE and RIDE.reset(); CAR and CAR.reset(); SOUND and SOUND.forget(); sp = p.get_component_by_class(unreal.SphereComponent)
+            if sp: sp.set_sphere_radius(SLIM, True)
+            if mv: mv.set_editor_property('acceleration', 1400.0); mv.set_editor_property('deceleration', 2200.0)
+            unreal.SystemLibrary.execute_console_command(w, 'r.Shadow.Virtual.AllowScreenOverflowMessages 0'); unreal.SystemLibrary.execute_console_command(w, 'r.LumenScene.SurfaceCache.AtlasSize 6144'); _tell(w)          # (a technical yellow line about shadows stays off the picture)
+        if mv: mv.set_editor_property('max_speed', RUN if pc.is_input_key_down(_key('LeftShift')) else WALK)
+        now = {k for k in KEYS + ('H', 'T', 'R', 'N', 'B', 'V') + tuple(THIRD) if pc.is_input_key_down(_key(k))}; new = now - S['down']; S['down'] = now
+        if SKY and S['sky']:
+            try:
+                wet = RAIN.tick(w, pc, p, dt, 'R' in new, SKY.S['bias']) if RAIN else False
+                SKY.tick(w, pc, p, dt, 'T' in new, pc.is_input_key_down(_key('LeftShift')), RAIN.factors() if RAIN else None, wet)
+            except Exception as e: S['sky'] = False; unreal.log_warning('time of day and weather stopped: %r' % e)
+            if 'T' in new and S['sky']:
+                try: clock(w, SKY.TIMES[SKY.S['i']][1] or 14.0)          # the first entry has no clock of its own: early afternoon
+                except Exception as e: unreal.log_warning('the buses kept their own time: %r' % e)
+        if SOUND and S['snd']:
+            try: c = CAR.S.get('car') if CAR else None; b = RIDE.S['v'] if RIDE and RIDE.S['bus'] else None; SOUND.tick(w, p, dt, RAIN.S['now']['wet'] if RAIN and RAIN.S['now'] else 0.0, bool(RAIN and RAIN.S['under']), (SKY.TIMES[SKY.S['i']][1] or 14.0) if SKY else 14.0, c['v'] if c else b, 'N' in new)
+            except Exception as e: S['snd'] = False; unreal.log_warning('sound stopped: %r' % e)
+        if RIDE and S['bus'] and not (CAR and CAR.S.get('car')):
+            try: riding = RIDE.tick(w, pc, p, dt, 'B' in new, 'V' in new, pc.is_input_key_down(_key('LeftShift')))
+            except Exception as e: riding = False; S['bus'] = False; RIDE.reset(); pc.reset_ignore_move_input(); unreal.log_warning('bus ride stopped: %r' % e)
+            if RAIN: RAIN.S['inside'] = riding
+            if riding:
+                S['n'] = 0
+                if 'H' in new: _tell(w)
+                return          # he sits in a bus: no walking, no jumping
+        if CAR and S['car']:
+            try: driving = CAR.tick(w, pc, p, dt)
+            except Exception as e: driving = False; S['car'] = False; unreal.log_warning('driving stopped: %r' % e)
+            if driving: S['n'] = 0; return          # he sits in a car: no walking, no jumping
+        if 'H' in new: _tell(w)
+        for k in new & set(THIRD): jump(pc, p, THIRD[k])
+        for k in new & set(KEYS):
+            L = MORE if pc.is_input_key_down(_key('LeftControl')) else SPOTS; i = KEYS.index(k)
+            if i < len(L) and L[i][3]: jump(pc, p, L[i])
+        a = p.get_actor_location(); up = -25.0 if S['n'] > 2 else 30.0
+        if S['n'] > 3 and S['last'] and S.get('held', True):
+            try: q = held(w, p, a, S['last'])
+            except Exception as e: q = None; S['held'] = False; unreal.log_warning('railings are not felt: %r' % e)
+            if q: a = unreal.Vector(q[0], q[1], a.z)
+        h = unreal.SystemLibrary.line_trace_single(w, unreal.Vector(a.x, a.y, a.z + up), unreal.Vector(a.x, a.y, a.z - 3000.0), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [p], unreal.DrawDebugTrace.NONE, True)
+        if h:
+            z = h.to_tuple()[5].z + EYE; k = 1.0 if S['n'] <= 2 else min(1.0, dt * 11.0)
+            p.set_actor_location(unreal.Vector(a.x, a.y, a.z + (z - a.z) * k), False, False); S['last'] = (a.x, a.y, z)
+        S['n'] += 1
+    except Exception as e:
+        unreal.log_warning('walk stopped: %r' % e); off()
+def on():
+    if S['h'] is None: S['h'] = unreal.register_slate_post_tick_callback(_tick)
+    print('walking is on: press Play')
+def off():
+    if S['h'] is not None:
+        unreal.unregister_slate_post_tick_callback(S['h']); S['h'] = None
+    print('walking is off')
