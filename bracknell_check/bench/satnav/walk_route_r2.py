@@ -4,8 +4,8 @@ where there are paths; private ground only at the start and the end; trunk roads
 at road level costs more where an underpass is near; without steps a place is joined to what can be reached without steps.
 Its file must be built with this version's build(); the functions and what they return are the same.
 
-    build('paths.json.gz', 'walk.bin', roads='roads.json.gz')     once, outside the game
-    load('walk.bin')
+    build('paths.json.gz', 'walk_r2.bin', roads='roads.json.gz')     once, outside the game
+    load('walk_r2.bin')
     route = find(east, north, heading, to_east, to_north, steps=True)      None, or a dict as route_r1 gives
     steps = find_steps(...)        next(steps) until StopIteration; e.value is the route
     along, away, turn = where(route, east, north)
@@ -263,7 +263,7 @@ def find_steps(east, north, heading, to_east, to_north, steps=True, slice_s=SLIC
         if not count & 63 and clock() > due: yield; due = clock() + slice_s
     if best_node is None: return None
     yield
-    return _make(nav, src, dst, ms, md, best_node, par, best, heading)
+    return (yield from _make(nav, src, dst, ms, md, best_node, par, best, heading))
 
 
 def _edge_pts(nav, e, forward):
@@ -300,9 +300,11 @@ def _make(nav, src, dst, ms, md, end, par, cost, heading):
             if pts and math.dist(pts[-1], q) < 1e-3: continue
             dist.append(dist[-1] + math.dist(pts[-1], q) if pts else 0.0); pts.append(q)
     if len(pts) == 1: pts.append(pts[0]); dist.append(0.0)
+    yield
     turns = _turns(nav, legs, idx, pts, dist, heading)
     cells = {}
     for i in range(len(pts) - 1):
+        if not i % 200: yield
         (ax, ay), (bx, by) = pts[i], pts[i + 1]
         for x in range(int((min(ax, bx) - 20) // 40), int((max(ax, bx) + 20) // 40) + 1):
             for y in range(int((min(ay, by) - 20) // 40), int((max(ay, by) + 20) // 40) + 1): cells.setdefault((x, y), []).append(i)
@@ -351,4 +353,4 @@ def where(route, east, north):
 
 
 if __name__ == '__main__':
-    build('paths.json.gz', 'walk.bin', 'roads.json.gz')
+    build('paths.json.gz', 'walk_r2.bin', 'roads.json.gz')
