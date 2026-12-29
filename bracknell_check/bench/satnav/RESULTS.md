@@ -85,3 +85,33 @@ Choices:
 - A road with a number only is "the A329"; a named road is said without its number.
 
 FINISHED: job 5
+
+
+## Job 6: finding the way on foot (`walk_route_r1.py`, `test_walk.py`, `EXAMPLES_WALK.md`)
+
+`python3 walk_route_r1.py` builds `walk.bin` from paths.json.gz and roads.json.gz in 0.6 s. walk.bin isn't committed, because it is rebuilt in under a second. The functions are the same as job 1's (`build`, `load`, `find`, `find_steps`, `where`), plus `steps=False`. Every turn also carries a `text` for a person.
+
+`python3 test_walk.py` (60 random points on the walkers' network, seed 1, to all 249 places), checked against the raw data:
+
+```
+walk.bin loaded in 0.106 s
+1. trips: 14940, with a way 14940, without: 0  []
+2. faults (with steps, and 300 trips without steps): none
+3. find: average 4.8 ms, worst of 95 in 100 12.9 ms, worst 83.8 ms  (goal: average under 40 ms)
+4. shorter than the straight line: 0 [];  way back more than twice as long (of 300): 0 []
+5. turns: 342394, kind not fitting the points: 0 [];  kinds {'slight left': 47262, 'right': 68654, 'straight on': 112964, 'slight right': 45321, 'left': 66953, 'sharp left': 864, 'sharp right': 364, 'turn round': 12}
+OK
+```
+
+The underpass preference: crossing a road at its own level costs extra seconds (tertiary 12, secondary 30, primary 45, trunk 90). On a path through an underpass, the path and the road don't share a point, so it costs nothing. I did not measure how many level crossings this saves.
+
+Choices and limits:
+- **Walkable:** every path in paths.json.gz unless `foot=no` or `access=no`, and every road except trunk roads, motorways and busways. You can still cross a trunk road at a level crossing point, at the 90 s cost.
+- **Speed:** 1.35 m/s. Paths count at their full length; roads count longer (residential ×1.1, secondary ×1.4, primary ×1.6), so the finder prefers paths. Steps count ×2.
+- **Network:** places are joined only to the biggest connected part of the network. Without this, Bracknell station snapped to a platform piece that leads nowhere.
+- **"take the steps" instead of "up/down the steps":** the data has no `incline` tags and no heights, so it can't tell up from down.
+- Pieces under 15 m are run into the next one. Instructions less than 30 m apart become one sentence joined by "then".
+- **"at the end ..."** is said wherever the OSM way one is on ends. OSM splits ways often, so it comes up more often than a person would say it.
+- **Slicing:** `find_steps` yields during the search. Building the result at the end isn't split up; it took 84 ms in the worst trip.
+
+FINISHED: job 6
