@@ -58,3 +58,30 @@ where, ms: average 0.005, 95 in 100 0.009, worst 0.193; over 0.05 ms: 0.10 %
 - `where` gives only a rough distance when more than 20 m off the route: time to call `find` again.
 
 FINISHED: job 1
+
+## Job 5: what the sat-nav says (`voice_r1.py`, `sentences.py`, `test_voice.py`)
+
+`python3 sentences.py`: **1226 pieces** in `sentences.json`.
+
+`python3 test_voice.py 500`:
+
+```
+500 trips, 5228 turns (arrivals included)
+never announced          0
+under 4 s before         0  (and 301 more that lie under 4 s from where the trip starts)
+overlapping              0
+after its turn           0
+pieces not in the list   0
+seconds of warning: 1st 0.2, middle 21.0
+```
+
+**Not met:** 301 turns (5.8 %) lie less than 4.5 s of driving from where the trip starts. No voice can give 4 s there; they are said at once.
+
+Choices:
+- `say(route, metres, mph, now=None)` returns the texts of the pieces; `now` lets a test keep its own clock.
+- The turn's own call starts 6 s before it, the early one up to 30 s before; "4 s before" means the sentence has begun.
+- Turns that can't be said apart share one sentence joined by "then"; in busy places that can be more than two.
+- Without `maxspeed`: motorway 70, dual carriageway 70, `lit=no` or trunk 60, residential 30, living street 20, service 10, else 30.
+- A road with a number only is "the A329"; a named road is said without its number.
+
+FINISHED: job 5
