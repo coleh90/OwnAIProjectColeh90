@@ -1,10 +1,11 @@
 # Jobs, in order
 
-## Read this first (29 December, 19:30)
-- **Order now: 19, 20, 10, 6, 7, 8, 15, 17. Then stop.** Finished: 1 to 5, 9, 11, 12, 14, 16. Left out on purpose: 13 (quick enough already) and 18 (it never ends).
-- Every word costs money in this session. Read only the files a job needs, not `all_scripts` as a whole. No sub-agents. Print the last lines of a test, not all of it.
-- Push to GitHub after every job, so nothing is lost if the credit runs out.
-- `aboard_fixed.py`, `drive_fixed.py` and `rail_signals_fixed.py` are used in the game now. Thank you, they were good.
+## Read this first (29 December, 22:00): the second round
+- **Order now: 21, 22, 23, 24, 25, 26, 27, 28. Then write `round2/SUMMARY.md` and stop.** Every job before 21 is finished or left out on purpose.
+- Take your time. Quality counts more than speed now, and a few finished jobs are worth more than many half ones. Before you call a job finished, look for your own mistakes once more.
+- Push to GitHub after every job, and whenever something works.
+- Read only the files a job needs, not `all_scripts` as a whole. No sub-agents.
+- `aboard_fixed.py`, `drive_fixed.py` and `rail_signals_fixed.py` are used in the game now. Nothing from jobs 5, 6, 7, 8, 10, 12, 19 or 20 is yet: job 21 decides what can be.
 
 These scripts belong to a walk-round model of the town of Bracknell (UK) in Unreal Engine 5.8, played on a PC at about 60 pictures a second. The processor is the limit, not the graphics card. All game logic is Python that Unreal calls once a picture.
 
@@ -14,7 +15,7 @@ These scripts belong to a walk-round model of the town of Bracknell (UK) in Unre
 - Files for the game (`route_r1.py`, `traffic_fast.py`, `drive_fixed.py`): Python 3.11, standard library only. Tests may use numpy (`pip install numpy`).
 - `unreal` can't be installed. In each `bench` folder, `unreal.py` stands in for it.
 - **Which job is next?** A job is finished when a `RESULTS.md` (or `FINDINGS.md`) says `FINISHED: job N`. Take the first one of the order above that isn't. If one is half done, carry on with it instead of starting again.
-- A session ends after at most 59 minutes. Commit and push at least every 15 minutes, also when something is only half done, and note at the end of its `RESULTS.md` what comes next.
+- (GitHub Copilot only: a session ends after at most 59 minutes.) Commit and push at least every 15 minutes, also when something is only half done, and note at the end of its `RESULTS.md` what comes next.
 - Never ask before going on. Where something is open, choose, and write down what you chose. Stay inside `bracknell_check`, on this branch, without pull requests.
 - **Run what you write.** Put the real output of the tests in `RESULTS.md` in the job's folder. If a goal isn't reached, say so with the numbers. "Couldn't be made faster without changing X" is a useful answer. Don't call anything sure that you haven't run or can't point to by line.
 
@@ -145,3 +146,63 @@ Test (`test_nav.py`): 30 drives (seed 1) with a simple car that follows the way 
 
 ## Job 20: twelve facts about the west side (`west/CHECKS.md`)
 Needs web search. The file says what to look up (rows 13 to 24), the rules and the format. Answers in `west/ANSWERS.csv`. "Couldn't find" is a useful answer, a guess isn't.
+
+# The second round (jobs 21 to 28)
+
+## Job 21: a second opinion on the first round (`round2/CHECK.md`)
+A quicker model did jobs 19, 10, 6, 7, 8, 15 and 20 in 40 minutes, and another one jobs 5 and 12. Its own tests pass. That says little, because the same head wrote both. For each module, first write down from this file what it promises and how you would break it. Only then read its `RESULTS.md`. Write your own tests in `round2/`, and don't start from the old ones.
+- `bench/nav/nav_r2.py`: the destination changes during a search; the destination is where the car stands, or can't be reached; the driver gets out while it guides, and into another car; pictures of 5 to 250 ms; no sentence for a turn; three hours of driving without a stop.
+- `bench/aboard/aboard_bus_r1.py`: at least 2,000 random scenes, like `fuzz_aboard.py` does for the trains. Exceptions, stuck for over 4 s, inside a wall or a seat, falling off the stairs when the bus brakes or turns, out of the door while it moves, and the bus vanishing at the end of its run with him in it.
+- `bench/satnav/walk_route_r1.py`: how many crossings at road level does the liking for underpasses really save? Where does it still send a walker across a main road although an underpass is within 150 m?
+- `bench/buses/bus_r1.py`: round midnight, after the last bus, a stop served once a day. Work out five trips by hand from the csv and compare. Find the three stops that didn't join by their place.
+- `bench/satnav/place_facts.json`: 20 places at random against the raw data. `SCRIPTS.md`: 10 lines at random against the code.
+- `west/ANSWERS.csv`, rows 13 to 24: open every source. Does it say that? Mark each row "holds", "partly" or "doesn't hold".
+- `grass_fast.py`: is what it returns really the same as `grass_r1.py` at 200 places where it wasn't tested before? `voice_r1.py`: read 100 of its sentences at random. Would a person say them like that?
+
+Mend what you find in a copy with the next number (`nav_r3.py`, `aboard_bus_r2.py` and so on), and only where there is a fault. `CHECK.md` gets one table: module, how it was attacked, how many runs, faults found, mended or not, and **fit for the game: yes, no or with what condition**.
+
+## Job 22: the buses with their true sizes (`bench/aboard/aboard_bus_r3.py`)
+Job 10 had to assume floors, walls, doors and stairs, because the files weren't here. They are now: `bench/aboard/bus_sizes/` (`bus_numbers.json`: all numbers of every kind of bus in metres; `busbody.py`: where they come from and what the names mean, only for reading, it can't run here; `inside_b43f.json`: 43 seats in cm). Units and directions stand at the top of each file.
+- `sizes.py` reads the two json files once and writes `bus_rooms.json` for all ten kinds: floors, gangway, walls, door, stairs, cab, every seat. The game file reads only that, with the standard library.
+- `TABLE_2.md`: old number, new number, difference, and which are still assumed.
+- `walk_bus.py` and your random scenes from job 21 again, for all ten kinds.
+
+## Job 23: telling the sat-nav where to go (`bench/nav/choose_r1.py`)
+`nav_r2.go_to` needs a place, and so far nobody can give it one. `bench/nav/places_r1.py` is the list of places behind the Tab key (249 of them are in `bench/satnav/places.json`): typing letters narrows it, Enter or a number jumps there (`_go`). `r['at']` is x, y, z, yaw, pitch in Unreal centimetres: east = 488000 + x / 100, north = 168000 - y / 100.
+- Write `choose_r1.wrap(...)`: in a car the same list is headed "Where to?", and choosing a place starts the guiding instead of a jump. While it guides, the first line is "Stop guiding". On foot nothing changes at all.
+- Many places lie away from the road. Drive to the nearest spot where a car may stop, and let the last sentence say on which side the place is.
+- `voice_r1._prepare` costs single pictures of 4 to 11 ms (see job 19). Spread it out in `voice_r2.py`, so that no picture costs more than 2 ms.
+- `test_choose.py`: 200 random choices in the car and on foot, half-typed names, Tab twice, getting out with the list open, no way there.
+
+## Job 24: no more long waits (`bench/next/next_r1.py`)
+Players stand on the platform for minutes until a train comes. `boards7_bracknell.json` and `boards7_martins_heron.json` hold the day's trains: `trains` for each side of the station with `s`, the second after midnight at which it stands there, `dest` and more; `plat` gives the platform's number. The buses are in `bench/buses/times_at_stops.csv.gz`.
+- `next_train(station, side, now)` and `next_bus(stop, now)`.
+- `wrap(...)`: on a platform, or within 8 m of a bus stop, the key Q says what comes next ("Next train: Reading, platform 2, 14:32. Q again skips the wait."). A second Q within 6 s moves the game's clock to 40 s before the train or 25 s before the bus. Never back, never more than 90 minutes on, and nothing at all if none is coming.
+- `bench/next/walk_r7.py` is the game's main script: `clock(w, hour)` sets the hour of buses and trains. List in `RESULTS.md` every script in `all_scripts/game` that reads the clock, and say for each what happens to it in a jump of 1 to 90 minutes: trains on the way, signals, boards, announcements, buses, traffic, the light. Where one doesn't cope, say what it needs.
+- `test_next.py`, with every train of the day and 300 stops at random times.
+
+## Job 25: Saturday, Sunday and the west side's buses (`bench/buses/weekend/`)
+The game runs the buses of one Monday. Needs the web: the timetable data of the Bus Open Data Service for the South East (GTFS, Open Government Licence). Write down the address, the date and the licence. Don't read bustimes.org by machine, it doesn't want that.
+- Cut out what stops inside E 482000 to 491000, N 163000 to 173000.
+- `times_saturday.csv.gz` and `times_sunday.csv.gz`, for a normal week in January 2027, with the columns of `times_at_stops.csv.gz` (`arrives` and `leaves` as published).
+- The proof: do the same for a Monday and compare it with `published_arrive` and `published_leave` in `times_at_stops.csv.gz`. How many journeys agree to the minute? Explain the others.
+- `west_routes.json`: every route that stops west of E 485000 (Binfield, Amen Corner, Jennett's Park), with its stops in order and its line along the roads.
+
+## Job 26: as much traffic as at that hour (`bench/traffic/hours/`)
+The game has the traffic of eight in the morning. Needs the web: the Department for Transport's road traffic counts (raw counts by hour and direction, Open Government Licence).
+- `flow_hours.json`: for every count point in the same area, vehicles an hour by direction and kind, 7:00 to 19:00 as counted. For the night use the department's national table by time of day, and mark it "estimated".
+- `flows_r1.py`: `share(hour, weekday)`, how many vehicles there should be compared with eight in the morning, for the whole town and for each count point.
+- Drive past the count points in `traffic_0800.bin` (`bench.py` shows how to read it): does the simulation pass as many as were counted? A table with both numbers.
+
+## Job 27: what is open when (`bench/open/`)
+For the shops, pubs, petrol stations, surgeries, the library and leisure places in `places.json`. Needs the web: the operator's own page first, then `opening_hours` in OpenStreetMap.
+- `open_hours.json`: opening and closing for each day of the week, the source with its address, and the day you read it. "Couldn't find" is better than a guess.
+- `open_r1.py`: `is_open(name, weekday, seconds)` and `lights(name, weekday, seconds)`: lit from 30 minutes before opening until 45 minutes after closing. Mind those that close after midnight.
+
+## Job 28: how old the streets are (`west/street_years.csv`)
+The houses' looks depend on their age. HM Land Registry's Price Paid Data (Open Government Licence, with its own credit line) marks newly built homes since 1995.
+- For every street in Bracknell, Binfield, Warfield, Winkfield and Crowthorne: the years in which homes there were sold as new (first, middle, last, how many), and the shares of detached, semi-detached, terraced and flats among all sales. **Only totals for whole streets:** no house numbers, no postcodes, no prices, and no street with fewer than 3 sales.
+- Then the rows of `west/CHECKS.md` that were "partly" or "couldn't find" once more, with these years, the council's design codes for Jennett's Park and Amen Corner, and the builders' own pages. In `west/ANSWERS_2.csv`, words only, no pictures copied.
+
+## At the end: `round2/SUMMARY.md`
+At most 25 lines: what can go into the game, in which order, which file replaces which, what it still needs from someone who has Unreal, and what isn't good enough yet. Then stop.
