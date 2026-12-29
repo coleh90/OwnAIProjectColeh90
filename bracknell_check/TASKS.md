@@ -1,7 +1,7 @@
 # Jobs, in order
 
 ## Read this first (29 December, 22:00): the second round
-- **Order now: 21, 29, 22, 23, 24, 25, 26, 27, 28. Then write `round2/SUMMARY.md` and stop.** Every job before 21 is finished or left out on purpose.
+- **Order now: 21, 30, 29, 22, 23, 24, 25, 26, 27, 28. Then write `round2/SUMMARY.md` and stop.** Every job before 21 is finished or left out on purpose.
 - Take your time. Quality counts more than speed now, and a few finished jobs are worth more than many half ones. Before you call a job finished, look for your own mistakes once more.
 - Push to GitHub after every job, and whenever something works.
 - Before each new job, pull the branch and read this order again: it may have grown.
@@ -148,7 +148,7 @@ Test (`test_nav.py`): 30 drives (seed 1) with a simple car that follows the way 
 ## Job 20: twelve facts about the west side (`west/CHECKS.md`)
 Needs web search. The file says what to look up (rows 13 to 24), the rules and the format. Answers in `west/ANSWERS.csv`. "Couldn't find" is a useful answer, a guess isn't.
 
-# The second round (jobs 21 to 29)
+# The second round (jobs 21 to 30)
 
 ## Job 21: a second opinion on the first round (`round2/CHECK.md`)
 A quicker model did jobs 19, 10, 6, 7, 8, 15 and 20 in 40 minutes, and another one jobs 5 and 12. Its own tests pass. That says little, because the same head wrote both. For each module, first write down from this file what it promises and how you would break it. Only then read its `RESULTS.md`. Write your own tests in `round2/`, and don't start from the old ones.
@@ -210,6 +210,16 @@ Someone who plays it says the cars behave oddly **around traffic lights and roun
 - `odd.py` reads net and recording, follows every vehicle as the game would show it, and looks for what a person would find odd: two vehicles in one place or passing through each other; closer than 1 m at speed; braking or pulling away harder than 4 m/s2; sideways jumps when changing lanes; turning on the spot; the nose pointing elsewhere than the way it goes; standing over 40 s with a free road; giving way to nobody, or not at all; the wrong way round a roundabout; appearing or vanishing on an open road; wheels above or below the road, and bumps in its height (look at Twin Bridges roundabout first: E 486265, N 168935).
 - `ODD.md`: for each kind how often in an hour, the 20 worst with time, east and north, and what causes it: the recording, the net, or the way it is played back.
 - Mend what can be mended without new recordings: `traffic_r2.py` for the playback, or `mend.py`, which writes better copies of the recordings (same format). Then `odd.py` again: before and after in one table. `bench.py` mustn't get slower.
+
+## Job 30: traffic lights that change, and cars that obey them (`bench/traffic/lights/`)
+The most wanted of all. Today the 529 lights never change, cars drive most of these junctions as give-way junctions, and they pass through buses. `lights/README.md` says what is there. SUMO comes from `pip install eclipse-sumo` (with `sumolib`, `libsumo`).
+- **New recordings** for 0800, 1400 and 1730 on the same net and lane numbers, in the format of `../now/traffic_1730.bin`, so that `traffic_r1.py` plays them on `../now/traffic_net.bin` as it is. Give all 72 sites a signal programme of the British kind: 60 to 90 s a cycle, amber 3 s, red with amber 2 s, 2 s of all red, longer greens for the main road, roundabouts with lights as roundabouts with lights, crossings for walkers that turn red for 20 s every two to four minutes by day. Real plans aren't public, so choose sensible ones and say so. 25 December's tries failed on jams (`made_by/NOTES.md`), so tune: detectors, offsets along the A322 and A329, junctions joined properly, a few per cent fewer cars where a junction can't pass them.
+- **The buses are given.** You know when each one crosses each stop line, so let the lights know as well: its approach is green then. Cars queue behind buses and don't stand where a bus will drive. No car and no bus passes a red light.
+- **Longer:** 60 minutes instead of 20, because the recording starts again while the buses drive on, and from then on nothing fits. If 60 minutes make a file over 15 MB, take what fits.
+- `lights_0800.bin` and so on: for every approach what it shows (red, red with amber, green, amber) and from which second, for the lights that belong to it, the walkers' lights included.
+- **`lights_r1.py`** for the game: `tick(w, p, t, label)` once a picture with the recording's own second (`traffic_r1.S['t']`). It shows the right lens on every light within 200 m. Look at `bench/signals/rail_signals_fixed.py`, which does the same for the railway, for how that works in the game: parts prepared once in the editor, nothing made while playing. The lens that is lit in the mesh now has to be covered. The six lights that are "off" stay dark. Under 0.2 ms a picture.
+- `check_lights.py`: cars and buses through red (goal: none), vehicles in one place, how many cars pass the counted points compared with `../now/`, how long they wait, the longest queue, given-up cars, everything `odd.py` finds (job 29) before and after.
+- One time of day first, all the way to the check, and push it. Then the other two.
 
 ## At the end: `round2/SUMMARY.md`
 At most 25 lines: what can go into the game, in which order, which file replaces which, what it still needs from someone who has Unreal, and what isn't good enough yet. Then stop.

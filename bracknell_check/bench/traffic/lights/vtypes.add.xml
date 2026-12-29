@@ -1,0 +1,16 @@
+<additional>
+ <!-- sizes = the ten kinds of the driving car (cars/out/unreal_drive/drive_kinds.json); shares ASSUMED, vans 14 % as the DfT counted (lgvs / (cars + lgvs)) -->
+ <vTypeDistribution id="car">
+  <vType id="hatch" length="4.06" width="1.76" probability="24" accel="2.4" decel="4.0" emergencyDecel="8" sigma="0.4" tau="1.2" minGap="2.2" speedFactor="normc(0.98,0.08,0.75,1.15)" lcStrategic="2"/>
+  <vType id="mini" length="3.66" width="1.66" probability="10" accel="2.2" decel="4.0" emergencyDecel="8" sigma="0.4" tau="1.2" minGap="2.2" speedFactor="normc(0.96,0.08,0.75,1.15)" lcStrategic="2"/>
+  <vType id="family" length="4.30" width="1.80" probability="14" accel="2.4" decel="4.0" emergencyDecel="8" sigma="0.4" tau="1.2" minGap="2.2" speedFactor="normc(0.98,0.08,0.75,1.15)" lcStrategic="2"/>
+  <vType id="suv" length="4.38" width="1.84" probability="16" accel="2.4" decel="4.0" emergencyDecel="8" sigma="0.4" tau="1.2" minGap="2.2" speedFactor="normc(0.98,0.08,0.75,1.15)" lcStrategic="2"/>
+  <vType id="bigsuv" length="4.70" width="1.90" probability="5" accel="2.5" decel="4.0" emergencyDecel="8" sigma="0.4" tau="1.2" minGap="2.3" speedFactor="normc(1.0,0.08,0.75,1.15)" lcStrategic="2"/>
+  <vType id="estate" length="4.62" width="1.81" probability="6" accel="2.4" decel="4.0" emergencyDecel="8" sigma="0.4" tau="1.2" minGap="2.3" speedFactor="normc(0.98,0.08,0.75,1.15)" lcStrategic="2"/>
+  <vType id="saloon" length="4.66" width="1.82" probability="7" accel="2.5" decel="4.0" emergencyDecel="8" sigma="0.4" tau="1.2" minGap="2.3" speedFactor="normc(1.0,0.08,0.75,1.15)" lcStrategic="2"/>
+  <vType id="mpv" length="4.50" width="1.83" probability="4" accel="2.2" decel="4.0" emergencyDecel="8" sigma="0.4" tau="1.2" minGap="2.3" speedFactor="normc(0.96,0.08,0.75,1.15)" lcStrategic="2"/>
+  <vType id="van" length="4.42" width="1.83" probability="9" accel="2.0" decel="4.0" emergencyDecel="8" sigma="0.4" tau="1.2" minGap="2.3" speedFactor="normc(0.97,0.08,0.75,1.15)" lcStrategic="2"/>
+  <vType id="panelvan" length="4.97" width="1.99" probability="5" accel="1.8" decel="4.0" emergencyDecel="8" sigma="0.4" tau="1.3" minGap="2.5" speedFactor="normc(0.95,0.08,0.75,1.12)" lcStrategic="2"/>
+ </vTypeDistribution>
+ <vType id="bus" vClass="bus" length="11.5" width="2.55" guiShape="bus"/>
+</additional>
