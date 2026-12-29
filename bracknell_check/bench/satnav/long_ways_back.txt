@@ -1,0 +1,135 @@
+start	place	metres there	metres back
+0	Morrisons	335	1361
+0	M&S, The Lexicon	1953	578
+0	Morrisons, inside	336	1360
+0	M&S, The Lexicon, inside	1953	578
+0	The Bull, at the bar	1333	349
+0	The Bull, the old bar room	1310	326
+0	The Bull and The Lexicon	1374	410
+0	Princess Square	1293	487
+0	The Avenue, The Lexicon	1836	626
+0	Bond Square, The Lexicon	1354	370
+0	The old Red Lion, High Street	1315	281
+0	The milestone, High Street	1321	274
+3	M&S, The Lexicon	2490	1220
+3	M&S, The Lexicon, inside	2490	1220
+13	The Old Manor, the bar	1812	607
+13	The Old Manor, the courtyard	1815	605
+13	Bracknell and Wokingham College	1777	643
+13	Bracknell and Wokingham College, inside	760	1802
+13	Holy Trinity Church	733	1828
+13	The cemetery chapel, Larges Lane	2198	1022
+13	The Old Manor	655	1764
+17	The Horse and Groom, Bagshot Road	1342	2827
+22	Mill Pond, from the dam	1103	2535
+26	Mill Pond, from the dam	1025	2457
+27	Main ride in the forest	186	481
+27	The Look Out, the boardwalk	186	481
+27	The Look Out, the old pines	186	481
+28	Mill Pond, from the dam	1019	2305
+35	Mill Pond, from the dam	1203	2523
+36	Birch Hill Recreation Ground	172	401
+40	BP, Bagshot Road	1601	728
+40	BP, Bagshot Road, inside	1630	752
+41	The cemetery chapel, Larges Lane	2918	1275
+41	The Horse and Groom, Bagshot Road	946	2771
+44	Morrisons	483	1450
+44	M&S, The Lexicon	1723	625
+44	Morrisons, inside	484	1449
+44	M&S, The Lexicon, inside	1723	625
+44	The Bull, at the bar	1087	169
+44	The Bull, the old bar room	1064	146
+44	The Bull and The Lexicon	1128	230
+44	Princess Square	1046	306
+44	The Avenue, The Lexicon	1606	672
+44	Bond Square, The Lexicon	1108	190
+44	The old Red Lion, High Street	1068	100
+44	The milestone, High Street	1075	94
+44	The Horse and Groom, Bagshot Road	1368	2875
+45	Shell, Bagshot Road	857	1743
+45	BP, Bagshot Road	560	1782
+45	BP, Bagshot Road, inside	588	1805
+48	Waitrose	1509	480
+48	M&S, The Lexicon	1440	589
+48	Esso, Binfield Road	954	469
+48	BP, Wokingham Road	1428	664
+48	Waitrose, inside	1502	473
+48	M&S, The Lexicon, inside	1440	589
+48	Esso, Binfield Road, inside	949	464
+48	BP, Wokingham Road, inside	1441	685
+48	The Bull, at the bar	1869	830
+48	The Bull, the old bar room	1846	806
+48	Garth Hill College	200	990
+48	Garth Hill College, the Inner Link	317	1003
+48	Garth Hill College, the student reception	320	1005
+48	Garth Hill College, the medical room	322	1007
+48	Garth Hill College, the LRC	323	1008
+48	Garth Hill College, the dining hall	333	1018
+48	The Bull and The Lexicon	1910	890
+48	The Old Manor	895	1809
+48	The Avenue, The Lexicon	1324	636
+48	Bond Square, The Lexicon	1891	851
+48	The old Red Lion, High Street	1851	761
+48	The telephone exchange, Market Street	1577	719
+48	The milestone, High Street	1857	755
+48	The Downshire Arms, Downshire Way	2876	1315
+50	Waitrose	3329	1137
+50	Morrisons	2958	695
+50	M&S, The Lexicon	4450	1245
+50	Spar, Binfield Road	2991	1202
+50	Shell, Bagshot Road	4632	1566
+50	Esso, Binfield Road	2945	1156
+50	Esso, Downshire Way	2252	443
+50	BP, Wokingham Road	2631	1037
+50	Waitrose, inside	3322	1129
+50	Morrisons, inside	2959	694
+50	M&S, The Lexicon, inside	4450	1245
+50	Spar, Binfield Road, inside	2992	1203
+50	Shell, Bagshot Road, inside	4695	1503
+50	Esso, Binfield Road, inside	2940	1151
+50	Esso, Downshire Way, inside	2283	474
+50	BP, Wokingham Road, inside	2652	1016
+50	The Old Manor, the bar	4046	1825
+50	The Old Manor, the lounge	4061	1837
+50	The Old Manor, the courtyard	4048	1822
+50	The Bull, at the bar	4059	1017
+50	The Bull, the old bar room	4036	993
+50	Bracknell station	3210	1330
+50	Bracknell station, platform 1	3587	1330
+50	Bracknell station, platform 2	3204	1336
+50	Bracknell station, the ramp to the footbridge	3543	1342
+50	Bus station	3544	1341
+50	The new bus road by the bus station	3309	1271
+50	Bracknell and Wokingham College	4010	1860
+50	Ranelagh School	3634	1751
+50	St Joseph's Church, Stanley Walk	4315	1674
+50	The cemetery chapel, Larges Lane	5447	2239
+50	The Bull and The Lexicon	4100	1077
+50	Union Square, The Lexicon	4243	1798
+50	Princess Square	4018	1154
+50	High Street	4191	1849
+50	The square by St Joseph's Church	4321	1680
+50	The Avenue, The Lexicon	4334	1293
+50	Bond Square, The Lexicon	4080	1038
+50	The Market Inn	3166	1270
+50	The old Red Lion, High Street	4040	948
+50	The library, Town Square	4175	1981
+50	The old post office, High Street	4087	1741
+50	Whynscar, The Ring	4063	1747
+50	The telephone exchange, Market Street	2802	906
+50	The milestone, High Street	4047	942
+50	Leisure centre	4670	2178
+50	Priestwood Square	3318	1613
+50	Wildridings Square	3122	1254
+50	Rectory Row shops, Easthampstead	3875	1728
+50	Point Royal	3899	1760
+50	The Green Man, Crowthorne Road	3429	1183
+50	The Downshire Arms, Downshire Way	2659	294
+50	Forge Cottage, Easthampstead	3907	1661
+50	Frog Lane, the old cottages	2668	421
+50	The crescent, Rectory Lane	3764	1617
+50	Mallorys, Broad Lane	3300	1417
+50	Brackworth, Broad Lane	3480	1597
+51	The Old Manor, the bar	2327	1122
+51	The Old Manor, the courtyard	2330	1120
+54	Lily Hill Park, the shelter	455	183
