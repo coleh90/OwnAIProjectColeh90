@@ -1,5 +1,11 @@
 # Jobs, in order
 
+## Read this first (29 December, 19:30)
+- **Order now: 19, 20, 10, 6, 7, 8, 15, 17. Then stop.** Finished: 1 to 5, 9, 11, 12, 14, 16. Left out on purpose: 13 (quick enough already) and 18 (it never ends).
+- Every word costs money in this session. Read only the files a job needs, not `all_scripts` as a whole. No sub-agents. Print the last lines of a test, not all of it.
+- Push to GitHub after every job, so nothing is lost if the credit runs out.
+- `aboard_fixed.py`, `drive_fixed.py` and `rail_signals_fixed.py` are used in the game now. Thank you, they were good.
+
 These scripts belong to a walk-round model of the town of Bracknell (UK) in Unreal Engine 5.8, played on a PC at about 60 pictures a second. The processor is the limit, not the graphics card. All game logic is Python that Unreal calls once a picture.
 
 ## Rules for every job
@@ -7,7 +13,7 @@ These scripts belong to a walk-round model of the town of Bracknell (UK) in Unre
 - Don't change any file that is already here. Put new files in the job's own folder, with the names given below.
 - Files for the game (`route_r1.py`, `traffic_fast.py`, `drive_fixed.py`): Python 3.11, standard library only. Tests may use numpy (`pip install numpy`).
 - `unreal` can't be installed. In each `bench` folder, `unreal.py` stands in for it.
-- **Which job is next?** A job is finished when the last line of its `RESULTS.md` (or `FINDINGS.md`) says `FINISHED: job N`. Take the first one that isn't. If one is half done, carry on with it instead of starting again.
+- **Which job is next?** A job is finished when a `RESULTS.md` (or `FINDINGS.md`) says `FINISHED: job N`. Take the first one of the order above that isn't. If one is half done, carry on with it instead of starting again.
 - A session ends after at most 59 minutes. Commit and push at least every 15 minutes, also when something is only half done, and note at the end of its `RESULTS.md` what comes next.
 - Never ask before going on. Where something is open, choose, and write down what you chose. Stay inside `bracknell_check`, on this branch, without pull requests.
 - **Run what you write.** Put the real output of the tests in `RESULTS.md` in the job's folder. If a goal isn't reached, say so with the numbers. "Couldn't be made faster without changing X" is a useful answer. Don't call anything sure that you haven't run or can't point to by line.
@@ -103,7 +109,7 @@ Make the test pieces yourself: flat, sloping, with kerbs, with a road and its ve
 ## Job 12: grass for less time (`bench/grass`)
 `../../9_grass_r1.py` lays grass round the player. Make a stand-in for `unreal` with only the calls it uses, small made-up pictures, and `bench.py` that walks, runs, drives at 30 mph and flies. Then `grass_fast.py`: the same cells in view for at least 30 % less time. `compare.py` must show that no cell within 40 m is missing at any moment.
 
-## Job 13: sound for less time (`bench/sound`)
+## Job 13 (left out): sound for less time (`bench/sound`)
 `sound_r2.py` with its data in `sound2/`; `hints_fake_ue.py` shows how we stood in for Unreal. Build a bench with a stand on a busy road, on the platform while a train comes in, in a car and in a room. Then `sound_fast.py`: the same decisions (which sounds, how loud to 0.5 dB, when) for at least 30 % less time.
 
 ## Job 14: the railway's signals (`bench/signals`)
@@ -118,5 +124,24 @@ Make the test pieces yourself: flat, sloping, with kerbs, with a road and its ve
 ## Job 17: one command for everything (`run_all.py`)
 Runs every bench and test of the jobs above in under 10 minutes and prints one table: name, passed or not, time, and what changed since the last run (`last.json`).
 
-## Job 18: second look, again and again
+## Job 18 (only when somebody asks for it): second look, again and again
 When everything above is finished, begin again at job 1. Read each result as somebody who hasn't seen it and wants to prove it wrong. Write its three weakest points into `REVIEW.md` with the date, test them, mend what is real, run `run_all.py`, commit and push. Then the next job. After job 17, start again at job 1.
+
+## Job 19: a sat-nav that guides (`bench/nav`)
+`nav_r1.py` draws the small map on the screen in the car, and `drive_r1.py` calls its `tick()` while he sits at the wheel. `nav_look.py` draws the same picture with Pillow, without Unreal. `../satnav/route_r1.py` (job 1) finds the way and `voice_r1.py` (job 5) knows what to say and when. Nobody has joined them yet.
+
+Write `nav_r2.py`. It takes the place of nav_r1 without any change in drive_r1 (same `tick` and `forget`), and adds:
+- `go_to(name, east, north)`, `stop()`, and `guiding()`, which returns the name, the metres and the minutes left, or `None`.
+- While it guides: the way as a thick line under the car's arrow. At the top an arrow for the next turn, how far it is ("350 yards", "0.4 miles") and the name of the road one turns into. At the bottom the minutes and miles left, and the speed limit in a red ring. Without a destination the picture is exactly nav_r1's. No maker's look or name.
+- More than 25 m off the way for 2 s: a new way with `find_steps`, at most 1 ms of it in one picture, while the old way stays on the screen.
+- `speak`: a function set from outside, called with the list of pieces when something is to be said.
+- If anything fails: nav_r1's picture and one warning in the log.
+
+Frames: the game's x = (E - 488000) * 100 and y = (168000 - N) * 100, in centimetres; yaw 0 is east and 90 is south.
+
+Goals: three drawings a second as now, each under 3 ms; every other picture under 0.05 ms on average; `route.bin` loaded once, in under 0.3 s.
+
+Test (`test_nav.py`): 30 drives (seed 1) with a simple car that follows the way at the speed limit, and 10 of them take a wrong turn on purpose. Every one arrives, every turn is on the screen before it comes, no two announcements overlap, 95 pictures in 100 stay under 4 ms. Save six pictures of the screen as `look_*.png` and look at them: no text over other text or outside the screen.
+
+## Job 20: twelve facts about the west side (`west/CHECKS.md`)
+Needs web search. The file says what to look up (rows 13 to 24), the rules and the format. Answers in `west/ANSWERS.csv`. "Couldn't find" is a useful answer, a guess isn't.
