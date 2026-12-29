@@ -4,6 +4,7 @@
 - **Order now: 21, 29, 22, 23, 24, 25, 26, 27, 28. Then write `round2/SUMMARY.md` and stop.** Every job before 21 is finished or left out on purpose.
 - Take your time. Quality counts more than speed now, and a few finished jobs are worth more than many half ones. Before you call a job finished, look for your own mistakes once more.
 - Push to GitHub after every job, and whenever something works.
+- Before each new job, pull the branch and read this order again: it may have grown.
 - Read only the files a job needs, not `all_scripts` as a whole. No sub-agents.
 - `aboard_fixed.py`, `drive_fixed.py` and `rail_signals_fixed.py` are used in the game now. Nothing from jobs 5, 6, 7, 8, 10, 12, 19 or 20 is yet: job 21 decides what can be.
 
@@ -205,7 +206,7 @@ The houses' looks depend on their age. HM Land Registry's Price Paid Data (Open 
 - Then the rows of `west/CHECKS.md` that were "partly" or "couldn't find" once more, with these years, the council's design codes for Jennett's Park and Amen Corner, and the builders' own pages. In `west/ANSWERS_2.csv`, words only, no pictures copied.
 
 ## Job 29: what looks odd in the traffic (`bench/traffic/odd/`)
-Someone who plays it says the traffic behaves oddly in places. The cars were driven by SUMO beforehand, `traffic_r1.py` plays them back. `bench/traffic/now/` holds the newest road net and the recordings of 1400 and 1730 (`traffic_fast.py` of job 2 made them cheaper to play, not better).
+Someone who plays it says the cars behave oddly **around traffic lights and roundabouts**. The cars were driven by SUMO beforehand, `traffic_r1.py` plays them back. `bench/traffic/made_by/` holds the scripts and notes of that simulation. Read "Assumed" and "Known wrong or weak" in its `NOTES.md` first: two causes are known. The lights in the town always show green, and most junctions with lights were driven as give-way junctions. (A later job makes new recordings with real light phases. This one finds everything else and mends what can be mended without them.) `bench/traffic/now/` holds the newest road net and the recordings of 1400 and 1730 (`traffic_fast.py` of job 2 made them cheaper to play, not better).
 - `odd.py` reads net and recording, follows every vehicle as the game would show it, and looks for what a person would find odd: two vehicles in one place or passing through each other; closer than 1 m at speed; braking or pulling away harder than 4 m/s2; sideways jumps when changing lanes; turning on the spot; the nose pointing elsewhere than the way it goes; standing over 40 s with a free road; giving way to nobody, or not at all; the wrong way round a roundabout; appearing or vanishing on an open road; wheels above or below the road, and bumps in its height (look at Twin Bridges roundabout first: E 486265, N 168935).
 - `ODD.md`: for each kind how often in an hour, the 20 worst with time, east and north, and what causes it: the recording, the net, or the way it is played back.
 - Mend what can be mended without new recordings: `traffic_r2.py` for the playback, or `mend.py`, which writes better copies of the recordings (same format). Then `odd.py` again: before and after in one table. `bench.py` mustn't get slower.
