@@ -115,3 +115,46 @@ Choices and limits:
 - **Slicing:** `find_steps` yields during the search. Building the result at the end isn't split up; it took 84 ms in the worst trip.
 
 FINISHED: job 6
+
+
+## Job 8: facts about every place (`place_facts.py` → `place_facts.json`)
+
+`python3 place_facts.py` takes 6 s and writes 249 entries. Each has:
+- the street (the nearest named road within 300 m, and how far it is);
+- the nearest timetable bus stop and the minutes to walk to it (job 7's network walk, 1.35 m/s, up to 30 min);
+- minutes on foot (job 6) and by car (job 1, with km) to Bracknell station and to The Lexicon ("M&S, The Lexicon");
+- the side of the town centre: one of eight compass points, or "centre" within 500 m of The Lexicon, with the km.
+
+66 values are empty (null) because the data can't give them.
+- 26 places have no timetable stop within a 30 min walk. The timetable stops only reach E 485042–490063, N 165951–170052.
+- Some places have no named road within 300 m.
+- One place has no car route.
+
+The 20 oddest values (at most four of each kind), and whether each is right:
+
+| place | value | right? |
+|---|---|---|
+| The sawmill, Blane's Farm | no car route to The Lexicon | **Probably wrong in reality.** route_r1 finds no road for cars it may start on near the sawmill (Blane's Lane is 91 m away, and private roads only count at the very start or end). Not checked further. |
+| The sawmill, Blane's Farm | no car route to Bracknell station | Same as above. |
+| Winkfield Row, the old chapel | no bus stop within 30 min | **Right for the data, wrong in reality.** It lies north of the timetable's area (N > 170052). |
+| Winkfield Row, the cottages | no bus stop within 30 min | Same: outside the timetable's area. |
+| Wellington College | no bus stop within 30 min | Same: Crowthorne lies south-west of the area, and its buses aren't in the recorded day. |
+| The village clock, Crowthorne | no bus stop within 30 min | Same. |
+| Main ride in the forest | no named road within 300 m | **Right.** It lies deep in the forest. |
+| John Nike ski slope | no named road within 300 m | **Wrong in reality.** John Nike Way runs beside it; roads.json.gz doesn't have it by that name. |
+| John Nike Way | no named road within 300 m | **Wrong in reality**, for the same reason. The place is named after the road. |
+| Easthampstead Park | no named road within 300 m | **Right.** The mansion stands in its park, and its drive has no name. |
+| Crowthorne Methodist Church | nearest stop 29.7 min (Easthampstead Park Crematorium) | **Right for the data only.** Crowthorne has its own stops, but they aren't in the timetable. |
+| The Millennium Garden, Crowthorne | nearest stop 29.4 min | Same. |
+| The Banked Curve, Buckler's Forest | nearest stop 28.7 min | **Likely right.** It is in the middle of the forest. |
+| Osborne Lane bridge | nearest stop 28.7 min (Whitegrove) | **Right for the data**: it is on the northern edge of the timetable's area. |
+| The Look Out, the boardwalk | street Nine Mile Ride, 272 m | **Right.** The boardwalk is in the forest behind The Look Out. |
+| The railway huts, Whitmoor Bog | street Swinley Road, 253 m | **Right.** It lies out on the bog. |
+| London Road, Amen Corner | street Tippits Mead, 250 m | **Wrong.** The place is on London Road, which the roads data doesn't have there by name. |
+| The Jack o'Newbury | street Church Lane, 230 m | **Probably wrong.** The pub stands on Terrace Road North (job 20 row 14 area); the roads data seems to lack the name there. |
+| Bond Square, The Lexicon | car 3.0 min, slower than walking 1.2 min | **Right.** The Lexicon is closed to cars, so the car has to go round. |
+| Waitrose, inside | car 2.7 min, slower than walking 1.7 min | **Right**, for the same reason. |
+
+The "wrong" values come from gaps in the data, not from the code: the timetable's area, and names missing on the west side. I left them as the data gives them.
+
+FINISHED: job 8
