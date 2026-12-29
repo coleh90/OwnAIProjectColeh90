@@ -1,7 +1,7 @@
 # Jobs, in order
 
 ## Read this first (29 December, 22:00): the second round
-- **Order now: 21, 22, 23, 24, 25, 26, 27, 28. Then write `round2/SUMMARY.md` and stop.** Every job before 21 is finished or left out on purpose.
+- **Order now: 21, 29, 22, 23, 24, 25, 26, 27, 28. Then write `round2/SUMMARY.md` and stop.** Every job before 21 is finished or left out on purpose.
 - Take your time. Quality counts more than speed now, and a few finished jobs are worth more than many half ones. Before you call a job finished, look for your own mistakes once more.
 - Push to GitHub after every job, and whenever something works.
 - Read only the files a job needs, not `all_scripts` as a whole. No sub-agents.
@@ -147,7 +147,7 @@ Test (`test_nav.py`): 30 drives (seed 1) with a simple car that follows the way 
 ## Job 20: twelve facts about the west side (`west/CHECKS.md`)
 Needs web search. The file says what to look up (rows 13 to 24), the rules and the format. Answers in `west/ANSWERS.csv`. "Couldn't find" is a useful answer, a guess isn't.
 
-# The second round (jobs 21 to 28)
+# The second round (jobs 21 to 29)
 
 ## Job 21: a second opinion on the first round (`round2/CHECK.md`)
 A quicker model did jobs 19, 10, 6, 7, 8, 15 and 20 in 40 minutes, and another one jobs 5 and 12. Its own tests pass. That says little, because the same head wrote both. For each module, first write down from this file what it promises and how you would break it. Only then read its `RESULTS.md`. Write your own tests in `round2/`, and don't start from the old ones.
@@ -189,10 +189,10 @@ The game runs the buses of one Monday. Needs the web: the timetable data of the 
 - `west_routes.json`: every route that stops west of E 485000 (Binfield, Amen Corner, Jennett's Park), with its stops in order and its line along the roads.
 
 ## Job 26: as much traffic as at that hour (`bench/traffic/hours/`)
-The game has the traffic of eight in the morning. Needs the web: the Department for Transport's road traffic counts (raw counts by hour and direction, Open Government Licence).
+The game has recorded traffic for ten times of day (0430, 0540, 0800, 1127, 1400, 1730, 2020, 2135, 2210, 2345); 0800 is in `bench/traffic/traffic/`, 1400 and 1730 are in `bench/traffic/now/`. Are they as busy as in real life? Needs the web: the Department for Transport's road traffic counts (raw counts by hour and direction, Open Government Licence).
 - `flow_hours.json`: for every count point in the same area, vehicles an hour by direction and kind, 7:00 to 19:00 as counted. For the night use the department's national table by time of day, and mark it "estimated".
 - `flows_r1.py`: `share(hour, weekday)`, how many vehicles there should be compared with eight in the morning, for the whole town and for each count point.
-- Drive past the count points in `traffic_0800.bin` (`bench.py` shows how to read it): does the simulation pass as many as were counted? A table with both numbers.
+- Count what passes the count points in the three recordings here (`traffic_r1.py` shows how to read them): as many as were counted? A table with both numbers.
 
 ## Job 27: what is open when (`bench/open/`)
 For the shops, pubs, petrol stations, surgeries, the library and leisure places in `places.json`. Needs the web: the operator's own page first, then `opening_hours` in OpenStreetMap.
@@ -203,6 +203,12 @@ For the shops, pubs, petrol stations, surgeries, the library and leisure places 
 The houses' looks depend on their age. HM Land Registry's Price Paid Data (Open Government Licence, with its own credit line) marks newly built homes since 1995.
 - For every street in Bracknell, Binfield, Warfield, Winkfield and Crowthorne: the years in which homes there were sold as new (first, middle, last, how many), and the shares of detached, semi-detached, terraced and flats among all sales. **Only totals for whole streets:** no house numbers, no postcodes, no prices, and no street with fewer than 3 sales.
 - Then the rows of `west/CHECKS.md` that were "partly" or "couldn't find" once more, with these years, the council's design codes for Jennett's Park and Amen Corner, and the builders' own pages. In `west/ANSWERS_2.csv`, words only, no pictures copied.
+
+## Job 29: what looks odd in the traffic (`bench/traffic/odd/`)
+Someone who plays it says the traffic behaves oddly in places. The cars were driven by SUMO beforehand, `traffic_r1.py` plays them back. `bench/traffic/now/` holds the newest road net and the recordings of 1400 and 1730 (`traffic_fast.py` of job 2 made them cheaper to play, not better).
+- `odd.py` reads net and recording, follows every vehicle as the game would show it, and looks for what a person would find odd: two vehicles in one place or passing through each other; closer than 1 m at speed; braking or pulling away harder than 4 m/s2; sideways jumps when changing lanes; turning on the spot; the nose pointing elsewhere than the way it goes; standing over 40 s with a free road; giving way to nobody, or not at all; the wrong way round a roundabout; appearing or vanishing on an open road; wheels above or below the road, and bumps in its height (look at Twin Bridges roundabout first: E 486265, N 168935).
+- `ODD.md`: for each kind how often in an hour, the 20 worst with time, east and north, and what causes it: the recording, the net, or the way it is played back.
+- Mend what can be mended without new recordings: `traffic_r2.py` for the playback, or `mend.py`, which writes better copies of the recordings (same format). Then `odd.py` again: before and after in one table. `bench.py` mustn't get slower.
 
 ## At the end: `round2/SUMMARY.md`
 At most 25 lines: what can go into the game, in which order, which file replaces which, what it still needs from someone who has Unreal, and what isn't good enough yet. Then stop.
