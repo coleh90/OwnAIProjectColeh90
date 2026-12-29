@@ -29,3 +29,20 @@ Choices and limits:
 - The fuzzer runs against stand-ins, not Unreal: walls are only those aboard itself knows about. "Left behind inside" was looked for and not seen in either version.
 
 FINISHED: job 9
+
+
+## Job 10: walk about in a bus (`aboard_bus_r1.py`, `walk_bus.py`, `TABLE.md`)
+
+`aboard_bus_r1.wrap(tick)` goes round ride_r2's tick, the same way aboard_r1 does for trains. In a bus:
+- W A S D gets him up from the seat ride_r1 gave him, and he walks along the gangway. He slides along seats, walls and the cab, and can't pass through them.
+- On a double-decker he can go up and down the stairs. He can only get on the stairs at their ends: from the gangway at the bottom, or from the landing at the top.
+- V or E sits him down on the nearest seat he looks at. V again moves him one seat over, towards the window. E or a walking key gets him up again.
+- He gets off by walking out through the door, but only while the bus stands (ride_r1's `still` > 0.5 s). While it moves, the door holds him back.
+- B and V of ride_r1 still work. If anything fails, it logs one warning and switches itself off.
+
+`python3 walk_bus.py KIND` for all ten kinds: **FINE** for lion, flight, redd, plaind, south, plain, red, brack, brackl and x94. Each run walks in at the door and gets up from the seat; on double-deckers it goes down the stairs, up again, and checks that the stairs can't be entered from the side or from under. It then walks to the back and to the door. While the bus drives and turns it checks the door stays shut, then sits on every seat and gets up again (lion 86 of 86, south 43 of 43, brack 31 of 31). When the bus stands, it walks out onto the pavement. In every run: 0 moments in a place where one can't stand, the biggest step in one picture was 5.4 cm, 0 warnings.
+After this change, `walk.py t701/t458/t165B` still says FINE.
+
+**Partly blocked:** the job says to take doors, aisle, seats, stairs and heights from `bus_insides/`. inbus.py gets most of those numbers from `busbody.py` and `inside_b43f.json` in next/cars/scripts, and those aren't in this repository. TABLE.md says which numbers are known, which are derived and which are assumed. The bench only tests the logic against those numbers, not against the real meshes.
+
+FINISHED: job 10
