@@ -27,4 +27,12 @@ I found **no call that is certain to raise** in Unreal 5.8. The risks are below,
 - `drive3_stage.py:2` against `w9_drive3.py:3` | sure (code) | the note says the new `drive_r1.py` goes in `drive_new`; the code and `p1229_stage.py:22` take it from `new_1229` | put it in `new_1229`; `switch1229` copies it to `drive_new`.
 - `p1229_stage.py:2` | not sure | names a stage `trains_old` that none of these files defines | check another `*_stage.py` has it before asking for it.
 
+## Added by job 16: `python3 tools/check_names.py import_scripts`
+Names no script in `all_scripts` has used; none is a proven fault (no Unreal here):
+- `w9_paints_1228.py:38-42` | not sure | `MaterialPositionTransformSource`, `MaterialVectorCoordTransformSource`, `MaterialVectorCoordTransform` and their `TRANSFORM…` values | they match the engine's C++ names as I know them; try the three in Unreal's Python console first, a wrong one stops paints1228.
+- `w9_sound2.py:8` | not sure, very likely right | `unreal.EditorAssetLibrary.does_asset_exist` | none.
+- `w9_rail_signals.py:26` | not sure, very likely right | property `tags` | none.
+
+No call has a number of arguments seen nowhere else.
+
 FINISHED: job 4
