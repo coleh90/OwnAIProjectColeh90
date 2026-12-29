@@ -1,7 +1,7 @@
 # Job 3: car fuzz (HALF DONE)
 
-So far: read `drive_r1.py` and the test harness, made a venv with numpy and shapely outside the repo, started the "before" runs of `dt.py`, `crash.py`, `misc.py`.
+`fuzz.py` written. On `drive_r1.py`, 2,000 drives: 45 end more than 3 cm inside a wall; no other fault.
 
-Not yet written: `fuzz.py`, `drive_fixed.py`. No faults found or ruled out yet.
+`drive_fixed.py`: first two changes (the "wedged" shrunk box needs a real push, and only grows back while moving) give 14 of 2,000. A third change (no digging in after touching a wall) is **not yet checked**.
 
-Next: write `fuzz.py`, shrink any faults, fix them in `drive_fixed.py`, record before and after here.
+Next: check the third change, run `dt.py`, `crash.py`, `misc.py` on `drive_fixed.py`, write up before and after.
