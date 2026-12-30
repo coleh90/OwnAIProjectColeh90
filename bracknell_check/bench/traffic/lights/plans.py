@@ -14,7 +14,8 @@ STAGES = {
  'twin_bridges': [[['s0.0'], ['s1.0']], [['s2.0'], ['s3.0']], [['s4.0'], ['s5.0']], [['s9.0'], ['s8.0']], [['s12.0'], ['s13.0']], [['s10.0'], ['s11.0']], [['s6.0'], ['s7.0']]],
  # the A322 runs straight through this one; its two crossings of the ring, then two plain entries
  'birch_hill_rab': [[['s1.0', 's4.0', 's0.0'], ['s7.0', 's9.0']], [['s8.0', 's6.0', 's11.0'], ['s12.0', 's3.0']], [['s13.0'], ['s5.0']], [['s10.0'], ['s2.0']]],
- 'hanworth': [[['s10.0'], ['s0.0']], [['s1.0'], ['s4.0']], [['s2.0'], ['s9.0', 's3.0']], [['s7.0', 's8.0'], ['s6.0', 's5.0']]],
+ # its last one has three stages: the ring (s7.0) and the entry s6.0 both cross in front of the entry s8.0; s5.0 is only in the ring's way
+ 'hanworth': [[['s10.0'], ['s0.0']], [['s1.0'], ['s4.0']], [['s2.0'], ['s9.0', 's3.0']], [['s7.0'], ['s6.0', 's5.0'], ['s8.0', 's5.0']]],
  'station_rbt': [[['s0.0'], ['s1.0', 's2.0']]],
  # junctions
  'market_high': [[['s4.0', 's2.0', 's1.0'], ['s5.0']]],

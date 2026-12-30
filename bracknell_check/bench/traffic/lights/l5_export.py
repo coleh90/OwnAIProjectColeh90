@@ -5,13 +5,14 @@ how far along; here the lanes between are filled in and the metres driven are wo
   - speed: SUMO's jolts of half a second are spread over two seconds (never more than a few decimetres off), and what lies on a straight line to TOL is left out;
   - changes of lane: SUMO jumps over in no time.  traffic_r1 can glide (its lc_blend_m either side of the change, or less if the piece of way ends before): each change gets a length that suits its speed
     and the room there is, and where it would brush against somebody it is moved or shortened until it doesn't;
-  - who still stands in another car or in a bus is left out, the worst first; and who passes a line at red, if there is anybody (l6_lights.py comes first, so that the lights are known)."""
+  - who still stands in another car or in a bus is left out, the worst first; who stands behind a bus that waits for minutes (people would drive round it); and who passes a line at red, if there is anybody
+    (l6_lights.py comes first, so that the lights are known)."""
 import collections, json, gzip, math, os, random, struct, sys, time, zlib
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', 'odd')]; import l1_lines as L1, recording as RC, joints as JO
 WORK = L1.WORK; DTK = .5; DTF = .1; TOL = .06; CELL, BUCKET, LCD = 250.0, 10.0, 40.0; XMIN, YMIN, XMAX, YMAX = -3000.0, -2000.0, 5000.0, 7000.0; RECTS = [(0.0, 0.0, 5000.0, 7000.0), (-3000.0, -2000.0, 2000.0, 0.0), (-1000.0, 0.0, 0.0, 1000.0)]
 KINDS = ['hatch', 'mini', 'family', 'suv', 'bigsuv', 'estate', 'saloon', 'mpv', 'van', 'panelvan']; CARW = [15, 10, 21, 16, 16, 8, 8, 3]; VANW = [8, 3, 5, 6, 66, 10, 2, 0]
-SIDEWAYS, SHORTEST, BEHIND = 3.4, 5.0, 8.0          # s a change of lane takes, m at least each side of its middle, m of way there must be behind a car when it appears (its rear axle needs it)
+SIDEWAYS, SHORTEST, BEHIND, PATIENCE = 3.4, 5.0, 8.0, 150.0          # s a change of lane takes, m at least each side of its middle, m of way there must be behind a car when it appears (its rear axle needs it), s that nobody waits for longer (no light is red for so long)
 fine = lambda v, q=16.0: np.round(np.asarray(v, float) * q) / q          # metres to 1/16: packs a third smaller
 # lanes drawn on the one beside them, which nobody uses: L1923_1 (Hanworth roundabout) lies 1.7 m from L1923_0.  HALF: the first half on the lane beside, then over to its own
 INSTEAD = {'L1923_1': 'L1923_2', ':6236753522_4_1': ':6236753522_4_2'}; HALF = {':6236753526_3_1': ':6236753526_3_2'}
@@ -35,7 +36,7 @@ class Lanes:
     def __init__(s):
         J = json.load(gzip.open(os.path.join(HERE, 'lanes.json.gz'))); s.names = [l[0] for l in J['lanes']]; s.i = {n: k for k, n in enumerate(s.names)}; s.glen = np.array([l[1] for l in J['lanes']]); s.slen = np.array([l[2] for l in J['lanes']]); s.n = len(s.names); s.full = s.glen.copy(); s.next = J['next']; s.memo = {}; s.edge = [n.rsplit('_', 1)[0] for n in s.names]; s.beside = collections.defaultdict(list)
         for n in s.names: s.beside[n.rsplit('_', 1)[0]].append(n)
-        s.bent = json.load(open(os.path.join(WORK, 'exits.json'))); s.bent.pop('bus', None)          # the bent exits of l2_net: {exit curve: [the ring's own curve, metres on it, metres along the exit curve where the change is, length of both]}
+        f = os.path.join(WORK, 'exits.json'); s.bent = json.load(open(f)) if os.path.exists(f) else {}; s.bent.pop('bus', None)          # the bent exits of l2_net (none for the recordings of December): {exit curve: [the ring's own curve, metres on it, metres along the exit curve where the change is, length of both]}
         for b, (a, c, q, m) in s.bent.items():
             ring = next(k for k in s.names if a in s.next.get(k, ())); s.next[ring] = [b] + [x for x in s.next[ring] if x != b]; old = next(k for k in s.names if k != ring and b in s.next.get(k, ())); s.next[old] = [x for x in s.next[old] if x != b]; s.glen[s.i[b]] = s.slen[s.i[b]] = m
         s.num = dict(s.i); s.off = collections.defaultdict(float)          # full: metres of the lane in the game; num, off: which lane is drawn for one of SUMO's, and from where on it
@@ -298,7 +299,7 @@ def leave_out(V, C, most=1.0, say=print):
         out.add(max(S, key=S.get))
     say('   left out: %d in a bus, %d in another car; %d pairs touch for up to %.1f s' % (bus, len(out) - bus, sum(a not in out and b not in out for a, b in P), most)); return out
 def main(label, say=print):
-    tw = time.time(); L = Lanes(); N = RC.Net(); V, nsteps, clock = read(label, L, JO.Joints(N), say); T = nsteps * DTK
+    tw = time.time(); L = Lanes(); N = RC.Net(); V, nsteps, clock = read(label, L, JO.Joints(N), say); T = nsteps * DTK; n = len(V); V = [q for q in V if np.diff(np.r_[q['t'][0], q['t'][1:][np.diff(q['s']) > .02], q['t'][-1]]).max() < PATIENCE]; say('   %d stood for more than %.0f s behind a bus: left out' % (n - len(V), PATIENCE))
     for q in V: k = thin(q['t'], q['s'], TOL); q['kt'], q['ks0'], q['end'] = q['t'][k], q['s'][k], max(float(q['s'][-1]), q['raw'][-1][2]) + 1.0; q['win'] = windows(q, L); q['pick'] = {w['k']: choices(w)[0][1:] for w in q['win']}; q['way'] = ways(q, L)
     g = np.array([b - a for q in V for a, b in q['glide'].values()]); say('   length of the changes of lane: 1 in 10 under %.1f m, half %.1f m, 9 in 10 under %.1f m; %d under 8 m' % (*np.percentile(g, [10, 50, 90]), (g < 8).sum()))
     R = Now(N, V, T); C = Crowd(R, clock); say('   %.0f s' % (time.time() - tw)); tune(V, R, C, L, say); drop = leave_out(V, C, say=say); V = [q for i, q in enumerate(V) if i not in drop]; say('   %.0f s' % (time.time() - tw)); mb = save(label, V, N, nsteps, clock, random.Random(int(label))); red = at_red(label, N)
@@ -310,7 +311,8 @@ def at_red(label, N):
     f = os.path.join(WORK, 'lights_%s.bin' % label)
     if not os.path.exists(f): return set()
     S = CL.Shown(f); return {i for tc, g, i, v in CL.follow(RC.Rec(os.path.join(WORK, 'traffic_%s.bin' % label), N), S)[0] if int(S.state(g, [tc])[0]) in (CL.RED, CL.READY)}
-def save(label, vehs, N, nsteps, clock, rng):
+def save(label, vehs, N, nsteps, clock, rng, path=None, **more):
+    """writes the file; path and more (other words for its head) are for ../odd/mend.py"""
     kp, pc = np.r_[0, np.cumsum([len(q['kt']) for q in vehs])], np.r_[0, np.cumsum([len(q['way']) for q in vehs])]; W = np.array([w for q in vehs for w in q['way']]); pl, po, ps, pf = W[:, 0].astype(np.int64), W[:, 1], fine(W[:, 2], 32.0), W[:, 3]; assert po.max() * 50 < 65535, 'a lane is too long for the file form'
     kt, ks = np.concatenate([np.round(q['kt'] / DTF) for q in vehs]), np.concatenate([q['ks'] for q in vehs]); nb = int(math.ceil(nsteps * DTK / BUCKET)); nx, ny = int((XMAX - XMIN) / CELL), int((YMAX - YMIN) / CELL); cells = collections.defaultdict(set); fl = []; Tend = nsteps * DTK
     for vi, q in enumerate(vehs):
@@ -323,6 +325,7 @@ def save(label, vehs, N, nsteps, clock, rng):
             for i in range(nx): c = sorted(cells.get((bk, i, j), ())); cv += c; cs.append(len(cv))
     head = dict(what='moving traffic, %s:%s + %d min, Monday 14 Dec 2026 (simulated with Eclipse SUMO, demand fitted to DfT counts) | job 30: traffic lights that change, buses of day c3 in the simulation' % (label[:2], label[2:], round(nsteps * DTK / 60)), clock=clock, seconds=nsteps * DTK, dt=DTF, vehicles=len(vehs), kinds=KINDS, cell_m=CELL, bucket_s=BUCKET, x0=XMIN, y0=YMIN, rects=[list(r) for r in RECTS], nx=nx, ny=ny, buckets=nb, lc_blend_m=LCD, pos_unit_cm=2,
                 note='as ../now/traffic_1730.bin; lights_%s.bin says what every light shows at the same seconds' % label)
-    mb = write(os.path.join(WORK, 'traffic_%s.bin' % label), b'BRKTVEH1', head, [('kind', 'B', [q['kind'] for q in vehs]), ('col', 'B', [rng.choices(range(8), VANW if q['kind'] >= 8 else CARW)[0] for q in vehs]), ('seed', 'B', [rng.randrange(256) for q in vehs]), ('fl', 'B', fl), ('key0', 'I', kp), ('pc0', 'I', pc), ('kt', 'H', kt), ('ks', 'f', ks), ('pl', 'H', pl), ('po', 'H', np.minimum(65535, np.round(po * 50))), ('ps', 'f', ps), ('pf', 'B', pf), ('cs', 'I', cs), ('cv', 'H', cv)])
-    json.dump([q['name'] for q in vehs], open(os.path.join(WORK, 'names_%s.json' % label), 'w')); return mb
+    mb = write(path or os.path.join(WORK, 'traffic_%s.bin' % label), b'BRKTVEH1', dict(head, **more), [('kind', 'B', [q['kind'] for q in vehs]), ('col', 'B', [q['col'] if 'col' in q else rng.choices(range(8), VANW if q['kind'] >= 8 else CARW)[0] for q in vehs]), ('seed', 'B', [q['seed'] if 'seed' in q else rng.randrange(256) for q in vehs]), ('fl', 'B', fl), ('key0', 'I', kp), ('pc0', 'I', pc), ('kt', 'H', kt), ('ks', 'f', ks), ('pl', 'H', pl), ('po', 'H', np.minimum(65535, np.round(po * 50))), ('ps', 'f', ps), ('pf', 'B', pf), ('cs', 'I', cs), ('cv', 'H', cv)])
+    if not path: json.dump([q['name'] for q in vehs], open(os.path.join(WORK, 'names_%s.json' % label), 'w'))
+    return mb
 if __name__ == '__main__': main(sys.argv[1])

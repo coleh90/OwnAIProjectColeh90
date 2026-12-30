@@ -164,7 +164,6 @@ class Light:
             d = {}
             for i in z: d[i], d['f', i] = (''.join('g' if any(R.owner.get(v) is None or R.owner[v] in z for v in l[4]) else 'G' for l in G[i][w]) for w in ('links', 'follow'))
             s.letters.append(d)
-        s.later = {i: max([x[6] for x in G[i]['follow']] or [0.0]) / 7.0 for i in s.all}          # seconds the last car needs from the line to the junction itself
         main = max(range(s.n), key=lambda k: sum(len(G[i]['now']) for i in s.st[k])) if not s.walk else 0; s.main = main; lost = s.n * (5.0 + s.allred); rest = plans.CYCLE[1] - lost; e = [k for k in range(s.n) if not s.st[k]]
         s.least = [(16.0 if k == main else 9.0 if s.n > 2 else 11.0) for k in range(s.n)]; s.most = [rest - sum(s.least[j] for j in range(s.n) if j != k) for k in range(s.n)]
         for k in e: s.least[k] = s.most[k] = 14.0
@@ -184,12 +183,12 @@ class Light:
         n = len(s.G[i]['links'])
         if not n: return None
         c = s.state[i]; return {'R': 'r', 'A': 'y', 'X': 'u'}.get(c, '') * n if c != 'G' else s.letters[s.k if s.to is None or i not in s.letters[s.to] else s.to].get(i) or 'g' * n
-    def tell_follow(s, i, t):
-        """the junction's own links behind a line: open as long as the line, and until the last car is through"""
+    def tell_follow(s, i):
+        """the junction's own links behind a line: open as long as the line, and until the last car is through; then whoever is still there goes as soon as nobody comes"""
         n = len(s.G[i]['follow'])
         if not n: return None
         if s.state[i] in 'GA': return s.letters[s.k if s.to is None or s.state[i] == 'A' or i not in s.letters[s.to] else s.to].get(('f', i)) or 'g' * n
-        red = next((a for a, x in reversed(s.log[i]) if x == 'R'), -99.0); return 'g' * n if s.state[i] == 'R' and t - red < s.later[i] + 1.0 else 'r' * n
+        return 'g' * n
     def next_bus(s, i, t):
         for T in s.bus.get(i, ()):
             if T > t - 1.0: return T
@@ -231,7 +230,7 @@ class Light:
         j = want[0]
         if s.k == s.main and t + change + sum(change + s.least[z] for z in want) < s.round + plans.CYCLE[0] and not any(load['fill'][i] > .8 for i in s.st[j]): return          # a round of at least a minute, unless a short road fills up
         back = t + change + s.least[j] + change          # when these could have green again
-        if any(s.next_bus(i, t) - s.lead(i, load) < back for i in now - set(s.st[j])): return
+        if any(s.next_bus(i, t) - s.lead(i, load) < back for i in set(s.all) - set(s.st[j])): return
         going = sum(load['come'][i] + load['wait'][i] for i in now - set(s.st[j])); jam = any(load['fill'][i] > .75 for i in s.st[j])
         if empty or g >= s.most[s.k] or going == 0 or full(s.k) or jam or D[j] > 1.4 * D[s.k] + 3 and g > s.least[s.k] + 6: s.go(t, j)
     def in_step(s, t, g, load, change, now):
@@ -245,10 +244,10 @@ class Light:
             if mine(o) > .55 and mine(o) > mine(s.k) + .1: s.keep = o; s.skip = t + 30.0
             elif k != s.k and mine(s.k) > .3 and mine(k) < .5 and g < s.plan['green'][s.k] + 20.0: k = s.k          # not empty yet: a little longer
         if s.keep is not None: k = s.keep
-        if g < 6.0: return
+        if g < 7.0: return
         if k != s.k and entry(k) and on(k) > .6: return          # no room behind: they wait
         if k == s.k and entry(k) and on(k) > .75: k = next((z for z in range(s.n) if z != k and s.st[z] and not entry(z)), k)
-        if k == s.k or any(s.next_bus(i, t) - s.lead(i, load) < t + 2 * change + 7.0 for i in now - set(s.st[k])): return
+        if k == s.k or any(s.next_bus(i, t) - s.lead(i, load) < t + 2 * change + 7.0 for i in set(s.all) - set(s.st[k])): return
         s.go(t, k)
     def walkers(s, t, g, load, hold):
         if s.k == 1:
@@ -295,7 +294,7 @@ def main(label, rec=3600, share=1.0, seed=None, look=None):
                 s = c.tell(i)
                 if s: S.trafficlight.setRedYellowGreenState(G[i]['id'], s)
             for i in c.all:
-                s = c.tell_follow(i, t)
+                s = c.tell_follow(i)
                 if s and s != c.told.get(i): S.trafficlight.setRedYellowGreenState('follow:' + G[i]['id'], s); c.told[i] = s
         S.simulationStep()
         if look: look(clock, S, C, load)
