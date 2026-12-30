@@ -41,6 +41,7 @@ STAGES = {
 STEP = {'horse_groom', 'sports_centre', 'met_office', 'twin_bridges', 'birch_hill_rab', 'hanworth', 'station_rbt', 'millennium', 'downshire_high'}
 LONG_WAY = {'rail_bridge': 6.0, 'pitts_bridge': 5.0}          # one lane over the bridge, one direction at a time: so much longer all red, until the last one is across
 OFF = {'wildridings_rab'}          # switched off for good
+WAY = {'horse_groom/s5.0'}          # an entry whose ring has no light on the map: the ring waits when it is green (l2_net)
 # exits of two lanes that the net feeds from the ring's outer lane only (netconvert's guess): so that the next lane may leave too, its curve is bent over from the ring (l2_net.exits).  [road in the ring, exit]
 EXITS = [('L2372', 'L2161'), ('L2178', 'L2481'), ('L2160', 'L946p0'), ('L2398', 'L2291'), ('L2158', 'L952'), ('L2113', 'L2117'), ('L2121', 'L1851'), ('L3668', 'L3703p0'), ('L3673', 'L3435'), ('L3434', 'L3455p0'), ('L3098', 'L3055'), ('L3135', 'L3066'), ('L3325', 'L3264')]
 APART = {'broad_lane_w', 'peel', 'coral_crossing', 'binfield_n', 'all_saints', 'old_wokingham', 'millennium', 'horse_groom'}          # crossings walked in halves: x0 and x1 have their own buttons

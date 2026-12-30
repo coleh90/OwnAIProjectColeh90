@@ -8,6 +8,7 @@ import collections, json, math, os, struct, sys, zlib
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); TR = os.path.join(HERE, '..'); sys.path[:0] = [os.path.join(TR, 'odd')]; import recording as RC
 RED, READY, GREEN, AMBER = 1, 2, 3, 4; BACK = 200.0          # cm from a post at the line back to the line (l1_lines.BACK)
+OVER = 60.0          # cars stand with their noses at the line, a few cm this side or that: only who comes 60 cm over it has passed it
 class Shown:
     """what the lights show.  path None: as they stand in the town today"""
     def __init__(s, path=None, clock=None):
@@ -15,31 +16,36 @@ class Shown:
         if path:
             s.head, A = RC.read(path); s.groups = s.head['groups']; s.of = A['head'].astype(int); g0 = A['g0'].astype(int); s.T = [A['t'][a:b].astype(float) * s.head['dt'] for a, b in zip(g0, g0[1:])]; s.C = [A['c'][a:b].astype(int) for a, b in zip(g0, g0[1:])]; s.seconds = s.head['seconds']
         else:
-            of = json.load(open(os.path.join(HERE, 'lights_0800.bin.groups'))) if os.path.exists(os.path.join(HERE, 'lights_0800.bin.groups')) else None; h2, A = RC.read(os.path.join(HERE, 'lights_0800.bin')); s.groups = [g for g in h2['groups']]; s.of = A['head'].astype(int); st = {}
+            h2, A = RC.read(os.path.join(HERE, 'lights_0800.bin')); s.groups = [g for g in h2['groups']]; s.of = A['head'].astype(int); st = {}
             for i, h in enumerate(s.H): st.setdefault(int(s.of[i]), collections.Counter())[h['state']] += 1
             s.T = [np.zeros(1)] * len(s.groups); s.C = [np.array([{'go': GREEN, 'stop': RED, 'off': 0}[st[i].most_common(1)[0][0]] if i in st else RED]) for i in range(len(s.groups))]; s.seconds = 86400.0
         s.num = {g['id']: i for i, g in enumerate(s.groups)}; P = [(s.num[l['id']], *a[1:], a[0]) for l in s.lines for a in l['at']]; s.P = np.array([p[:5] for p in P]); s.lane = [p[5] for p in P]
         from scipy.spatial import cKDTree
-        s.tree = cKDTree(s.P[:, 1:3])
+        s.tree = cKDTree(s.P[:, 1:3]); s.of_group = {g: np.flatnonzero(s.P[:, 0] == g).tolist() for g in range(len(s.groups))}
     def state(s, g, t):
         """what group g shows at the seconds t (array)"""
         return s.C[g][np.clip(np.searchsorted(s.T[g], np.asarray(t, float) + 1e-9, side='right') - 1, 0, None)]
     def since(s, g, t): k = max(0, int(np.searchsorted(s.T[g], t + 1e-9, side='right')) - 1); return t - float(s.T[g][k])
     def passed(s, x, y, c, e, t):
         """the lines that a way (nose x, y, which way it points c, e, seconds t) passes: [(second, group, k, how far beside the middle of the lane)]"""
-        out = {}
         if len(x) < 2: return []
-        near = set(q for L in s.tree.query_ball_point(np.c_[x, y][::8], 1500.0) for q in L)
-        for q in near:
-            g, px, py, dc, ds = s.P[q]; al = (x - px) * dc + (y - py) * ds; la = np.abs((y - py) * dc - (x - px) * ds); k = np.flatnonzero((al[:-1] < 0) & (al[1:] >= 0) & (la[:-1] < 260) & (np.hypot(np.diff(x), np.diff(y)) < 900) & (c[:-1] * dc + e[:-1] * ds > .5))
+        out = collections.defaultdict(list)
+        for q in set(q for L in s.tree.query_ball_point(np.c_[x, y][::8], 1500.0) for q in L):
+            g, px, py, dc, ds = s.P[q]; al = (x - px) * dc + (y - py) * ds - OVER; la = np.abs((y - py) * dc - (x - px) * ds); k = np.flatnonzero((al[:-1] < 0) & (al[1:] >= 0) & (la[:-1] < 260) & (np.hypot(np.diff(x), np.diff(y)) < 900) & (c[:-1] * dc + e[:-1] * ds > .5))
             for j in k:
-                f = -al[j] / (al[j + 1] - al[j]); key = (int(g), int(t[j] // 5)); v = (float(t[j] + f * (t[j + 1] - t[j])), int(g), int(j), float(la[j]))
-                if key not in out or v[3] < out[key][3]: out[key] = v
-        L = sorted(out.values()); R = []
-        for v in L:          # one passing may have been counted at two lanes a moment apart
-            if R and R[-1][1] == v[1] and v[0] - R[-1][0] < 4.0: continue
-            R.append(v)
-        return R
+                f = -al[j] / (al[j + 1] - al[j]); mine = True
+                for o in s.of_group[int(g)]:          # is it the line of his own lane?  Where the road bends the neighbour's line is reached earlier or later: that says nothing
+                    if o != q:
+                        G, ox, oy, oc, os_ = s.P[o]; mine &= not (abs((x[j] - ox) * oc + (y[j] - oy) * os_) < 2500 and abs((y[j] - oy) * oc - (x[j] - ox) * os_) < la[j] - 20)
+                out[int(g)].append((float(t[j] + f * (t[j + 1] - t[j])), mine, float(la[j]), int(j)))
+        R = []
+        for g, E in out.items():
+            E.sort(); own = [v for v in E if v[1]]; E = own + [v for v in E if not v[1] and not any(abs(v[0] - w[0]) < 90 for w in own)]; E.sort()          # (changing lanes right at the line: then the nearest one counts after all)
+            last = None
+            for v in E:
+                if last and v[0] - last[0] < 4.0: continue          # one passing may have been counted at two lanes a moment apart
+                R.append((v[0], g, v[3], v[2])); last = v
+        return sorted(R)
     def ahead(s, x, y, c, e, far=2600.0):
         """the group whose line is the next one before somebody who stands at x, y and points along c, e (None if there is none within 26 m of his middle)"""
         best = None
@@ -103,21 +109,32 @@ def programme(L):
         if g['kind'] == 'crossing': out['between'] += [b - a for a, b in zip(G, G[1:])]
     return out
 def points():
-    """the DfT's count points"""
-    return json.load(open(os.path.join(HERE, 'count_points.json')))
-def count(R, P, net=None):
-    """how many cars an hour come by each count point, both ways: the place is where the road lies nearest to the point, as job 29's and 26's tools need it too"""
-    from scipy.spatial import cKDTree
-    X = np.array([((e - 488000) * 100, (168000 - n) * 100) for e, n in ((p['e'], p['n']) for p in P)]); tree = cKDTree(X); C = [collections.Counter() for _ in P]
+    """the DfT's count points, as gates across the roads (l7_points.py)"""
+    return json.load(open(os.path.join(HERE, 'count_points.json')))['points']
+def gates(P, x, y, C):
+    """a way with a point every second: counts it at every gate it goes through, forward and back"""
+    for k, g in enumerate(P):
+        gx, gy = (g['e'] - 488000) * 100, (168000 - g['n']) * 100
+        if x.min() > gx + 3000 or x.max() < gx - 3000 or y.min() > gy + 3000 or y.max() < gy - 3000: continue
+        al = (x - gx) * g['c'] + (y - gy) * g['s']; la = (y - gy) * g['c'] - (x - gx) * g['s']
+        for i in np.flatnonzero((al[:-1] < 0) != (al[1:] < 0)):
+            if -g['left'] * 100 - 60 < la[i] - al[i] * (la[i + 1] - la[i]) / (al[i + 1] - al[i]) < g['right'] * 100 + 60: C[k][0 if al[i] < 0 else 1] += 1
+def count(R, P):
+    """how many vehicles come through each gate: [[forward, back], ...]"""
+    C = [[0, 0] for _ in P]
     for i in range(R.n):
         t = np.arange(R.t0[i], R.t1[i], 1.0)
-        if len(t) < 2: continue
-        p = R.place(i, t); D, K = tree.query(np.c_[p['x'], p['y']], distance_upper_bound=3000.0)
-        for k in set(K[np.isfinite(D)].tolist()):
-            m = np.flatnonzero(K == k); j = m[np.argmin(D[m])]; near = P[k].get('near', 2500.0)
-            if D[j] < near: C[k]['%d' % (round(math.degrees(math.atan2(p['s'][j], p['c'][j])) / 90) % 4)] += 1
+        if len(t) > 1: p = R.place(i, t); gates(P, p['x'], p['y'], C)
     return C
-def report(path, lights=None, net=None, say=print, seconds=None):
+def compare(R, label, say):
+    """how many cars an hour pass the counted places, against the recording the game has now"""
+    P = points(); old = os.path.join(TR, 'now', 'traffic_%s.bin' % label); net = None
+    if not os.path.exists(old): old = os.path.join(TR, 'traffic', 'traffic_%s.bin' % label); net = os.path.join(TR, 'traffic', 'traffic_net.bin')
+    O = RC.Rec(old, RC.Net(net)); a = np.array(count(R, P), float) * 3600 / R.T; b = np.array(count(O, P), float) * 3600 / O.T; A, B = a.sum(1), b.sum(1); big = B >= 60; q = A[big] / B[big]
+    say('  cars at the %d places where the DfT counted, both ways, an hour: %.0f, the recording of now %.0f (%.2f); on the %d roads with 60 or more: from %.2f to %.2f, half of them within %.0f %%' % (len(P), A.sum(), B.sum(), A.sum() / B.sum(), big.sum(), q.min(), q.max(), 100 * np.median(np.abs(q - 1))))
+    for k in np.argsort(-B)[:14]: say('     %-6s %-22s now %4.0f + %4.0f   new %4.0f + %4.0f   %.2f' % (P[k]['road'], P[k]['name'][:22], *b[k], *a[k], A[k] / B[k]))
+    return dict(new=round(float(A.sum())), old=round(float(B.sum())), points=[[p['id'], *map(round, a[k]), *map(round, b[k])] for k, p in enumerate(P)])
+def report(path, lights=None, net=None, say=print, label=None):
     N = RC.Net(net); R = RC.Rec(path, N); L = Shown(lights); say('\n%s with %s: %d cars, %.0f min' % (os.path.basename(path), os.path.basename(lights) if lights else 'the lights as they stand in the town today', R.n, R.T / 60)); Q, rest, rows = follow(R, L); res = dict(file=os.path.basename(path), cars=R.n, minutes=R.T / 60)
     def through(E, what):
         n = collections.Counter(); bad = []
@@ -129,19 +146,22 @@ def report(path, lights=None, net=None, say=print, seconds=None):
         return bad
     bad = through(Q, 'cars'); bus = through(buses_through(L, R.clock, R.T), 'buses'); w = np.array([sum(b - a for a, b, m in r) for r in rest.values()]); h = sum(R.t1 - R.t0) / 3600
     n40 = sum(b - a > 90 for r in rest.values() for a, b, m in r); res['wait'] = dict(mean=float(w.mean()), per_hour=float(w.sum() / h), over_90=n40); say('  waiting: %.0f s a car on average, %.0f s of every hour of driving; %.1f stops a car; %d stops of more than 90 s, longest %.0f s' % (w.mean(), w.sum() / h, np.mean([len(r) for r in rest.values()]), n40, max(b - a for r in rest.values() for a, b, m in r)))
-    # waiting at green
+    # waiting at green: the first at a line (nose at most 5 m before it) who doesn't go although it is green for more than 4 s
     g_ = []
     for i, r in rest.items():
         for a, b, m in r:
-            if b - a < 8: continue
-            p = R.place(i, np.array([a + .5])); g = L.ahead(p['x'][0], p['y'][0], p['c'][0], p['s'][0], 1500.0)
+            if b - a < 3: continue
+            p = R.place(i, np.array([a + .5])); c, e = p['c'][0], p['s'][0]; g = L.ahead(p['x'][0] + c * p['hl'], p['y'][0] + e * p['hl'], c, e, 500.0)
             if g is None: continue
-            t = np.arange(a, b, .5); s = L.state(g, t) == GREEN; g_.append(.5 * s.sum())
-    res['at_green'] = float(sum(g_)); say('  the first in a queue stood at green for %.0f s an hour in all, %d times more than 10 s' % (sum(g_) * 3600 / R.T, sum(x > 10 for x in g_)))
-    Z = sorted(longest(rows).items(), key=lambda q: -q[1][0]); res['queue'] = [[L.groups[g]['id'], round(m), n, k] for g, (m, n, k) in Z[:8]]; say('  longest queues: ' + ', '.join('%s %.0f m (%d cars, second %d)' % (L.groups[g]['id'], m, n, k) for g, (m, n, k) in Z[:6])); return res, R, L
+            t = np.arange(a, b, .1); k = np.flatnonzero(np.diff(np.r_[False, L.state(g, t) == GREEN, False].astype(int))); g_ += [((w - u) * .1, L.groups[g]['id'], a + u * .1, i) for u, w in zip(k[::2], k[1::2]) if w - u > 40]
+    n = collections.Counter(q[1] for q in g_); res['at_green'] = dict(times=len(g_), seconds=float(sum(q[0] for q in g_)), over_20=sum(q[0] > 20 for q in g_)); say('  the first at a line stood for more than 4 s although it was green: %d times an hour (%.0f s in all, %d of them over 20 s); most at %s' % (len(g_) * 3600 / R.T, sum(q[0] for q in g_), sum(q[0] > 20 for q in g_), ', '.join('%s %d' % q for q in n.most_common(4))))
+    Z = sorted(longest(rows).items(), key=lambda q: -q[1][0]); res['queue'] = [[L.groups[g]['id'], round(m), n, k] for g, (m, n, k) in Z[:8]]; say('  longest queues: ' + ', '.join('%s %.0f m (%d cars, second %d)' % (L.groups[g]['id'], m, n, k) for g, (m, n, k) in Z[:6]))
+    if lights and 'given_up' in L.head: res['given_up'] = L.head['given_up']; say('  given up in the simulation, because they stood for three minutes and could not go on: %d cars' % L.head['given_up'])
+    if label: res['counted'] = compare(R, label, say)
+    return res, R, L
 if __name__ == '__main__':
     A = sys.argv[1:]; opt = {}
     while A and A[0].startswith('--'): k = A.pop(0)[2:]; opt[k] = A.pop(0)
     if 'file' in opt: report(opt['file'], opt.get('lights'), opt.get('net'))
     else:
-        for label in A: report(os.path.join(HERE, 'traffic_%s.bin' % label), os.path.join(HERE, 'lights_%s.bin' % label))
+        for label in A: report(os.path.join(HERE, 'traffic_%s.bin' % label), os.path.join(HERE, 'lights_%s.bin' % label), label=label)

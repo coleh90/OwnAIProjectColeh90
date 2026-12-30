@@ -8,7 +8,7 @@ A group is what always shows the same: all legs that stop the same lanes.  group
 import collections, gzip, json, os, re, sys, xml.etree.ElementTree as ET
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import l1_lines as L1, plans
-WORK = L1.WORK; TIMES = ('0800', '1400', '1730'); GAP = .1
+WORK = L1.WORK; TIMES = ('0800', '1400', '1730'); GAP = .1; SHY = .3          # m of curve where a road is cut; m that cars stop before the paint
 pts = lambda s: np.array([[float(v) for v in p.split(',')] for p in s.split()]); txt = lambda P: ' '.join('%.2f,%.2f' % (p[0], p[1]) for p in P)
 def cut(P, a, b):
     """the piece of a line between two distances along it"""
@@ -99,13 +99,16 @@ def main():
             i = int(q.get('index'))
             if i < n: row[first.get(I[i], I[i])] = (q, i)
             if i < n: req[first.get(I[i], I[i])] = ([first.get(I[k], I[k]) for k in range(n) if q.get('response')[-1 - k] == '1'], [first.get(I[k], I[k]) for k in range(n) if q.get('foes')[-1 - k] == '1'], q.get('cont'))
+    end_of = {e: L[-1][1].rsplit('_', 1)[0] for e, L in ((e, [p for p in L if not p[1].startswith(':')]) for e, L in parts.items())}; stop = collections.defaultdict(float)          # a cut road's last piece is the one that ends at the junction
     for g in G:
         g['now'] = {}; g['links'] = []
         for l, (s, e, how) in sorted(g['lanes'].items()):
-            name = l if how == 'end' else ctl[g['id']] + '_' + l.rsplit('_', 1)[1]; g['now'][name] = round(e, 2) if how == 'end' else 0.0
-            if how == 'end' and e > .8: ET.SubElement(lane_el[name], 'stopOffset', dict(value='%.2f' % min(e, float(lane_el[name].get('length')) - .15), vClasses='all')) if float(lane_el[name].get('length')) > .9 else None
+            road, k = l.rsplit('_', 1); name = '%s_%s' % (end_of.get(road, road) if how == 'end' else ctl[g['id']], k); g['now'][name] = round(e, 2) if how == 'end' else 0.0; stop[name.rsplit('_', 1)[0]] = max(stop[name.rsplit('_', 1)[0]], e if how == 'end' else 0.0)
             for c in con[name]: c.set('tl', g['id']); c.set('linkIndex', str(len(g['links']))); r = req.get(c.get('via'), ([], [], '0')); g['links'].append([name, '%s_%s' % (c.get('to'), c.get('toLane')), c.get('via'), c.get('dir'), r[0], r[1]])
         if g['links']: t = ET.Element('tlLogic', dict(id=g['id'], type='static', programID='0', offset='0')); ET.SubElement(t, 'phase', dict(duration='86400', state='G' * len(g['links']))); tls.append(t)
+    for l in lane_el.values():          # the same for all lanes of a road: who changes lanes at the line would else stand beyond it, and SUMO lets him go at red
+        e = stop.get(l.get('id').rsplit('_', 1)[0])
+        if e is not None and float(l.get('length')) > .9: ET.SubElement(l, 'stopOffset', dict(value='%.2f' % min(e + SHY, float(l.get('length')) - .15), vClasses='all'))
     # where the line lies well before the junction, the junction's own links behind it get a light that only SUMO knows ("follow:"): green with the line's, and some seconds longer
     ln = {l.get('id'): float(l.get('length')) for e in list(E.values()) + new_e for l in e.findall('lane')}; into = collections.defaultdict(set)
     for l, L in con.items():
@@ -138,6 +141,14 @@ def main():
             turned += 1
             for (p, q), yes in zip(((v, w), (w, v)), now):
                 L = ways[p][1][4]; [L.remove(q)] if q in L and not yes else L.append(q) if yes and q not in L else None; e, k = row[p][0], row[q][1]; s = list(e.get('response')); s[-1 - k] = '1' if yes else '0'; e.set('response', ''.join(s))
+    # an entry with a light, and the ring beside it without one: green means go here too, and those in the ring wait (they must have had a light in the real town: the map doesn't know it)
+    named = {c.get('via'): c for L in con.values() for c in L if c.get('via')}; led = 0
+    for g in G:
+        for x in g['links'] if g['id'] in plans.WAY else ():
+            for w in [w for w in x[4] if w not in ways]:
+                x[4].remove(w); led += 1
+                for p, q, yes in ((x[2], w, False), (w, x[2], True)): e, k = row[p][0], row[q][1]; s = list(e.get('response')); s[-1 - k] = '1' if yes else '0'; e.set('response', ''.join(s))
+                named[w].set('state', 'm'); req[w][0].append(x[2])
     # at the roundabouts cars may wait on the junction itself: the roads between two lines are too short for SUMO's rule of keeping it clear, and l4 sees to it that nobody is let into a full one
     for g in G:
         if g['site'] in plans.STEP:
@@ -168,5 +179,5 @@ def main():
     ids = {e: [e] + [q for q in dict.fromkeys(p[1].rsplit('_', 1)[0] for p in L) if q != e and not q.startswith(':')] for e, L in parts.items()}
     for t in TIMES:
         s = open(os.path.join(WORK, 'base_%s.rou.xml' % t)).read(); s = re.sub(r'edges="([^"]+)"', lambda m: 'edges="%s"' % ' '.join(q for e in m[1].split() for q in ids.get(e, (e,))), s); open(os.path.join(WORK, '%s.rou.xml' % t), 'w').write(s)
-    print('%d pairs of ways where now he gives way who turns right' % turned); print('%d legs in %d groups (%d without a road), %d roads cut at %d lines, %d links with a light; %d groups with a junction further on: %s' % (len(R), len(G), sum(not g['links'] for g in G), len(cuts), len(new_j), sum(len(g['links']) for g in G), sum(bool(g['follow']) for g in G), ' '.join('%s+%.0fm' % (g['id'], max(x[6] for x in g['follow'])) for g in G if g['follow'])))
+    print('%d pairs of ways where now he gives way who turns right; %d where the ring waits for a green entry' % (turned, led)); print('%d legs in %d groups (%d without a road), %d roads cut at %d lines, %d links with a light; %d groups with a junction further on: %s' % (len(R), len(G), sum(not g['links'] for g in G), len(cuts), len(new_j), sum(len(g['links']) for g in G), sum(bool(g['follow']) for g in G), ' '.join('%s+%.0fm' % (g['id'], max(x[6] for x in g['follow'])) for g in G if g['follow'])))
 if __name__ == '__main__': main()

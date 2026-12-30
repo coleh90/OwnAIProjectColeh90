@@ -1,12 +1,22 @@
 """l3: the buses on the lanes (job 30).   python3 l3_buses.py   -> work/buses_<time>.json
 
 The buses drive by the timetable and nothing can change that.  For SUMO each needs a way through the net and, second by second, the lane it is on and how far along; for the lights,
-the second at which it crosses each stop line.  A bus that leaves the lanes (the bus station, a lay-by further than 4.5 m away) is taken out there and comes back as a new one.
-buses_0800.json: [{id, bus, len, wid, edges: [...], t: [s after the start of the hour], lane: [...], pos: [...]}] and lines: [[second, group, bus]]"""
+the second at which it crosses each stop line.  A bus that leaves the lanes (the bus station, a lay-by further than 4.5 m away) is taken out there and comes back as a new one;
+so is one that stands so far beside its lane that a car gets past (BESIDE).
+buses_0800.json: [{id, bus, len, wid, edges: [...], t: [s after the start of the hour], lane: [...], pos: [...]}], lines: [[second, group, bus]] and stands: [[from, to, lane, metres along it, bus]], where one stands in a lane for STANDS seconds or more"""
 import collections, json, math, os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import l1_lines as L1
-WORK = L1.WORK; NET2 = os.path.join(WORK, 'lights.net.xml'); START = {'0800': 28800, '1400': 50400, '1730': 63000}; WARM, REC = 1200, 3600
+WORK = L1.WORK; NET2 = os.path.join(WORK, 'lights.net.xml'); START = {'0800': 28800, '1400': 50400, '1730': 63000}; WARM, REC = 1200, 3600; BESIDE = 2.2; STANDS = 45.0          # m from the middle of the lane (half a bus and half a car); s
+def rests(T, least=20.0, far=1.5):
+    """where a track (t, x, y ...) stays within so many metres for so long: [(first sample, last sample)]"""
+    out = []; k = 0
+    while k < len(T):
+        j = k
+        while j + 1 < len(T) and math.hypot(T[j + 1, 1] - T[k, 1], T[j + 1, 2] - T[k, 2]) < far: j += 1
+        if T[j, 0] - T[k, 0] >= least: out.append((k, j))
+        k = j + 1
+    return out
 class Net:
     """lanes of the new net with their successors, curves included"""
     def __init__(s):
@@ -20,6 +30,9 @@ class Net:
                     v = c_.getViaLaneID(); t = c_.getToLane().getID(); s.next[l.getID()].append(v or t)
         s.P = np.vstack(P); s.W = np.array(W); s.T = cKDTree(s.P); s.side = collections.defaultdict(list)
         for n in s.names: s.side[s.L[n]['edge']].append(n)
+    def off(s, n, p, x, y):
+        """how far (x, y) lies beside lane n at p metres along it"""
+        i = s.L[n]['i']; m = np.flatnonzero(s.W[:, 0] == i); j = m[int(np.argmin(np.abs(s.W[m, 1] * s.L[n]['k'] - p)))]; b = s.W[j, 2]; u, v = s.P[j] - (x, y); return abs(v * math.cos(b) - u * math.sin(b))
     def near(s, x, y, a, far=4.5):
         """{lane: (metres off, metres along)}"""
         out = {}; ca, sa = math.cos(a), math.sin(a)
@@ -123,7 +136,7 @@ def main():
         for l, off in g['now'].items(): stop[l] = (g['id'], N.L[l]['len'] - off)
     LP = line_points(N, G)
     for label, t0 in START.items():
-        out, lines, byeye = [], [], []; odd = 0
+        out, lines, byeye, stands = [], [], [], []; odd = 0
         for bi, b in enumerate(B):
             T = Z['b%d' % bi].astype(float)
             if T[-1, 0] < t0 - WARM or T[0, 0] > t0 + REC: continue
@@ -151,7 +164,14 @@ def main():
                 ds = np.maximum.accumulate(np.array(ds)); all_k = np.arange(ks[0], ks[-1] + 1); d = np.interp(all_k, ks, ds)          # (standing samples left out above lie on the line between)
                 tt = T[all_k, 0] - t0; at = np.searchsorted(np.array(begin), d, side='right') - 1; ln, po = [], []
                 for q, i in zip(d, at): n = lane[i]; ln.append(n); po.append(round(float(min(q - begin[i], N.L[n]['len'])), 2))
-                v = dict(id='b%d_%d' % (bi, pi), bus=b['id'], len=b['len'], wid=b['wid'], edges=edges, t=[round(float(x), 2) for x in tt], lane=ln, pos=po); out.append(v)
+                v = dict(id='b%d_%d' % (bi, pi), bus=b['id'], len=b['len'], wid=b['wid'], edges=edges, t=[round(float(x), 2) for x in tt], lane=ln, pos=po); X = T[all_k]; from_ = 0
+                for n, (i, j) in enumerate(rests(X)):
+                    h = math.radians(90 - X[i, 3])          # (a track gives the nose of the bus)
+                    if min(N.off(ln[i], po[i] - q, X[i, 1] - q * math.cos(h), X[i, 2] - q * math.sin(h)) for q in (0.0, b['len'] * .45, b['len'] * .9)) > BESIDE:          # cars get past: nobody has to wait
+                        if i - from_ > 3: out.append(dict(v, id='%s%s' % (v['id'], 'xyzuvw'[n % 6] + str(n)), t=v['t'][from_:i + 1], lane=ln[from_:i + 1], pos=po[from_:i + 1]))
+                        from_ = j; continue
+                    if tt[j] - tt[i] >= STANDS and tt[j] > -WARM: stands.append([round(float(tt[i]), 1), round(float(tt[j]), 1), ln[i], po[i], b['id']])
+                if len(tt) - from_ > 3: out.append(dict(v, t=v['t'][from_:], lane=ln[from_:], pos=po[from_:]))
                 for i, n in enumerate(lane):
                     if n in stop:
                         s = begin[i] + stop[n][1]
@@ -160,6 +180,6 @@ def main():
                 for a, e in zip(edges, edges[1:]): odd += 0 if any(q.getID() == e for q in N.net.getEdge(a).getOutgoing()) else 1
         lines.sort(); byeye.sort(); miss = [q for q in byeye if not any(abs(q[0] - r[0]) < 8 and q[1] == r[1] for r in lines)]; more = [r for r in lines if not any(abs(q[0] - r[0]) < 8 and q[1] == r[1] for q in byeye)]; print('   crossings from the track alone %d; not among those from the lanes %d %s; only from the lanes %d %s' % (len(byeye), len(miss), miss[:3], len(more), more[:3]))
         lines = byeye          # what the track itself says counts
-        json.dump(dict(buses=out, lines=lines), open(os.path.join(WORK, 'buses_%s.json' % label), 'w'))
-        print('%s: %d pieces of %d buses, %d crossings of stop lines, %d steps that no road joins; metres a piece %s' % (label, len(out), len({v['bus'] for v in out}), len(lines), odd, sorted(len(v['edges']) for v in out)[::12]))
+        json.dump(dict(buses=out, lines=lines, stands=sorted(stands)), open(os.path.join(WORK, 'buses_%s.json' % label), 'w'))
+        print('%s: %d pieces of %d buses, %d crossings of stop lines, %d steps that no road joins; metres a piece %s; stands in a lane %s' % (label, len(out), len({v['bus'] for v in out}), len(lines), odd, sorted(len(v['edges']) for v in out)[::12], [(round(q[0]), round(q[1] - q[0]), q[2]) for q in sorted(stands)]))
 if __name__ == '__main__': main()

@@ -36,6 +36,6 @@ def main(label):
         groups.append(dict(id=c['id'], site=c['site'], approaches=sorted({a for i in c['stages'][0] for a, n in G[i]['legs']}), kind='walkers')); runs.append(L)
     assert (head < 65535).all(), 'a light without a group'
     lines(G); g0 = np.r_[0, np.cumsum([len(r) for r in runs])]; t = [a for r in runs for a, b in r]; s = [b for r in runs for a, b in r]
-    mb = L5.write(os.path.join(WORK, 'lights_%s.bin' % label), b'BRKLITE1', dict(what='what the 529 traffic lights of Bracknell and Crowthorne show while traffic_%s.bin plays (job 30)' % label, clock=start, seconds=Z['seconds'], dt=STEP, states=STATES, heads=len(H), groups=groups), [('head', 'H', head), ('g0', 'I', g0), ('t', 'H', t), ('c', 'B', s)])
+    mb = L5.write(os.path.join(WORK, 'lights_%s.bin' % label), b'BRKLITE1', dict(what='what the 529 traffic lights of Bracknell and Crowthorne show while traffic_%s.bin plays (job 30)' % label, clock=start, seconds=Z['seconds'], dt=STEP, states=STATES, heads=len(H), given_up=len(Z.get('given_up', [])), groups=groups), [('head', 'H', head), ('g0', 'I', g0), ('t', 'H', t), ('c', 'B', s)])
     n = collections.Counter(x['kind'] for x in groups); print('lights_%s.bin: %d lights in %d groups (%s), %d changes, %.0f kB' % (label, len(H), len(groups), ', '.join('%d %s' % (v, k) for k, v in n.items()), len(t), mb * 1000)); return groups, runs
 if __name__ == '__main__': main(sys.argv[1])

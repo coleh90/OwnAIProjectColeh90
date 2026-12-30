@@ -5,7 +5,7 @@ how far along; here the lanes between are filled in and the metres driven are wo
   - speed: SUMO's jolts of half a second are spread over two seconds (never more than a few decimetres off), and what lies on a straight line to TOL is left out;
   - changes of lane: SUMO jumps over in no time.  traffic_r1 can glide (its lc_blend_m either side of the change, or less if the piece of way ends before): each change gets a length that suits its speed
     and the room there is, and where it would brush against somebody it is moved or shortened until it doesn't;
-  - who still stands in another car or in a bus is left out, the worst first."""
+  - who still stands in another car or in a bus is left out, the worst first; and who passes a line at red, if there is anybody (l6_lights.py comes first, so that the lights are known)."""
 import collections, json, gzip, math, os, random, struct, sys, time, zlib
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', 'odd')]; import l1_lines as L1, recording as RC, joints as JO
@@ -111,7 +111,8 @@ def read(label, L, J, say=print):
             pieces += L.pieces(p[-1], 0.0, acc, 0); s[k] = acc + pp[k]
             if side and side[0] == 'after': pieces.append((L.i[nb], pp[k], s[k], 1)); nlc += 1
         if end < 4: continue
-        t = st[:end] * DTK; s = s[:end]
+        t = (st[:end] + 1.0) * DTK; s = s[:end]          # where SUMO has moved him in a step is where he is at its end; the lights change at its beginning
+        if st[0] == 0: t[0] = 0.0
         if s[-1] - s[0] < .5 and end < 40: continue
         if pp[0] < BEHIND: B, d = L.before(L.names[pieces[0][0]], BEHIND - pp[0]); up = d + pp[0]; more = [(l, at, m + up - pp[0], 0) for l, at, m in B] if B else []; s = s + (up if B else 0.0); pieces = more + [(l, at if i or not B else 0.0, m + up if i else up - pp[0], f) for i, (l, at, m, f) in enumerate(pieces)] if B else pieces
         pieces, s, off = off_folds(pieces, s, L, J); noff += off; pieces, s, X, Y = J.mend(pieces, s); s = np.maximum.accumulate(smooth(s))
@@ -294,10 +295,18 @@ def leave_out(V, C, most=1.0, say=print):
         out.add(max(S, key=S.get))
     say('   left out: %d in a bus, %d in another car; %d pairs touch for up to %.1f s' % (bus, len(out) - bus, sum(a not in out and b not in out for a, b in P), most)); return out
 def main(label, say=print):
-    tw = time.time(); L = Lanes(); N = RC.Net(); V, nsteps, clock = read(label, L, JO.Joints(N), say); rng = random.Random(int(label)); T = nsteps * DTK
+    tw = time.time(); L = Lanes(); N = RC.Net(); V, nsteps, clock = read(label, L, JO.Joints(N), say); T = nsteps * DTK
     for q in V: k = thin(q['t'], q['s'], TOL); q['kt'], q['ks0'], q['end'] = q['t'][k], q['s'][k], max(float(q['s'][-1]), q['raw'][-1][2]) + 1.0; q['win'] = windows(q, L); q['pick'] = {w['k']: choices(w)[0][1:] for w in q['win']}; q['way'] = ways(q, L)
     g = np.array([b - a for q in V for a, b in q['glide'].values()]); say('   length of the changes of lane: 1 in 10 under %.1f m, half %.1f m, 9 in 10 under %.1f m; %d under 8 m' % (*np.percentile(g, [10, 50, 90]), (g < 8).sum()))
-    R = Now(N, V, T); C = Crowd(R, clock); say('   %.0f s' % (time.time() - tw)); tune(V, R, C, L, say); drop = leave_out(V, C, say=say); V = [q for i, q in enumerate(V) if i not in drop]; say('   %.0f s' % (time.time() - tw)); mb = save(label, V, N, nsteps, clock, rng); say('%s: %d vehicles, %d keys, %d pieces, %d left out, %.2f MB' % (label, len(V), sum(len(q['kt']) for q in V), sum(len(q['way']) for q in V), len(drop), mb)); return V
+    R = Now(N, V, T); C = Crowd(R, clock); say('   %.0f s' % (time.time() - tw)); tune(V, R, C, L, say); drop = leave_out(V, C, say=say); V = [q for i, q in enumerate(V) if i not in drop]; say('   %.0f s' % (time.time() - tw)); mb = save(label, V, N, nsteps, clock, random.Random(int(label))); red = at_red(label, N)
+    if red: V = [q for i, q in enumerate(V) if i not in red]; mb = save(label, V, N, nsteps, clock, random.Random(int(label)))
+    say('%s: %d vehicles, %d keys, %d pieces, %d left out and %d more who passed a line at red, %.2f MB' % (label, len(V), sum(len(q['kt']) for q in V), sum(len(q['way']) for q in V), len(drop), len(red), mb)); return V
+def at_red(label, N):
+    """who passes a line at red or at red with amber in the file just written"""
+    import check_lights as CL
+    f = os.path.join(WORK, 'lights_%s.bin' % label)
+    if not os.path.exists(f): return set()
+    S = CL.Shown(f); return {i for tc, g, i, v in CL.follow(RC.Rec(os.path.join(WORK, 'traffic_%s.bin' % label), N), S)[0] if int(S.state(g, [tc])[0]) in (CL.RED, CL.READY)}
 def save(label, vehs, N, nsteps, clock, rng):
     kp, pc = np.r_[0, np.cumsum([len(q['kt']) for q in vehs])], np.r_[0, np.cumsum([len(q['way']) for q in vehs])]; W = np.array([w for q in vehs for w in q['way']]); pl, po, ps, pf = W[:, 0].astype(np.int64), W[:, 1], fine(W[:, 2], 32.0), W[:, 3]; assert po.max() * 50 < 65535, 'a lane is too long for the file form'
     kt, ks = np.concatenate([np.round(q['kt'] / DTF) for q in vehs]), np.concatenate([q['ks'] for q in vehs]); nb = int(math.ceil(nsteps * DTK / BUCKET)); nx, ny = int((XMAX - XMIN) / CELL), int((YMAX - YMIN) / CELL); cells = collections.defaultdict(set); fl = []; Tend = nsteps * DTK

@@ -13,12 +13,17 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); imp
 import libsumo as S
 from libsumo import constants as K
 WORK = L1.WORK; NET2 = os.path.join(WORK, 'lights.net.xml'); WARM, DT = 1200, .5; START = {'0800': 28800, '1400': 50400, '1730': 63000}; REACH = 110.0; SLOW = float(os.environ.get('SLOW', '2.0'))          # m/s
+LESS = json.loads(os.environ.get('LESS') or '{"twin_bridges/s8.0": 0.12, "martins_heron/s4.0": 0.1}')          # where the lights can't pass all who come: this share of those cars stays at home
 def kinds():
-    """vtypes.add.xml with drivers who brake gently (3 m/s2 instead of 4) and keep an even foot (sigma 0.15 instead of 0.4): with these the fewest cars got stuck and the fewest braked hard"""
-    s = open(os.path.join(HERE, 'vtypes.add.xml')).read().replace(' decel="4.0"', ' decel="%s"' % (os.environ.get('DECEL') or '3.0')).replace(' sigma="0.4"', ' sigma="%s"' % (os.environ.get('SIGMA') or '0.15')); f = os.path.join(WORK, 'vtypes.xml'); open(f, 'w').write(s); return f
+    """vtypes.add.xml with drivers who brake gently (3 m/s2 instead of 4) and keep an even foot (sigma 0.15 instead of 0.4): with these the fewest cars got stuck and the fewest braked hard.
+    A second to the car before them instead of 1.2 s: about 1800 cars an hour and lane pass a green light then, which is what British lights are planned with; with 1.2 s it was 1500 and Twin Bridges filled up"""
+    s = open(os.path.join(HERE, 'vtypes.add.xml')).read().replace(' tau="1.2"', ' tau="%s"' % (os.environ.get('TAU') or '1.0')).replace(' decel="4.0"', ' decel="%s"' % (os.environ.get('DECEL') or '3.0')).replace(' sigma="0.4"', ' sigma="%s"' % (os.environ.get('SIGMA') or '0.15')); f = os.path.join(WORK, 'vtypes.xml'); open(f, 'w').write(s); return f
 def trips(label, end, share, seed=5):
     """the trips of 40 minutes twice over, the second time shuffled, so that the same cars don't meet again; and those that are on the way when it begins"""
-    q = random.Random(seed); V = re.findall(r'<vehicle id="([^"]+)" ([^>]*?)depart="([\d.]+)"([^>]*)>\s*<route edges="([^"]+)"', open(os.path.join(WORK, '%s.rou.xml' % label)).read())
+    q = random.Random(seed); V = re.findall(r'<vehicle id="([^"]+)" ([^>]*?)depart="([\d.]+)"([^>]*)>\s*<route edges="([^"]+)"', open(os.path.join(WORK, '%s.rou.xml' % label)).read()); stay = {}; n0 = len(V)
+    for g in json.load(open(os.path.join(WORK, 'groups.json')))['groups']:
+        for l in g['links'] if g['id'] in LESS else (): stay[l[0].rsplit('_', 1)[0], l[1].rsplit('_', 1)[0]] = LESS[g['id']]
+    V = [v for v in V if not any(q.random() < stay[p] for E in [v[4].split()] for p in zip(E, E[1:]) if p in stay)]; print('%d of %d trips left out where the lights cannot pass them' % (n0 - len(V), n0))
     out = [(float(v[2]), v[0], v[1], v[3], v[4]) for v in V if v[0].startswith('early') and q.random() < share]; V = [v for v in V if not v[0].startswith('early')]
     for n in range(int(math.ceil(end / 2400.0))):
         D = [float(v[2]) for v in V]
@@ -64,12 +69,29 @@ class Roads:
                     if q[1] not in ctl and d + q[2] + q[3] < 45: todo.append((q[1], d + q[2] + q[3]))
             s.behind.append(room); s.after.append(nxt - {i})
 class Strays:
-    """drivers who stand in the wrong lane at its very end: they follow the lane and find another way from there, as people do (SUMO's would stand there until somebody lets them in, and nobody can)"""
-    def __init__(s, R): s.R = R; s.on = {q[0]: q[1] for L in R.next.values() for q in L if q[0]}; s.on.update({w: s.on[v] for w, v in json.load(open(os.path.join(WORK, 'ways.json')))['second'].items() if v in s.on}); s.slow = {}; s.n = 0; s.where = collections.Counter()
-    def look(s, v, l, p, w):
-        if w > 1.0: s.slow.pop(v, None); return
+    """drivers who stand in the wrong lane at its very end, or come up to a red light in it: they follow the lane and find another way from there, as people do (SUMO's would stand there, beyond the line, until somebody lets them in, and nobody can)"""
+    def __init__(s, R, stands=()):
+        s.R = R; bus = set(json.load(open(os.path.join(WORK, 'exits.json'))).get('bus', [])); s.next = {l: [q for q in L if q[0] not in bus] for l, L in R.next.items()}; s.free = set(); s.shut = []; s.asked = set(); s.round_ = 0; s.q = random.Random(1); s.on = {q[0]: q[1] for L in R.next.values() for q in L if q[0]}
+        for a, b, l, p, i in stands: s.shut.append((a, b, (s.on.get(l, l)).rsplit('_', 1)[0]))
+        s.on.update({w: s.on[v] for w, v in json.load(open(os.path.join(WORK, 'ways.json')))['second'].items() if v in s.on}); s.slow = {}; s.live = {}; s.n = 0; s.where = collections.Counter()
+    def look(s, v, l, p, w, red):
+        if w > 1.0: s.slow.pop(v, None); s.free.discard(v); return
         n = s.slow[v] = s.slow.get(v, 0) + 1
-        if n >= 3 and n % 2 and s.R.len.get(l, 99.0) - p < 15.0: s.mend(v, l, p)
+        if n >= 3 and n % 2 and not red and s.R.len.get(l, 99.0) - p < 15.0 and s.mend(v, l, p) is False: s.free.add(v)          # (at red it was done when he came, or he stands beyond the line and waits for green)
+        if n % 8 == 0 and not red:          # behind a bus that stands: over to the lane beside
+            a = S.vehicle.getLeader(v, 15.0)
+            if a and a[0] in s.buses: s.free.add(v)
+    def round_about(s, clock, V):
+        """who is on his way to a road that a bus blocks for longer looks for another way, if that is quicker than waiting"""
+        for n, (a, b, e) in enumerate(s.shut):
+            if not a - 30.0 < clock < b - 20.0: continue
+            for v in V:
+                if (v, n) in s.asked or v in s.buses: continue
+                E = S.vehicle.getRoute(v); k = S.vehicle.getRouteIndex(v)
+                if e not in E[k + 2:]: continue
+                there = clock + S.vehicle.getDrivingDistance(v, e, .1) / 11.0; s.asked.add((v, n))
+                if there > b - 5.0 or there < a - 5.0 or there < clock: continue          # (or he comes too early or too late to be held up)
+                S.vehicle.setAdaptedTraveltime(v, e, b - there + 10.0, 0, 1e6); S.vehicle.rerouteTraveltime(v, False); s.round_ += S.vehicle.getRoute(v) != E
     def mend(s, v, l, p, short=15.0):
         E = S.vehicle.getRoute(v); k = S.vehicle.getRouteIndex(v); edge = lambda q: q.rsplit('_', 1)[0]
         if k < 0: return
@@ -79,20 +101,26 @@ class Strays:
             if l is None or k + 1 >= len(E) or edge(l) != E[k + 1]: return
             k += 1; d += s.R.len[l]
         todo = [(l, k, d)]; dead = None
+        if short is None: todo = []; dead = (l, k) if k + 1 < len(E) and not any(edge(q[1]) == E[k + 1] for q in s.next.get(l, ())) else None          # only this lane is asked
+        if short is None and dead is None: return
         while todo:
             l, k, d = todo.pop()
             if d > short or k + 1 >= len(E): return          # there is still room to change lanes, or it arrives here
-            N = [q for q in s.R.next.get(l, ()) if edge(q[1]) == E[k + 1]]
+            N = [q for q in s.next.get(l, ()) if edge(q[1]) == E[k + 1]]
             if not N: dead = dead or (l, k); continue
             todo += [(q[1], k + 1, d + q[2] + q[3]) for q in N]
         l, k = dead; best = None
-        for q in s.R.next.get(l, ()):
-            try: r = S.simulation.findRoute(edge(q[1]), E[-1])
-            except Exception: continue
-            if len(r.edges) and (best is None or r.travelTime < best[0]): best = (r.travelTime, list(r.edges))
+        if not s.next.get(l): return False          # the lane ends in nothing
+        for goal in [E[-1]] + [S.vehicle.getRoute(u)[-1] for S_ in [sorted(u for u in s.slow if u in s.live)] for u in s.q.sample(S_, min(8, len(S_)))]:          # (there may be no way from here to where he wants to go: then to where somebody else goes)
+            for q in s.next[l]:
+                try: r = S.simulation.findRoute(edge(q[1]), goal)
+                except Exception: continue
+                if len(r.edges) and (best is None or r.travelTime < best[0]): best = (r.travelTime, list(r.edges))
+            if best: break
         if best:
-            try: S.vehicle.setRoute(v, list(E[now:k + 1]) + best[1]); s.n += 1; s.where[l] += 1; s.slow[v] = 0
+            try: S.vehicle.setRoute(v, list(E[now:k + 1]) + best[1]); s.n += 1; s.where[l] += 1; s.slow[v] = 0; return True
             except Exception as x: bad_bus['stray: ' + re.sub(r"'[^']*'", '..', str(x))[:80]] += 1
+        return False
 class Bus:
     """one piece of a bus's way, moved by hand; put in anew whenever SUMO loses it"""
     def __init__(s, b, R): s.b = b; s.R = R; s.k = 0; s.id = None; s.n = 0; s.v = 0.0; s.last = None; s.e = 0
@@ -146,6 +174,9 @@ class Light:
             at = 0.0; s.begin = []          # when in the round each stage's amber begins
             for v in s.plan['green']: s.begin.append((at - 5.0 - s.allred) % s.plan['round']); at += v + 5.0 + s.allred
         s.told = {}; s.state = {i: 'G' if i in s.st[0] else 'R' for i in s.all}; s.log = {i: [] for i in s.all}; s.early = 0
+    def amber(s, t):
+        """how long amber still lasts at the second t"""
+        return max(0.0, plans.AMBER - (t - s.at)) if s.to is not None else 0.0
     def show(s, t, d):
         for i, c in d.items():
             if s.state[i] != c: s.state[i] = c; s.log[i].append((t, c)); s.dirty.add(i)
@@ -235,19 +266,20 @@ def main(label, rec=3600, share=1.0, seed=None, look=None):
     back = {}          # a piece of a cut road -> the lane of traffic_net.bin and where on it the piece begins
     for L in D['parts'].values(): back.update({p[1]: (p[0], p[2]) for p in L})
     S.start([os.path.join(__import__('sumo').SUMO_HOME, 'bin', 'sumo'), '-n', NET2, '-r', f, '-a', kinds(), '--lanechange.duration', os.environ.get('LCD', '0'), '--step-length', str(DT), '-b', '0', '-e', str(end), '--time-to-teleport', '180', '--time-to-teleport.remove', 'true', '--no-step-log', 'true', '--ignore-route-errors', 'true', '--max-depart-delay', '90', '--seed', str(seed or int(label)),
-             '--collision.action', 'none', '--collision.mingap-factor', '0', '--default.speeddev', '0.08', '--extrapolate-departpos', 'true', '--no-warnings', os.environ.get('WARN', 'true'), '--duration-log.statistics', 'true', '--log', os.path.join(WORK, 'sim_%s.log' % label), '--tripinfo-output', os.path.join(WORK, 'trips_%s.xml' % label), '--xml-validation', 'never'])
-    lid, LN, vid, VN, vt = {}, [], {}, [], []; rv, rl, rp, ry, rn = array.array('i'), array.array('i'), array.array('f'), array.array('b'), []; tw = time.time(); live = {}; due = sorted(BJ['buses'], key=lambda b: b['t'][0]); nd = 0; gone = 0; where_gone = collections.Counter(); most = 0; load = None
+             '--collision.action', 'none', '--collision.mingap-factor', '0', '--default.speeddev', '0.08', '--time-to-impatience', os.environ.get('IMP', '90'), '--extrapolate-departpos', 'true', '--no-warnings', os.environ.get('WARN', 'true'), '--duration-log.statistics', 'true', '--log', os.path.join(WORK, 'sim_%s.log' % label), '--tripinfo-output', os.path.join(WORK, 'trips_%s.xml' % label), '--xml-validation', 'never'])
+    lid, LN, vid, VN, vt = {}, [], {}, [], []; rv, rl, rp, ry, rn = array.array('i'), array.array('i'), array.array('f'), array.array('b'), []; tw = time.time(); live = {}; due = sorted(BJ['buses'], key=lambda b: b['t'][0]); nd = 0; given = []; still = {}; A = {}; most = 0; load = None
     for c in C:
         c.dirty = set(c.all)
         for i in c.all:
             s = c.tell(i)
             if s: S.trafficlight.setRedYellowGreenState(G[i]['id'], s)
-    held = set(); stray = Strays(R); near_lane = collections.defaultdict(list)          # which groups look at a lane, and how far its beginning is from their line
+    held = set(); asked = {}; stray = Strays(R, [(a + WARM, b + WARM, l, p, i) for a, b, l, p, i in BJ.get('stands', [])]); waits = {}; mouth = {q: i for i, g in enumerate(G) for l in g['links'] for q in ([l[2], l[1]] if l[2].startswith(':cut:') else [l[2]])}; near_lane = collections.defaultdict(list)          # which groups look at a lane, and how far its beginning is from their line
     for i, b in enumerate(R.before):
         for l, d in b.items(): near_lane[l].append((i, d, R.row[i][l]))
     room = collections.defaultdict(list)
     for i, b in enumerate(R.behind):
         for l in b: room[l].append(i)
+    boss = {i: c for c in C for i in c.all}; close_to = {l: [(i, d) for i, d, l0 in L if i in boss] for l, L in near_lane.items()}          # who changes lanes so near a red light that he can't stop any more is let through by SUMO: not allowed
     space = [max(8.0, sum(b.values())) for b in R.behind]; VARS = [K.VAR_LANE_ID, K.VAR_LANEPOSITION, K.VAR_SPEED, K.VAR_LANEPOSITION_LAT]
     for st in range(int(end / DT) + 1):
         t = st * DT; clock = t - WARM
@@ -255,7 +287,8 @@ def main(label, rec=3600, share=1.0, seed=None, look=None):
         for i in list(live):
             if clock > live[i].b['t'][-1]: live.pop(i).off()
             else: live[i].move(clock)
-        buses = {v.id for v in live.values()}
+        buses = stray.buses = {v.id for v in live.values()}
+        if t % 5.0 == 0 and load: stray.round_about(t, A)
         for c in C:
             c.step(t, load) if load else None
             for i in getattr(c, 'dirty', ()):
@@ -267,18 +300,30 @@ def main(label, rec=3600, share=1.0, seed=None, look=None):
         S.simulationStep()
         if look: look(clock, S, C, load)
         for v in S.simulation.getDepartedIDList(): S.vehicle.subscribe(v, VARS)
-        gone += S.simulation.getEndingTeleportNumber() if False else 0
-        A = S.vehicle.getAllSubscriptionResults(); full_second = t % 1.0 == 0
+        A = stray.live = S.vehicle.getAllSubscriptionResults(); full_second = t % 1.0 == 0
+        for v in [v for v in still if v not in A]:          # stood three minutes and could not go on: SUMO took him away
+            t0, l = still.pop(v)
+            if t >= WARM and clock - t0 > 170.0 and v not in buses: given.append((clock, v, l))
         if full_second: load = dict(wait=[0] * len(G), come=[0] * len(G), row=[0] * len(G), full=[0.0] * len(G), close=[0] * len(G), fill=[0.0] * len(G)); rows = collections.Counter(); tails = collections.Counter()
         n = 0; keep = t >= WARM
         for v, r in A.items():
             l = r[K.VAR_LANE_ID]
             if not l: continue
             p = r[K.VAR_LANEPOSITION]; w = r[K.VAR_SPEED]; bus = v in buses
-            if w < SLOW and not bus and v not in held: S.vehicle.setLaneChangeMode(v, 512); held.add(v)          # nobody changes lanes while standing or crawling: a car can't go sideways
-            elif w >= SLOW and v in held: S.vehicle.setLaneChangeMode(v, 1621); held.discard(v)
+            red = not bus and any(d - p < 4.0 + w * 1.2 + w * w / 6.0 and boss[i].state[i] != 'G' for i, d in close_to.get(l, ())); fix = red or w < SLOW and v not in stray.free          # nobody changes lanes while standing or crawling: a car can't go sideways
+            if red and asked.get(v) != l: asked[v] = l; stray.mend(v, l, p, None)
+            if w > .1: still.pop(v, None)
+            elif v not in still: still[v] = (clock, l)
+            if v in waits:
+                if boss[waits[v]].state[waits[v]] == 'G': S.vehicle.setSpeed(v, -1.0); S.vehicle.setSpeedMode(v, 31); del waits[v]
+                else: S.vehicle.setSpeed(v, max(0.0, w - 2.25))
+            elif w < 6.0 and not bus:          # who rolls up a little too fast and would come over the line when it is red, or stands there with his nose just over it: he brakes and waits all the same (SUMO would let him go on)
+                i = next((i for i, d in close_to.get(l, ()) if (-1.5 < d - p < 1.0 if w < .5 else 0.0 < d - p < w * w / 6.0 + .4 and d - p > w * boss[i].amber(t + DT))), mouth.get(l) if p < 1.5 and w < .5 else None)          # (who rolls on and is over it already went by before it was red)
+                if i in boss and (boss[i].state[i] in 'RX' or boss[i].state[i] == 'A' and w >= .5): S.vehicle.setSpeedMode(v, 27); S.vehicle.setSpeed(v, max(0.0, w - 2.25)); waits[v] = i
+            if fix and not bus and v not in held: S.vehicle.setLaneChangeMode(v, 512); held.add(v)
+            elif not fix and v in held: S.vehicle.setLaneChangeMode(v, 1621); held.discard(v)
             if full_second:
-                if not bus: stray.look(v, l, p, w)
+                if not bus: stray.look(v, l, p, w, red)
                 for i, d, l0 in near_lane.get(l, ()):
                     d -= p
                     if d < -1.0: continue
@@ -308,7 +353,7 @@ def main(label, rec=3600, share=1.0, seed=None, look=None):
     rounds = {}
     for c in C:
         if c.c['kind'] == 'stages': i = c.st[c.main][0]; X = [t for t, x in c.log[i] if x == 'G' and t >= WARM]; rounds[c.c['id']] = [round(b - a) for a, b in zip(X, X[1:])]
-    json.dump(dict(label=label, seconds=rec, shown=shown, rounds=rounds, early=sum(c.early for c in C)), open(os.path.join(WORK, 'shown_%s.json' % label), 'w'))
-    print('%s: %d trips, %d cars seen, at most %d at once, %d on average; bus faults %s' % (label, nt, len(VN), most, np.mean(rn), dict(bad_bus.most_common(4)))); print('   %d times a driver followed his lane instead of his way: %s' % (stray.n, stray.where.most_common(12))); A = [x for v in rounds.values() for x in v]; print('   rounds of the junctions: %.0f s in the middle, 1 in 10 under %.0f, 1 in 10 over %.0f' % tuple(np.percentile(A, [50, 10, 90]))); print(open(os.path.join(WORK, 'sim_%s.log' % label)).read()[-1100:])
+    json.dump(dict(label=label, seconds=rec, shown=shown, rounds=rounds, early=sum(c.early for c in C), given_up=given), open(os.path.join(WORK, 'shown_%s.json' % label), 'w'))
+    print('%s: %d trips, %d cars seen, at most %d at once, %d on average; bus faults %s' % (label, nt, len(VN), most, np.mean(rn), dict(bad_bus.most_common(4)))); print('   %d times a driver followed his lane instead of his way: %s; %d took another way round a standing bus' % (stray.n, stray.where.most_common(12), stray.round_)); print('   %d cars given up (they stood three minutes): %s' % (len(given), collections.Counter(q[2] for q in given).most_common(12))); A = [x for v in rounds.values() for x in v]; print('   rounds of the junctions: %.0f s in the middle, 1 in 10 under %.0f, 1 in 10 over %.0f' % tuple(np.percentile(A, [50, 10, 90]))); print(open(os.path.join(WORK, 'sim_%s.log' % label)).read()[-1100:])
 bad_bus = collections.Counter(); bus_err = []
 if __name__ == '__main__': main(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 3600, float(sys.argv[3]) if len(sys.argv) > 3 else 1.0, int(sys.argv[4]) if len(sys.argv) > 4 else None)

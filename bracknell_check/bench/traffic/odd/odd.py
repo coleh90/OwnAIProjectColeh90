@@ -122,19 +122,21 @@ def together(R, T, out, W, t0, t1, B, lights=None):
             if k == len(L) or L[k][0] - L[k - 1][0] > 1.01: q = min(L[u:k], key=lambda z: z[3]); out['close'].append(dict(t=q[0], at=en(q[1], q[2]), size=round(q[3], 2), who=[a, b], v=round(q[4], 1), s=(k - u) * .5)); u = k
     return free
 def standing(R, T, out, W, free, TR, lights):
-    """who stands although the road in front is free: at a red light that is right, at a junction only while somebody comes"""
+    """who stands although the road in front is free: at a light only the seconds at green count, at a junction only those when nobody comes"""
     from scipy.spatial import cKDTree
     M = []          # everybody who drives, every second: to see whether somebody crosses in front of him who waits
     for i, q in TR.items(): t, x, y, c, s, v, hl, z = q; k = np.flatnonzero((v[::5] > 1.5)); M.append(np.c_[np.full(len(k), i), t[::5][k], x[::5][k], y[::5][k], c[::5][k], s[::5][k]])
     M = np.vstack(M) if M else np.zeros((0, 6)); M = M[np.argsort(M[:, 1])]; tree = cKDTree(np.c_[M[:, 2], M[:, 3], M[:, 1] * 300.0]) if len(M) else None
     for w in W:
-        i, a, b, x, y, c, s, lane, m = w; L = [q for q in free.get(w, ()) if not q[1]]
-        if not L or lights and lights.red_ahead(x, y, c, s, a, b): continue
+        i, a, b, x, y, c, s, lane, m = w; L = [q for q in free.get(w, ()) if not q[1]]; g = lights.ahead(x, y, c, s) if lights and L else None
+        if g is not None: L = [q for q, v in zip(L, lights.state(g, [q[0] for q in L])) if v == 3]
+        if not L: continue
         if len(L) >= 40: out['idle'].append(dict(t=round(L[0][0], 1), at=en(x, y), size=float(len(L)), who=[i], lane=T.name(lane))); continue
         if len(L) < 6 or tree is None: continue
         # seconds without anybody crossing in the 25 m before him in the next 6 s
-        px, py = x + c * 1200, y + s * 1200; empty = 0; best = 0; since = a
-        for t in np.arange(a + 1, b - 1, 1.0):
+        px, py = x + c * 1200, y + s * 1200; empty = 0; best = 0; since = a; may = {round(q[0]) for q in L}
+        for t in np.arange(math.ceil(a) + 1, b - 1, 1.0):
+            if round(t) not in may: empty = 0; continue
             k = tree.query_ball_point((px, py, (t + 3.0) * 300.0), 1800.0); k = [j for j in k if M[j, 0] != i and abs(M[j, 1] - t - 3.0) <= 3.0 and M[j, 4] * c + M[j, 5] * s < .8]; empty = 0 if k else empty + 1
             if empty > best: best = empty; since = t - empty + 1
         if best >= 6: out['waits'].append(dict(t=round(float(since), 1), at=en(x, y), size=float(best), who=[i], lane=T.name(lane)))
