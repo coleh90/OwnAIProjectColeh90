@@ -569,7 +569,7 @@ def _tick(w, p, dt, hour, night):
         held = 0; by = None
         if odd or d2 < 15000.0 * 15000.0:          # (the gap is looked for from where the car was a picture ago)
             ahead = v.v * v.v / (2.0 * BRAKE) + GAP + 6.0; reach = (ahead + 8.0) * 100.0; vx = v.x; vy = v.y; vc = v.cy; vs = v.sy; r2 = reach * reach          # ('look' is where he looks; the mix-up stopped the cars after eight seconds, 25 Dec, 22:40)
-            Os = [] if d2 > 40000.0 * 40000.0 else [o for o in O if (o[0] - vx) ** 2 + (o[1] - vy) ** 2 < r2 and ((o[0] - vx) * vc + (o[1] - vy) * vs > -150.0)]; n0 = len(Os); who = []
+            Os = [] if d2 > 40000.0 * 40000.0 else [o for o in O if (o[0] - vx) ** 2 + (o[1] - vy) ** 2 < r2 and ((o[0] - vx) * vc + (o[1] - vy) * vs > -150.0)]; n0 = len(Os); who = []; fall = None
             if odd:
                 L, X = (every, everyx) if lag > LATE else (odd, oddx)
                 for o in L[bisect_left(X, vx - reach - 500.0):bisect_right(X, vx + reach + 500.0)]:          # (5 m spare: they move on while this picture is worked out)
@@ -577,6 +577,13 @@ def _tick(w, p, dt, hour, night):
                     if ddx * ddx + ddy * ddy >= r2 or o is v or o is v.skip or ddx * vc + ddy * vs <= 0.0: continue
                     same = o.cy * vc + o.sy * vs
                     if same < -.5: continue          # he comes the other way: they pass each other as recorded
+                    if same > .5 and ddx * vc + ddy * vs < v.K['_hl'] + o.K['_hl'] - 30.0:          # beside him: where two lanes run together the one whose middle is behind falls back
+                        wide = v.K['_hw'] + o.K['_hw'] - 35.0; side = abs(ddy * vc - ddx * vs)
+                        if side < wide: fall = o
+                        elif side < wide + 150.0:
+                            for far in (3.0, 6.0):
+                                e = _at(v, v.s + far, False); f = _at(o, o.s + far, False)
+                                if abs((f[1] - e[1]) * vc - (f[0] - e[0]) * vs) < wide: fall = o; break
                     hl = o.K['_hl'] - 80.0; Os.append((o.x - o.cy * hl, o.y - o.sy * hl, 95.0)); Os.append((o.x, o.y, 95.0)); same = o.v * same if same > 0.0 else 0.0; who += ((o, same), (o, same))
                     if same < .7 * o.v: Os.append((o.x + o.cy * hl, o.y + o.sy * hl, 95.0)); who.append((o, same))
             if Os:
@@ -585,6 +592,9 @@ def _tick(w, p, dt, hour, night):
                     g, n = g; o, fast = who[n - n0] if n >= n0 else (None, max(0.0, pvx * vc + pvy * vs)); hard = math.sqrt(2.0 * HARD * max(0.0, g - .3) + fast * fast); w_ = fast * fast + 2.0 * BRAKE * (g - (GAP if o is None else BEHIND)); w_ = math.sqrt(w_ + (BRAKE * WITS) ** 2) - BRAKE * WITS if w_ > 0.0 else 0.0          # fast: how fast what is in the way moves on
                     if w_ < want: want = w_; held = 2 if o else 1; by = o
                     if v.v > hard: v.v = hard          # never into him
+            if fall is not None:
+                w_ = max(0.0, fall.v - 2.0)
+                if w_ < want: want = w_; held = 2; by = fall
             if v.wait < 0.0:
                 v.wait += step
                 if v.wait >= 0.0: v.wait = 0.0; v.skip = None

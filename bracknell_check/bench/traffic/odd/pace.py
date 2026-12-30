@@ -11,7 +11,7 @@ All in true metres: joints.Metres knows which lanes of the net file count more m
 import bisect, collections, math
 import numpy as np
 import joints as JO
-LATERAL, RUSH, LAG, PULL, BRAKE, HARD = 3.5, 9.0, 3.0, 2.4, 2.8, 4.5; DT = .5; LEAST = 2.6; AHEAD = 16; WITHIN, GAP, CELL, TURN = 60.0, 1.0, 1.6, 16          # LEAST: m/s in the tightest bend; AHEAD: so many half seconds he looks ahead at what the recorded car does; GAP: s between two at one spot (less if it was less)
+LATERAL, RUSH, LAG, PULL, BRAKE, HARD = 3.5, 9.0, 3.0, 2.4, 2.8, 3.5; DT = .5; LEAST = 2.6; AHEAD = 16; WITHIN, GAP, CELL, TURN = 60.0, 1.0, 1.6, 16          # LEAST: m/s in the tightest bend; AHEAD: so many half seconds he looks ahead at what the recorded car does; GAP: s between two at one spot (less if it was less)
 def bends(R, i, M, end):
     """the greatest speed at every metre of vehicle i's way, so that he is slow enough in the next bend; and the points of the way"""
     K = R.K[R.kind[i]]; T = np.arange(0.0, max(end, 1.0) + 3.0, 1.0); m = M.file(T) - (K['nose'] - K['f']) / 100.0; F = R.path(i, m)[0]; B = R.path(i, m - K['wb'] / 100.0)[0]; d = F - B; a = np.unwrap(np.arctan2(d[:, 1], d[:, 0])); k = np.zeros(len(a)); k[2:-2] = np.abs(a[4:] - a[:-4]) / 4          # over four metres: a kink in a lane is not a bend
@@ -29,25 +29,17 @@ def meetings(A, P):
     X = []
     for i, (c, p) in enumerate(zip(A, P)):
         m = np.arange(len(p), dtype=float); T0 = np.array(c['T0']); t = (c['a'] + np.arange(len(T0))) * DT; e = 1e-6 * np.arange(len(T0)); ok = (m >= c['T0'][0]) & (m <= c['T0'][-1] - .01); come = np.interp(m, T0 + e, t); go = np.interp(m + c['len'], T0 + e, t); X.append(np.c_[np.floor(p[:, 0] / 100 / CELL), np.floor(p[:, 1] / 100 / CELL), np.round(p[:, 2] / 400), come, go, m, np.full(len(m), i)][ok])
-    X = np.vstack(X); key = (X[:, 0].astype(np.int64) + 8000) * 40000003 + (X[:, 1].astype(np.int64) + 8000) * 101 + X[:, 2].astype(np.int64); o = np.lexsort((X[:, 3], key)); X, key = X[o], key[o]; out = [[] for _ in A]
-    for d in (1, 2):
-        k = np.flatnonzero((key[d:] == key[:-d]) & (X[d:, 6] != X[:-d, 6]) & (X[d:, 3] - X[:-d, 4] < WITHIN) & (X[d:, 3] - X[:-d, 4] > -.3))          # (who passes beside one that stands there doesn't meet him)
-        for a, b in zip(X[k].tolist(), X[k + d].tolist()): out[int(b[6])].append((b[5], b[3], int(a[6]), a[5], a[4], min(GAP, max(0.0, b[3] - a[4]))))
-    pair = collections.defaultdict(list); wrong = set()          # two close together, now this one in front and now that one: the one who is it more often is first
-    for i, L in enumerate(out):
-        for z, e in enumerate(L): pair[min(i, e[2]), max(i, e[2])].append((e[1], i, z))
-    for L in pair.values():
-        L.sort(); a = 0
-        for b in range(1, len(L) + 1):
-            if b == len(L) or L[b][0] - L[b - 1][0] > 15.0:
-                Q = L[a:b]; n = collections.Counter(q[1] for q in Q); a = b
-                if len(n) > 1: second = max(n, key=lambda i: (n[i], i == Q[-1][1])); wrong |= {q[1:] for q in Q if q[1] != second}
-    out = [[e for z, e in enumerate(L) if (i, z) not in wrong] for i, L in enumerate(out)]
-    for i, L in enumerate(out):          # one meeting with the same car every few metres is enough
-        L.sort(); last = {}; keep = []
-        for e in L:
-            if e[2] not in last or e[0] - last[e[2]] >= 6.0: keep.append(e); last[e[2]] = e[0]
-        out[i] = [(m, t, a, min(x + A[a]['len'], A[a]['T0'][-1] - .4), t2, g) for m, t, a, x, t2, g in keep]
+    X = np.vstack(X); key = (X[:, 0].astype(np.int64) + 8000) * 40000003 + (X[:, 1].astype(np.int64) + 8000) * 101 + X[:, 2].astype(np.int64); o = np.lexsort((X[:, 3], key)); X, key = X[o], key[o]; Q = []
+    for d in (1, 2): k = np.flatnonzero((key[d:] == key[:-d]) & (X[d:, 6] != X[:-d, 6]) & (X[d:, 3] - X[:-d, 4] < WITHIN) & (X[d:, 3] - X[:-d, 4] > -.3)); Q.append(np.c_[X[k + d][:, [6, 5, 3]], X[k][:, [6, 5, 4]]])          # the second: number, metre, second; the first: number, metre, second at which it is gone.  (Who passes beside one that stands there doesn't meet him)
+    del X, key; Q = np.vstack(Q); lo, hi = np.minimum(Q[:, 0], Q[:, 3]), np.maximum(Q[:, 0], Q[:, 3]); o = np.lexsort((Q[:, 2], hi, lo)); Q, lo, hi = Q[o], lo[o], hi[o]          # two close together, now this one in front and now that one: the one who is it more often is first
+    new = np.r_[True, (np.diff(lo) != 0) | (np.diff(hi) != 0) | (np.diff(Q[:, 2]) > 15.0)]; run = np.cumsum(new) - 1; n = int(run[-1]) + 1; low = Q[:, 0] == lo; u, v = np.bincount(run, low, n), np.bincount(run, ~low, n); Q = Q[low == np.where(u == v, low[np.r_[np.flatnonzero(new)[1:], len(Q)] - 1], u > v)[run]]
+    Q = Q[np.lexsort((Q[:, 3], Q[:, 2], Q[:, 1], Q[:, 0]))]; cut = np.searchsorted(Q[:, 0], np.arange(len(A) + 1)); out = []
+    for i in range(len(A)):          # one meeting with the same car every few metres is enough
+        last = {}; keep = []
+        for _, m, t, a, x, t2 in Q[cut[i]:cut[i + 1]].tolist():
+            a = int(a)
+            if a not in last or m - last[a] >= 6.0: keep.append((m, t, a, min(x + A[a]['len'], A[a]['T0'][-1] - .4), t2, min(GAP, max(0.0, t - t2)))); last[a] = m
+        out.append(keep)
     return out
 def drive(V, R, J, end, say=print):
     """V: dicts with t, s (metres in the file) and way (as they stand in the file now); R: the same vehicles as RC's Rec; end: seconds the recording lasts.  Gives each q['t2'], q['T'] (true metres every half second) and q['M']"""

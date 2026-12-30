@@ -40,7 +40,7 @@ def cars(R, L, J):
         a, b = R.k0[i], R.k0[i + 1]; t = np.arange(np.ceil(R.kt[a] / DTK - 1e-6), np.floor(R.kt[b - 1] / DTK + 1e-6) + 1) * DTK
         if len(t) < 6: continue
         s = np.interp(t, R.kt[a:b], R.ks[a:b]); u, v = R.p0[i], R.p0[i + 1]; l = R.pl[u:v]; way = l >= FIRST; f = np.where(R.pf[u:v] > 0, 1, np.where(way | np.r_[False, way[:-1]], 4, 0)); f[0] = 4 if way[0] else 0; P, s = no_way_back(list(zip(l.tolist(), (R.po[u:v] / 100.0).tolist(), R.ps[u:v].tolist(), f.tolist())), t, s, L); P, s = beside(P, s, R.net); P, s = X.spread(P, s, t, L)
-        P, s, n = X.off_folds(P, s, L, J); moved += n; P, s, x, y = J.mend(P, s); s = np.maximum.accumulate(np.interp(s, x, y)); s0 = min(0.0, float(s[0])); P = [(l, at, m - s0 if m > 0 else m, f) for l, at, m, f in P] if s0 else P
+        P, s, n = X.off_folds(P, s, L, J); moved += n; P, n = X.no_room(P, s, t, L); P, s, x, y = J.mend(P, s); s = np.maximum.accumulate(np.interp(s, x, y)); s0 = min(0.0, float(s[0])); P = [(l, at, m - s0 if m > 0 else m, f) for l, at, m, f in P] if s0 else P
         out.append(dict(name=i, kind=int(R.kind[i]), col=int(R.A['col'][i]), seed=int(R.A['seed'][i]), t=t, s=s - s0, raw=P, pick={}))
     return out, moved
 def again(V, N, T, J, say):
@@ -48,7 +48,7 @@ def again(V, N, T, J, say):
     for q in V: M = JO.Metres(q['raw'], J); q['s'] = M.file(np.maximum.accumulate(X.smooth(M.true(q['s'])))); q['way'] = [(l, at, m, 1 if f and f != 4 else 0) for l, at, m, f in q['raw']]; q['kt'], q['ks'] = q['t'], q['s']
     R = X.Now(N, V, T); R.D = 12.0; pace.drive(V, R, J, T, say)
     for q in V:
-        M, t, T = q.pop('M'), q.pop('t2'), q.pop('T'); q['t'], q['s'], q['own'] = np.round(t / DTF) * DTF, np.maximum.accumulate(M.file(T)), T; q['raw'] = [p for p in q['raw'] if p[2] <= q['s'][-1] + 1e-6]
+        M, t, T = q.pop('M'), q.pop('t2'), q.pop('T'); q['t'], q['s'], q['own'] = np.round(np.round(t / DTF) * DTF, 3), np.maximum.accumulate(M.file(T)), T; q['raw'] = [p for p in q['raw'] if p[2] <= q['s'][-1] + 1e-6]
 def mend(old, new, N, L, say=print):
     tw = time.time(); R = RC.Rec(old, N); h = R.head
     if [h['x0'], h['y0'], h['nx'], h['ny'], h['cell_m'], h['bucket_s'], h['kinds']] != [X.XMIN, X.YMIN, int((X.XMAX - X.XMIN) / X.CELL), int((X.YMAX - X.YMIN) / X.CELL), X.CELL, X.BUCKET, X.KINDS]: raise SystemExit(old + ' was made for another town: only recordings for ../now/traffic_net.bin can be mended')
