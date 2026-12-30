@@ -20,22 +20,52 @@ def main():
     for ci, c in enumerate(C):
         for k, z in enumerate(c['stages']):
             for i in z: where.setdefault(i, []).append((ci, k))
+    count = collections.defaultdict(int); memo = {}
+    for l in ln:
+        if not l.startswith(':'): count[lane_edge(l)] = max(count[lane_edge(l)], int(l.rsplit('_', 1)[1]) + 1)
+    bus_only = set(json.load(open(os.path.join(WORK, 'exits.json'))).get('bus', []))
+    def good(E, reach=400.0):
+        """the lanes of the first road from which the way goes on longest without a change of lane"""
+        if E in memo: return memo[E]
+        best = {}
+        for n in range(count[E[0]]):
+            now = {'%s_%d' % (E[0], n)}; d = 0.0
+            for e in E[1:]:
+                now = {q[1] for l in now for q in Y['next'].get(l, ()) if lane_edge(q[1]) == e and q[0] not in bus_only}
+                if not now or d > reach: break
+                d += elen.get(e, 0.0) + 5.0
+            best[n] = d
+        m = max(best.values()); memo[E] = tuple(n for n, d in best.items() if d >= min(m, reach) - .1); return memo[E]
+    up = collections.defaultdict(set); narrow = {}
+    for l, L in Y['next'].items():
+        for q in L: up[lane_edge(q[1])].add(lane_edge(l))
+    for i, g in enumerate(G):
+        for e in {lane_edge(l) for l in g['now']}:
+            d = 0.0; n = count[e]; f = e
+            while d < 60.0 and len(up[f]) == 1: d += elen.get(f, 0.0); f = next(iter(up[f])); n = min(n, count[f]) if d < 60.0 else n
+            if n < count[e]: narrow[i] = n
     for label in ('0800', '1400', '1730'):
-        flow = collections.Counter(); after = collections.Counter(); far = {}
+        flow = collections.Counter(); after = collections.Counter(); far = {}; share = collections.defaultdict(collections.Counter)
         for k in ('fit', 'local'):
             for m in re.finditer(r'<route edges="([^"]+)"', open(os.path.join(WORK, '%s_%s.rou.xml' % (label, k))).read()):
                 E = m[1].split(); last = None; d = 0.0
-                for a, b in zip(E, E[1:]):
+                for z, (a, b) in enumerate(zip(E, E[1:])):
                     d += elen.get(a, 0.0); i = of.get((a, b))
                     if i is not None:
-                        flow[i] += 1.5
+                        flow[i] += 1.5; share[i][good(tuple(E[z:z + 14]))] += 1.5
                         if last is not None and d < 1300: after[last, i] += 1.5; far[last, i] = d
                         last, d = i, 0.0
                     d += curve.get((a, b), 0.0)
+        worst = {}          # cars an hour in the fullest lane, if everybody is in a lane that leads where he wants to go
+        for i, c in share.items():
+            L = collections.Counter()
+            for Z, f in sorted(c.items(), key=lambda q: len(q[0])):          # those with one lane only first, the others where there is room, 20 cars at a time
+                while f > 0: k = min(Z, key=lambda n: L[n]); L[k] += min(f, 20.0); f -= 20.0
+            worst[i] = max(max(L.values()), narrow.get(i, 0.0) and .8 * sum(c.values()) / narrow[i])          # (a road that widens only just before the line passes no more than its narrow part)
         out = {}; S = {}
         for ci, c in enumerate(C):
             if c['kind'] != 'stages': continue
-            y = [max([flow[i] / max(1, len(G[i]['now'])) / SAT for i in z if not (k and i in c['stages'][0])] or [0.0]) for k, z in enumerate(c['stages'])]; n = len(y); lost = n * (5.0 + c['allred']); T = ROUND if c['site'] in plans.STEP else min(90.0, max(60.0, lost + 11.0 * n + 14)); spare = T - lost - 8.0 * n; w = [v + .01 for v in y]; g = [8.0 + spare * v / sum(w) for v in w]
+            y = [max([worst.get(i, 0.0) / SAT for i in z if not (k and i in c['stages'][0])] or [0.0]) for k, z in enumerate(c['stages'])]; n = len(y); lost = n * (5.0 + c['allred']); T = ROUND if c['site'] in plans.STEP else min(90.0, max(60.0, round((1.5 * lost + 5.0) / (1.0 - sum(y) / .85)))); spare = T - lost; w = [v + .01 for v in y]; g = [max(8.0, spare * v / sum(w)) for v in w]          # (Webster's round)
             if len(c['stages'][-1]) == 0: g = [T - lost - 10.0, 10.0]
             g = [round(v) for v in g]; g[w.index(max(w))] += T - lost - sum(g); out[c['id']] = dict(round=T, green=g, y=[round(v, 3) for v in y], step=c['site'] in plans.STEP, offset=0.0); S[ci] = out[c['id']]
         def window(ci, i, o):

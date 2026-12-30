@@ -13,8 +13,32 @@ pts = lambda s: np.array([[float(v) for v in p.split(',')] for p in s.split()]);
 def cut(P, a, b):
     """the piece of a line between two distances along it"""
     c = np.r_[0, np.cumsum(np.hypot(*np.diff(P[:, :2], axis=0).T))]; a, b = max(0.0, a), min(c[-1], b); q = np.r_[a, c[(c > a + .01) & (c < b - .01)], b]; return np.c_[np.interp(q, c, P[:, 0]), np.interp(q, c, P[:, 1])], c[-1]
+def exits(root):
+    """the ring's second lane may leave as well.  The game's net has no curve for that, but traffic_r1 can draw one: along the ring's own curve (A) for c metres, then a change of lane to the exit's curve (B) from q on.
+    That very line becomes the SUMO curve.  The outer lane's way on along the ring is left to the buses.  -> {curve: [A, c, q, metres]}"""
+    sys.path.insert(0, os.path.join(HERE, '..', 'odd')); import recording as RC
+    N = RC.Net(); J = json.load(gzip.open(os.path.join(HERE, 'lanes.json.gz'))); I = {l[0]: k for k, l in enumerate(J['lanes'])}; ln = {l[0]: l[1] for l in J['lanes']}; at = lambda n, d: N.at(np.full(len(d), I[n]), np.asarray(d, float) * 100.0)[:, :2] / 100.0; out = {}; con = collections.defaultdict(list); lanes = {l.get('id'): l for l in root.iter('lane')}; Ju = {j.get('id'): j for j in root.findall('junction')}; end = {e.get('id'): e.get('to') for e in root.findall('edge')}
+    for c in root.findall('connection'): con[c.get('from')].append(c)
+    for ring, ex in plans.EXITS:
+        C = con[ring]; c1 = next(c for c in C if c.get('to') == ex and c.get('toLane') == '1' and c.get('fromLane') == '0'); on = next(c for c in C if c.get('to') != ex and c.get('fromLane') == '1'); bus = next(c for c in C if c.get('to') == on.get('to') and c.get('fromLane') == '0'); A, B, Z = on.get('via'), c1.get('via'), bus.get('via'); PB = at(B, np.arange(0, ln[B], .1)); best = None
+        for c in np.arange(2.0, min(12.0, ln[A] - .5), .5):
+            q = float(np.argmin(np.hypot(*(PB - at(A, [c])[0]).T)) * .1); rest = ln[B] - q; Da = min(rest, 12.0); m = np.r_[np.arange(0, c, .5), np.arange(c, c + rest, .5), c + rest]; b = m < c; w = np.where(b, .5 - (c - m) / (2 * min(c, 12.0)), .5 + np.minimum(m - c, Da) / (2 * Da)); w = (w * w * (3 - 2 * w))[:, None]; P = at(A, np.minimum(m, ln[A])) * (1 - w) + at(B, np.maximum(0.0, q + m - c)) * w
+            d = np.diff(P[::2], axis=0); a = np.unwrap(np.arctan2(d[:, 1], d[:, 0])); k = np.abs(np.diff(a)).max()
+            if best is None or k < best[0]: best = (k, c, q, rest, P)
+        k, c, q, rest, P = best; out[B] = [A, round(float(c), 2), round(q, 2), round(float(c + rest), 2)]; c1.set('fromLane', '1'); lanes[B].set('shape', ' '.join('%.2f,%.2f' % (x + 3000.0, 3000.0 - y) for x, y in P)); lanes[B].set('length', '%.2f' % (c + rest)); lanes[Z].set('allow', 'bus'); bus.set('state', 'm')
+        j = Ju[end[ring]]; old = j.get('intLanes').split(); k = old.index(B); new = [x for x in old if x != B]; new.insert(new.index(A), B); perm = [old.index(x) for x in new]; bits = {int(r.get('index')): r for r in j.findall('request')}; n = len(old); T = {i: ([r.get('response')[-1 - z] for z in range(n)], [r.get('foes')[-1 - z] for z in range(n)], r.get('cont')) for i, r in bits.items()}
+        for i, o in enumerate(perm):          # the junction numbers its links lane by lane
+            a, f, cont = [T[o][0][z] for z in perm], [T[o][1][z] for z in perm], T[o][2]
+            if new[i] == Z: a[new.index(B)] = f[new.index(B)] = '1'
+            if new[i] == B: f[new.index(Z)] = '1'
+            bits[i].set('response', ''.join(reversed(a))); bits[i].set('foes', ''.join(reversed(f))); bits[i].set('cont', cont)
+        j.set('intLanes', ' '.join(new))
+        L = [x for x in C if x.get('fromLane') == '1']; kids = list(root); i1, i2 = kids.index(c1), kids.index(on)          # in the file the exit comes first within the lane, as above
+        if i1 > i2: raise SystemExit('order of the links of ' + ring)
+        out.setdefault('bus', []).append(Z)
+    return out
 def main():
-    N, H, R = L1.lines(); T = ET.parse(L1.net_file()); root = T.getroot(); by = {}; G = []
+    N, H, R = L1.lines(); T = ET.parse(L1.net_file()); root = T.getroot(); by = {}; G = []; json.dump(exits(root), open(os.path.join(WORK, 'exits.json'), 'w'))
     for r in R:          # legs with the same lanes are one group
         k = tuple(sorted(l[0] for l in r['lanes'])); r['key'] = k
         g = next((g for g in G if k and g['site'] == r['site'] and any(l[0] in g['lanes'] and abs(g['lanes'][l[0]][0] - l[1]) < 5 for l in r['lanes'])), None)
@@ -68,11 +92,12 @@ def main():
                 if not z: break
                 w = z
             first[w] = v
-    req = {}; lane_el = {l.get('id'): l for e in list(E.values()) + new_e for l in e.findall('lane')}; tls = []
+    req = {}; row = {}; lane_el = {l.get('id'): l for e in list(E.values()) + new_e for l in e.findall('lane')}; tls = []
     for j in list(J.values()) + new_j:
         I = j.get('intLanes', '').split(); n = len(I)
         for q in j.findall('request'):
             i = int(q.get('index'))
+            if i < n: row[first.get(I[i], I[i])] = (q, i)
             if i < n: req[first.get(I[i], I[i])] = ([first.get(I[k], I[k]) for k in range(n) if q.get('response')[-1 - k] == '1'], [first.get(I[k], I[k]) for k in range(n) if q.get('foes')[-1 - k] == '1'], q.get('cont'))
     for g in G:
         g['now'] = {}; g['links'] = []
@@ -103,6 +128,20 @@ def main():
     for i, g in enumerate(G):          # only where those that cross have their light from the same controller
         lanes = {x[0] for x in g['follow'] if any(owner.get(v, i) != i and boss.get(owner[v]) == boss.get(i, '-') for v in x[5])}; g['follow'] = [x for x in g['follow'] if x[0] in lanes]
         for k, x in enumerate(g['follow']): e = x.pop(); e.set('tl', 'follow:' + g['id']); e.set('linkIndex', str(k))
+    # who gives way to whom when two sides have green together: he who turns right (netconvert had the main road first, whoever turned)
+    together = collections.defaultdict(set); [together[i].add((c['id'], k)) for c in plans.controllers(G) if c['kind'] == 'stages' for k, z in enumerate(c['stages']) for i in z]; ways = {x[2]: (i, x) for i, g in enumerate(G) for x in g['links'] + g['follow']}; rank = dict(s=0, l=1, L=1, r=2, R=2, t=3); turned = 0
+    for v, (i, x) in ways.items():
+        for w in x[5]:
+            if w not in ways or not v < w or ways[w][0] == i or not together[i] & together[ways[w][0]]: continue
+            j, y = ways[w]; a, b = rank.get(x[3], 0), rank.get(y[3], 0); was = (w in x[4], v in y[4]); now = (a > b, b > a) if a != b else (i > j, j > i) if was == (True, True) else was
+            if now == was: continue
+            turned += 1
+            for (p, q), yes in zip(((v, w), (w, v)), now):
+                L = ways[p][1][4]; [L.remove(q)] if q in L and not yes else L.append(q) if yes and q not in L else None; e, k = row[p][0], row[q][1]; s = list(e.get('response')); s[-1 - k] = '1' if yes else '0'; e.set('response', ''.join(s))
+    # at the roundabouts cars may wait on the junction itself: the roads between two lines are too short for SUMO's rule of keeping it clear, and l4 sees to it that nobody is let into a full one
+    for g in G:
+        if g['site'] in plans.STEP:
+            for x in g['links']: [c.set('keepClear', '0') for c in con[x[0]] if c.get('via') == x[2]]
     for g in G:
         if g['follow']: t = ET.Element('tlLogic', dict(id='follow:' + g['id'], type='static', programID='0', offset='0')); ET.SubElement(t, 'phase', dict(duration='86400', state='G' * len(g['follow']))); tls.append(t)
     lit = {c.get('from') for L in con.values() for c in L if c.get('tl')}
@@ -130,5 +169,5 @@ def main():
     for t in TIMES:
         for k in ('fit', 'local'):
             s = gzip.open(os.path.join(HERE, '%s_%s.rou.xml.gz' % (t, k)), 'rt').read(); s = re.sub(r'edges="([^"]+)"', lambda m: 'edges="%s"' % ' '.join(q for e in m[1].split() for q in ids.get(e, (e,))), s); open(os.path.join(WORK, '%s_%s.rou.xml' % (t, k)), 'w').write(s)
-    print('%d legs in %d groups (%d without a road), %d roads cut at %d lines, %d links with a light; %d groups with a junction further on: %s' % (len(R), len(G), sum(not g['links'] for g in G), len(cuts), len(new_j), sum(len(g['links']) for g in G), sum(bool(g['follow']) for g in G), ' '.join('%s+%.0fm' % (g['id'], max(x[6] for x in g['follow'])) for g in G if g['follow'])))
+    print('%d pairs of ways where now he gives way who turns right' % turned); print('%d legs in %d groups (%d without a road), %d roads cut at %d lines, %d links with a light; %d groups with a junction further on: %s' % (len(R), len(G), sum(not g['links'] for g in G), len(cuts), len(new_j), sum(len(g['links']) for g in G), sum(bool(g['follow']) for g in G), ' '.join('%s+%.0fm' % (g['id'], max(x[6] for x in g['follow'])) for g in G if g['follow'])))
 if __name__ == '__main__': main()

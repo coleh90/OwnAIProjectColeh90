@@ -23,6 +23,13 @@ class Lanes:
     def __init__(s):
         J = json.load(gzip.open(os.path.join(HERE, 'lanes.json.gz'))); s.names = [l[0] for l in J['lanes']]; s.i = {n: k for k, n in enumerate(s.names)}; s.glen = np.array([l[1] for l in J['lanes']]); s.slen = np.array([l[2] for l in J['lanes']]); s.next = J['next']; s.memo = {}; s.edge = [n.rsplit('_', 1)[0] for n in s.names]; s.beside = collections.defaultdict(list)
         for n in s.names: s.beside[n.rsplit('_', 1)[0]].append(n)
+        s.bent = json.load(open(os.path.join(WORK, 'exits.json'))); s.bent.pop('bus', None)          # the bent exits of l2_net: {exit curve: [the ring's own curve, metres on it, metres along the exit curve where the change is, length of both]}
+        for b, (a, c, q, m) in s.bent.items():
+            ring = next(k for k in s.names if a in s.next.get(k, ())); s.next[ring] = [b] + [x for x in s.next[ring] if x != b]; old = next(k for k in s.names if k != ring and b in s.next.get(k, ())); s.next[old] = [x for x in s.next[old] if x != b]; s.glen[s.i[b]] = s.slen[s.i[b]] = m
+    def pieces(s, n, at, driven, change):
+        """how the game draws a lane: [(number, metres along it, metres driven there, 1 = change of lane)]"""
+        if n not in s.bent: return [(s.i[n], at, driven, change)]
+        a, c, q, m = s.bent[n]; return [(s.i[a], at, driven, change), (s.i[n], q, driven + c - at, 1)] if at < c - .5 else [(s.i[n], q + at - c, driven, 1)]
     def path(s, a, b, maxd=12, far=60.0):
         """the lanes from a to b, b included; None if none within so many metres"""
         k = (a, b)
@@ -45,13 +52,13 @@ def main(label, drop=()):
     L = Lanes(); N = RC.Net(); Z = np.load(os.path.join(WORK, 'sim_%s.npz' % label)); V, I, P, C = Z['v'], Z['l'], Z['p'], Z['n']; LN = [str(x) for x in Z['lanes']]; vt = [str(x) for x in Z['vtype']]; names = [str(x) for x in Z['veh']]; nsteps = len(C); step = np.repeat(np.arange(nsteps), C); o = np.argsort(V, kind='stable'); V, I, P, step = V[o], I[o], P[o], step[o]; b0 = np.r_[0, np.flatnonzero(np.diff(V)) + 1]; b1 = np.r_[b0[1:], len(V)]
     lid = np.array([L.i[n] for n in LN]); gl = L.glen[lid]; sc = gl / np.maximum(L.slen[lid], 1e-6); edge = [L.edge[k] for k in lid]; rng = random.Random(int(label)); vehs = []; cut = jumps = nlc = 0; drop = set(drop)
     for a, b in zip(b0, b1):
-        v = int(V[a]); st, ll = step[a:b], I[a:b]; pp = P[a:b].astype(float) * sc[ll]; n = b - a; s = np.zeros(n); pieces = [(int(lid[ll[0]]), pp[0], 0.0, 0)]; end = n; ch = np.flatnonzero((np.diff(ll) != 0) | (np.diff(st) != 1)) + 1; prev = 0
+        v = int(V[a]); st, ll = step[a:b], I[a:b]; pp = P[a:b].astype(float) * sc[ll]; n = b - a; s = np.zeros(n); pieces = [(int(lid[ll[0]]), pp[0], 0.0, 0)] if LN[ll[0]] not in L.bent else L.pieces(LN[ll[0]], pp[0], 0.0, 0); end = n; ch = np.flatnonzero((np.diff(ll) != 0) | (np.diff(st) != 1)) + 1; prev = 0
         for k in list(ch) + [n]:          # between two changes of lane the metres driven are simply the metres along it
             if k > prev + 1: s[prev + 1:k] = s[prev] + np.maximum.accumulate(np.maximum(0.0, pp[prev + 1:k] - pp[prev]))
             if k == n: break
             if st[k] != st[k - 1] + 1: end = k; cut += 1; break
             na, nb = LN[ll[k - 1]], LN[ll[k]]; rest = max(0.0, gl[ll[k - 1]] - pp[k - 1]); prev = k
-            if edge[ll[k]] == edge[ll[k - 1]] and pp[k] >= pp[k - 1] - 3: s[k] = s[k - 1] + max(0.0, pp[k] - pp[k - 1]); pieces.append((int(lid[ll[k]]), pp[k], s[k], 1)); nlc += 1; continue
+            if edge[ll[k]] == edge[ll[k - 1]] and pp[k] >= pp[k - 1] - 3: s[k] = s[k - 1] + max(0.0, pp[k] - pp[k - 1]); pieces += L.pieces(LN[ll[k]], pp[k], s[k], 1); nlc += 1; continue
             p = L.path(na, nb); side = None
             if p is None:          # a change of lane and the end of the road in one half second, before it or after it
                 for n2 in L.beside[edge[ll[k]]]:
@@ -66,8 +73,8 @@ def main(label, drop=()):
             acc = s[k - 1]
             if side and side[0] == 'before': pieces.append((L.i[side[1]], pp[k - 1], acc, 1)); nlc += 1
             acc += rest
-            for q in p[:-1]: pieces.append((L.i[q], 0.0, acc, 0)); acc += L.glen[L.i[q]]
-            pieces.append((L.i[p[-1]], 0.0, acc, 0)); s[k] = acc + pp[k]
+            for q in p[:-1]: pieces += L.pieces(q, 0.0, acc, 0); acc += L.glen[L.i[q]]
+            pieces += L.pieces(p[-1], 0.0, acc, 0); s[k] = acc + pp[k]
             if side and side[0] == 'after': pieces.append((L.i[nb], pp[k], s[k], 1)); nlc += 1
         if end < 4: continue
         t = st[:end] * DTK; s = s[:end]

@@ -23,17 +23,17 @@ STAGES = {
  'old_brack_lane': [[['s1.0', 's2.0'], ['s0.0']]],
  'rail_bridge': [[['s0.0'], ['s1.0']]],
  'pitts_bridge': [[['s0.0'], ['s1.0']]],
- 'martins_heron': [[['x2.0'], ['s5.0'], ['x1.0'], ['s4.0']]],          # crossroads: each side by itself, so that nobody has to turn right through the oncoming traffic
+ 'martins_heron': [[['x2.0', 's5.0'], ['x1.0'], ['s4.0']]],          # crossroads: the main road's two sides together (who turns right waits in the middle for a gap), the side roads one after the other where many turn right
  'mill_slip': [[['s1.0'], ['s0.0']]],
  'bus_underpass': [[['s0.0'], []]],
  'crowthorne_ringmead': [[['s0.0', 's1.0'], ['s2.0*', 's3.0*']]],
- 'coral_reef': [[['s0.0', 's4.0'], ['s5.0'], ['s1.0'], ['s6.0']]],
- 'nine_mile_crowthorne': [[['s0.0', 's2.0'], ['x9.0'], ['x8.0'], ['s3.0']]],
- 'plough': [[['s3.0'], ['s0.0'], ['s2.0'], ['s1.0']]],
+ 'coral_reef': [[['s0.0', 's4.0', 's5.0'], ['s1.0'], ['s6.0']]],
+ 'nine_mile_crowthorne': [[['s0.0', 's2.0', 'x9.0'], ['x8.0', 's3.0']]],
+ 'plough': [[['s1.0', 's2.0'], ['s3.0', 's0.0']]],
  'three_legged': [[['s1.0', 's2.0', 's4.0'], ['s0.0', 's1.0']]],
- 'chavey_down': [[['s5.0'], ['s0.0'], ['s2.0'], ['s6.0']]],
+ 'chavey_down': [[['s5.0', 's0.0'], ['s2.0', 's6.0']]],
  'swinley_priory': [[['s5.0'], []]],
- 'dukes_new_wok': [[['s0.0'], ['s2.0'], ['s5.0'], ['s4.0']]],
+ 'dukes_new_wok': [[['s0.0', 's2.0'], ['s5.0', 's4.0']]],
  'pinehill': [[['s3.0', 's4.0'], ['s2.0']]],
  'hanworth_ringmead': [[['n1.0', 'n0.0*'], ['n2.0']]],
 }
@@ -41,6 +41,8 @@ STAGES = {
 STEP = {'horse_groom', 'sports_centre', 'met_office', 'twin_bridges', 'birch_hill_rab', 'hanworth', 'station_rbt', 'millennium', 'downshire_high'}
 LONG_WAY = {'rail_bridge': 6.0, 'pitts_bridge': 5.0}          # one lane over the bridge, one direction at a time: so much longer all red, until the last one is across
 OFF = {'wildridings_rab'}          # switched off for good
+# exits of two lanes that the net feeds from the ring's outer lane only (netconvert's guess): so that the next lane may leave too, its curve is bent over from the ring (l2_net.exits).  [road in the ring, exit]
+EXITS = [('L2372', 'L2161'), ('L2178', 'L2481'), ('L2160', 'L946p0'), ('L2398', 'L2291'), ('L2158', 'L952'), ('L2113', 'L2117'), ('L2121', 'L1851'), ('L3668', 'L3703p0'), ('L3673', 'L3435'), ('L3434', 'L3455p0'), ('L3098', 'L3055'), ('L3135', 'L3066'), ('L3325', 'L3264')]
 APART = {'broad_lane_w', 'peel', 'coral_crossing', 'binfield_n', 'all_saints', 'old_wokingham', 'millennium', 'horse_groom'}          # crossings walked in halves: x0 and x1 have their own buttons
 def crossings(site, names):
     """the lines of a crossing that turn red together: [[...], ...]"""
