@@ -9,6 +9,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); WORK = os.environ.get('LIGHTS
 BACK = 2.0          # m from the primary light back to the line
 SIDE = tuple(float(v) for v in (os.environ.get('SIDE') or '3.5,4.0').split(','))          # m/s2 to the side: on the curves of junctions, on roads
 NET = os.path.join(WORK, 'town.net.xml')
+# at Martins Heron the way out to the south-east joins the road beside it; the net has a curve that goes back 60 m to the road's beginning and turns there on the spot.  The road begins where they join: {lane: (metres left out, the curve before it)}
+SHORTCUT = {'-L4597_0': (55.0, ':6271736343_3_0')}
 def bend(N, i, chord=260.0):
     """how sharply a car turns on lane i of traffic_net.bin, as the game shows it (the line between its two axles): radians a metre at the worst place"""
     L = N.len[i]
@@ -25,6 +27,10 @@ def net_file():
         n = m[1]; inner = n.startswith(':'); v = float(re.search(r' speed="([\d.]+)"', m[0])[1]); k = max(bend(N, num[n]), 1e-4); big = any(q in kind.get(n.rsplit('_', 1)[0], '') for q in ('trunk', 'primary', 'secondary', 'tertiary'))
         w = min(v, max(3.0, min(math.sqrt(SIDE[0] / k), .9 / k * SIDE[0] / 3.5)) if inner else max(.6 * v if big else 4.5, min(math.sqrt(SIDE[1] / k), .9 / k))); slow['curves' if inner else 'main roads' if big else 'streets'] += w < v - .1
         return re.sub(r' speed="[\d.]+"', ' speed="%.2f"' % w, m[0])
+    for n, (off, before) in SHORTCUT.items():
+        new = {}
+        for l in (n, before): m = re.search(r'<lane id="%s"[^>]*>' % re.escape(l), s); P = np.array([[float(v) for v in p.split(',')[:2]] for p in re.search(r' shape="([^"]+)"', m[0])[1].split()]); new[l] = (m[0], P, float(re.search(r' length="([\d.]+)"', m[0])[1]))
+        tag, P, long = new[n]; c = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; a = off * c[-1] / long; Q = np.vstack([[np.interp(a, c, P[:, 0]), np.interp(a, c, P[:, 1])], P[c > a + .01]]); put = lambda tag, P, m: re.sub(r' length="[\d.]+"', ' length="%.2f"' % m, re.sub(r' shape="[^"]+"', ' shape="%s"' % ' '.join('%.2f,%.2f' % tuple(p) for p in P), tag)); s = s.replace(tag, put(tag, Q, long - off)).replace(new[before][0], put(new[before][0], np.vstack([new[before][1][:1], Q[:1]]), .2))
     s = re.sub(r'<lane id="([^"]+)"[^>]*>', lane, s); open(NET, 'w').write(s); print('town.net.xml: %d lanes, slower than before %s' % (len(num), {k: int(v) for k, v in slow.items()})); return NET
 def heads(): return json.load(open(os.path.join(HERE, 'heads.json'), encoding='utf-8'))
 def town(at): return at[0] / 100 + 3000.0, 3000.0 - at[1] / 100, math.radians(-at[3])          # x, y in the net's metres, and the way the traffic drives there

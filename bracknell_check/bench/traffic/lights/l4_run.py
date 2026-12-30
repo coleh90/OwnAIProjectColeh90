@@ -1,4 +1,4 @@
-"""l4: an hour of traffic with lights that change and cars that obey them (job 30).   python3 l4_run.py 0800 [seconds to keep 3600] [share of the trips 1.0]   -> work/sim_0800.npz, work/shown_0800.json
+"""l4: an hour of traffic with lights that change and cars that obey them (job 30).   python3 l4_run.py 0800 [seconds to keep 3600] [share of the trips 1.0] [seed]   -> work/sim_0800.npz, work/shown_0800.json
 
 SUMO drives the cars, half a second at a time.  This script plays the policeman: it moves the buses to where the timetable has them and works the lights.
 Lights.  Every controller of plans.py looks once a second at its roads (cars within 110 m of a line, as loops in the road would tell), at the space behind the junction and at the timetable:
@@ -14,8 +14,8 @@ import libsumo as S
 from libsumo import constants as K
 WORK = L1.WORK; NET2 = os.path.join(WORK, 'lights.net.xml'); WARM, DT = 1200, .5; START = {'0800': 28800, '1400': 50400, '1730': 63000}; REACH = 110.0; SLOW = float(os.environ.get('SLOW', '2.0'))          # m/s
 def kinds():
-    """vtypes.add.xml"""
-    s = open(os.path.join(HERE, 'vtypes.add.xml')).read().replace(' decel="4.0"', ' decel="%s"' % (os.environ.get('DECEL') or '4.0')).replace(' sigma="0.4"', ' sigma="%s"' % (os.environ.get('SIGMA') or '0.15')); f = os.path.join(WORK, 'vtypes.xml'); open(f, 'w').write(s); return f
+    """vtypes.add.xml with drivers who brake gently (3 m/s2 instead of 4) and keep an even foot (sigma 0.15 instead of 0.4): with these the fewest cars got stuck and the fewest braked hard"""
+    s = open(os.path.join(HERE, 'vtypes.add.xml')).read().replace(' decel="4.0"', ' decel="%s"' % (os.environ.get('DECEL') or '3.0')).replace(' sigma="0.4"', ' sigma="%s"' % (os.environ.get('SIGMA') or '0.15')); f = os.path.join(WORK, 'vtypes.xml'); open(f, 'w').write(s); return f
 def trips(label, end, share, seed=5):
     """the trips of 40 minutes twice over, the second time shuffled, so that the same cars don't meet again; and those that are on the way when it begins"""
     q = random.Random(seed); V = re.findall(r'<vehicle id="([^"]+)" ([^>]*?)depart="([\d.]+)"([^>]*)>\s*<route edges="([^"]+)"', open(os.path.join(WORK, '%s.rou.xml' % label)).read())
@@ -228,7 +228,7 @@ class Light:
         if hold < t + red + 14.0: return          # a bus comes: they wait
         near = sum(load['close'][i] for i in s.st[0])
         if near and t < s.call + 15.0: return
-        s.green_man = red - s.allred - plans.REDAMBER; s.call = t + s.q.uniform(*plans.WALK['every']); s.go(t, 1)
+        s.green_man = red - 2 * s.allred - plans.AMBER - plans.REDAMBER; s.call = t + s.q.uniform(*plans.WALK['every']); s.go(t, 1)
     def go(s, t, j, allred=None): s.to = j; s.at = t; s.ar = s.allred if allred is None else allred; s.show(t, {i: 'A' for i in set(s.st[s.k]) - set(s.st[j])})
 def main(label, rec=3600, share=1.0, seed=None, look=None):
     D = json.load(open(os.path.join(WORK, 'groups.json'))); G = D['groups']; R = Roads(G); BJ = json.load(open(os.path.join(WORK, 'buses_%s.json' % label))); end = WARM + rec; f, nt = trips(label, end, share); q = random.Random(int(label)); PL = json.load(open(os.path.join(WORK, 'plan_%s.json' % label)))['controllers']; C = [Light(c, G, R, [(t + WARM, g, b, v) for t, g, b, v in BJ['lines']], q, PL.get(c['id'])) for c in plans.controllers(G)]
@@ -311,4 +311,4 @@ def main(label, rec=3600, share=1.0, seed=None, look=None):
     json.dump(dict(label=label, seconds=rec, shown=shown, rounds=rounds, early=sum(c.early for c in C)), open(os.path.join(WORK, 'shown_%s.json' % label), 'w'))
     print('%s: %d trips, %d cars seen, at most %d at once, %d on average; bus faults %s' % (label, nt, len(VN), most, np.mean(rn), dict(bad_bus.most_common(4)))); print('   %d times a driver followed his lane instead of his way: %s' % (stray.n, stray.where.most_common(12))); A = [x for v in rounds.values() for x in v]; print('   rounds of the junctions: %.0f s in the middle, 1 in 10 under %.0f, 1 in 10 over %.0f' % tuple(np.percentile(A, [50, 10, 90]))); print(open(os.path.join(WORK, 'sim_%s.log' % label)).read()[-1100:])
 bad_bus = collections.Counter(); bus_err = []
-if __name__ == '__main__': main(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 3600, float(sys.argv[3]) if len(sys.argv) > 3 else 1.0)
+if __name__ == '__main__': main(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 3600, float(sys.argv[3]) if len(sys.argv) > 3 else 1.0, int(sys.argv[4]) if len(sys.argv) > 4 else None)

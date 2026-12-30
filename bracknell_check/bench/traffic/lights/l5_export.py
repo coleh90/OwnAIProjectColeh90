@@ -9,10 +9,12 @@ how far along; here the lanes between are filled in and the metres driven are wo
 import collections, json, gzip, math, os, random, struct, sys, time, zlib
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', 'odd')]; import l1_lines as L1, recording as RC, joints as JO
-WORK = L1.WORK; DTK = .5; TOL = .05; CELL, BUCKET, LCD = 250.0, 10.0, 40.0; XMIN, YMIN, XMAX, YMAX = -3000.0, -2000.0, 5000.0, 7000.0; RECTS = [(0.0, 0.0, 5000.0, 7000.0), (-3000.0, -2000.0, 2000.0, 0.0), (-1000.0, 0.0, 0.0, 1000.0)]
+WORK = L1.WORK; DTK = .5; DTF = .1; TOL = .06; CELL, BUCKET, LCD = 250.0, 10.0, 40.0; XMIN, YMIN, XMAX, YMAX = -3000.0, -2000.0, 5000.0, 7000.0; RECTS = [(0.0, 0.0, 5000.0, 7000.0), (-3000.0, -2000.0, 2000.0, 0.0), (-1000.0, 0.0, 0.0, 1000.0)]
 KINDS = ['hatch', 'mini', 'family', 'suv', 'bigsuv', 'estate', 'saloon', 'mpv', 'van', 'panelvan']; CARW = [15, 10, 21, 16, 16, 8, 8, 3]; VANW = [8, 3, 5, 6, 66, 10, 2, 0]
 SIDEWAYS, SHORTEST, BEHIND = 3.4, 5.0, 8.0          # s a change of lane takes, m at least each side of its middle, m of way there must be behind a car when it appears (its rear axle needs it)
-fine = lambda v: np.round(np.asarray(v, float) * 32.0) / 32.0          # metres to 1/32: packs a quarter smaller
+fine = lambda v, q=16.0: np.round(np.asarray(v, float) * q) / q          # metres to 1/16: packs a third smaller
+# lanes drawn on the one beside them, which nobody uses: L1923_1 (Hanworth roundabout) lies 1.7 m from L1923_0.  HALF: the first half on the lane beside, then over to its own
+INSTEAD = {'L1923_1': 'L1923_2', ':6236753522_4_1': ':6236753522_4_2'}; HALF = {':6236753526_3_1': ':6236753526_3_2'}
 def write(path, magic, head, arrays):
     blob = b''; lst = []
     for name, code, a in arrays: a = np.asarray(a).astype(RC.CODE[code]); lst.append([name, code, int(a.size)]); blob += a.tobytes()
@@ -31,12 +33,15 @@ def smooth(s):
     a = s[0] - (s[1] - s[0]) * np.arange(2, 0, -1); b = s[-1] + (s[-1] - s[-2]) * np.arange(1, 3); return np.convolve(np.r_[a, s, b], np.array([1, 2, 3, 2, 1]) / 9.0, 'valid')
 class Lanes:
     def __init__(s):
-        J = json.load(gzip.open(os.path.join(HERE, 'lanes.json.gz'))); s.names = [l[0] for l in J['lanes']]; s.i = {n: k for k, n in enumerate(s.names)}; s.glen = np.array([l[1] for l in J['lanes']]); s.slen = np.array([l[2] for l in J['lanes']]); s.next = J['next']; s.memo = {}; s.edge = [n.rsplit('_', 1)[0] for n in s.names]; s.beside = collections.defaultdict(list)
+        J = json.load(gzip.open(os.path.join(HERE, 'lanes.json.gz'))); s.names = [l[0] for l in J['lanes']]; s.i = {n: k for k, n in enumerate(s.names)}; s.glen = np.array([l[1] for l in J['lanes']]); s.slen = np.array([l[2] for l in J['lanes']]); s.n = len(s.names); s.full = s.glen.copy(); s.next = J['next']; s.memo = {}; s.edge = [n.rsplit('_', 1)[0] for n in s.names]; s.beside = collections.defaultdict(list)
         for n in s.names: s.beside[n.rsplit('_', 1)[0]].append(n)
         s.bent = json.load(open(os.path.join(WORK, 'exits.json'))); s.bent.pop('bus', None)          # the bent exits of l2_net: {exit curve: [the ring's own curve, metres on it, metres along the exit curve where the change is, length of both]}
         for b, (a, c, q, m) in s.bent.items():
             ring = next(k for k in s.names if a in s.next.get(k, ())); s.next[ring] = [b] + [x for x in s.next[ring] if x != b]; old = next(k for k in s.names if k != ring and b in s.next.get(k, ())); s.next[old] = [x for x in s.next[old] if x != b]; s.glen[s.i[b]] = s.slen[s.i[b]] = m
-        s.back = collections.defaultdict(list)
+        s.num = dict(s.i); s.off = collections.defaultdict(float)          # full: metres of the lane in the game; num, off: which lane is drawn for one of SUMO's, and from where on it
+        for n, (off, before) in L1.SHORTCUT.items(): s.off[n] = off; s.glen[s.i[n]] -= off; s.slen[s.i[n]] -= off; s.num[before] = s.i[n]; s.off[before] = off - .2; s.glen[s.i[before]] = s.slen[s.i[before]] = .2
+        for a, b in INSTEAD.items(): s.num[a] = s.i[b]; s.glen[s.i[a]] = s.glen[s.i[b]]
+        s.sc = np.where(s.glen > .01, s.glen / np.maximum(s.slen, 1e-6), 1.0); s.back = collections.defaultdict(list)
         for a, L in s.next.items():
             for b in L:
                 if b not in s.bent and a.lstrip('-').split('_')[0] != b.lstrip('-').split('_')[0]: s.back[b].append(a)
@@ -46,7 +51,8 @@ class Lanes:
                 if a in s.i and b in s.i: s.nnext[s.i[a]].append(s.i[b]); s.nback[s.i[b]].append(s.i[a])
     def pieces(s, n, at, driven, change):
         """how the game draws a lane: [(number, metres along it, metres driven there, 0 goes on, 1 change of lane, 2.12 run together with the one before over 12 m either side)]"""
-        if n not in s.bent: return [(s.i[n], at, driven, change)]
+        if n in HALF and at < s.full[s.i[n]] / 2: m = s.full[s.i[n]] / 2; return [(s.i[HALF[n]], at * s.full[s.i[HALF[n]]] / (2 * m), driven, change), (s.i[n], m, driven + m - at, 1)]
+        if n not in s.bent: return [(s.num[n], at + s.off[n], driven, change)]
         a, c, q, m = s.bent[n]; return [(s.i[a], at, driven, change), (s.i[n], q, driven + c - at, 2.12)] if at < c - .5 else [(s.i[n], q + at - c, driven, change)]
     other = staticmethod(lambda e: e[1:] if e.startswith('-') else '-' + e)
     def before(s, n, need):
@@ -55,7 +61,7 @@ class Lanes:
         while d < need:
             N = [b for b in s.back.get(n, ()) if b not in seen and not turned(b, n)]
             if not N: break
-            n = max(N, key=lambda b: s.glen[s.i[b]] if not b.startswith(':') else 5.0); seen.add(n); g = float(s.glen[s.i[n]]); use = min(g, need - d); d += use; out.append((s.i[n], g - use, -d))
+            n = max(N, key=lambda b: s.glen[s.i[b]] if not b.startswith(':') else 5.0); seen.add(n); g = float(s.glen[s.i[n]]); use = min(g, need - d); d += use; out.append((s.num[n], g - use + s.off[n], -d))
         return out[::-1], d
     def path(s, a, b, maxd=12, far=60.0):
         """the lanes from a to b, b included; None if none within so many metres"""
@@ -78,7 +84,7 @@ def well_in(x, y, m=60.0): return drawn(x, y) and all(drawn(x + u, y + v) for u,
 def read(label, L, J, say=print):
     """the simulated hour as vehicles: dict(name, kind, t, s: every half second, raw: pieces of way)"""
     Z = np.load(os.path.join(WORK, 'sim_%s.npz' % label)); V, I, P, C = Z['v'], Z['l'], Z['p'], Z['n']; LN = [str(x) for x in Z['lanes']]; vt = [str(x) for x in Z['vtype']]; names = [str(x) for x in Z['veh']]; nsteps = len(C); step = np.repeat(np.arange(nsteps), C); o = np.argsort(V, kind='stable'); V, I, P, step = V[o], I[o], P[o], step[o]; b0 = np.r_[0, np.flatnonzero(np.diff(V)) + 1]; b1 = np.r_[b0[1:], len(V)]
-    lid = np.array([L.i[n] for n in LN]); gl = L.glen[lid]; sc = gl / np.maximum(L.slen[lid], 1e-6); edge = [L.edge[k] for k in lid]; out = []; cut = jumps = nlc = 0
+    lid = np.array([L.i[n] for n in LN]); gl = L.glen[lid]; sc = gl / np.maximum(L.slen[lid], 1e-6); edge = [L.edge[k] for k in lid]; out = []; cut = jumps = nlc = noff = 0
     for a, b in zip(b0, b1):
         v = int(V[a]); st, ll = step[a:b], I[a:b]; pp = P[a:b].astype(float) * sc[ll]; n = b - a; s = np.zeros(n); pieces = L.pieces(LN[ll[0]], pp[0], 0.0, 0); end = n; ch = np.flatnonzero((np.diff(ll) != 0) | (np.diff(st) != 1)) + 1; prev = 0
         for k in list(ch) + [n]:          # between two changes of lane the metres driven are simply the metres along it
@@ -86,7 +92,7 @@ def read(label, L, J, say=print):
             if k == n: break
             if st[k] != st[k - 1] + 1: end = k; cut += 1; break
             na, nb = LN[ll[k - 1]], LN[ll[k]]; rest = max(0.0, gl[ll[k - 1]] - pp[k - 1]); prev = k
-            if edge[ll[k]] == edge[ll[k - 1]] and pp[k] >= pp[k - 1] - 3: s[k] = s[k - 1] + max(0.0, pp[k] - pp[k - 1]); pieces += L.pieces(LN[ll[k]], pp[k], s[k], 1); nlc += 1; continue
+            if edge[ll[k]] == edge[ll[k - 1]] and pp[k] >= pp[k - 1] - 3: s[k] = s[k - 1] + max(0.0, float(P[a + k] - P[a + k - 1]) * sc[ll[k]]); pieces += L.pieces(LN[ll[k]], pp[k], s[k], 1); nlc += 1; continue
             p = L.path(na, nb); side = None
             if p is None:          # a change of lane and the end of the road in one half second, before it or after it
                 for n2 in L.beside[edge[ll[k]]]:
@@ -108,23 +114,25 @@ def read(label, L, J, say=print):
         t = st[:end] * DTK; s = s[:end]
         if s[-1] - s[0] < .5 and end < 40: continue
         if pp[0] < BEHIND: B, d = L.before(L.names[pieces[0][0]], BEHIND - pp[0]); up = d + pp[0]; more = [(l, at, m + up - pp[0], 0) for l, at, m in B] if B else []; s = s + (up if B else 0.0); pieces = more + [(l, at if i or not B else 0.0, m + up if i else up - pp[0], f) for i, (l, at, m, f) in enumerate(pieces)] if B else pieces
-        pieces, s = J.mend(pieces, s); s = np.maximum.accumulate(smooth(s)); s0 = min(0.0, float(s[0])); s = s - s0; pieces = [(l, at, m - s0 if m > 0 else m, f) for l, at, m, f in pieces] if s0 else pieces
+        pieces, s, off = off_folds(pieces, s, L, J); noff += off; pieces, s, X, Y = J.mend(pieces, s); s = np.maximum.accumulate(smooth(s))
+        if len(X) > 2:          # a moment more where a smooth way begins or ends: there the file's metres pass faster or slower
+            b_ = np.array([x for x in X[1:-1] if s[0] < x < s[-1]]); k = np.searchsorted(s, b_); ok = s[k] > s[k - 1] + 1e-6 if len(b_) else np.zeros(0, bool); k, b_ = k[ok], b_[ok]; tb = np.round((t[k - 1] + DTK * (b_ - s[k - 1]) / (s[k] - s[k - 1])) / DTF) * DTF; t2 = np.unique(np.round(np.r_[t, tb], 3)); s = np.interp(np.interp(t2, t, s), X, Y); t = t2; s0 = min(0.0, float(s[0])); s = s - s0; pieces = [(l, at, m - s0 if m > 0 else m, f) for l, at, m, f in pieces] if s0 else pieces
         raw = [q for q in pieces if q[2] <= s[-1] + 1e-6]; out.append(dict(name=names[v], kind=KINDS.index(vt[v]) if vt[v] in KINDS else 0, t=t, s=s, raw=raw, pick={}))
-    say('   %d vehicles, %d changes of lane, %d records cut (%d of them jumps); %d joints of lanes looked at, %d of the %d kinds are folded or beside each other, %d times mended' % (len(out), nlc, cut, jumps, J.count['joints'], J.count['bad'], len(J.memo), J.count['mended'])); return out, nsteps, float(Z['t0'])
-def windows(q, L):
+    say('   %d vehicles, %d changes of lane (%d moved off a fold), %d records cut (%d of them jumps); %d joints of lanes looked at, %d of the %d kinds are folded or beside each other, %d times mended, %d of them with a smooth way' % (len(out), nlc, noff, cut, jumps, J.count['joints'], J.count['bad'], len(J.memo), J.count['mended'], J.count['ways'])); return out, nsteps, float(Z['t0'])
+def windows(q, L, reach=3):
     """for every change of lane: dict(k: number of the piece, c: where SUMO changed, h: half the length that suits the speed, v, segs: the stretches where both lanes run side by side).
     A stretch is (n, from, to, lanes): n = 0 the road where SUMO changed, -1, -2 .. the pieces of way before it, 1, 2 .. behind it, as long as the lane beside leads there; lanes: what is driven on instead"""
     P = q['raw']; K = [k for k in range(1, len(P)) if P[k][3] == 1]; out = []; own = {}
     for j in range(len(P)): own[j] = min(K, key=lambda k: abs(k - .5 - j)) if K else None
     for k in K:
-        c = P[k][2]; f0 = P[k - 1][3]; lo = P[k - 1][2] if f0 == 0 or k == 1 else (P[k - 1][2] + c) / 2; end = lambda j: q['s'][-1] if j + 1 >= len(P) else P[j + 1][2] if P[j + 1][3] == 0 else (P[j][2] + P[j + 1][2]) / 2; j = int(np.searchsorted(q['s'], c)); a, b = max(0, j - 3), min(len(q['s']) - 1, j + 3); v = (q['s'][b] - q['s'][a]) / max(DTK * (b - a), DTK); S = [(0, lo, end(k), [])]
+        c = P[k][2]; f0 = P[k - 1][3]; lo = P[k - 1][2] if f0 in (0, 4) or k == 1 else (P[k - 1][2] + c) / 2; end = lambda j: q['s'][-1] if j + 1 >= len(P) else P[j + 1][2] if P[j + 1][3] in (0, 4) else (P[j][2] + P[j + 1][2]) / 2; j = int(np.searchsorted(q['s'], c)); a, b = max(0, j - 3), min(len(q['s']) - 1, j + 3); v = (q['s'][b] - q['s'][a]) / max(q['t'][b] - q['t'][a], DTK); S = [(0, lo, end(k), [])]
         b_, j, n, way = P[k][0], k - 1, 0, []
-        while n < 3 and j >= 1 and P[j][3] == 0 and P[j][1] < .05 and own[j - 1] == k and P[j - 1][3] < 2:
+        while n < reach and j >= 1 and P[j][3] == 0 and P[j][1] < .05 and own[j - 1] == k and P[j - 1][3] < 2:
             side = [x for x in L.nback[b_] if L.edge[x] == L.edge[P[j - 1][0]] and x != P[j - 1][0] and L.names[x] not in L.bent]
             if not side: break
             n += 1; b_ = side[0]; way = way + [b_]; S.append((-n, P[j - 1][2] if P[j - 1][3] == 0 or j == 1 else (P[j - 1][2] + P[j][2]) / 2, P[j][2], way)); j -= 1
         a_, j, n, way = P[k - 1][0], k + 1, 0, []
-        while n < 3 and j < len(P) and P[j][3] == 0 and own[j] == k and L.names[a_] not in L.bent:
+        while n < reach and j < len(P) and P[j][3] == 0 and own[j] == k and L.names[a_] not in L.bent:
             side = [x for x in L.nnext[a_] if L.edge[x] == L.edge[P[j][0]] and x != P[j][0] and L.names[x] not in L.bent]
             if not side: break
             n += 1; a_ = side[0]; way = way + [a_]; S.append((n, P[j][2], end(j), way)); j += 1
@@ -143,26 +151,71 @@ def choices(w):
             if h < .5: continue
             for m in (min(max(w['c'], lo + h), hi - h), lo + h, hi - h, (lo + hi) / 2, min(max(w['c'] - h, lo + h), hi - h), min(max(w['c'] + h, lo + h), hi - h)): out.setdefault((n, round(m, 1), round(h, 1)), (ugly(w, seg, m, h), n, m, h))
     return sorted(out.values()) or [(9.0, 0, w['c'], .01)]
-def ways(q, L):
-    """the pieces of way as they go into the file, every change of lane as q['pick'] {number: (stretch, middle, half length)} says"""
-    P = list(q['raw']); q['glide'] = {}; C = {}; new = []; k0 = 0          # C: number of a piece in new -> half length of its glide
-    for w in q['win']:
-        k = w['k']; n, m, h = q['pick'][k]; way = next(s for s in w['segs'] if s[0] == n)[3]; q['glide'][k] = (m - h, m + h)
-        if n == 0: l, at, d, f = P[k]; new += P[k0:k]; C[len(new)] = h; new.append((l, max(0.0, at + m - d), m, 1)); k0 = k + 1
+def redraw(P, end, picks, L):
+    """the way with every change of lane where picks says: {number of the piece: (stretch as in windows(), middle in metres driven, half length)}.
+    A lane beside is a little longer or shorter: what is driven on it is stretched, so the metres change too -> pieces, metres before X, metres now Y, {number: metres now in the middle of the change}"""
+    E = [p[2] for p in P[1:]] + [end]; S = [[(p[2], p[0])] for p in P]; mark = {}          # S: for every piece the lanes it is driven on: [(from, lane)]
+    def paint(j, a, b, lane):
+        L_ = S[j]; keep = next((l for x, l in reversed(L_) if x <= b), L_[0][1]); S[j] = [q for q in L_ if q[0] < a] + [(max(a, P[j][2]), lane)] + ([(b, keep)] if b < E[j] - 1e-9 else []) + [q for q in L_ if q[0] > b]
+    for k, (n, way, m, h) in picks.items():
+        c, old, new = P[k][2], P[k - 1][0], P[k][0]
+        if n == 0:
+            if m > c + 1e-6: paint(k, c, m, old)
+            elif m < c - 1e-6: paint(k - 1, m, c, new)
+            mark[k if m > c - 1e-6 else k - 1, round(m, 6) if abs(m - c) > 1e-6 else round(c, 6), new] = k
         elif n < 0:
-            j = k - 1 + n; new += P[k0:j + 1]; C[len(new)] = h; new.append((way[-1], max(0.0, float(L.glen[way[-1]]) - (P[j + 1][2] - m)), m, 1))          # from here on beside his old way
-            for i in range(-n - 1, 0, -1): new.append((way[i - 1], 0.0, P[k - 1 - i][2], 0))
-            l, at, d, f = P[k]; new.append((l, max(0.0, at - (d - P[k - 1][2])), P[k - 1][2], 0)); k0 = k + 1
+            j = k - 1 + n; paint(j, m, E[j], way[-1]); mark[j, round(m, 6), way[-1]] = k
+            for i in range(-n - 1, 0, -1): paint(k - 1 - i, P[k - 1 - i][2], E[k - 1 - i], way[i - 1])
+            paint(k - 1, P[k - 1][2], c, new)
         else:
-            new += P[k0:k]
-            for i in range(1, n + 1): new.append((way[i - 1], 0.0, P[k + i][2], 0))
-            l, at, d, f = P[k + n]; C[len(new)] = h; new.append((l, at + m - d, m, 1)); k0 = k + n + 1
-    P = new + P[k0:]; out = []
-    for k, (l, at, d, f) in enumerate(P):
-        end = P[k + 1][2] if k + 1 < len(P) else 1e9; out.append((l, at, d, 1 if f else 0)); marks = []
-        if f == 1: marks.append(d + C.get(k, LCD))
-        elif f >= 2: marks.append(d + (f - 2) * 100)
-        if k + 1 < len(P) and P[k + 1][3]: marks.append(end - (C.get(k + 1, LCD) if P[k + 1][3] == 1 else (P[k + 1][3] - 2) * 100))
+            paint(k, c, E[k], old)
+            for i in range(1, n): paint(k + i, P[k + i][2], E[k + i], way[i - 1])
+            paint(k + n, P[k + n][2], m, way[n - 1]); mark[k + n, round(m, 6), P[k + n][0]] = k
+    out = []; X, Y = [], []; y = P[0][2]; where = {}
+    for j, (l, a0, d, f) in enumerate(P):
+        for i, (x, lane) in enumerate(S[j]):
+            x1 = S[j][i + 1][0] if i + 1 < len(S[j]) else E[j]; k = mark.get((j, round(x, 6), lane)); z = 1.0 if lane == l else L.sc[lane] / L.sc[l]; p0 = min((a0 + x - d) * z, L.full[lane]) if lane < L.n else a0 + x - d; flag = 1 if k is not None else f if i == 0 and f != 1 else 0
+            if x1 - x < 1e-9 and flag != 1: continue
+            if k is not None: where[k] = y
+            X.append(x); Y.append(y); goes_on = out and flag == 0 and out[-1][0] == lane and abs(out[-1][1] + y - out[-1][2] - p0) < .05
+            if not goes_on: out.append((lane, p0, y, flag, k))
+            y += (x1 - x) * z
+    X.append(end); Y.append(y); return out, X, Y, where
+def off_folds(P, s, L, J, reach=6):
+    """a change of lane that SUMO made where the lanes fold back on themselves goes to a plain stretch behind it or before it (he follows the lane beside until there) -> pieces, metres, how many"""
+    done = 0; k = 1
+    while k < len(P):
+        if P[k][3] != 1: k += 1; continue
+        a, b = k - 1, k
+        while a > 0 and P[a][3] == 0 and P[a][2] > P[k][2] - 45.0: a -= 1
+        while b + 1 < len(P) and P[b + 1][3] == 0 and P[b + 1][2] < P[k][2] + 45.0: b += 1
+        Q = P[a:b + 1]; kk = k - a; end = P[b + 1][2] if b + 1 < len(P) else float(s[-1]) + 1.0
+        def cost(pick):
+            W, X, Y, where = redraw(Q, end, {kk: pick}, L); i = next(i for i, p in enumerate(W) if p[3] == 1 and p[4] == kk); m = W[i][2]; bad = 0.0
+            for lo, hi in ((0, i - 1), (i, len(W) - 1)):
+                for j in range(lo + 1, hi + 1):
+                    if W[j][3] == 0 and abs(W[j][2] - m) < 14.0 and J.folded(W[lo:hi + 1], j - lo): bad += 1.0 - abs(W[j][2] - m) / 28.0
+            return bad
+        was = cost((0, [], P[k][2], 0.0))
+        if was:
+            w = windows(dict(raw=[(l, at, d, f if i != 0 else 0) for i, (l, at, d, f) in enumerate(Q)], s=np.minimum(s, end), t=np.arange(len(s)) * DTK), L, reach); w = next(z for z in w if z['k'] == kk); best = (was, None)
+            for n, lo, hi, way in w['segs']:
+                for m in ((lo + hi) / 2, lo + 2.5, hi - 2.5):
+                    if lo + 2.4 <= m <= hi - 2.4:
+                        v = cost((n, way, m, 0.0)) + .004 * abs(m - P[k][2])
+                        if v < best[0] - .2: best = (v, (n, way, m, 0.0))
+            if best[1]:
+                W, X, Y, where = redraw(Q, end, {kk: best[1]}, L); add = Y[-1] - end; W = [Q[0]] + [(l, at, d, f) for l, at, d, f, _ in W[1:]]; P = P[:a] + W + [(l, at, d + add, f) for l, at, d, f in P[b + 1:]]; s = np.where(s <= X[0], s, np.where(s >= end, s + add, np.interp(s, X, Y))); done += 1; k = a + next(i for i, p in enumerate(W) if p[3] == 1 and abs(p[2] - where[kk]) < 1e-6)
+        k += 1
+    return P, s, done
+def ways(q, L):
+    """the pieces of way as they go into the file, every change of lane as q['pick'] {number: (stretch, middle, half length)} says; q['glide'] and q['ks'] (metres driven) with them"""
+    seg = {w['k']: {z[0]: z[3] for z in w['segs']} for w in q['win']}; P, X, Y, where = redraw(q['raw'], q['end'], {k: (n, seg[k][n], m, h) for k, (n, m, h) in q['pick'].items()}, L); q['ks'] = fine(np.interp(q['ks0'], X, Y)); q['glide'] = {k: (y - q['pick'][k][2], y + q['pick'][k][2]) for k, y in where.items()}; out = []
+    for k, (l, at, d, f, c) in enumerate(P):
+        end = P[k + 1][2] if k + 1 < len(P) else 1e9; out.append((l, at, d, 1 if f and f != 4 else 0)); marks = []
+        half = lambda p: q['pick'][p[4]][2] if p[3] == 1 else (p[3] - 2) * 100 if 2 <= p[3] < 4 else None
+        if half(P[k]) is not None: marks.append(d + half(P[k]))
+        if k + 1 < len(P) and half(P[k + 1]) is not None: marks.append(end - half(P[k + 1]))
         for m in sorted(marks):
             if m > out[-1][2] + .05 and m < end - .05: out.append((l, at + m - d, m, 0))
     return out
@@ -200,6 +253,9 @@ class Crowd:
         for k in range(a, b + 1):
             e = s.F[n + k - k0]; r = s.o[s.cut[k]:s.cut[k + 1]]; f = s.F[r]; m = (np.abs(f[:, 1] - e[1]) < far) & (np.abs(f[:, 2] - e[2]) < far) & (f[:, 0] != i) & ((np.abs(f[:, 8] - e[8]) < 250) | (f[:, 0] < 0)); rows.append(r[m]); of.append(np.full(int(m.sum()), k - a))
         return s.F[np.concatenate(rows)], np.concatenate(of)
+def when(q, m):
+    """the second at which he has driven so many metres (metres before any change of lane was moved)"""
+    k = int(np.searchsorted(q['ks0'], m)); return q['kt'][0] if k == 0 else q['kt'][-1] if k >= len(q['kt']) else float(np.interp(m, q['ks0'][k - 1:k + 1], q['kt'][k - 1:k + 1])) if q['ks0'][k] > q['ks0'][k - 1] else q['kt'][k]
 def tune(V, R, C, L, say=print, rounds=4):
     """changes of lane that brush against somebody: moved, also onto the road before or behind, or shortened until they don't"""
     for r in range(rounds):
@@ -213,14 +269,14 @@ def tune(V, R, C, L, say=print, rounds=4):
                     if a - 6.0 <= m <= b + 9.0: todo[i, c] += 1          # (the car's tail follows 4 to 5 m behind its nose)
         better = 0
         for (i, c), n in todo.most_common():
-            q = V[i]; w = next(w for w in q['win'] if w['k'] == c); A = max(min(s[1] for s in w['segs']), w['c'] - 60.0); B = min(max(s[2] for s in w['segs']), w['c'] + 60.0); ta = R.when(i, A - 2.0); tb = R.when(i, B + 6.0); ta = q['kt'][0] if ta is None else ta; tb = q['kt'][-1] if tb is None else tb; b0, k0, k1 = C.base[i]; a, b = max(k0, int(ta / DTK)), min(k1, int(tb / DTK) + 1)
-            if b - a > 240: j = int(R.when(i, w['c']) / DTK); a, b = max(a, j - 120), min(b, j + 120)
+            q = V[i]; w = next(w for w in q['win'] if w['k'] == c); A = max(min(s[1] for s in w['segs']), w['c'] - 60.0); B = min(max(s[2] for s in w['segs']), w['c'] + 60.0); ta, tb, tc = when(q, A - 2.0), when(q, B + 6.0), when(q, w['c']); b0, k0, k1 = C.base[i]; a, b = max(k0, int(ta / DTK)), min(k1, int(tb / DTK) + 1)
+            if b - a > 240: j = int(tc / DTK); a, b = max(a, j - 120), min(b, j + 120)
             N, of = C.near(i, a, b, 1000.0)
             if not len(N): continue
-            T = np.arange(a, b + 1) * DTK; one = object.__new__(Now); one.__dict__.update(R.__dict__); K = R.K[q['kind']]; one.k0 = np.array([0, len(q['kt'])]); one.kt, one.ks = q['kt'], q['ks']; one.kind = np.array([q['kind']]); one.t0, one.t1 = q['kt'][:1], q['kt'][-1:]; old = q['pick'][c]; best = None
+            T = np.arange(a, b + 1) * DTK; one = object.__new__(Now); one.__dict__.update(R.__dict__); K = R.K[q['kind']]; one.k0 = np.array([0, len(q['kt'])]); one.kt = q['kt']; one.kind = np.array([q['kind']]); one.t0, one.t1 = q['kt'][:1], q['kt'][-1:]; old = q['pick'][c]; best = None
             for z, (bad, n_, m, h) in enumerate([(ugly(w, None, old[1], old[2]),) + old] + choices(w)):
                 if best is not None and bad >= best[0]: break          # nothing nicer comes any more
-                q['pick'][c] = (n_, m, h); W2 = np.array(ways(q, L)); one.p0 = np.array([0, len(W2)]); one.pl = W2[:, 0].astype(np.int64); one.po = W2[:, 1] * 100.0; one.ps = W2[:, 2]; one.pf = W2[:, 3].astype(int); p = one.place(0, T); E = box(p, K['hl'], K['hw']); hit = RC.over(E[of], N[:, :7]); cost = bad + float(np.where(N[hit, 0] < 0, 3.0, 1.0).sum())
+                q['pick'][c] = (n_, m, h); W2 = np.array(ways(q, L)); one.ks = q['ks']; one.p0 = np.array([0, len(W2)]); one.pl = W2[:, 0].astype(np.int64); one.po = W2[:, 1] * 100.0; one.ps = W2[:, 2]; one.pf = W2[:, 3].astype(int); p = one.place(0, T); E = box(p, K['hl'], K['hw']); hit = RC.over(E[of], N[:, :7]); cost = bad + float(np.where(N[hit, 0] < 0, 3.0, 1.0).sum())
                 if best is None or cost < best[0] - 1e-9: best = (cost, (n_, m, h), p)
                 if z == 0: was = cost
             q['pick'][c] = best[1]; q['way'] = ways(q, L)
@@ -239,12 +295,12 @@ def leave_out(V, C, most=1.0, say=print):
     say('   left out: %d in a bus, %d in another car; %d pairs touch for up to %.1f s' % (bus, len(out) - bus, sum(a not in out and b not in out for a, b in P), most)); return out
 def main(label, say=print):
     tw = time.time(); L = Lanes(); N = RC.Net(); V, nsteps, clock = read(label, L, JO.Joints(N), say); rng = random.Random(int(label)); T = nsteps * DTK
-    for q in V: k = thin(q['t'], q['s'], TOL); q['kt'], q['ks'] = q['t'][k], fine(q['s'][k]); q['win'] = windows(q, L); q['pick'] = {w['k']: choices(w)[0][1:] for w in q['win']}; q['way'] = ways(q, L)
+    for q in V: k = thin(q['t'], q['s'], TOL); q['kt'], q['ks0'], q['end'] = q['t'][k], q['s'][k], max(float(q['s'][-1]), q['raw'][-1][2]) + 1.0; q['win'] = windows(q, L); q['pick'] = {w['k']: choices(w)[0][1:] for w in q['win']}; q['way'] = ways(q, L)
     g = np.array([b - a for q in V for a, b in q['glide'].values()]); say('   length of the changes of lane: 1 in 10 under %.1f m, half %.1f m, 9 in 10 under %.1f m; %d under 8 m' % (*np.percentile(g, [10, 50, 90]), (g < 8).sum()))
     R = Now(N, V, T); C = Crowd(R, clock); say('   %.0f s' % (time.time() - tw)); tune(V, R, C, L, say); drop = leave_out(V, C, say=say); V = [q for i, q in enumerate(V) if i not in drop]; say('   %.0f s' % (time.time() - tw)); mb = save(label, V, N, nsteps, clock, rng); say('%s: %d vehicles, %d keys, %d pieces, %d left out, %.2f MB' % (label, len(V), sum(len(q['kt']) for q in V), sum(len(q['way']) for q in V), len(drop), mb)); return V
 def save(label, vehs, N, nsteps, clock, rng):
-    kp, pc = np.r_[0, np.cumsum([len(q['kt']) for q in vehs])], np.r_[0, np.cumsum([len(q['way']) for q in vehs])]; W = np.array([w for q in vehs for w in q['way']]); pl, po, ps, pf = W[:, 0].astype(np.int64), W[:, 1], fine(W[:, 2]), W[:, 3]; assert po.max() * 50 < 65535, 'a lane is too long for the file form'
-    kt, ks = np.concatenate([np.round(q['kt'] / DTK) for q in vehs]), np.concatenate([q['ks'] for q in vehs]); nb = int(math.ceil(nsteps * DTK / BUCKET)); nx, ny = int((XMAX - XMIN) / CELL), int((YMAX - YMIN) / CELL); cells = collections.defaultdict(set); fl = []; Tend = nsteps * DTK
+    kp, pc = np.r_[0, np.cumsum([len(q['kt']) for q in vehs])], np.r_[0, np.cumsum([len(q['way']) for q in vehs])]; W = np.array([w for q in vehs for w in q['way']]); pl, po, ps, pf = W[:, 0].astype(np.int64), W[:, 1], fine(W[:, 2], 32.0), W[:, 3]; assert po.max() * 50 < 65535, 'a lane is too long for the file form'
+    kt, ks = np.concatenate([np.round(q['kt'] / DTF) for q in vehs]), np.concatenate([q['ks'] for q in vehs]); nb = int(math.ceil(nsteps * DTK / BUCKET)); nx, ny = int((XMAX - XMIN) / CELL), int((YMAX - YMIN) / CELL); cells = collections.defaultdict(set); fl = []; Tend = nsteps * DTK
     for vi, q in enumerate(vehs):
         tt = np.r_[np.arange(q['kt'][0], q['kt'][-1], 2.5), q['kt'][-1]]; m = np.interp(tt, q['kt'], q['ks']); a, b = pc[vi], pc[vi + 1]; k = a + np.clip(np.searchsorted(ps[a:b], m + 1e-9, side='right') - 1, 0, None); X = N.at(pl[k], (po[k] + m - ps[k]) * 100.0); x, y = X[:, 0] / 100 + 3000, 3000 - X[:, 1] / 100
         for z in set(zip((tt // BUCKET).astype(int).tolist(), np.clip((x - XMIN) // CELL, 0, nx - 1).astype(int).tolist(), np.clip((y - YMIN) // CELL, 0, ny - 1).astype(int).tolist())): cells[z].add(vi)
@@ -253,7 +309,7 @@ def save(label, vehs, N, nsteps, clock, rng):
     for bk in range(nb):
         for j in range(ny):
             for i in range(nx): c = sorted(cells.get((bk, i, j), ())); cv += c; cs.append(len(cv))
-    head = dict(what='moving traffic, %s:%s + %d min, Monday 14 Dec 2026 (simulated with Eclipse SUMO, demand fitted to DfT counts) | job 30: traffic lights that change, buses of day c3 in the simulation' % (label[:2], label[2:], round(nsteps * DTK / 60)), clock=clock, seconds=nsteps * DTK, dt=DTK, vehicles=len(vehs), kinds=KINDS, cell_m=CELL, bucket_s=BUCKET, x0=XMIN, y0=YMIN, rects=[list(r) for r in RECTS], nx=nx, ny=ny, buckets=nb, lc_blend_m=LCD, pos_unit_cm=2,
+    head = dict(what='moving traffic, %s:%s + %d min, Monday 14 Dec 2026 (simulated with Eclipse SUMO, demand fitted to DfT counts) | job 30: traffic lights that change, buses of day c3 in the simulation' % (label[:2], label[2:], round(nsteps * DTK / 60)), clock=clock, seconds=nsteps * DTK, dt=DTF, vehicles=len(vehs), kinds=KINDS, cell_m=CELL, bucket_s=BUCKET, x0=XMIN, y0=YMIN, rects=[list(r) for r in RECTS], nx=nx, ny=ny, buckets=nb, lc_blend_m=LCD, pos_unit_cm=2,
                 note='as ../now/traffic_1730.bin; lights_%s.bin says what every light shows at the same seconds' % label)
     mb = write(os.path.join(WORK, 'traffic_%s.bin' % label), b'BRKTVEH1', head, [('kind', 'B', [q['kind'] for q in vehs]), ('col', 'B', [rng.choices(range(8), VANW if q['kind'] >= 8 else CARW)[0] for q in vehs]), ('seed', 'B', [rng.randrange(256) for q in vehs]), ('fl', 'B', fl), ('key0', 'I', kp), ('pc0', 'I', pc), ('kt', 'H', kt), ('ks', 'f', ks), ('pl', 'H', pl), ('po', 'H', np.minimum(65535, np.round(po * 50))), ('ps', 'f', ps), ('pf', 'B', pf), ('cs', 'I', cs), ('cv', 'H', cv)])
     json.dump([q['name'] for q in vehs], open(os.path.join(WORK, 'names_%s.json' % label), 'w')); return mb

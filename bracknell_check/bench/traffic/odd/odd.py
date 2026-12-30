@@ -37,10 +37,10 @@ def alone(R, i, T, out, W, t0, t1):
     if n < 12: return None
     t = a + H * np.arange(n + 1); p = R.place(i, t); x, y, z, c, s, m = p['x'], p['y'], p['z'], p['c'], p['s'], p['m']; lane = R.pl[p['piece']]
     def add(kind, k, size, **more): out[kind].append(dict(t=round(float(t[k]), 1), at=en(x[k], y[k]), size=round(float(size), 2), who=[int(i)], lane=T.name(int(lane[k])), v=round(float((m[min(k + 5, n)] - m[max(k - 5, 0)]) / (H * (min(k + 5, n) - max(k - 5, 0)))), 1), **more))
-    acc = (m[10:] - 2 * m[5:-5] + m[:-10]) / .25
+    dx, dy = np.diff(x), np.diff(y); go = np.hypot(dx, dy); way = np.r_[0.0, np.cumsum(go)] / 100; acc = (way[10:] - 2 * way[5:-5] + way[:-10]) / .25          # metres that it really gets on, not those in the file
     for kind, q in (('brake', -acc), ('pull', acc)):
         for u, w in runs(q > 4.0): k = u + int(np.argmax(q[u:w])); add(kind, k + 5, q[k])
-    dx, dy = np.diff(x), np.diff(y); go = np.hypot(dx, dy); dm = np.diff(m); side = np.abs(dy * (c[1:] + c[:-1]) - dx * (s[1:] + s[:-1])) / 2; sp = go / H / 100
+    side = np.abs(dy * (c[1:] + c[:-1]) - dx * (s[1:] + s[:-1])) / 2; sp = go / H / 100
     for u, w in runs(side / H / 100 > 2.5): k = u + int(np.argmax(side[u:w])); add('sideways', k, side[k] / H / 100)
     turn = np.degrees(np.abs((np.diff(np.unwrap(np.arctan2(s, c))))))
     for u, w in runs(turn / H > 60.0): k = u + int(np.argmax(turn[u:w])); add('spin', k, turn[k] / H, all=round(float(turn[u:w].sum())), moved=round(float(go[u:w].sum()) / 100, 1))

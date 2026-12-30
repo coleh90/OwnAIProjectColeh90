@@ -5,7 +5,7 @@ Green is shared out by that (never under 8 s); the offsets are then moved to and
 Reds in a ring count four times: there is only room for a few cars."""
 import collections, json, math, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import l1_lines as L1, plans
-WORK = L1.WORK; ROUND = 60.0; SAT = 1700.0
+WORK = L1.WORK; ROUND = 60.0; SAT = 1700.0; FEED = {'twin_bridges/s0.0': 1}          # lanes by which the cars get to a line, where the road only widens at the line and the net doesn't show it
 def main():
     G = json.load(open(os.path.join(WORK, 'groups.json')))['groups']; Y = json.load(open(os.path.join(WORK, 'ways.json'))); ln = Y['length']; C = plans.controllers(G); lane_edge = lambda l: l.rsplit('_', 1)[0]; elen = {}; speed = {}
     for l, m in ln.items(): elen.setdefault(lane_edge(l), m)
@@ -42,8 +42,9 @@ def main():
     for i, g in enumerate(G):
         for e in {lane_edge(l) for l in g['now']}:
             d = 0.0; n = count[e]; f = e
-            while d < 60.0 and len(up[f]) == 1: d += elen.get(f, 0.0); f = next(iter(up[f])); n = min(n, count[f]) if d < 60.0 else n
+            while d < 90.0 and len(up[f]) == 1: d += elen.get(f, 0.0); f = next(iter(up[f])); n = min(n, count[f]) if d < 90.0 else n
             if n < count[e]: narrow[i] = n
+    narrow.update({i: FEED[g['id']] for i, g in enumerate(G) if g['id'] in FEED})
     for label in ('0800', '1400', '1730'):
         flow = collections.Counter(); after = collections.Counter(); far = {}; share = collections.defaultdict(collections.Counter)
         for m in re.finditer(r'<vehicle id="(?!early)[^>]*>\s*<route edges="([^"]+)"', open(os.path.join(WORK, '%s.rou.xml' % label)).read()):
@@ -60,11 +61,11 @@ def main():
             L = collections.Counter()
             for Z, f in sorted(c.items(), key=lambda q: len(q[0])):          # those with one lane only first, the others where there is room, 20 cars at a time
                 while f > 0: k = min(Z, key=lambda n: L[n]); L[k] += min(f, 20.0); f -= 20.0
-            worst[i] = max(max(L.values()), narrow.get(i, 0.0) and .8 * sum(c.values()) / narrow[i])          # (a road that widens only just before the line passes no more than its narrow part)
+            worst[i] = max(max(L.values()), narrow.get(i, 0.0) and .9 * sum(c.values()) / narrow[i])          # (a road that widens only just before the line passes no more than its narrow part)
         out = {}; S = {}
         for ci, c in enumerate(C):
             if c['kind'] != 'stages': continue
-            y = [max([worst.get(i, 0.0) / SAT for i in z if not (k and i in c['stages'][0])] or [0.0]) for k, z in enumerate(c['stages'])]; n = len(y); lost = n * (5.0 + c['allred']); T = ROUND if c['site'] in plans.STEP else min(90.0, max(60.0, round((1.5 * lost + 5.0) / (1.0 - sum(y) / .85)))); spare = T - lost; w = [v + .01 for v in y]; g = [max(8.0, spare * v / sum(w)) for v in w]          # (Webster's round)
+            y = [max([worst.get(i, 0.0) / SAT for i in z if not (k and i in c['stages'][0])] or [0.0]) for k, z in enumerate(c['stages'])]; n = len(y); lost = n * (5.0 + c['allred']); T = ROUND if c['site'] in plans.STEP else min(90.0, max(60.0, round((1.5 * lost + 5.0) / (1.0 - sum(y) / .85)))); spare = T - lost; w = [v + .01 for v in y]; g = [max(8.0, v * T / .85 + 2.0) for v in y]; more = spare - sum(g); g = [a + more * v / sum(w) for a, v in zip(g, w)] if more > 0 else [max(8.0, spare * a / sum(g)) for a in g]          # (Webster's round; every stage first what it needs to be 85 % full, then the rest by the cars)
             if len(c['stages'][-1]) == 0: g = [T - lost - 10.0, 10.0]
             g = [round(v) for v in g]; g[w.index(max(w))] += T - lost - sum(g); out[c['id']] = dict(round=T, green=g, y=[round(v, 3) for v in y], step=c['site'] in plans.STEP, offset=0.0); S[ci] = out[c['id']]
         def window(ci, i, o):
