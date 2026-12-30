@@ -1,7 +1,9 @@
 """The town's 529 traffic lights change with the recording of the cars (job 30): traffic_r1 plays traffic_0800.bin, and lights_0800.bin beside it says what every light shows at which second.   30 December 2026, for Project Bracknell.
 Plain Python 3.11, standard library only.
 
-In the game, once a picture after TRAFFIC.tick:   LIGHTS.tick(w, p, TRAFFIC.S['t'], TRAFFIC.S['label'])
+In the game, once a picture after TRAFFIC.tick:
+    LIGHTS.in_step(w, TRAFFIC, RIDE._clock, dt)                    the cars' recording on the second of the moving buses: only then do buses have green, and cars wait behind them
+    LIGHTS.tick(w, p, TRAFFIC.S['t'], TRAFFIC.S['label'])
     A time without a file of lights (0430, 2345 ...): they stand as they were built, as today.   LIGHTS.status() says what it sees.
 Once in the editor, the town's map open, not while playing:
     import lights_r1 as L; L.prepare()     then save the map        (L.unprepare() takes it all out again)
@@ -24,7 +26,7 @@ HIDE_Z = -200000.0
 LENS = ('red', 'amber', 'green'); LIT = {0: (0, 0, 0), 1: (1, 0, 0), 2: (1, 1, 0), 3: (0, 0, 1), 4: (0, 1, 0)}          # off, red, red with amber, green, amber
 BUILT = {'SM_Sig_Head_Go': 3, 'SM_Sig_Head_Stop': 1}          # what a head shows as it was built; the rest are off
 CELL = 5000.0
-S = globals().get('S') or dict(on=True, world=None, heads=None, comps=None, fail=0, data={}, label=None, D=None, t_in=None, own=0.0, clock=0.0, t=0.0, groups={}, due=0.0, todo=[], frame=0, men=[])
+S = globals().get('S') or dict(on=True, world=None, heads=None, comps=None, fail=0, data={}, label=None, D=None, t_in=None, own=0.0, clock=0.0, t=0.0, groups={}, due=0.0, todo=[], frame=0, men=[], step=None)
 
 
 # ------------------------------------------------------------------ files
@@ -41,7 +43,7 @@ def load(label):
     """what the lights show in this recording; None if there is no file for it"""
     if label not in S['data']:
         f = _find_file('lights_%s.bin' % label) if label else None
-        if f: h, A = _read(f); g0 = A['g0']; S['data'][label] = dict(T=h['seconds'], of=A['head'], when=[[v * h['dt'] for v in A['t'][a:b]] for a, b in zip(g0, g0[1:])], what=[A['c'][a:b] for a, b in zip(g0, g0[1:])], num={g['id']: i for i, g in enumerate(h['groups'])})
+        if f: h, A = _read(f); g0 = A['g0']; S['data'][label] = dict(T=h['seconds'], start=h['clock'], of=A['head'], when=[[v * h['dt'] for v in A['t'][a:b]] for a, b in zip(g0, g0[1:])], what=[A['c'][a:b] for a, b in zip(g0, g0[1:])], num={g['id']: i for i, g in enumerate(h['groups'])})
         else: S['data'][label] = None
     return S['data'][label]
 def _type(h): return h['mesh'].rsplit('_', 1)[0], h['mesh'][12:]          # SM_Sig_Head_Go, Go_W
@@ -187,6 +189,19 @@ def _set(i, t):
             c = S['comps'].get(names[j]); m += 1
             if c: c.update_instance_transform(k, S['at'][i] if new else S['hid'], True, True, True)
     now[i] = want; return m
+def in_step(w, T, clock, dt):
+    """once a picture, T: the module of the cars, clock: ride_r2._clock (the buses' second of the day).  The game sets the buses to their time a second after it starts, and long pictures count differently, so the two
+    drift apart, and cars would drive through buses.  Up to 3 s are made up unseen, with cars that go a tenth faster or slower; more at once, as after the key T.  Returns the seconds the cars are behind (None: no clock, or no file of lights)"""
+    D = load(T.S.get('label')); Q = S['step']
+    if not D or not T.S.get('on', True): S['step'] = None; return None
+    if Q is None or Q['label'] != T.S['label']: Q = S['step'] = dict(label=T.S['label'], wait=0.0, now=None, behind=None)
+    Q['wait'] -= dt
+    if Q['wait'] <= 0.0: now = clock(w); Q.update(wait=.5, now=now, behind=None if now is None or now == Q['now'] else (now - D['start'] - T.S['t'] + D['T'] / 2.0) % D['T'] - D['T'] / 2.0)          # a clock that stands still is none
+    b = Q['behind']
+    if b is None: return None
+    if abs(b) > 3.0: T._clear(); T.S['t'] = (T.S['t'] + b) % D['T']; Q['behind'] = 0.0
+    else: m = max(-.1 * dt, min(.1 * dt, b)); T.S['t'] += m; Q['behind'] = b - m
+    return b
 def tick(w, p, t, label):
     """once a picture; t: the recording's own second, label: which recording.  Returns how many lenses it changed"""
     if not S['on'] or S['fail'] > 3: return 0

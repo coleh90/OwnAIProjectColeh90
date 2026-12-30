@@ -1,7 +1,8 @@
 """lights_r1.py rehearsed with a stand-in for Unreal (job 30).   python3 test_lights.py [0800 ...]
 1. prepare() in a pretend editor, with pretend shapes for the heads (the real ones are in signals.json, which isn't here): are the caps closed and in front of the lens, is every light where heads.json has it.
 2. The game: on foot, by car, a jump across the town, the recording's end, another time of day, a time without a file, the cars switched off.  After every picture every light within 200 m is compared with the file, read by check_lights.py's own reader.
-3. The time a picture takes."""
+3. in_step: the cars' recording on the buses' second.
+4. The time a picture takes."""
 import collections, json, math, os, random, statistics, sys, time, types
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..')]; import unreal as U, check_lights as CL
 bad = []
@@ -115,8 +116,22 @@ def game(L, a, H, labels):
             for _ in range(40): L.tick(W, p, t2, lab); t2 += 1e-4
             must((q.c[k].inst[i].translation.z > -1e5) == want, 'the man at %s' % g); n += 1
     say('   the little men at %d crossings: green when the file says so, %d looks' % (len(L.S['men']), n)); must(L.S['fail'] == 0 and not [w for w in U.LOG if 'lights_r1' in w], 'faults: %s' % U.LOG[-3:]); return W, p
+def step(L, lab):
+    """in_step: a pretend module of cars and a pretend clock of the buses"""
+    say('3. in step with the buses'); D = L.load(lab); T = types.SimpleNamespace(S=dict(t=0.0, label=lab, on=True), n=0); T._clear = lambda: setattr(T, 'n', T.n + 1); C = dict(now=float(D['start']), run=True); rng = random.Random(4)
+    def go(what, secs, clears, still=False, gives=True):
+        T.n = 0; fast = slow = 1.0; last = None; k = 0.0
+        while k < secs:
+            dt = rng.choice((1 / 60, 1 / 60, 1 / 45, 1 / 30)) if rng.random() > .004 else .5; k += dt; C['now'] += dt if C['run'] else 0.0
+            if T.S['on']: T.S['t'] += min(dt, .2); T.S['t'] -= D['T'] if T.S['t'] >= D['T'] else 0.0          # here a long picture counts less for the cars
+            a = T.S['t']; n = T.n; r = L.in_step(None, T, lambda w: C['now'] if gives else None, dt); must((r is None) == (not gives or not T.S['on'] or still and k > 1.0) or k < 1.0, '%s: gives %r' % (what, r))
+            if T.n == n: q = 1.0 + (T.S['t'] - a) / dt; fast = max(fast, q); slow = min(slow, q)
+        off = (C['now'] - D['start'] - T.S['t'] + D['T'] / 2) % D['T'] - D['T'] / 2; must(T.n == clears, '%s: %d jumps instead of %d' % (what, T.n, clears)); must(.899 < slow and fast < 1.101, '%s: the cars go %.2f to %.2f times as fast' % (what, slow, fast)); say('   %-66s %+.2f s apart after %d s, %d jumps, cars at %.2f to %.2f of their speed' % (what, off, secs, T.n, slow, fast)); return off
+    C['now'] -= 1.0; must(abs(go('the buses set to their time a second after the cars', 20, 0)) < .1, 'not in step'); must(abs(go('five minutes with long pictures in between', 300, 0)) < .3, 'not in step'); C['now'] += 1800.0; must(abs(go('the clock is moved on by half an hour', 10, 1)) < .1, 'not in step')
+    T.S['on'] = False; go('the cars are off for a minute', 60, 0); T.S['on'] = True; must(abs(go('  .. and on again', 10, 1)) < .1, 'not in step'); C['now'] += D['T'] - T.S['t'] - 5.0; T.S['t'] = D['T'] - 5.0; must(abs(go('the recording ends and begins again, the buses drive on', 20, 0)) < .1, 'not in step')
+    go('no clock', 10, 0, gives=False); C['run'] = False; go('a clock that stands still', 30, 0, still=True); T.S['label'] = '2345'; must(L.in_step(None, T, lambda w: 1.0, .02) is None, 'in step with a time that has no lights')
 def timing(L, W, p, lab):
-    say('3. the time (this machine, the calls into Unreal are the stand-in\'s)'); U.CHECK = False
+    say('4. the time (this machine, the calls into Unreal are the stand-in\'s)'); U.CHECK = False
     at = lambda n: next((q[0], q[1]) for q, h in zip(L.heads(), L._raw) if h['site'] == n); L._raw = json.load(open(os.path.join(HERE, 'heads.json'), encoding='utf-8')); G = collections.Counter((int(q[0] // 20000), int(q[1] // 20000)) for q in L.heads()); (i, j), n = G.most_common(1)[0]
     for what, (x, y), vx, vy in (('on foot at Twin Bridges', at('twin_bridges'), 120.0, 0.0), ('by car past the Sports Centre', at('sports_centre'), 300.0, 2000.0), ('on foot in Crowthorne', at('dukes_new_wok'), 0.0, 120.0), ('where most lights stand', (i * 20000 + 10000, j * 20000 + 10000), 1.0, 0.0), ('a quiet street (Ringwood)', (-230000.0, 160000.0), 100.0, 0.0)):
         ms = []; t = 600.0
@@ -124,7 +139,7 @@ def timing(L, W, p, lab):
         ms = ms[60:]; say('   %-28s %d lights within reach: %.4f ms a picture on average, %.3f worst of 95 in 100, %.3f worst of 999 in 1000, %.3f worst' % (what, sum(map(len, L.S['groups'].values())), statistics.mean(ms), sorted(ms)[int(len(ms) * .95)], sorted(ms)[int(len(ms) * .999)], max(ms))); must(statistics.mean(ms) < .2 and sorted(ms)[int(len(ms) * .999)] < .2, 'too slow')
 def main():
     labels = [a for a in sys.argv[1:] if a.isdigit()] or [q for q in ('0800', '1400', '1730') if os.path.exists(os.path.join(HERE, 'lights_%s.bin' % q))]; had = os.path.exists(os.path.join(HERE, 'lights_men.json')); import lights_r1 as L; lights = CL.Shown(os.path.join(HERE, 'lights_%s.bin' % labels[0])).head
-    try: a, H = editor(L, lights); W, p = game(L, a, H, labels); timing(L, W, p, labels[0])
+    try: a, H = editor(L, lights); W, p = game(L, a, H, labels); step(L, labels[0]); timing(L, W, p, labels[0])
     finally:
         if not had and os.path.exists(os.path.join(HERE, 'lights_men.json')): os.remove(os.path.join(HERE, 'lights_men.json'))
     say('\nall right' if not bad else '\n%d things wrong' % len(bad))
