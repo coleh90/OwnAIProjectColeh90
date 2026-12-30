@@ -12,7 +12,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import l1_lines as L1, plans
 import libsumo as S
 from libsumo import constants as K
-WORK = L1.WORK; NET2 = os.path.join(WORK, 'lights.net.xml'); WARM, DT = 1200, .5; START = {'0800': 28800, '1400': 50400, '1730': 63000}; REACH = 110.0; SLOW = float(os.environ.get('SLOW', '2.0'))          # m/s
+WORK = L1.WORK; NET2 = os.path.join(WORK, 'lights.net.xml'); WARM, DT = 1200, .5; START = L1.START; REACH = 110.0; SLOW = float(os.environ.get('SLOW', '2.0'))          # m/s
 LESS = json.loads(os.environ.get('LESS') or '{"twin_bridges/s8.0": 0.12, "martins_heron/s4.0": 0.1}')          # where the lights can't pass all who come: this share of those cars stays at home
 def kinds():
     """vtypes.add.xml with drivers who brake gently (3 m/s2 instead of 4) and keep an even foot (sigma 0.15 instead of 0.4): with these the fewest cars got stuck and the fewest braked hard.

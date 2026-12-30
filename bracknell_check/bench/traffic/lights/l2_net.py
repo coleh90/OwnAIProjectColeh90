@@ -8,7 +8,7 @@ A group is what always shows the same: all legs that stop the same lanes.  group
 import collections, gzip, json, os, re, sys, xml.etree.ElementTree as ET
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import l1_lines as L1, plans
-WORK = L1.WORK; TIMES = ('0800', '1400', '1730'); GAP = .1; SHY = .3          # m of curve where a road is cut; m that cars stop before the paint
+WORK = L1.WORK; TIMES = L1.TIMES; GAP = .1; SHY = .3          # m of curve where a road is cut; m that cars stop before the paint
 pts = lambda s: np.array([[float(v) for v in p.split(',')] for p in s.split()]); txt = lambda P: ' '.join('%.2f,%.2f' % (p[0], p[1]) for p in P)
 def cut(P, a, b):
     """the piece of a line between two distances along it"""

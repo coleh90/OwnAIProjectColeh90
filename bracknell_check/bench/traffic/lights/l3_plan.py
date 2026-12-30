@@ -45,7 +45,7 @@ def main():
             while d < 90.0 and len(up[f]) == 1: d += elen.get(f, 0.0); f = next(iter(up[f])); n = min(n, count[f]) if d < 90.0 else n
             if n < count[e]: narrow[i] = n
     narrow.update({i: FEED[g['id']] for i, g in enumerate(G) if g['id'] in FEED})
-    for label in ('0800', '1400', '1730'):
+    for label in L1.TIMES:
         flow = collections.Counter(); after = collections.Counter(); far = {}; share = collections.defaultdict(collections.Counter)
         for m in re.finditer(r'<vehicle id="(?!early)[^>]*>\s*<route edges="([^"]+)"', open(os.path.join(WORK, '%s.rou.xml' % label)).read()):
             E = m[1].split(); last = None; d = 0.0

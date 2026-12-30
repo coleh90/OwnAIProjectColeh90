@@ -38,7 +38,7 @@ def stops(R):
             if not any(abs(d - d2) < 800 and g2 == g for d2, g2 in L): L.append((d, g))
     json.dump(dict(groups=[r['id'] for r in R], lanes={str(l): [w for q in sorted(out[l]) for w in q] for l in sorted(out)}), open(os.path.join(HERE, 'stops.json'), 'w'), separators=(',', ':')); return out
 def main(label):
-    G = json.load(open(os.path.join(WORK, 'groups.json')))['groups']; Z = json.load(open(os.path.join(WORK, 'shown_%s.json' % label))); H = L1.heads(); start = {'0800': 28800, '1400': 50400, '1730': 63000}[label]; groups, runs = [], []; head = np.full(len(H), 65535)
+    G = json.load(open(os.path.join(WORK, 'groups.json')))['groups']; Z = json.load(open(os.path.join(WORK, 'shown_%s.json' % label))); H = L1.heads(); start = L1.START[label]; groups, runs = [], []; head = np.full(len(H), 65535)
     walk = {i for c in plans.controllers(G) if c['kind'] == 'walk' for i in c['stages'][0]}
     for i, g in enumerate(G):
         q = Z['shown'].get(g['id']); kind = 'off' if g['site'] in plans.OFF else 'crossing' if i in walk else 'junction'

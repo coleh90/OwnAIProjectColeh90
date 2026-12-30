@@ -9,6 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); WORK = os.environ.get('LIGHTS
 BACK = 2.0          # m from the primary light back to the line
 SIDE = tuple(float(v) for v in (os.environ.get('SIDE') or '3.5,4.0').split(','))          # m/s2 to the side: on the curves of junctions, on roads
 NET = os.path.join(WORK, 'town.net.xml')
+TIMES = tuple(sorted(f[:4] for f in os.listdir(HERE) if f.endswith('_fit.rou.xml.gz'))); START = {t: 41228 if t == '1127' else int(t[:2]) * 3600 + int(t[2:]) * 60 for t in TIMES}          # every time of day that has its trips here, and its first second (1127 begins at 11:27:08, with the 172 at the Crown Wood shops)
 # at Martins Heron the way out to the south-east joins the road beside it; the net has a curve that goes back 60 m to the road's beginning and turns there on the spot.  The road begins where they join: {lane: (metres left out, the curve before it)}
 SHORTCUT = {'-L4597_0': (55.0, ':6271736343_3_0')}
 def bend(N, i, chord=260.0):

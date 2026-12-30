@@ -6,7 +6,7 @@ or out of the town if that is nearer; what begins on a main road comes out of su
 import collections, gzip, heapq, json, os, random, re, sys, xml.etree.ElementTree as ET
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import l1_lines as L1
-WORK = L1.WORK; TIMES = ('0800', '1400', '1730'); REACH = 100.0; LONGEST = 3000.0; NEAR = 900.0          # s from one trip's end to the next one's beginning, s a whole journey, m within which nobody comes by the same road twice
+WORK = L1.WORK; TIMES = L1.TIMES; REACH = 100.0; LONGEST = 3000.0; NEAR = 900.0          # s from one trip's end to the next one's beginning, s a whole journey, m within which nobody comes by the same road twice
 class Town:
     def __init__(s):
         root = ET.parse(L1.net_file()).getroot(); s.E = {}; s.type = {}; s.len = {}; s.time = {}; s.xy = {}

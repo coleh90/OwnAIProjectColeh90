@@ -7,7 +7,7 @@ buses_0800.json: [{id, bus, len, wid, edges: [...], t: [s after the start of the
 import collections, json, math, os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import l1_lines as L1
-WORK = L1.WORK; NET2 = os.path.join(WORK, 'lights.net.xml'); START = {'0800': 28800, '1400': 50400, '1730': 63000}; WARM, REC = 1200, 3600; BESIDE = 2.2; STANDS = 45.0          # m from the middle of the lane (half a bus and half a car); s
+WORK = L1.WORK; NET2 = os.path.join(WORK, 'lights.net.xml'); START = L1.START; WARM, REC = 1200, 3600; BESIDE = 2.2; STANDS = 45.0          # m from the middle of the lane (half a bus and half a car); s
 def rests(T, least=20.0, far=1.5):
     """where a track (t, x, y ...) stays within so many metres for so long: [(first sample, last sample)]"""
     out = []; k = 0
