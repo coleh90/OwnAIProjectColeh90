@@ -46,16 +46,15 @@ def main():
             if n < count[e]: narrow[i] = n
     for label in ('0800', '1400', '1730'):
         flow = collections.Counter(); after = collections.Counter(); far = {}; share = collections.defaultdict(collections.Counter)
-        for k in ('fit', 'local'):
-            for m in re.finditer(r'<route edges="([^"]+)"', open(os.path.join(WORK, '%s_%s.rou.xml' % (label, k))).read()):
-                E = m[1].split(); last = None; d = 0.0
-                for z, (a, b) in enumerate(zip(E, E[1:])):
-                    d += elen.get(a, 0.0); i = of.get((a, b))
-                    if i is not None:
-                        flow[i] += 1.5; share[i][good(tuple(E[z:z + 14]))] += 1.5
-                        if last is not None and d < 1300: after[last, i] += 1.5; far[last, i] = d
-                        last, d = i, 0.0
-                    d += curve.get((a, b), 0.0)
+        for m in re.finditer(r'<vehicle id="(?!early)[^>]*>\s*<route edges="([^"]+)"', open(os.path.join(WORK, '%s.rou.xml' % label)).read()):
+            E = m[1].split(); last = None; d = 0.0
+            for z, (a, b) in enumerate(zip(E, E[1:])):
+                d += elen.get(a, 0.0); i = of.get((a, b))
+                if i is not None:
+                    flow[i] += 1.5; share[i][good(tuple(E[z:z + 14]))] += 1.5
+                    if last is not None and d < 1300: after[last, i] += 1.5; far[last, i] = d
+                    last, d = i, 0.0
+                d += curve.get((a, b), 0.0)
         worst = {}          # cars an hour in the fullest lane, if everybody is in a lane that leads where he wants to go
         for i, c in share.items():
             L = collections.Counter()

@@ -15,12 +15,11 @@ from libsumo import constants as K
 WORK = L1.WORK; NET2 = os.path.join(WORK, 'lights.net.xml'); WARM, DT = 1200, .5; START = {'0800': 28800, '1400': 50400, '1730': 63000}; REACH = 110.0; SLOW = float(os.environ.get('SLOW', '2.0'))          # m/s
 def kinds():
     """vtypes.add.xml"""
-    s = open(os.path.join(HERE, 'vtypes.add.xml')).read(); f = os.path.join(WORK, 'vtypes.xml'); open(f, 'w').write(s); return f
+    s = open(os.path.join(HERE, 'vtypes.add.xml')).read().replace(' decel="4.0"', ' decel="%s"' % (os.environ.get('DECEL') or '4.0')).replace(' sigma="0.4"', ' sigma="%s"' % (os.environ.get('SIGMA') or '0.15')); f = os.path.join(WORK, 'vtypes.xml'); open(f, 'w').write(s); return f
 def trips(label, end, share, seed=5):
-    """the trips of 40 minutes twice over, the second time shuffled, so that the same cars don't meet again"""
-    q = random.Random(seed); V = []
-    for k in ('fit', 'local'): V += re.findall(r'<vehicle id="([^"]+)" ([^>]*?)depart="([\d.]+)"([^>]*)>\s*<route edges="([^"]+)"', open(os.path.join(WORK, '%s_%s.rou.xml' % (label, k))).read())
-    out = []
+    """the trips of 40 minutes twice over, the second time shuffled, so that the same cars don't meet again; and those that are on the way when it begins"""
+    q = random.Random(seed); V = re.findall(r'<vehicle id="([^"]+)" ([^>]*?)depart="([\d.]+)"([^>]*)>\s*<route edges="([^"]+)"', open(os.path.join(WORK, '%s.rou.xml' % label)).read())
+    out = [(float(v[2]), v[0], v[1], v[3], v[4]) for v in V if v[0].startswith('early') and q.random() < share]; V = [v for v in V if not v[0].startswith('early')]
     for n in range(int(math.ceil(end / 2400.0))):
         D = [float(v[2]) for v in V]
         if n: q.shuffle(D)

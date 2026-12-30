@@ -1,4 +1,4 @@
-"""l2: lights into the SUMO net (job 30).   python3 l2_net.py   -> work/lights.net.xml, work/groups.json, work/<time>_*.rou.xml
+"""l2: lights into the SUMO net (job 30).   python3 l2_net.py   -> work/lights.net.xml, work/groups.json, work/<time>.rou.xml   (after l0_trips.py)
 
 Nothing is built anew: town.net.xml keeps every lane and every curve, so that the lane numbers of traffic_net.bin stay right.  Only this is added by hand:
   - a road whose stop line lies far from its end is cut in two there (E -> E, E~1 ...), with a curve of 10 cm between; groups.json says which piece is which part of the old lane;
@@ -167,7 +167,6 @@ def main():
     json.dump(dict(next=nx, length=lg, second={w: v for w, v in first.items() if w != v}), open(os.path.join(WORK, 'ways.json'), 'w'))
     ids = {e: [e] + [q for q in dict.fromkeys(p[1].rsplit('_', 1)[0] for p in L) if q != e and not q.startswith(':')] for e, L in parts.items()}
     for t in TIMES:
-        for k in ('fit', 'local'):
-            s = gzip.open(os.path.join(HERE, '%s_%s.rou.xml.gz' % (t, k)), 'rt').read(); s = re.sub(r'edges="([^"]+)"', lambda m: 'edges="%s"' % ' '.join(q for e in m[1].split() for q in ids.get(e, (e,))), s); open(os.path.join(WORK, '%s_%s.rou.xml' % (t, k)), 'w').write(s)
+        s = open(os.path.join(WORK, 'base_%s.rou.xml' % t)).read(); s = re.sub(r'edges="([^"]+)"', lambda m: 'edges="%s"' % ' '.join(q for e in m[1].split() for q in ids.get(e, (e,))), s); open(os.path.join(WORK, '%s.rou.xml' % t), 'w').write(s)
     print('%d pairs of ways where now he gives way who turns right' % turned); print('%d legs in %d groups (%d without a road), %d roads cut at %d lines, %d links with a light; %d groups with a junction further on: %s' % (len(R), len(G), sum(not g['links'] for g in G), len(cuts), len(new_j), sum(len(g['links']) for g in G), sum(bool(g['follow']) for g in G), ' '.join('%s+%.0fm' % (g['id'], max(x[6] for x in g['follow'])) for g in G if g['follow'])))
 if __name__ == '__main__': main()

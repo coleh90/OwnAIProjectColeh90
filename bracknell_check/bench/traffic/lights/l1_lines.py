@@ -3,14 +3,29 @@
 heads.json has the posts, not the stop lines.  The yaw of a head is the way the traffic drives that it is for.  A post that stands at the line ("left", "right", "line", "first") is laid square
 across the lanes of town.net.xml that run its way; the line itself is taken 2 m before the post.  One approach can have two legs: a crossing with one number for both directions.
 lines.json: [{site, approach, leg, heads: [numbers in heads.json], yaw, lanes: [[lane, metres along it where the line is, metres from there to its end]], x, y}]"""
-import collections, gzip, json, math, os, sys
+import collections, gzip, json, math, os, re, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); WORK = os.environ.get('LIGHTS_WORK') or os.path.join(HERE, 'work'); os.makedirs(WORK, exist_ok=True)
 BACK = 2.0          # m from the primary light back to the line
+SIDE = tuple(float(v) for v in (os.environ.get('SIDE') or '3.5,4.0').split(','))          # m/s2 to the side: on the curves of junctions, on roads
 NET = os.path.join(WORK, 'town.net.xml')
+def bend(N, i, chord=260.0):
+    """how sharply a car turns on lane i of traffic_net.bin, as the game shows it (the line between its two axles): radians a metre at the worst place"""
+    L = N.len[i]
+    if L < 350.0: P = N.at(np.full(5, i), np.linspace(0, L, 5))[:, :2]; v = np.diff(P, axis=0); n = 1; far = max(L / 100.0, 2.6)
+    else: s = np.arange(0, L - chord + 1, 25.0); v = N.at(np.full(len(s), i), s + chord)[:, :2] - N.at(np.full(len(s), i), s)[:, :2]; n = 4 if len(s) > 4 else len(s) - 1; far = n * .25
+    a = np.unwrap(np.arctan2(v[:, 1], v[:, 0])); return (float(np.abs(a[n:] - a[:-n]).max()) if L >= 350.0 else abs(float(a[-1] - a[0]))) / max(far, 1.0)
 def net_file():
-    if not os.path.exists(NET): open(NET, 'wb').write(gzip.open(os.path.join(HERE, 'town.net.xml.gz')).read())
-    return NET
+    """town.net.xml with one thing put right: nobody takes a bend faster than people do (SUMO allows 5.5 m/s2 to the side on its own round curves; on ours that came to 8 and more).
+    The lanes keep SUMO's lengths, although some are a few metres longer or shorter on our streets: with ours Twin Bridges locked, because the pieces of its ring became too short to change lanes"""
+    if os.path.exists(NET): return NET
+    sys.path.insert(0, os.path.join(HERE, '..', 'odd')); import recording as RC
+    N = RC.Net(); num = {l[0]: i for i, l in enumerate(json.load(gzip.open(os.path.join(HERE, 'lanes.json.gz')))['lanes'])}; s = gzip.open(os.path.join(HERE, 'town.net.xml.gz'), 'rt').read(); kind = dict(re.findall(r'<edge id="([^":][^"]*)"[^>]*? type="([^"]*)"', s)); slow = collections.Counter()
+    def lane(m):
+        n = m[1]; inner = n.startswith(':'); v = float(re.search(r' speed="([\d.]+)"', m[0])[1]); k = max(bend(N, num[n]), 1e-4); big = any(q in kind.get(n.rsplit('_', 1)[0], '') for q in ('trunk', 'primary', 'secondary', 'tertiary'))
+        w = min(v, max(3.0, min(math.sqrt(SIDE[0] / k), .9 / k * SIDE[0] / 3.5)) if inner else max(.6 * v if big else 4.5, min(math.sqrt(SIDE[1] / k), .9 / k))); slow['curves' if inner else 'main roads' if big else 'streets'] += w < v - .1
+        return re.sub(r' speed="[\d.]+"', ' speed="%.2f"' % w, m[0])
+    s = re.sub(r'<lane id="([^"]+)"[^>]*>', lane, s); open(NET, 'w').write(s); print('town.net.xml: %d lanes, slower than before %s' % (len(num), {k: int(v) for k, v in slow.items()})); return NET
 def heads(): return json.load(open(os.path.join(HERE, 'heads.json'), encoding='utf-8'))
 def town(at): return at[0] / 100 + 3000.0, 3000.0 - at[1] / 100, math.radians(-at[3])          # x, y in the net's metres, and the way the traffic drives there
 class Lanes:

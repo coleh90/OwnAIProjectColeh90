@@ -72,16 +72,19 @@ class Buses:
             if not T[0, 0] <= c <= T[-1, 0]: continue
             x, y, h = (np.interp(c, T[:, 0], T[:, q]) for q in (1, 2, 3)); a = math.radians(90 - h); u, v = math.cos(a), math.sin(a); x -= u * b['len'] / 2; y -= v * b['len'] / 2; out.append((-1 - i, (x - 3000) * 100, (3000 - y) * 100, u, -v, b['len'] * 50, b['wid'] * 50))
         return np.array(out) if out else np.zeros((0, 7))
+def over(a, b, slim=15.0):
+    """do the outlines a and b (rows id, x, y, c, s, hl, hw), slim cm smaller all round, overlap? row by row"""
+    dx, dy = b[:, 1] - a[:, 1], b[:, 2] - a[:, 2]; ok = np.ones(len(a), bool)
+    for p, q in ((a, b), (b, a)):
+        for ax, ay, half in ((p[:, 3], p[:, 4], p[:, 5]), (-p[:, 4], p[:, 3], p[:, 6])): ok &= np.abs(dx * ax + dy * ay) < half - slim + np.abs(q[:, 3] * ax + q[:, 4] * ay) * (q[:, 5] - slim) + np.abs(-q[:, 4] * ax + q[:, 3] * ay) * (q[:, 6] - slim)
+    return ok
 def hits(R, slim=15.0):
     """pairs of rows (id, x, y, c, s, hl, hw) whose outlines, slim cm smaller all round, overlap"""
     from scipy.spatial import cKDTree
     if len(R) < 2: return np.zeros((0, 2), int)
     P = cKDTree(R[:, 1:3]).query_pairs(1300.0 if (R[:, 0] < 0).any() else 620.0, output_type='ndarray')
     if not len(P): return P
-    a, b = R[P[:, 0]], R[P[:, 1]]; dx, dy = b[:, 1] - a[:, 1], b[:, 2] - a[:, 2]; ok = np.ones(len(P), bool)
-    for p, q in ((a, b), (b, a)):
-        for ax, ay, half in ((p[:, 3], p[:, 4], p[:, 5]), (-p[:, 4], p[:, 3], p[:, 6])): ok &= np.abs(dx * ax + dy * ay) < half - slim + np.abs(q[:, 3] * ax + q[:, 4] * ay) * (q[:, 5] - slim) + np.abs(-q[:, 4] * ax + q[:, 3] * ay) * (q[:, 6] - slim)
-    return P[ok]
+    return P[over(R[P[:, 0]], R[P[:, 1]], slim)]
 def main():
     sys.path[:0] = [TR]; import traffic_r1 as T; T.DATA = os.path.join(TR, 'now'); T.KINDS_FILE = os.path.join(TR, 'unreal_drive', 'drive_kinds.json'); T.load_net(); V = T.load('1730'); N = Net(); R = Rec(os.path.join(TR, 'now', 'traffic_1730.bin'), N); q = np.random.default_rng(1); worst = 0.0; n = 0; turn = 0.0
     for i in q.integers(0, R.n, 400):
