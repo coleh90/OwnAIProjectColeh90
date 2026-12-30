@@ -39,25 +39,23 @@ def cars(R, L, J):
     for i in range(R.n):
         a, b = R.k0[i], R.k0[i + 1]; t = np.arange(np.ceil(R.kt[a] / DTK - 1e-6), np.floor(R.kt[b - 1] / DTK + 1e-6) + 1) * DTK
         if len(t) < 6: continue
-        s = np.interp(t, R.kt[a:b], R.ks[a:b]); u, v = R.p0[i], R.p0[i + 1]; l = R.pl[u:v]; way = l >= FIRST; f = np.where(R.pf[u:v] > 0, 1, np.where(way | np.r_[False, way[:-1]], 4, 0)); f[0] = 4 if way[0] else 0; P, s = no_way_back(list(zip(l.tolist(), (R.po[u:v] / 100.0).tolist(), R.ps[u:v].tolist(), f.tolist())), t, s, L); P, s = beside(P, s, R.net)
+        s = np.interp(t, R.kt[a:b], R.ks[a:b]); u, v = R.p0[i], R.p0[i + 1]; l = R.pl[u:v]; way = l >= FIRST; f = np.where(R.pf[u:v] > 0, 1, np.where(way | np.r_[False, way[:-1]], 4, 0)); f[0] = 4 if way[0] else 0; P, s = no_way_back(list(zip(l.tolist(), (R.po[u:v] / 100.0).tolist(), R.ps[u:v].tolist(), f.tolist())), t, s, L); P, s = beside(P, s, R.net); P, s = X.spread(P, s, t, L)
         P, s, n = X.off_folds(P, s, L, J); moved += n; P, s, x, y = J.mend(P, s); s = np.maximum.accumulate(np.interp(s, x, y)); s0 = min(0.0, float(s[0])); P = [(l, at, m - s0 if m > 0 else m, f) for l, at, m, f in P] if s0 else P
         out.append(dict(name=i, kind=int(R.kind[i]), col=int(R.A['col'][i]), seed=int(R.A['seed'][i]), t=t, s=s - s0, raw=P, pick={}))
     return out, moved
 def again(V, N, T, J, say):
     """the cars driven once more"""
-    for q in V: M = pace.Metres(q['raw'], J.ratio); q['s'] = M.file(np.maximum.accumulate(X.smooth(M.true(q['s'])))); q['way'] = [(l, at, m, 1 if f and f != 4 else 0) for l, at, m, f in q['raw']]; q['kt'], q['ks'] = q['t'], q['s']
-    R = X.Now(N, V, T); R.D = 12.0; pace.drive(V, R, J.ratio, T, say)
+    for q in V: M = JO.Metres(q['raw'], J); q['s'] = M.file(np.maximum.accumulate(X.smooth(M.true(q['s'])))); q['way'] = [(l, at, m, 1 if f and f != 4 else 0) for l, at, m, f in q['raw']]; q['kt'], q['ks'] = q['t'], q['s']
+    R = X.Now(N, V, T); R.D = 12.0; pace.drive(V, R, J, T, say)
     for q in V:
-        M, t, T = q.pop('M'), q.pop('t2'), q.pop('T'); cut = M.T[1:][M.r[1:] != M.r[:-1]]; cut = cut[(cut > T[0]) & (cut < T[-1])]; k = np.searchsorted(T, cut); ok = T[k] > T[k - 1] + 1e-6; k, cut = k[ok], cut[ok]          # a key more where the count of metres changes
-        t2 = np.unique(np.round(np.r_[t, np.round((t[k - 1] + DTK * (cut - T[k - 1]) / (T[k] - T[k - 1])) / DTF) * DTF], 3)); q['t'], q['s'] = t2, np.maximum.accumulate(M.file(np.interp(t2, t, T))); q['raw'] = [p for p in q['raw'] if p[2] <= q['s'][-1] + 1e-6]
+        M, t, T = q.pop('M'), q.pop('t2'), q.pop('T'); q['t'], q['s'], q['own'] = np.round(t / DTF) * DTF, np.maximum.accumulate(M.file(T)), T; q['raw'] = [p for p in q['raw'] if p[2] <= q['s'][-1] + 1e-6]
 def mend(old, new, N, L, say=print):
     tw = time.time(); R = RC.Rec(old, N); h = R.head
     if [h['x0'], h['y0'], h['nx'], h['ny'], h['cell_m'], h['bucket_s'], h['kinds']] != [X.XMIN, X.YMIN, int((X.XMAX - X.XMIN) / X.CELL), int((X.YMAX - X.YMIN) / X.CELL), X.CELL, X.BUCKET, X.KINDS]: raise SystemExit(old + ' was made for another town: only recordings for ../now/traffic_net.bin can be mended')
     J = JO.Joints(N); V, moved = cars(R, L, J); say('%s: %d cars, %d changes of lane moved off a fold, %d joints of lanes looked at, %d times mended, %d of them with a smooth way' % (os.path.basename(old), len(V), moved, J.count['joints'], J.count['mended'], J.count['ways'])); again(V, N, R.T, J, say)
-    for q in V: k = X.thin(q['t'], q['s'], X.TOL); q['kt'], q['ks0'], q['end'] = q['t'][k], q['s'][k], max(float(q['s'][-1]), q['raw'][-1][2]) + 1.0; q['win'] = X.windows(q, L); q['pick'] = {w['k']: X.choices(w)[0][1:] for w in q['win']}; q['way'] = X.ways(q, L)
-    A = X.Now(N, V, R.T); C = X.Crowd(A, -1e9); X.tune(V, A, C, L, say); drop = X.leave_out(V, C, say=say); V = [q for i, q in enumerate(V) if i not in drop]          # (no buses: the recording begins again every 20 minutes, so they meet other cars every time)
+    A = X.first(V, N, R.T, L, False, say); C = X.Crowd(A, -1e9); X.tune(V, A, C, L, say); drop = X.leave_out(V, C, say=say); V = [q for i, q in enumerate(V) if i not in drop]          # (no buses: the recording begins again every 20 minutes, so they meet other cars every time)
     mb = X.save('0000', V, N, int(round(R.T / DTK)), h['clock'], random.Random(1), new, what=h['what'] + ' | mended by odd/mend.py', note=h['note']); say('   %d cars, %.2f MB (before %.2f), %.0f s' % (len(V), mb, os.path.getsize(old) / 1e6, time.time() - tw))
 def main():
-    N = RC.Net(); L = X.Lanes(); n = len(N.len); L.names += ['smooth way %d' % k for k in range(L.n, n)]; L.edge += L.names[L.n:]; L.full = np.r_[L.full, N.len[L.n:] / 100.0]; L.sc = np.r_[L.sc, np.ones(n - L.n)]
+    N = RC.Net(); L = X.Lanes(); n = len(N.len); L.names += ['smooth way %d' % k for k in range(L.n, n)]; L.edge += L.names[L.n:]; L.full = np.r_[L.full, N.len[L.n:] / 100.0]; L.glen = np.r_[L.glen, N.len[L.n:] / 100.0]; L.sc = np.r_[L.sc, np.ones(n - L.n)]
     for old, new in zip(sys.argv[1::2], sys.argv[2::2]): os.makedirs(os.path.dirname(os.path.abspath(new)), exist_ok=True); mend(old, new, N, L)
 if __name__ == '__main__': main()

@@ -7,15 +7,11 @@ SUMO's drivers took the bends of our streets too fast (up to 9 m/s2 to the side)
   - who came first over a spot comes first again: wherever two ways meet, cross or follow each other within WITHIN seconds, the second waits for the first, however late that one is.  So nobody drives into anybody,
     although all are a few seconds later than recorded;
   - it keeps clear of the car in front of it, wherever that one is now.
-All in true metres: Metres knows which lanes of the net file count more metres than they have."""
+All in true metres: joints.Metres knows which lanes of the net file count more metres than they have."""
 import bisect, collections, math
 import numpy as np
+import joints as JO
 LATERAL, RUSH, LAG, PULL, BRAKE, HARD = 3.5, 9.0, 3.0, 2.4, 2.8, 4.5; DT = .5; LEAST = 2.6; AHEAD = 16; WITHIN, GAP, CELL, TURN = 60.0, 1.0, 1.6, 16          # LEAST: m/s in the tightest bend; AHEAD: so many half seconds he looks ahead at what the recorded car does; GAP: s between two at one spot (less if it was less)
-class Metres:
-    """the metres that the file counts on a way and the true ones (a smooth way counts more than it has)"""
-    def __init__(s, P, ratio): s.D = np.array([p[2] for p in P], float); s.r = ratio[[p[0] for p in P]]; s.T = s.D[0] + np.r_[0.0, np.cumsum(np.diff(s.D) * s.r[:-1])]
-    def true(s, d): k = np.clip(np.searchsorted(s.D, d, side='right') - 1, 0, None); return s.T[k] + (d - s.D[k]) * s.r[k]
-    def file(s, t): k = np.clip(np.searchsorted(s.T, t, side='right') - 1, 0, None); return s.D[k] + (t - s.T[k]) / s.r[k]
 def bends(R, i, M, end):
     """the greatest speed at every metre of vehicle i's way, so that he is slow enough in the next bend; and the points of the way"""
     K = R.K[R.kind[i]]; T = np.arange(0.0, max(end, 1.0) + 3.0, 1.0); m = M.file(T) - (K['nose'] - K['f']) / 100.0; F = R.path(i, m)[0]; B = R.path(i, m - K['wb'] / 100.0)[0]; d = F - B; a = np.unwrap(np.arctan2(d[:, 1], d[:, 0])); k = np.zeros(len(a)); k[2:-2] = np.abs(a[4:] - a[:-4]) / 4          # over four metres: a kink in a lane is not a bend
@@ -53,15 +49,15 @@ def meetings(A, P):
             if e[2] not in last or e[0] - last[e[2]] >= 6.0: keep.append(e); last[e[2]] = e[0]
         out[i] = [(m, t, a, min(x + A[a]['len'], A[a]['T0'][-1] - .4), t2, g) for m, t, a, x, t2, g in keep]
     return out
-def drive(V, R, ratio, end, say=print):
+def drive(V, R, J, end, say=print):
     """V: dicts with t, s (metres in the file) and way (as they stand in the file now); R: the same vehicles as RC's Rec; end: seconds the recording lasts.  Gives each q['t2'], q['T'] (true metres every half second) and q['M']"""
     n = len(V); A = []; P = []; quick = {}
     for i, q in enumerate(V):
-        M = q['M'] = Metres(q['way'], ratio); a = int(math.ceil(q['t'][0] / DT - 1e-6)); b = int(math.floor(q['t'][-1] / DT + 1e-6)); g = np.arange(a, b + 1) * DT; T0 = M.true(np.interp(g, q['t'], q['s'])); W = q['way']; ps = [p[2] for p in W]; pl = [p[0] for p in W]; po = [p[1] for p in W]
+        M = q['M'] = JO.Metres(q['way'], J); a = int(math.ceil(q['t'][0] / DT - 1e-6)); b = int(math.floor(q['t'][-1] / DT + 1e-6)); g = np.arange(a, b + 1) * DT; T0 = M.true(np.interp(g, q['t'], q['s'])); W = q['way']; ps = [p[2] for p in W]; pl = [p[0] for p in W]; po = [p[1] for p in W]
         v = np.diff(T0) / DT; k = np.clip(np.searchsorted(ps, M.file(T0[:-1]), side='right') - 1, 0, None); c = np.array(pl)[k]
         for l, x in zip(c.tolist(), v.tolist()):
             if x > quick.get(l, 0.0): quick[l] = x
-        vb, p = bends(R, i, M, float(T0[-1])); P.append(p); A.append(dict(a=a, b=b, T0=T0.tolist(), vb=vb, ps=ps, pl=pl, po=po, ts=M.T.tolist(), r=M.r.tolist(), k=0, T=float(T0[0]), v=float(v[0]) if len(v) else 0.0, out=[float(T0[0])], len=2 * R.K[R.kind[i]]['hl'] / 100.0, new=0.0, e=0, p=0, th=float(a), still=0, by=None, done=False, last=b >= int(end / DT) - 1))
+        vb, p = bends(R, i, M, float(T0[-1])); P.append(p); A.append(dict(a=a, b=b, T0=T0.tolist(), vb=vb, ps=ps, pl=pl, po=po, ts=M.at, r=J.ratio[pl].tolist(), k=0, T=float(T0[0]), v=float(v[0]) if len(v) else 0.0, out=[float(T0[0])], len=2 * R.K[R.kind[i]]['hl'] / 100.0, new=0.0, e=0, p=0, th=float(a), still=0, by=None, done=False, last=b >= int(end / DT) - 1))
     E = meetings(A, P); begin = collections.defaultdict(list)
     for i, c in enumerate(A): begin[c['a']].append(i)
     live = []; soon = []; late = []; rings = 0; last = int(round(end / DT)); swapped = set()

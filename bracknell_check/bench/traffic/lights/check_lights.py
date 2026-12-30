@@ -1,5 +1,6 @@
 """Do cars and buses obey the lights? (job 30)
-  python3 check_lights.py 0800 [1400 1730]          traffic_0800.bin and lights_0800.bin of this folder, against the recording of the same time that the game has now
+  python3 check_lights.py 0800 [1400 1730]          traffic_0800.bin and lights_0800.bin of this folder, against the recording of the same time that the game has now;
+                                                    at the end what ../odd/odd.py finds in both
   python3 check_lights.py --file recording.bin [--lights lights.bin] [--net traffic_net.bin]          any recording; without a file of lights: the lights as they stand in the town today, always the same
 
 Every vehicle is followed as the game shows it (../odd/recording.py), ten times a second.  Where its nose passes a stop line (lines.json) the light is asked what it shows at that moment.
@@ -142,6 +143,12 @@ def compare(R, label, say):
     say('  cars at the %d places where the DfT counted, both ways, an hour: %.0f, the recording of now %.0f (%.2f); on the %d roads with 60 or more: from %.2f to %.2f, half of them within %.0f %%' % (len(P), A.sum(), B.sum(), A.sum() / B.sum(), big.sum(), q.min(), q.max(), 100 * np.median(np.abs(q - 1))))
     for k in np.argsort(-B)[:14]: say('     %-6s %-22s now %4.0f + %4.0f   new %4.0f + %4.0f   %.2f' % (P[k]['road'], P[k]['name'][:22], *b[k], *a[k], A[k] / B[k]))
     return dict(new=round(float(A.sum())), old=round(float(B.sum())), points=[[p['id'], *map(round, a[k]), *map(round, b[k])] for k, p in enumerate(P)])
+def odd_things(label, say=print):
+    """what a person would find odd, an hour (in brackets: an hour of driving): the recording that the game has now and the new one"""
+    import odd as O
+    old = os.path.join(TR, 'now', 'traffic_%s.bin' % label); net = None; T = O.Town(); B = RC.Buses(); f = 'traffic_%s.bin' % label
+    if not os.path.exists(old): old = os.path.join(TR, 'traffic', f); net = os.path.join(TR, 'traffic', 'traffic_net.bin')
+    a = O.scan(old, RC.Net(net), T, 0, None, B, None)[:2]; b = O.scan(os.path.join(HERE, f), RC.Net(), T, 0, None, B, Shown(os.path.join(HERE, 'lights_%s.bin' % label)))[:2]; a[1]['file'], b[1]['file'] = 'now ' + label, 'new ' + label; say('\n' + O.table([a, b]))
 def report(path, lights=None, net=None, say=print, label=None):
     N = RC.Net(net); R = RC.Rec(path, N); L = Shown(lights); say('\n%s with %s: %d cars, %.0f min' % (os.path.basename(path), os.path.basename(lights) if lights else 'the lights as they stand in the town today', R.n, R.T / 60)); Q, rest, rows = follow(R, L); res = dict(file=os.path.basename(path), cars=R.n, minutes=R.T / 60)
     def through(E, what):
@@ -174,3 +181,4 @@ if __name__ == '__main__':
     if 'file' in opt: report(opt['file'], opt.get('lights'), opt.get('net'))
     else:
         for label in A: report(os.path.join(HERE, 'traffic_%s.bin' % label), os.path.join(HERE, 'lights_%s.bin' % label), label=label)
+        for label in A: odd_things(label)
