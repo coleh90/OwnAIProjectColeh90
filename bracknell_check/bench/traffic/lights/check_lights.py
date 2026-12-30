@@ -96,18 +96,26 @@ def posts(L):
         x, y, z, yaw = h['at']; a = math.radians(yaw); c, s = math.cos(a), math.sin(a); x -= c * BACK; y -= s * BACK; Q = [q for q in np.flatnonzero(L.P[:, 0] == L.of[i])]
         if Q: d.append(min((abs((L.P[q, 1] - x) * c + (L.P[q, 2] - y) * s) / 100, L.groups[L.of[i]]['id']) for q in Q if abs((L.P[q, 2] - y) * c - (L.P[q, 1] - x) * s) < 1800) if any(abs((L.P[q, 2] - y) * c - (L.P[q, 1] - x) * s) < 1800 for q in Q) else (99.0, L.groups[L.of[i]]['id']))
     return sorted(d)
-def programme(L):
-    """what the lights do by themselves: rounds, ambers, reds; two sides of one junction never green or amber together is l3's business and is looked at in the simulation's own rules"""
-    out = collections.defaultdict(list)
-    for g, T, C in zip(L.groups, L.T, L.C):
-        E = np.r_[T, L.seconds]; D = np.diff(E)
-        for k, (c, d) in enumerate(zip(C, D)):
-            if 0 < k < len(C) - 1: out[g['kind'], int(c)].append(float(d))
-            if 0 < k < len(C) - 1 and {RED: READY, READY: GREEN, GREEN: AMBER, AMBER: RED}.get(int(c)) != int(C[k + 1]) and g['kind'] in ('junction', 'crossing'): out['order', int(c), int(C[k + 1])].append(float(T[k]))
-        G = [t for t, c in zip(T, C) if c == GREEN and t > 0]
-        if g['kind'] == 'junction': out['round'] += [b - a for a, b in zip(G, G[1:])]
-        if g['kind'] == 'crossing': out['between'] += [b - a for a, b in zip(G, G[1:])]
-    return out
+def programme(L, say):
+    """what the lights do by themselves: the order of the colours and how long each lasts, the rounds, the crossings, and whether two sides that cross are ever green or amber together"""
+    import plans
+    D = collections.defaultdict(list); wrong = []; C = plans.controllers([g for g in L.groups if g['kind'] != 'walkers']); s1 = np.arange(0, L.seconds, .1); st = {}
+    for i, (g, T, Q) in enumerate(zip(L.groups, L.T, L.C)):
+        if g['kind'] not in ('junction', 'crossing'): continue
+        for k in range(1, len(Q) - 1):
+            D[g['kind'], int(Q[k])].append(float(T[k + 1] - T[k]))
+            if {RED: READY, READY: GREEN, GREEN: AMBER, AMBER: RED}[int(Q[k])] != int(Q[k + 1]): wrong.append((g['id'], float(T[k])))
+        G = [t for t, c in zip(T, Q) if c == GREEN and t > 0]; D[g['kind'], 'round'] += [b - a for a, b in zip(G, G[1:])]
+    f = lambda k: '%.0f to %.0f s, half %.0f' % (min(D[k]), max(D[k]), np.median(D[k])); J, X = 'junction', 'crossing'; both = 0; gap = []
+    for c in C:
+        if c['kind'] != 'stages': continue
+        for i in {i for z in c['stages'] for i in z}:
+            for j in {j for z in c['stages'] for j in z}:
+                if i == j or any(i in z and j in z for z in c['stages']): continue
+                for k in (i, j): st.setdefault(k, L.state(k, s1))
+                both += int((np.isin(st[i], (GREEN, AMBER)) & np.isin(st[j], (GREEN, AMBER, READY))).sum()); r = L.T[i][L.C[i] == RED]; g = L.T[j][(L.C[j] == READY)]; q = np.searchsorted(g, r); ok = q < len(g); gap += (g[q[ok]] - r[ok]).tolist()
+    say('  the lights: colours out of order %d times; amber %s and %s; red with amber %s; two sides that cross both open for %d tenths of a second; from red here to red with amber there at least %.1f s' % (len(wrong), f((J, AMBER)), f((X, AMBER)), f((J, READY)), both, min(gap)))
+    say('     junctions: a round takes %s (1 in 10 under %.0f, 1 in 10 over %.0f); green %s; crossings: red for %s, every %s' % (f((J, 'round')), *np.percentile(D[J, 'round'], [10, 90]), f((J, GREEN)), f((X, RED)), f((X, 'round')))); return D
 def points():
     """the DfT's count points, as gates across the roads (l7_points.py)"""
     return json.load(open(os.path.join(HERE, 'count_points.json')))['points']
@@ -144,6 +152,7 @@ def report(path, lights=None, net=None, say=print, label=None):
         late = [b for b in bad if b[5] == READY or b[4] > .5]; res[what] = dict(passed=len(E), green=n[GREEN], amber=n[AMBER], red=len(bad), red_after_half=len(late)); say('  %s passed a line %d times: %d at green, %d at amber, %d at red (%d of them more than half a second after it had come)' % (what, len(E), n[GREEN], n[AMBER], len(bad), len(late)))
         for b in sorted(late, key=lambda b: -b[4])[:6]: say('     %s at %s, second %.1f, %.1f m/s, %s for %.1f s' % (b[2], L.groups[b[1]]['id'], b[0], b[3], 'red' if b[5] == RED else 'red with amber', b[4]))
         return bad
+    if lights: programme(L, say)
     bad = through(Q, 'cars'); bus = through(buses_through(L, R.clock, R.T), 'buses'); w = np.array([sum(b - a for a, b, m in r) for r in rest.values()]); h = sum(R.t1 - R.t0) / 3600
     n40 = sum(b - a > 90 for r in rest.values() for a, b, m in r); res['wait'] = dict(mean=float(w.mean()), per_hour=float(w.sum() / h), over_90=n40); say('  waiting: %.0f s a car on average, %.0f s of every hour of driving; %.1f stops a car; %d stops of more than 90 s, longest %.0f s' % (w.mean(), w.sum() / h, np.mean([len(r) for r in rest.values()]), n40, max(b - a for r in rest.values() for a, b, m in r)))
     # waiting at green: the first at a line (nose at most 5 m before it) who doesn't go although it is green for more than 4 s

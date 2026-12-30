@@ -92,7 +92,7 @@ def read(label, L, J, say=print):
             if k == n: break
             if st[k] != st[k - 1] + 1: end = k; cut += 1; break
             na, nb = LN[ll[k - 1]], LN[ll[k]]; rest = max(0.0, gl[ll[k - 1]] - pp[k - 1]); prev = k
-            if edge[ll[k]] == edge[ll[k - 1]] and pp[k] >= pp[k - 1] - 3: s[k] = s[k - 1] + max(0.0, float(P[a + k] - P[a + k - 1]) * sc[ll[k]]); pieces += L.pieces(LN[ll[k]], pp[k], s[k], 1); nlc += 1; continue
+            if edge[ll[k]] == edge[ll[k - 1]] and pp[k] >= pp[k - 1] - 12: s[k] = s[k - 1] + max(0.0, float(P[a + k] - P[a + k - 1]) * sc[ll[k]]); pieces += L.pieces(LN[ll[k]], pp[k], s[k], 1); nlc += 1; continue
             p = L.path(na, nb); side = None
             if p is None:          # a change of lane and the end of the road in one half second, before it or after it
                 for n2 in L.beside[edge[ll[k]]]:
@@ -112,9 +112,12 @@ def read(label, L, J, say=print):
             if side and side[0] == 'after': pieces.append((L.i[nb], pp[k], s[k], 1)); nlc += 1
         if end < 4: continue
         t = (st[:end] + 1.0) * DTK; s = s[:end]          # where SUMO has moved him in a step is where he is at its end; the lights change at its beginning
-        if st[0] == 0: t[0] = 0.0
         if s[-1] - s[0] < .5 and end < 40: continue
-        if pp[0] < BEHIND: B, d = L.before(L.names[pieces[0][0]], BEHIND - pp[0]); up = d + pp[0]; more = [(l, at, m + up - pp[0], 0) for l, at, m in B] if B else []; s = s + (up if B else 0.0); pieces = more + [(l, at if i or not B else 0.0, m + up if i else up - pp[0], f) for i, (l, at, m, f) in enumerate(pieces)] if B else pieces
+        p0 = pp[0]
+        if st[0] == 0:          # he is there from the beginning: half a second before SUMO's first word he was that much further back
+            g = min(s[1] - s[0], pp[0]) if t[1] - t[0] == DTK and LN[ll[0]] not in L.bent and LN[ll[0]] not in HALF else 0.0
+            t = np.r_[0.0, t]; s = np.r_[0.0, s + g]; pieces = [(l, at - (0 if i else g), m + (g if i else 0), f) for i, (l, at, m, f) in enumerate(pieces)]; p0 -= g
+        if p0 < BEHIND: B, d = L.before(L.names[pieces[0][0]], BEHIND - p0); up = d + p0; more = [(l, at, m + up - p0, 0) for l, at, m in B] if B else []; s = s + (up if B else 0.0); pieces = more + [(l, at if i or not B else 0.0, m + up if i else up - p0, f) for i, (l, at, m, f) in enumerate(pieces)] if B else pieces
         pieces, s, off = off_folds(pieces, s, L, J); noff += off; pieces, s, X, Y = J.mend(pieces, s); s = np.maximum.accumulate(smooth(s))
         if len(X) > 2:          # a moment more where a smooth way begins or ends: there the file's metres pass faster or slower
             b_ = np.array([x for x in X[1:-1] if s[0] < x < s[-1]]); k = np.searchsorted(s, b_); ok = s[k] > s[k - 1] + 1e-6 if len(b_) else np.zeros(0, bool); k, b_ = k[ok], b_[ok]; tb = np.round((t[k - 1] + DTK * (b_ - s[k - 1]) / (s[k] - s[k - 1])) / DTF) * DTF; t2 = np.unique(np.round(np.r_[t, tb], 3)); s = np.interp(np.interp(t2, t, s), X, Y); t = t2; s0 = min(0.0, float(s[0])); s = s - s0; pieces = [(l, at, m - s0 if m > 0 else m, f) for l, at, m, f in pieces] if s0 else pieces
