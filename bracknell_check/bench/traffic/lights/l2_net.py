@@ -1,0 +1,134 @@
+"""l2: lights into the SUMO net (job 30).   python3 l2_net.py   -> work/lights.net.xml, work/groups.json, work/<time>_*.rou.xml
+
+Nothing is built anew: town.net.xml keeps every lane and every curve, so that the lane numbers of traffic_net.bin stay right.  Only this is added by hand:
+  - a road whose stop line lies far from its end is cut in two there (E -> E, E~1 ...), with a curve of 10 cm between; groups.json says which piece is which part of the old lane;
+  - every connection out of a lane with a light gets the light's name; the old programmes of four junctions go;
+  - where the line lies up to 16 m before the road's end, the lane gets a stopOffset, so that cars stop at the paint.
+A group is what always shows the same: all legs that stop the same lanes.  groups.json: [{id, legs, lanes, links: [[from, to, via, direction, must give way to (other links' vias)]]}]"""
+import collections, gzip, json, os, re, sys, xml.etree.ElementTree as ET
+import numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import l1_lines as L1, plans
+WORK = L1.WORK; TIMES = ('0800', '1400', '1730'); GAP = .1
+pts = lambda s: np.array([[float(v) for v in p.split(',')] for p in s.split()]); txt = lambda P: ' '.join('%.2f,%.2f' % (p[0], p[1]) for p in P)
+def cut(P, a, b):
+    """the piece of a line between two distances along it"""
+    c = np.r_[0, np.cumsum(np.hypot(*np.diff(P[:, :2], axis=0).T))]; a, b = max(0.0, a), min(c[-1], b); q = np.r_[a, c[(c > a + .01) & (c < b - .01)], b]; return np.c_[np.interp(q, c, P[:, 0]), np.interp(q, c, P[:, 1])], c[-1]
+def main():
+    N, H, R = L1.lines(); T = ET.parse(L1.net_file()); root = T.getroot(); by = {}; G = []
+    for r in R:          # legs with the same lanes are one group
+        k = tuple(sorted(l[0] for l in r['lanes'])); r['key'] = k
+        g = next((g for g in G if k and g['site'] == r['site'] and any(l[0] in g['lanes'] and abs(g['lanes'][l[0]][0] - l[1]) < 5 for l in r['lanes'])), None)
+        if g: g['legs'].append([r['approach'], r['leg']]); g['heads'] += r['heads']; continue
+        G.append(dict(id='%s/%s.%d' % (r['site'], r['approach'], r['leg']), site=r['site'], legs=[[r['approach'], r['leg']]], heads=list(r['heads']), yaw=r['yaw'], x=r['x'], y=r['y'], lanes={l[0]: [l[1], l[2], l[3]] for l in r['lanes']}))
+    # where roads are cut
+    cuts = collections.defaultdict(list)
+    for g in G:
+        for l, (s, e, how) in g['lanes'].items():
+            if how == 'split': cuts[l.rsplit('_', 1)[0]].append((s, g['id'], l))
+    E = {e.get('id'): e for e in root.findall('edge')}; J = {j.get('id'): j for j in root.findall('junction')}; parts = {}; pos = {c: i for i, c in enumerate(root)}; new_e, new_j, new_i, new_c, ctl = [], [], [], [], {}
+    for eid, L in cuts.items():
+        at = []          # one line may stand at slightly different metres in each lane
+        for s in sorted({g for _, g, _ in L}): v = [x for x, g, _ in L if g == s]; at.append((float(np.mean(v)), s))
+        at.sort(); e = E[eid]; lanes = e.findall('lane'); n = len(at) + 1; ends = [0.0] + [a for a, _ in at] + [1e9]; ids = [eid] + ['%s~%d' % (eid, i) for i in range(1, n)]; parts[eid] = []
+        for i in range(n):
+            q = ET.Element('edge', dict(e.attrib)); q.set('id', ids[i]); q.set('from', e.get('from') if i == 0 else 'cut:' + ids[i]); q.set('to', e.get('to') if i == n - 1 else 'cut:' + ids[i + 1])
+            if e.get('shape'): P = pts(e.get('shape')); f = float(np.hypot(*np.diff(P[:, :2], axis=0).T).sum()) / max(float(lanes[0].get('length')), .1); q.set('shape', txt(cut(P, ends[i] * f, ends[i + 1] * f)[0]))
+            for l in lanes:
+                P = pts(l.get('shape')); ln = float(l.get('length')); full = float(np.hypot(*np.diff(P[:, :2], axis=0).T).sum()); f = full / max(ln, .01); a, b = min(ends[i], ln - .5), min(ends[i + 1], ln); m = ET.SubElement(q, 'lane', dict(l.attrib)); m.set('id', '%s_%s' % (ids[i], l.get('index'))); m.set('shape', txt(cut(P, a * f, b * f)[0])); m.set('length', '%.2f' % max(.1, b - a - (GAP if i < n - 1 else 0)))
+                parts[eid].append((l.get('id'), m.get('id'), round(a, 2)))
+            new_e.append(q)
+            if i:          # the junction between two pieces, with one curve of 10 cm a lane
+                jid = 'cut:' + ids[i]; j = ET.Element('junction', dict(id=jid, type='traffic_light', incLanes=' '.join('%s_%s' % (ids[i - 1], l.get('index')) for l in lanes), intLanes=' '.join(':%s_0_%s' % (jid, l.get('index')) for l in lanes))); k = ET.Element('edge', dict(id=':%s_0' % jid, function='internal')); X = []
+                for l in lanes:
+                    P = pts(l.get('shape')); ln = float(l.get('length')); f = float(np.hypot(*np.diff(P[:, :2], axis=0).T).sum()) / max(ln, .01); a = ends[i]; S = cut(P, (a - GAP) * f, a * f)[0]; S = S if len(S) > 1 else np.vstack([S, S + .05]); X.append(S.mean(0)); ET.SubElement(k, 'lane', dict(id=':%s_0_%s' % (jid, l.get('index')), index=l.get('index'), speed=l.get('speed'), length='%.2f' % GAP, width=l.get('width') or '3.2', shape=txt(S)))
+                    parts[eid].append((l.get('id'), ':%s_0_%s' % (jid, l.get('index')), round(a - GAP, 2)))
+                    new_c.append(ET.Element('connection', {'from': ids[i - 1], 'to': ids[i], 'fromLane': l.get('index'), 'toLane': l.get('index'), 'via': ':%s_0_%s' % (jid, l.get('index')), 'dir': 's', 'state': 'M'})); new_c.append(ET.Element('connection', {'from': ':%s_0' % jid, 'to': ids[i], 'fromLane': l.get('index'), 'toLane': l.get('index'), 'dir': 's', 'state': 'M'}))
+                    z = '0' * len(lanes); ET.SubElement(j, 'request', dict(index=l.get('index'), response=z, foes=z, cont='0'))
+                c = np.mean(X, 0); j.set('x', '%.2f' % c[0]); j.set('y', '%.2f' % c[1]); j.set('shape', '%.2f,%.2f %.2f,%.2f' % (c[0] - 1, c[1], c[0] + 1, c[1])); new_j.append(j); new_i.append(k)
+        for a, gid in at: i = [s for s, _ in at].index(a); ctl[gid] = ids[i]
+        last = ids[-1]
+        for c in root.findall('connection'):
+            if c.get('from') == eid: c.set('from', last)
+        jj = J[e.get('to')]; jj.set('incLanes', ' '.join(('%s_%s' % (last, x.rsplit('_', 1)[1]) if x.rsplit('_', 1)[0] == eid else x) for x in jj.get('incLanes').split()))
+    # the lanes of a group as they are called now, and its links
+    con = collections.defaultdict(list)
+    for t in root.findall('tlLogic'): root.remove(t)
+    for c in root.findall('connection'):
+        for a in ('tl', 'linkIndex'): c.attrib.pop(a, None)
+        con[c.get('from') + '_' + c.get('fromLane')].append(c)
+    for c in new_c: con[c.get('from') + '_' + c.get('fromLane')].append(c)
+    first = {}          # a turn that waits in the middle of the junction has two curves: the junction lists the second, the connection names the first
+    for L in list(con.values()):
+        for c in L:
+            v = c.get('via')
+            if not v or c.get('from').startswith(':'): continue
+            w = v
+            while True:
+                z = next((k.get('via') for k in con.get(w, ()) if k.get('via')), None)
+                if not z: break
+                w = z
+            first[w] = v
+    req = {}; lane_el = {l.get('id'): l for e in list(E.values()) + new_e for l in e.findall('lane')}; tls = []
+    for j in list(J.values()) + new_j:
+        I = j.get('intLanes', '').split(); n = len(I)
+        for q in j.findall('request'):
+            i = int(q.get('index'))
+            if i < n: req[first.get(I[i], I[i])] = ([first.get(I[k], I[k]) for k in range(n) if q.get('response')[-1 - k] == '1'], [first.get(I[k], I[k]) for k in range(n) if q.get('foes')[-1 - k] == '1'], q.get('cont'))
+    for g in G:
+        g['now'] = {}; g['links'] = []
+        for l, (s, e, how) in sorted(g['lanes'].items()):
+            name = l if how == 'end' else ctl[g['id']] + '_' + l.rsplit('_', 1)[1]; g['now'][name] = round(e, 2) if how == 'end' else 0.0
+            if how == 'end' and e > .8: ET.SubElement(lane_el[name], 'stopOffset', dict(value='%.2f' % min(e, float(lane_el[name].get('length')) - .15), vClasses='all')) if float(lane_el[name].get('length')) > .9 else None
+            for c in con[name]: c.set('tl', g['id']); c.set('linkIndex', str(len(g['links']))); r = req.get(c.get('via'), ([], [], '0')); g['links'].append([name, '%s_%s' % (c.get('to'), c.get('toLane')), c.get('via'), c.get('dir'), r[0], r[1]])
+        if g['links']: t = ET.Element('tlLogic', dict(id=g['id'], type='static', programID='0', offset='0')); ET.SubElement(t, 'phase', dict(duration='86400', state='G' * len(g['links']))); tls.append(t)
+    # where the line lies well before the junction, the junction's own links behind it get a light that only SUMO knows ("follow:"): green with the line's, and some seconds longer
+    ln = {l.get('id'): float(l.get('length')) for e in list(E.values()) + new_e for l in e.findall('lane')}; into = collections.defaultdict(set)
+    for l, L in con.items():
+        if not l.startswith(':'): [into['%s_%s' % (c.get('to'), c.get('toLane'))].add(l) for c in L]
+    for g in G:
+        mine = set(g['now']); g['follow'] = []; todo = [(l, 0.0) for l in g['now']]; seen = set()
+        while todo:
+            l, d = todo.pop(0)
+            for c in con.get(l, ()):
+                t = '%s_%s' % (c.get('to'), c.get('toLane')); q = d + ln.get(t, 99.0) + 8.0
+                if t in seen or q > 48.0 or any(x.get('tl') for x in con.get(t, ())): continue
+                if not into[t] <= mine | {x for x in into[t] if '~' in x and x in mine}: continue          # somebody else drives in here too
+                seen.add(t); mine.add(t)
+                if any(req.get(x.get('via'), ([], [], 0))[1] for x in con.get(t, ())):
+                    for x in con[t]: r = req.get(x.get('via'), ([], [], '0')); g['follow'].append([t, '%s_%s' % (x.get('to'), x.get('toLane')), x.get('via'), x.get('dir'), r[0], r[1], round(q, 1), x])
+                else: todo.append((t, q))
+    boss = {i: c['id'] for c in plans.controllers(G) if c['kind'] == 'stages' for z in c['stages'] for i in z}; owner = {}
+    for i, g in enumerate(G):
+        for x in g['links'] + g['follow']: owner.setdefault(x[2], i)
+    for i, g in enumerate(G):          # only where those that cross have their light from the same controller
+        lanes = {x[0] for x in g['follow'] if any(owner.get(v, i) != i and boss.get(owner[v]) == boss.get(i, '-') for v in x[5])}; g['follow'] = [x for x in g['follow'] if x[0] in lanes]
+        for k, x in enumerate(g['follow']): e = x.pop(); e.set('tl', 'follow:' + g['id']); e.set('linkIndex', str(k))
+    for g in G:
+        if g['follow']: t = ET.Element('tlLogic', dict(id='follow:' + g['id'], type='static', programID='0', offset='0')); ET.SubElement(t, 'phase', dict(duration='86400', state='G' * len(g['follow']))); tls.append(t)
+    lit = {c.get('from') for L in con.values() for c in L if c.get('tl')}
+    for e in list(E.values()):
+        if e.get('id') in lit and e.get('id') not in cuts: J[e.get('to')].set('type', 'traffic_light')
+    for j in J.values():
+        if j.get('type') == 'traffic_light' and not any(x.rsplit('_', 1)[0] in lit for x in j.get('incLanes').split()): j.set('type', 'priority')
+    # in the order SUMO wants: curves, roads, lights, junctions, connections
+    kids = list(root); [root.remove(k) for k in kids]; order = collections.defaultdict(list)
+    for k in kids:
+        if k.tag == 'edge' and k.get('id') in cuts: continue
+        order['inner' if k.tag == 'edge' and k.get('function') == 'internal' else k.tag].append(k)
+    order['inner'] += new_i; order['edge'] += new_e; order['junction'] = [j for j in order['junction'] if j.get('type') != 'internal'] + new_j + [j for j in order['junction'] if j.get('type') == 'internal']; order['connection'] += new_c
+    for k in ('location', 'type', 'inner', 'edge'): [root.append(x) for x in order.pop(k, [])]
+    [root.append(t) for t in tls]
+    for k in ('junction', 'connection', 'roundabout'): [root.append(x) for x in order.pop(k, [])]
+    for L in order.values(): [root.append(x) for x in L]
+    T.write(os.path.join(WORK, 'lights.net.xml')); json.dump(dict(groups=G, parts=parts), open(os.path.join(WORK, 'groups.json'), 'w'), indent=0)
+    # for the plans: from every lane the ways on, [curve, next lane, length of both, what the curve crosses or joins, what it gives way to]
+    lg = {i: float(l.get('length')) for e in root.findall('edge') for l in e.findall('lane') for i in [l.get('id')]}; nx = {}
+    for l, L in con.items():
+        if not l.startswith(':'): nx[l] = [[c.get('via'), '%s_%s' % (c.get('to'), c.get('toLane')), lg.get(c.get('via'), 0.0), lg['%s_%s' % (c.get('to'), c.get('toLane'))], req.get(c.get('via'), ([], [], 0))[1], req.get(c.get('via'), ([], [], 0))[0], c.get('dir')] for c in L]
+    json.dump(dict(next=nx, length=lg, second={w: v for w, v in first.items() if w != v}), open(os.path.join(WORK, 'ways.json'), 'w'))
+    ids = {e: [e] + [q for q in dict.fromkeys(p[1].rsplit('_', 1)[0] for p in L) if q != e and not q.startswith(':')] for e, L in parts.items()}
+    for t in TIMES:
+        for k in ('fit', 'local'):
+            s = gzip.open(os.path.join(HERE, '%s_%s.rou.xml.gz' % (t, k)), 'rt').read(); s = re.sub(r'edges="([^"]+)"', lambda m: 'edges="%s"' % ' '.join(q for e in m[1].split() for q in ids.get(e, (e,))), s); open(os.path.join(WORK, '%s_%s.rou.xml' % (t, k)), 'w').write(s)
+    print('%d legs in %d groups (%d without a road), %d roads cut at %d lines, %d links with a light; %d groups with a junction further on: %s' % (len(R), len(G), sum(not g['links'] for g in G), len(cuts), len(new_j), sum(len(g['links']) for g in G), sum(bool(g['follow']) for g in G), ' '.join('%s+%.0fm' % (g['id'], max(x[6] for x in g['follow'])) for g in G if g['follow'])))
+if __name__ == '__main__': main()

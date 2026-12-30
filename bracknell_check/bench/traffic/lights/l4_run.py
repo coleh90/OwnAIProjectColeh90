@@ -1,0 +1,272 @@
+"""l4: an hour of traffic with lights that change and cars that obey them (job 30).   python3 l4_run.py 0800 [seconds to keep 3600] [share of the trips 1.0]   -> work/sim_0800.npz, work/shown_0800.json
+
+SUMO drives the cars, half a second at a time.  This script plays the policeman: it moves the buses to where the timetable has them and works the lights.
+Lights.  Every controller of plans.py looks once a second at its roads (cars within 110 m of a line, as loops in the road would tell), at the space behind the junction and at the timetable:
+  - a bus that will cross a line in T seconds has green by then, and early enough for the cars before it to be gone (6 s and 2.1 s a car); no stage begins that couldn't be over in time;
+  - the big roundabouts and the lights between them run in step, 60 s a round, with the times of l3_plan.py; after a bus they fall into step again;
+  - elsewhere a stage lasts at least its shortest time, goes on while cars come, and ends for a longer queue or after its longest time; a round takes 60 to 90 s;
+  - a ring whose waiting room is nearly full gets green at once, and nobody is let into a full one.
+Crossings for walkers turn red for 20 s every two to four minutes, in a gap of the traffic if one comes within 15 s."""
+import array, collections, json, math, os, random, re, sys, time
+import numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import l1_lines as L1, plans
+import libsumo as S
+from libsumo import constants as K
+WORK = L1.WORK; NET2 = os.path.join(WORK, 'lights.net.xml'); WARM, DT = 1200, .5; START = {'0800': 28800, '1400': 50400, '1730': 63000}; REACH = 110.0
+def trips(label, end, share, seed=5):
+    """the trips of 40 minutes twice over, the second time shuffled, so that the same cars don't meet again"""
+    q = random.Random(seed); V = []
+    for k in ('fit', 'local'): V += re.findall(r'<vehicle id="([^"]+)" ([^>]*?)depart="([\d.]+)"([^>]*)>\s*<route edges="([^"]+)"', open(os.path.join(WORK, '%s_%s.rou.xml' % (label, k))).read())
+    out = []
+    for n in range(int(math.ceil(end / 2400.0))):
+        D = [float(v[2]) for v in V]
+        if n: q.shuffle(D)
+        for v, d in zip(V, D):
+            if share < 1 and q.random() > share: continue
+            out.append((d + 2400.0 * n, '%s%s' % (v[0], '' if not n else '.%d' % n), v[1], v[3], v[4]))
+    out.sort(); f = os.path.join(WORK, 'trips_%s.rou.xml' % label)
+    with open(f, 'w') as h: h.write('<routes>\n'); [h.write('<vehicle id="%s" %sdepart="%.2f"%s><route edges="%s"/></vehicle>\n' % (i, a, d, b, e)) for d, i, a, b, e in out if d < end]; h.write('</routes>\n')
+    return f, sum(o[0] < end for o in out)
+class Roads:
+    """for every group: the lanes before its line with their distance to it, and the room behind it"""
+    def __init__(s, G):
+        Y = json.load(open(os.path.join(WORK, 'ways.json'))); s.next = Y['next']; s.len = Y['length']; back = collections.defaultdict(list); s.G = G; ctl = {l: i for i, g in enumerate(G) for l in g['now']}
+        for l, L in s.next.items():
+            for q in L: back[q[1]].append((l, q[0], q[2]))
+        s.before, s.behind, s.owner, s.ring, s.after = [], [], {}, [], []; s.into = {q[0]: l for l, L in s.next.items() for q in L if q[0]}; s.into.update(Y['second'])          # curve -> the lane before it (the second half of a turn: the first)
+        for i, g in enumerate(G):
+            for l in g['links'] + g['follow']: s.owner.setdefault(l[2], i)
+        for i, g in enumerate(G):
+            out = {}; todo = [(l, s.len[l] - off) for l, off in g['now'].items()]; seen = set(); line = 999.0          # lane, distance of its beginning from the line
+            for l, off in g['now'].items(): out[l] = s.len[l] - off
+            while todo:
+                l, d = todo.pop()
+                if l in seen or d > REACH: continue
+                seen.add(l)
+                for u, via, n in back.get(l, ()):
+                    if u in ctl and ctl[u] != i: line = min(line, d + n); continue          # up to the line before
+                    if via: out[via] = max(out.get(via, 0), d + n)
+                    out[u] = max(out.get(u, 0), d + n + s.len[u]); todo.append((u, d + n + s.len[u]))
+            s.before.append(out); s.ring.append(line * max(1, len(g['now'])))          # metres of queue that fit between the line before and this one, all lanes together
+            room = {}; todo = [(l, 0.0) for l in g['now']]; seen = set(); nxt = set()
+            while todo:
+                l, d = todo.pop()
+                if l in seen: continue
+                seen.add(l)
+                for q in s.next.get(l, ()):
+                    if q[0]: room[q[0]] = q[2]
+                    if d < 45: room[q[1]] = q[3]
+                    if q[1] in ctl: nxt.add(ctl[q[1]])
+                    if q[1] not in ctl and d + q[2] + q[3] < 45: todo.append((q[1], d + q[2] + q[3]))
+            s.behind.append(room); s.after.append(nxt - {i})
+class Bus:
+    """one piece of a bus's way, moved by hand; put in anew whenever SUMO loses it"""
+    def __init__(s, b, R): s.b = b; s.R = R; s.k = 0; s.id = None; s.n = 0; s.v = 0.0; s.last = None; s.e = 0
+    def road(s, l):
+        while l.startswith(':') and l in s.R.into: l = s.R.into[l]
+        return l.rsplit('_', 1)[0]
+    def route(s, k): return s.b['edges'][s.e:]
+    def at(s, clock):
+        T, b = s.b['t'], s.b; k = s.k
+        while k < len(T) - 2 and T[k + 1] <= clock: k += 1
+        s.k = k; j = min(k + 1, len(T) - 1); f = min(1.0, max(0.0, (clock - T[k]) / max(T[j] - T[k], 1e-3))); l, p = b['lane'][k], b['pos'][k]
+        if b['lane'][j] == l: p += f * (b['pos'][j] - p)
+        elif f > .5: l, p = b['lane'][j], b['pos'][j]; k = j
+        return l, min(p, s.R.len.get(l, 1e9) - .01), k
+    def move(s, clock):
+        l, p, k = s.at(clock); E = s.b['edges']; e = s.road(l)
+        if E[s.e] != e and e in E[s.e:]: s.e = E.index(e, s.e)
+        if s.last and s.last[0] == l: s.v = max(0.0, (p - s.last[1]) / DT)
+        s.last = (l, p)
+        for again in (0, 1):
+            try:
+                if s.id is None:
+                    s.n += 1; i = '%s.%d' % (s.b['id'], s.n); S.route.add('r' + i, s.route(k)); S.vehicle.add(i, 'r' + i, typeID='bus', depart='now', departPos='0', departSpeed='0'); s.id = i; S.vehicle.setLength(i, s.b['len']); S.vehicle.setWidth(i, s.b['wid']); S.vehicle.setSpeedMode(i, 0); S.vehicle.setLaneChangeMode(i, 0)
+                S.vehicle.setSpeed(s.id, s.v); S.vehicle.moveTo(s.id, l, p); return
+            except Exception as x: bad_bus[re.sub(r"'[^']*'", '..', str(x))[:110]] += 1; bus_err.append((clock, s.b['id'], str(x)[:140])); s.off()
+    def off(s):
+        if s.id is not None:
+            try: S.vehicle.remove(s.id)
+            except Exception: pass
+        s.id = None
+class Light:
+    """one controller"""
+    def __init__(s, c, G, R, lines, q, plan):
+        s.plan = plan if plan and plan['step'] else None; s.skip = -1.0; s.c = c; s.G = G; s.R = R; s.q = q; s.st = c['stages']; s.k = 0; s.since = -30.0 * q.random(); s.to = None; s.at = 0.0; s.all = sorted({i for z in s.st for i in z}); s.walk = c['kind'] == 'walk'; s.round = s.since; s.call = q.uniform(20.0, plans.WALK['every'][1]); s.allred = c['allred']
+        s.allred += min(3.0, max([max(0.0, max([x[6] for x in G[i]['follow']] or [0.0]) - 12.0) / 8.0 for z in c['stages'] for i in z] or [0.0]) // .5 * .5)          # a long way over the junction: a little more all red
+        s.bus = collections.defaultdict(list); s.n = len(s.st); own = {G[i]['id']: i for i in s.all}
+        for t, g, b, v in lines:
+            if g in own: s.bus[own[g]].append(t)
+        s.letters = []          # what SUMO is told in each stage: G has the way, g gives way to somebody who may come
+        for z in s.st:
+            d = {}
+            for i in z: d[i], d['f', i] = (''.join('g' if any(R.owner.get(v) is None or R.owner[v] in z for v in l[4]) else 'G' for l in G[i][w]) for w in ('links', 'follow'))
+            s.letters.append(d)
+        s.later = {i: max([x[6] for x in G[i]['follow']] or [0.0]) / 7.0 for i in s.all}          # seconds the last car needs from the line to the junction itself
+        main = max(range(s.n), key=lambda k: sum(len(G[i]['now']) for i in s.st[k])) if not s.walk else 0; s.main = main; lost = s.n * (5.0 + s.allred); rest = plans.CYCLE[1] - lost; e = [k for k in range(s.n) if not s.st[k]]
+        s.least = [(16.0 if k == main else 9.0 if s.n > 2 else 11.0) for k in range(s.n)]; s.most = [rest - sum(s.least[j] for j in range(s.n) if j != k) for k in range(s.n)]
+        for k in e: s.least[k] = s.most[k] = 14.0
+        s.most = [min(m, 45.0) for m in s.most]
+        if s.n > 2: s.least = [8.0] * s.n; s.most = [max(9.0, round(v * 1.25)) for v in plan['green']]
+        if s.plan:
+            at = 0.0; s.begin = []          # when in the round each stage's amber begins
+            for v in s.plan['green']: s.begin.append((at - 5.0 - s.allred) % s.plan['round']); at += v + 5.0 + s.allred
+        s.told = {}; s.state = {i: 'G' if i in s.st[0] else 'R' for i in s.all}; s.log = {i: [] for i in s.all}; s.early = 0
+    def show(s, t, d):
+        for i, c in d.items():
+            if s.state[i] != c: s.state[i] = c; s.log[i].append((t, c)); s.dirty.add(i)
+    def tell(s, i):
+        n = len(s.G[i]['links'])
+        if not n: return None
+        c = s.state[i]; return {'R': 'r', 'A': 'y', 'X': 'u'}.get(c, '') * n if c != 'G' else s.letters[s.k if s.to is None or i not in s.letters[s.to] else s.to].get(i) or 'g' * n
+    def tell_follow(s, i, t):
+        """the junction's own links behind a line: open as long as the line, and until the last car is through"""
+        n = len(s.G[i]['follow'])
+        if not n: return None
+        if s.state[i] in 'GA': return s.letters[s.k if s.to is None or s.state[i] == 'A' or i not in s.letters[s.to] else s.to].get(('f', i)) or 'g' * n
+        red = next((a for a, x in reversed(s.log[i]) if x == 'R'), -99.0); return 'g' * n if s.state[i] == 'R' and t - red < s.later[i] + 1.0 else 'r' * n
+    def next_bus(s, i, t):
+        for T in s.bus.get(i, ()):
+            if T > t - 1.0: return T
+        return 1e9
+    def lead(s, i, load): return min(38.0, 6.0 + 2.1 * load['row'][i])
+    def step(s, t, load):
+        """load: per group cars waiting, cars coming, the longest row, how full it is behind"""
+        s.dirty = set()
+        if s.to is not None:          # in the middle of a change
+            e = t - s.at; old, new = set(s.st[s.k]), set(s.st[s.to]); d = {i: 'A' if e < plans.AMBER else 'R' for i in old - new}; ra = plans.AMBER + s.ar
+            d.update({i: 'R' if e < ra else 'X' for i in new - old})
+            if e >= ra + plans.REDAMBER: s.k, s.to = s.to, None; s.since = t; s.show(t, {i: 'G' if i in new else 'R' for i in s.all}); s.round = t if s.k == s.main else s.round; return
+            s.show(t, d); return
+        if t % 1.0: return
+        g = t - s.since; now = set(s.st[s.k]); change = 5.0 + s.allred; must = None
+        for i in s.all:
+            T = s.next_bus(i, t)
+            if i in now or T > t + 60: continue
+            if T - s.lead(i, load) <= t + change and (must is None or T < must[0]): must = (T, i)
+        hold = min([T for i in now for T in [s.next_bus(i, t)]] or [1e9])
+        if must:
+            j = next(k for k in range(s.n) if must[1] in s.st[k])
+            leaving = min([s.next_bus(i, t) for i in now - set(s.st[j])] or [1e9])
+            if leaving < must[0]:          # two buses one after the other from different sides: the first goes over, then at once
+                if must[0] - leaving >= change + 1.0: return
+                if t < leaving - 2.6: return          # (hardly any time between them: the first one passes on amber)
+                s.go(t, j, max(0.0, min(s.allred, must[0] - t - 5.2))); s.early += 1; return
+            s.go(t, j); return
+        if s.walk: s.walkers(t, g, load, hold); return
+        if s.plan: s.in_step(t, g, load, change, now); return
+        need = [load['wait'][i] + load['come'][i] for i in range(len(s.G))]; full = lambda k: any(load['full'][i] > .85 for i in s.st[k]); D = [sum(need[i] for i in z) if z else 1.5 for z in s.st]; order = [(s.k + q) % s.n for q in range(1, s.n)]
+        want = [k for k in order if D[k] > 0 and not full(k)]
+        if g < s.least[s.k]: return
+        empty = not s.st[s.k]
+        if not want and not empty:
+            if s.k != s.main and D[s.k] == 0: want = [s.main]
+            else: return
+        if not want: want = [s.main]
+        j = want[0]
+        if s.k == s.main and t + change + s.least[j] + change < s.round + plans.CYCLE[0] and not any(load['fill'][i] > .8 for i in s.st[j]): return          # a round of at least a minute, unless a short road fills up
+        back = t + change + s.least[j] + change          # when these could have green again
+        if any(s.next_bus(i, t) - s.lead(i, load) < back for i in now - set(s.st[j])): return
+        going = sum(load['come'][i] + load['wait'][i] for i in now - set(s.st[j])); jam = any(load['fill'][i] > .75 for i in s.st[j])
+        if empty or g >= s.most[s.k] or going == 0 or full(s.k) or jam or D[j] > 1.4 * D[s.k] + 3 and g > s.least[s.k] + 6: s.go(t, j)
+    def in_step(s, t, g, load, change, now):
+        """a round of 60 s by the clock.  The stage that the clock wants comes as soon as the one before has had its 6 seconds, no bus of the one before is near, and there is room behind"""
+        p = (t - s.plan['offset']) % s.plan['round']; k = min(range(s.n), key=lambda j: (p - s.begin[j]) % s.plan['round']); full = lambda z: any(load['full'][i] > .9 or any(load['fill'][a] > .7 for a in s.R.after[i]) for i in s.st[z]); fill = lambda z: max([load['fill'][i] for i in s.st[z]] or [0.0])
+        if t < s.skip: k = s.keep
+        elif k == s.k and g > 7.0:          # is the ring filling up behind the other light?
+            o = max((z for z in range(s.n) if z != s.k), key=fill)
+            if fill(o) > .85 and fill(o) > fill(s.k): left = min((s.begin[j] - p) % s.plan['round'] for j in range(s.n) if j != s.k); s.skip = t + left; s.keep = k = o
+        if k == s.k or g < 6.0: return
+        if full(k) and s.st[k] and not full(s.k): return          # no room behind: they wait
+        if any(s.next_bus(i, t) - s.lead(i, load) < t + 2 * change + 7.0 for i in now - set(s.st[k])): return
+        s.go(t, k)
+    def walkers(s, t, g, load, hold):
+        if s.k == 1:
+            if g >= s.green_man: s.go(t, 0)
+            return
+        if t < s.call: return
+        red = plans.WALK['red']
+        if hold < t + red + 14.0: return          # a bus comes: they wait
+        near = sum(load['close'][i] for i in s.st[0])
+        if near and t < s.call + 15.0: return
+        s.green_man = red - s.allred - plans.REDAMBER; s.call = t + s.q.uniform(*plans.WALK['every']); s.go(t, 1)
+    def go(s, t, j, allred=None): s.to = j; s.at = t; s.ar = s.allred if allred is None else allred; s.show(t, {i: 'A' for i in set(s.st[s.k]) - set(s.st[j])})
+def main(label, rec=3600, share=1.0, seed=None):
+    D = json.load(open(os.path.join(WORK, 'groups.json'))); G = D['groups']; R = Roads(G); BJ = json.load(open(os.path.join(WORK, 'buses_%s.json' % label))); end = WARM + rec; f, nt = trips(label, end, share); q = random.Random(int(label)); PL = json.load(open(os.path.join(WORK, 'plan_%s.json' % label)))['controllers']; C = [Light(c, G, R, [(t + WARM, g, b, v) for t, g, b, v in BJ['lines']], q, PL.get(c['id'])) for c in plans.controllers(G)]
+    back = {}          # a piece of a cut road -> the lane of traffic_net.bin and where on it the piece begins
+    for L in D['parts'].values(): back.update({p[1]: (p[0], p[2]) for p in L})
+    S.start([os.path.join(__import__('sumo').SUMO_HOME, 'bin', 'sumo'), '-n', NET2, '-r', f, '-a', os.path.join(HERE, 'vtypes.add.xml'), '--step-length', str(DT), '-b', '0', '-e', str(end), '--time-to-teleport', '180', '--time-to-teleport.remove', 'true', '--no-step-log', 'true', '--ignore-route-errors', 'true', '--max-depart-delay', '90', '--seed', str(seed or int(label)),
+             '--collision.action', 'none', '--collision.mingap-factor', '0', '--default.speeddev', '0.08', '--extrapolate-departpos', 'true', '--no-warnings', os.environ.get('WARN', 'true'), '--duration-log.statistics', 'true', '--log', os.path.join(WORK, 'sim_%s.log' % label), '--tripinfo-output', os.path.join(WORK, 'trips_%s.xml' % label), '--xml-validation', 'never'])
+    lid, LN, vid, VN, vt = {}, [], {}, [], []; rv, rl, rp, rn = array.array('i'), array.array('i'), array.array('f'), []; tw = time.time(); live = {}; due = sorted(BJ['buses'], key=lambda b: b['t'][0]); nd = 0; gone = 0; where_gone = collections.Counter(); most = 0; load = None
+    for c in C:
+        c.dirty = set(c.all)
+        for i in c.all:
+            s = c.tell(i)
+            if s: S.trafficlight.setRedYellowGreenState(G[i]['id'], s)
+    of = {}; near_lane = collections.defaultdict(list)          # which groups look at a lane, and how far its beginning is from their line
+    for i, b in enumerate(R.before):
+        for l, d in b.items(): near_lane[l].append((i, d))
+    room = collections.defaultdict(list)
+    for i, b in enumerate(R.behind):
+        for l in b: room[l].append(i)
+    space = [max(8.0, sum(b.values())) for b in R.behind]; VARS = [K.VAR_LANE_ID, K.VAR_LANEPOSITION, K.VAR_SPEED]
+    for st in range(int(end / DT) + 1):
+        t = st * DT; clock = t - WARM
+        while nd < len(due) and due[nd]['t'][0] <= clock: live[due[nd]['id']] = Bus(due[nd], R); nd += 1
+        for i in list(live):
+            if clock > live[i].b['t'][-1]: live.pop(i).off()
+            else: live[i].move(clock)
+        buses = {v.id for v in live.values()}
+        for c in C:
+            c.step(t, load) if load else None
+            for i in getattr(c, 'dirty', ()):
+                s = c.tell(i)
+                if s: S.trafficlight.setRedYellowGreenState(G[i]['id'], s)
+            for i in c.all:
+                s = c.tell_follow(i, t)
+                if s and s != c.told.get(i): S.trafficlight.setRedYellowGreenState('follow:' + G[i]['id'], s); c.told[i] = s
+        S.simulationStep()
+        for v in S.simulation.getDepartedIDList(): S.vehicle.subscribe(v, VARS)
+        gone += S.simulation.getEndingTeleportNumber() if False else 0
+        A = S.vehicle.getAllSubscriptionResults(); full_second = t % 1.0 == 0
+        if full_second: load = dict(wait=[0] * len(G), come=[0] * len(G), row=[0] * len(G), full=[0.0] * len(G), close=[0] * len(G)); rows = collections.Counter()
+        n = 0; keep = t >= WARM
+        for v, r in A.items():
+            l = r[K.VAR_LANE_ID]
+            if not l: continue
+            p = r[K.VAR_LANEPOSITION]
+            if full_second:
+                w = r[K.VAR_SPEED]; bus = v in buses
+                for i, d in near_lane.get(l, ()):
+                    d -= p
+                    if d < -1.0: continue
+                    if w < 2.0: load['wait'][i] += 1; rows[i, l] += 1
+                    elif d < max(25.0, w * 6.0): load['come'][i] += 1; rows[i, l] += .5
+                    if d < max(10.0, w * 3.0): load['close'][i] += 1
+                for i in room.get(l, ()): load['full'][i] += (12.5 if bus else 6.8) * (1.0 if w < 4.0 else .3) / space[i]
+            if not keep or v in buses: continue
+            k = vid.get(v)
+            if k is None: k = vid[v] = len(VN); VN.append(v); vt.append(S.vehicle.getTypeID(v))
+            o = back.get(l)
+            if o: l, p = o[0], p + o[1]
+            m = lid.get(l)
+            if m is None: m = lid[l] = len(LN); LN.append(l)
+            rv.append(k); rl.append(m); rp.append(p); n += 1
+        if full_second:
+            for (i, l), x in rows.items(): load['row'][i] = max(load['row'][i], x)
+            load['fill'] = [min(1.5, w * 7.0 / r) for w, r in zip(load['wait'], R.ring)]
+        if keep: rn.append(n); most = max(most, n)
+        if st % 1200 == 0: print('%5d s: %d cars, %d buses, %d waiting to start, %.0f s of computing' % (clock, len(A) - len(live), len(live), len(S.simulation.getPendingVehicles()) if hasattr(S.simulation, 'getPendingVehicles') else -1, time.time() - tw)); sys.stdout.flush()
+    S.close()
+    np.savez_compressed(os.path.join(WORK, 'sim_%s.npz' % label), v=np.array(rv, np.int32), l=np.array(rl, np.int32), p=np.array(rp, np.float32), n=np.array(rn, np.int32), lanes=np.array(LN), veh=np.array(VN), vtype=np.array(vt), t0=START[label], dt=DT)
+    shown = {}
+    for c in C:
+        for i in c.all:
+            first = 'G' if i in c.st[0] else 'R'; L = [[-1e9, first]] + [[round(t - WARM, 1), x] for t, x in c.log[i]]; k = max(j for j, (t, x) in enumerate(L) if t <= 0); shown[G[i]['id']] = [[0.0, L[k][1]]] + [q for q in L[k + 1:] if q[0] <= rec]
+    rounds = {}
+    for c in C:
+        if c.c['kind'] == 'stages': i = c.st[c.main][0]; X = [t for t, x in c.log[i] if x == 'G' and t >= WARM]; rounds[c.c['id']] = [round(b - a) for a, b in zip(X, X[1:])]
+    json.dump(dict(label=label, seconds=rec, shown=shown, rounds=rounds, early=sum(c.early for c in C)), open(os.path.join(WORK, 'shown_%s.json' % label), 'w'))
+    print('%s: %d trips, %d cars seen, at most %d at once, %d on average; bus faults %s' % (label, nt, len(VN), most, np.mean(rn), dict(bad_bus.most_common(4)))); A = [x for v in rounds.values() for x in v]; print('   rounds of the junctions: %.0f s in the middle, 1 in 10 under %.0f, 1 in 10 over %.0f' % tuple(np.percentile(A, [50, 10, 90]))); print(open(os.path.join(WORK, 'sim_%s.log' % label)).read()[-1100:])
+bad_bus = collections.Counter(); bus_err = []
+if __name__ == '__main__': main(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 3600, float(sys.argv[3]) if len(sys.argv) > 3 else 1.0)
