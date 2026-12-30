@@ -7,7 +7,7 @@ how far along; here the lanes between are filled in and the metres driven are wo
   - changes of lane: SUMO jumps over in no time.  traffic_r1 can glide (its lc_blend_m either side of the change, or less if the piece of way ends before): each change gets a length that suits its speed
     and the room there is, and where it would brush against somebody it is moved or shortened until it doesn't;
   - who still stands in another car or in a bus is left out, the worst first; who stands behind a bus that waits for minutes (people would drive round it); and who passes a line at red, if there is anybody
-    (l6_lights.py comes first, so that the lights are known)."""
+    (l6_lights.py comes first, so that the lights are known).  Both are looked for once more in the finished file."""
 import collections, json, gzip, math, os, random, struct, sys, time, zlib
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', 'odd')]; import l1_lines as L1, recording as RC, joints as JO
@@ -360,15 +360,36 @@ def first(V, N, T, L, even=True, say=print):
 def main(label, say=print):
     tw = time.time(); L = Lanes(); N = RC.Net(); V, nsteps, clock = read(label, L, JO.Joints(N), say); T = nsteps * DTK; n = len(V); V = [q for q in V if np.diff(np.r_[q['t'][0], q['t'][1:][np.diff(q['s']) > .02], q['t'][-1]]).max() < PATIENCE]; say('   %d stood for more than %.0f s behind a bus: left out' % (n - len(V), PATIENCE))
     R = first(V, N, T, L, say=say); n = len(V); V = [q for q in V if q['jump'] < JUMP]; R.set(V); say('   %d jumped more than %.0f m: left out' % (n - len(V), JUMP)); g = np.array([b - a for q in V for a, b in q['glide'].values()]); say('   length of the changes of lane: 1 in 10 under %.1f m, half %.1f m, 9 in 10 under %.1f m; %d under 8 m' % (*np.percentile(g, [10, 50, 90]), (g < 8).sum()))
-    C = Crowd(R, clock); say('   %.0f s' % (time.time() - tw)); tune(V, R, C, L, say); drop = leave_out(V, C, say=say); V = [q for i, q in enumerate(V) if i not in drop]; say('   %.0f s' % (time.time() - tw)); mb = save(label, V, N, nsteps, clock, random.Random(int(label))); red = at_red(label, N)
-    if red: V = [q for i, q in enumerate(V) if i not in red]; mb = save(label, V, N, nsteps, clock, random.Random(int(label)))
-    say('%s: %d vehicles, %d keys, %d pieces, %d left out and %d more who passed a line at red, %.2f MB' % (label, len(V), sum(len(q['kt']) for q in V), sum(len(q['way']) for q in V), len(drop), len(red), mb)); return V
+    C = Crowd(R, clock); say('   %.0f s' % (time.time() - tw)); tune(V, R, C, L, say); drop = leave_out(V, C, say=say); V = [q for i, q in enumerate(V) if i not in drop]; say('   %.0f s' % (time.time() - tw)); mb = save(label, V, N, nsteps, clock, random.Random(int(label))); red = at_red(label, N); two = touching(label, red)
+    if red or two: V = [q for i, q in enumerate(V) if i not in red | two]; mb = save(label, V, N, nsteps, clock, random.Random(int(label)))
+    say('%s: %d vehicles, %d keys, %d pieces, %d left out, %d more who passed a line at red and %d who still stood in somebody, %.2f MB' % (label, len(V), sum(len(q['kt']) for q in V), sum(len(q['way']) for q in V), len(drop), len(red), len(two), mb)); return V
 def at_red(label, N):
     """who passes a line at red or at red with amber in the file just written"""
     import check_lights as CL
     f = os.path.join(WORK, 'lights_%s.bin' % label)
     if not os.path.exists(f): return set()
     S = CL.Shown(f); return {i for tc, g, i, v in CL.follow(RC.Rec(os.path.join(WORK, 'traffic_%s.bin' % label), N), S)[0] if int(S.state(g, [tc])[0]) in (CL.RED, CL.READY)}
+def touching(label, gone=(), most=1.0):
+    """who stands in a bus, or in another car for more than so many seconds, in the file just written: on the net of December, or on the smoother one of job 29, where some lanes lie up to 60 cm elsewhere"""
+    out = set(gone); B = RC.Buses(); f = os.path.join(WORK, 'traffic_%s.bin' % label); far = os.path.join(HERE, '..', 'odd', 'traffic_net_r2.bin')
+    for net in [None] + [far] * os.path.exists(far):
+        R = RC.Rec(f, RC.Net(net)); P = collections.Counter()
+        for u in np.arange(0.0, R.T, 120.0):
+            F, T = RC.film(R, u, min(R.T, u + 120.0) - DTK, DTK); F = F[np.argsort(F[:, 1], kind='stable')]; cut = np.searchsorted(F[:, 1], np.arange(len(T) + 1))
+            for k, t in enumerate(T):
+                g = F[cut[k]:cut[k + 1]]; b = B.at(R.clock + float(t)); X = np.vstack([g[:, [0, 2, 3, 5, 6, 7, 8]], b]) if len(b) else g[:, [0, 2, 3, 5, 6, 7, 8]]
+                for i, j in RC.hits(X):
+                    a, b_ = int(X[i, 0]), int(X[j, 0])
+                    if a < 0 and b_ < 0 or a >= 0 and b_ >= 0 and abs(g[i, 4] - g[j, 4]) > 250: continue
+                    P[min(a, b_), max(a, b_)] += DTK
+        out |= {b for (a, b), n in P.items() if a < 0}
+        while True:
+            S = collections.Counter()
+            for (a, b), n in P.items():
+                if n > most and a not in out and b not in out: S[a] += n; S[b] += n
+            if not S: break
+            out.add(max(S, key=S.get))
+    return out - set(gone)
 def save(label, vehs, N, nsteps, clock, rng, path=None, **more):
     """writes the file; path and more (other words for its head) are for ../odd/mend.py"""
     kp, pc = np.r_[0, np.cumsum([len(q['kt']) for q in vehs])], np.r_[0, np.cumsum([len(q['way']) for q in vehs])]; W = np.array([w for q in vehs for w in q['way']]); pl, po, ps, pf = W[:, 0].astype(np.int64), W[:, 1], fine(W[:, 2], 32.0), W[:, 3]; assert po.max() * 50 < 65535, 'a lane is too long for the file form'

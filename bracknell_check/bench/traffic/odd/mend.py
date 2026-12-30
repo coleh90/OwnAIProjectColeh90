@@ -4,7 +4,7 @@ The same cars with the same colours on the same streets, in the same format, for
   - speed: every car is driven once more along its way (pace.py): slower in bends, gentle on the pedals, never ahead of the recorded one;
   - joints: where the lanes fold back on themselves or begin beside the end of the one before, the car takes a smooth way (joints.py); at Martins Heron nobody drives back 60 m any more to turn on the spot;
   - changes of lane: 12 m before and 12 m behind, whatever the speed; now as long as three and a half seconds of driving, moved where they brush against somebody;
-  - who stands in another car for more than a second is left out, the worst first.
+  - who stands in a bus, or in another car for more than a second, is left out, the worst first.
 What it can't mend: who waits for whom, where cars appear, the lights (that needs a new simulation)."""
 import os, random, sys, time
 import numpy as np
@@ -53,7 +53,7 @@ def mend(old, new, N, L, say=print):
     tw = time.time(); R = RC.Rec(old, N); h = R.head
     if [h['x0'], h['y0'], h['nx'], h['ny'], h['cell_m'], h['bucket_s'], h['kinds']] != [X.XMIN, X.YMIN, int((X.XMAX - X.XMIN) / X.CELL), int((X.YMAX - X.YMIN) / X.CELL), X.CELL, X.BUCKET, X.KINDS]: raise SystemExit(old + ' was made for another town: only recordings for ../now/traffic_net.bin can be mended')
     J = JO.Joints(N); V, moved = cars(R, L, J); say('%s: %d cars, %d changes of lane moved off a fold, %d joints of lanes looked at, %d times mended, %d of them with a smooth way' % (os.path.basename(old), len(V), moved, J.count['joints'], J.count['mended'], J.count['ways'])); again(V, N, R.T, J, say)
-    A = X.first(V, N, R.T, L, False, say); C = X.Crowd(A, -1e9); X.tune(V, A, C, L, say); drop = X.leave_out(V, C, say=say); V = [q for i, q in enumerate(V) if i not in drop]          # (no buses: the recording begins again every 20 minutes, so they meet other cars every time)
+    A = X.first(V, N, R.T, L, False, say); C = X.Crowd(A, h['clock']); X.tune(V, A, C, L, say); drop = X.leave_out(V, C, say=say); V = [q for i, q in enumerate(V) if i not in drop]          # who would stand in a bus too; that holds for the first 20 minutes: then the recording begins again, and the buses meet other cars every time
     mb = X.save('0000', V, N, int(round(R.T / DTK)), h['clock'], random.Random(1), new, what=h['what'] + ' | mended by odd/mend.py', note=h['note']); say('   %d cars, %.2f MB (before %.2f), %.0f s' % (len(V), mb, os.path.getsize(old) / 1e6, time.time() - tw))
 def main():
     N = RC.Net(); L = X.Lanes(); n = len(N.len); L.names += ['smooth way %d' % k for k in range(L.n, n)]; L.edge += L.names[L.n:]; L.full = np.r_[L.full, N.len[L.n:] / 100.0]; L.glen = np.r_[L.glen, N.len[L.n:] / 100.0]; L.sc = np.r_[L.sc, np.ones(n - L.n)]
