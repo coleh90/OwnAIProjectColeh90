@@ -46,7 +46,7 @@ def wrap(PL, CAR):
     if getattr(PL.tick, 'choose', False): return
     OLD.update(tick=PL.tick, draw=PL._draw, go=PL._go); S = PL.S; CAR.NAV = NAV; NAV.warm(); C.update(mine=False, hint=False, off=False)
     def give_up(w, pc, e):
-        unreal.log_warning('no more choosing in the car: %r' % e); C.update(mine=False, off=True); PL.tick, PL._draw, PL._go = OLD['tick'], OLD['draw'], OLD['go']
+        unreal.log_warning('no more choosing in the car: %r' % e); C.update(mine=False, off=True)          # from now on the three functions below only pass on
         try: S['open'] and PL._close(w, pc)
         except Exception: S.update(open=False, lock=False)
     def draw():
@@ -88,4 +88,4 @@ def wrap(PL, CAR):
                     if C['line'] <= 0.0 and not S['open']: C['line'] = .3; PL._say(w, line(), .8, 'walknav')
         except Exception as e: give_up(w, pc, e)
         return OLD['tick'](w, pc, p, dt, new, G)
-    tick.choose = True; PL.tick, PL._draw, PL._go = tick, draw, go
+    tick.__dict__.update(OLD['tick'].__dict__); tick.choose = True; PL.tick, PL._draw, PL._go = tick, draw, go
