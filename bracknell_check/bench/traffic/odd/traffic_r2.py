@@ -38,16 +38,18 @@ COLOURS = ('grey', 'dark_grey', 'black', 'blue', 'white', 'silver', 'red', 'gree
 PER_PAINT = 28; PER_KIND = 72      # hidden instances kept ready: of one kind in one colour / of one kind (glass, glow), wheels twice that
 DRIVERS = 3                        # variants of the seated driver
 TIMES = ('0430', '0540', '0800', '1400', '1730', '2020', '2135', '2210', '2345')
-BRAKE = 3.0; HARD = 9.0; PULL = 2.0          # m/s2: braking in good time, braking at once, pulling away again
+BRAKE = 3.0; HARD = 9.0; PULL = 2.5          # m/s2: braking in good time, braking at once, pulling away again
+WITS = 0.8                         # s that a driver needs to see that the car before him brakes
 UNSEEN = 15000.0                  # cm: nearer than this and in front of him no car appears out of nothing, and one whose record ends in mid-town stays standing where it is
 VIEW = 0.17                       # cosine of the half angle that counts as 'in front of him' (80 degrees each side of where he looks)
 GAP = 2.6                          # m a car keeps to the person or car in its way
 HEAD = dict(night=1.1, reach=4200.0, cone=(8.0, 30.0), colour=(1.0, .93, .82), shine=.6)          # one cone for both headlamps of a car, strength as drive_r1's (for exposure 6.0)
 HIDE_Z = -200000.0
 VERSION = 'traffic_r2 for town and Crowthorne, 30 Dec 2026: in time unless somebody is in the way, and then back into time'
-FASTER = 1.1; CREEP = 4.5         # who is late drives so much faster than recorded; m/s that he drives where he crept or stood in the recording and nothing is in his way now
+FASTER = 1.1; CREEP = 8.0         # who is late drives so much faster than recorded; m/s that he drives at most where he crept or stood in the recording and nothing is in his way now
 BEHIND = 0.7                      # m more than the outlines need that a late car keeps to the car before it (about 2 m from bumper to bumper)
 LATE = 0.25                       # s: who is less behind than this counts as in time for the others
+AWAY = 3.0                        # s: who is later than this and out of sight (60 m behind him, 200 m in front of him) goes back to where he would be in time
 PATIENCE = 4.0                    # s that late cars wait for each other in a ring before one of them goes
 R2D = 57.29577951308232
 
@@ -175,10 +177,10 @@ def _where(p, i, u, A):
     if (PF[j] and j > p0) or (j + 1 < p1 and PF[j + 1]): p.p0 = p0; p.p1 = p1; p.pk = j; return _at(p, s)
     return _lane_pt(A['pl'][j], A['po'][j] * 2.0 + (s - PS[j]) * 100.0)
 class _V:
-    __slots__ = ('fc', 'rc', 'i', 'K', 'kind', 'col', 'k0', 'k1', 'kk', 'p0', 'p1', 'pk', 'lag', 'v', 's', 'x', 'y', 'z', 'yaw', 'cy', 'sy', 'd2', 'slot', 'ws', 'dr', 'gl', 'odd', 'held', 'gone', 'st', 'ps', 'pyaw', 'par', 'new', 'park', 'fl', 'lines', 'wait', 'u', 'bend', 'by', 'skip')
+    __slots__ = ('fc', 'rc', 'i', 'K', 'kind', 'col', 'k0', 'k1', 'kk', 'p0', 'p1', 'pk', 'lag', 'v', 's', 'x', 'y', 'z', 'yaw', 'cy', 'sy', 'd2', 'slot', 'ws', 'dr', 'gl', 'odd', 'held', 'gone', 'st', 'ps', 'pyaw', 'par', 'new', 'park', 'fl', 'lines', 'wait', 'u', 'lim', 'at', 'by', 'skip')
 def _new(i):
     V = S['veh']; A = V['A']; v = _V(); v.i = i; v.kind = A['kind'][i]; v.K = V['K'][v.kind]; v.col = A['col'][i]; v.k0 = v.kk = A['key0'][i]; v.k1 = A['key0'][i + 1]; v.p0 = v.pk = A['pc0'][i]; v.p1 = A['pc0'][i + 1]
-    v.lag = 0.0; v.v = -1.0; v.s = 0.0; v.x = v.y = v.z = 0.0; v.yaw = 0.0; v.cy = 1.0; v.sy = 0.0; v.d2 = 0.0; v.slot = None; v.ws = None; v.dr = None; v.gl = None; v.odd = False; v.held = 0; v.gone = False; v.st = 0.0; v.ps = None; v.pyaw = 0.0; v.par = i & 1; v.new = True; v.park = False; v.lines = None; v.wait = 0.0; v.u = 0.0; v.bend = 0.0; v.by = v.skip = None; v.fc = v.rc = NONE; f = A.get('fl'); v.fl = f[i] if f else 0
+    v.lag = 0.0; v.v = -1.0; v.s = 0.0; v.x = v.y = v.z = 0.0; v.yaw = 0.0; v.cy = 1.0; v.sy = 0.0; v.d2 = 0.0; v.slot = None; v.ws = None; v.dr = None; v.gl = None; v.odd = False; v.held = 0; v.gone = False; v.st = 0.0; v.ps = None; v.pyaw = 0.0; v.par = i & 1; v.new = True; v.park = False; v.lines = None; v.wait = 0.0; v.u = 0.0; v.lim = 0.0; v.at = -99.0; v.by = v.skip = None; v.fc = v.rc = NONE; f = A.get('fl'); v.fl = f[i] if f else 0
     return v
 def _place(v, u, sq=None):
     """works out where the car is (origin as the parked car's: on the road under its middle); False when its record is over. sq: _s_at(v, u) if the caller has it"""
@@ -381,14 +383,14 @@ def _glow(v, on):
 
 # ------------------------------------------------------------------ the player in the way
 def _player(p):
-    """discs that no car may touch: [(x, y, radius cm)]; the walker, or his car (drive_r1) as three discs"""
+    """discs that no car may touch: [(x, y, radius cm)]; the walker, or his car (drive_r1) as three discs; and how fast that car goes east and south (m/s)"""
     car = getattr(sys.modules.get('drive_r1'), 'S', {}).get('car') if 'drive_r1' in sys.modules else None
     if car:
         try:
             K = car['K']; yaw = car['yaw'] / R2D; c, s = math.cos(yaw), math.sin(yaw); h = K['box']['length'] / 2.0 - 70.0; r = K['box']['width'] / 2.0 + 15.0
-            return [(car['x'] + c * d, car['y'] + s * d, r) for d in (-h, 0.0, h)], abs(car.get('v', 0.0))
+            return [(car['x'] + c * d, car['y'] + s * d, r) for d in (-h, 0.0, h)], c * car.get('v', 0.0), s * car.get('v', 0.0)
         except Exception: pass
-    a = p.get_actor_location(); return [(a.x, a.y, 45.0)], 0.0
+    a = p.get_actor_location(); return [(a.x, a.y, 45.0)], 0.0, 0.0
 def _looks(p):
     """unit vector of where he looks (flat)"""
     try: y = p.get_control_rotation().yaw
@@ -417,6 +419,22 @@ def _drive(v, m):
     v.kk = k; s0 = KS[k]; s1 = KS[k + 1]
     if s >= s1: return None
     q = (s1 - s0) / (KT[k + 1] - KT[k]); return KT[k] + (s - s0) / q, s, q / S['veh']['dt']
+def _limit(v):
+    """m/s where he crept or stood in the recording: as fast as he was somewhere on the next 60 m, as the bends of the next 15 m allow (3.5 m/s2), and CREEP at most"""
+    A = S['veh']['A']; KT = A['kt']; KS = A['ks']; k = v.kk; end = v.k1 - 1; s = v.s; top = 0.0; far = s + 60.0
+    while k < end and KS[k] < far:
+        q = (KS[k + 1] - KS[k]) / (KT[k + 1] - KT[k]); k += 1
+        if q > top: top = q
+    top = min(CREEP, top / S['veh']['dt']); x0, y0, z = _at(v, s, False); a0 = None
+    for d in (5.0, 10.0, 15.0):
+        x, y, z = _at(v, s + d, False); dx = x - x0; dy = y - y0; x0 = x; y0 = y
+        if dx * dx + dy * dy < 40000.0: break
+        a = math.atan2(dy, dx)
+        if a0 is not None:
+            t = abs(a - a0); t = 6.2831853 - t if t > 3.1415927 else t
+            if t * top * top > 17.5: top = math.sqrt(17.5 / t)
+        a0 = a
+    return top if top > 2.5 else 2.5
 def _gap(v, O, look):
     """metres of free road ahead of v's nose before one of the discs O, and which one (None: nothing in the way within look metres)"""
     hw = v.K['_hw'] + 25.0; s = v.s; d = 0.0; step = 1.5
@@ -490,13 +508,17 @@ def _tick(w, p, dt, hour, night):
     lab = label_for(hour)
     if S['label'] != lab or S['veh'] is None: _clear(); load(lab); S['t'] = 0.0
     V = S['veh']; S['t'] += dt; S['frame'] += 1; fr = S['frame']
-    if S['t'] >= V['T']: S['t'] -= V['T']; _clear()          # the twenty minutes begin again
+    if S['t'] >= V['T']: S['t'] -= V['T']; _clear()          # the recording begins again
     look = _looks(p)
-    T = S['t']; idt = 1.0 / V['dt']; a = p.get_actor_location(); px, py = a.x, a.y; shown = S['shown']; O, pv = _player(p); dark = night > DARK
+    T = S['t']; idt = 1.0 / V['dt']; a = p.get_actor_location(); px, py = a.x, a.y; shown = S['shown']; O, pvx, pvy = _player(p); dark = night > DARK
+    q = S.get('at'); S['at'] = (px, py)
+    if q and (px - q[0]) ** 2 + (py - q[1]) ** 2 > 16000000.0: S['open'] = 1.0; S['scan'] = []; S['cand'] = {}          # he has jumped (more than 40 m in a picture): for a second cars may appear in front of him too
+    elif not shown: S['open'] = 1.0          # as when the recording begins
+    elif S['open'] > 0.0: S['open'] -= dt
     # ---- who is near: a few candidates each picture, the list of squares anew twice a second
     if not S['scan']:
         if S['cand'] or not shown:
-            edge = 6000.0; near = sorted(((d[0], i) for i, d in S['cand'].items() if d[0] < FAR * FAR and not (_in_sight(d[1], d[2], px, py, look) and _well_in(d[1], d[2], edge))), key=lambda q: q[0])          # nobody appears out of nothing in front of him (except where the town ends)
+            edge = 6000.0; near = sorted(((d[0], i) for i, d in S['cand'].items() if d[0] < FAR * FAR and not (S['open'] <= 0.0 and _in_sight(d[1], d[2], px, py, look) and _well_in(d[1], d[2], edge))), key=lambda q: q[0])          # nobody appears out of nothing in front of him (except where the town ends)
             room = NEAR - len(shown)
             if room < len(near):          # full: the furthest of those shown make way for nearer ones
                 far = sorted(shown.values(), key=lambda v: -v.d2)
@@ -505,7 +527,9 @@ def _tick(w, p, dt, hour, night):
                     _unshow(v); del shown[v.i]; room += 1
             late = [(v.x, v.y) for v in shown.values() if v.lag > LATE]
             for d, i in near[:max(0, room)]:
-                if late and any((S['cand'][i][1] - x) ** 2 + (S['cand'][i][2] - y) ** 2 < 490000.0 for x, y in late): continue          # somebody late stands where he would be now
+                x, y, z = _where(_P(), i, T * idt, V['A'])          # where he is now, not when he was found
+                if (x - px) ** 2 + (y - py) ** 2 < (640000.0 if S['open'] > 0.0 else 6250000.0) or S['open'] <= 0.0 and _in_sight(x, y, px, py, look) and _well_in(x, y, edge): continue          # nor right beside him
+                if late and any((x - a_) ** 2 + (y - b_) ** 2 < 490000.0 for a_, b_ in late): continue          # somebody late stands where he would be now
                 v = _new(i)
                 if _show(v): shown[i] = v
         S['cand'] = {}; S['scan'] = [i for i in _cells(V, T, px, py) if i not in shown]; S['scan_i'] = 0
@@ -524,6 +548,8 @@ def _tick(w, p, dt, hour, night):
         if v.park:          # his record is over: he stands where he is until nobody looks
             if not _in_sight(v.x, v.y, px, py, look): gone.append(v)
             continue
+        if v.d2 > 1.44 * FAR * FAR: gone.append(v); continue          # he comes again when he is near again
+        if v.lag > AWAY and v.d2 > 36000000.0 and (v.d2 > SLOW * SLOW or look and (v.x - px) * look[0] + (v.y - py) * look[1] < VIEW * math.sqrt(v.d2)): gone.append(v); continue          # so that no jam grows where nobody sees it
         if v.d2 > SLOW * SLOW and v.par != par and not v.new: continue
         step = dt * (2.0 if v.d2 > SLOW * SLOW and not v.new else 1.0)
         if v.new:
@@ -532,8 +558,10 @@ def _tick(w, p, dt, hour, night):
             v.v = r[2]; dx = v.x - px; dy = v.y - py; v.d2 = dx * dx + dy * dy
         d2 = v.d2; k = v.kk; t0 = KT[k]; t1 = KT[k + 1]; lag = v.lag
         if lag > 0.0:          # late: a tenth faster than he was at this place, and where he crept or stood as fast as the bend allows
-            q = (KS[k + 1] - KS[k]) / (t1 - t0) / per * FASTER; want = CREEP if v.bend < .17 else math.sqrt(3.5 / v.bend)
-            if q > want: want = q
+            want = (KS[k + 1] - KS[k]) / (t1 - t0) / per * FASTER
+            if want < CREEP:
+                if abs(v.s - v.at) > 3.0: v.lim = _limit(v); v.at = v.s
+                if v.lim > want: want = v.lim
         else:
             if t0 <= u < t1: s0 = KS[k]; q = (KS[k + 1] - s0) / (t1 - t0); sq = (s0 + q * (u - t0), q / per)          # (as _s_at, without the call: nearly always)
             else: sq = _s_at(v, u)
@@ -549,15 +577,14 @@ def _tick(w, p, dt, hour, night):
                     if ddx * ddx + ddy * ddy >= r2 or o is v or o is v.skip or ddx * vc + ddy * vs <= 0.0: continue
                     same = o.cy * vc + o.sy * vs
                     if same < -.5: continue          # he comes the other way: they pass each other as recorded
-                    hl = o.K['_hl'] - 80.0; Os.append((o.x - o.cy * hl, o.y - o.sy * hl, 95.0)); Os.append((o.x, o.y, 95.0)); who += (o, o)
-                    if same < .7: Os.append((o.x + o.cy * hl, o.y + o.sy * hl, 95.0)); who.append(o)
+                    hl = o.K['_hl'] - 80.0; Os.append((o.x - o.cy * hl, o.y - o.sy * hl, 95.0)); Os.append((o.x, o.y, 95.0)); same = o.v * same if same > 0.0 else 0.0; who += ((o, same), (o, same))
+                    if same < .7 * o.v: Os.append((o.x + o.cy * hl, o.y + o.sy * hl, 95.0)); who.append((o, same))
             if Os:
                 g = _gap(v, Os, ahead)
                 if g is not None:
-                    g, n = g; hard = math.sqrt(2.0 * HARD * max(0.0, g - .3)); g -= GAP if n < n0 else BEHIND; w_ = math.sqrt(2.0 * BRAKE * g) if g > 0.0 else 0.0
-                    if w_ < want: want = w_; held = 1 if n < n0 else 2
+                    g, n = g; o, fast = who[n - n0] if n >= n0 else (None, max(0.0, pvx * vc + pvy * vs)); hard = math.sqrt(2.0 * HARD * max(0.0, g - .3) + fast * fast); w_ = fast * fast + 2.0 * BRAKE * (g - (GAP if o is None else BEHIND)); w_ = math.sqrt(w_ + (BRAKE * WITS) ** 2) - BRAKE * WITS if w_ > 0.0 else 0.0          # fast: how fast what is in the way moves on
+                    if w_ < want: want = w_; held = 2 if o else 1; by = o
                     if v.v > hard: v.v = hard          # never into him
-                    if held == 2: by = who[n - n0]
             if v.wait < 0.0:
                 v.wait += step
                 if v.wait >= 0.0: v.wait = 0.0; v.skip = None
@@ -590,12 +617,10 @@ def _tick(w, p, dt, hour, night):
             else: x = v.v + PULL * step; v.v = x if x < want else want
             if lag > 0.0 and v.v <= 0.0: r = _place(v, v.u, (v.s, 0.0)); v.lag = T - v.u * per          # he stands, and his clock too
             else:
-                m = _drive(v, max(0.0, v.v) * step); s0 = v.s; yaw = v.yaw
+                m = _drive(v, max(0.0, v.v) * step)
                 if m is None: r = False
                 elif m[0] >= u: v.lag = 0.0; v.wait = 0.0; v.lines = v.skip = None; r = _place(v, u); v.v = r[2] if r else 0.0          # back in time
-                else:
-                    v.u = m[0]; v.lag = T - v.u * per; r = _place(v, v.u, (m[1], m[2])); ds = v.s - s0
-                    if ds > .01: v.bend += (abs((v.yaw - yaw + 180.0) % 360.0 - 180.0) / R2D / ds - v.bend) * min(1.0, ds)
+                else: v.u = m[0]; v.lag = T - v.u * per; r = _place(v, v.u, (m[1], m[2]))
         if r is False:
             if v.fl & 2 and not v.new and _in_sight(v.x, v.y, px, py, look): v.park = True; v.lag = 0.0
             else: gone.append(v)
