@@ -1,5 +1,6 @@
 """The screen in the dashboard that guides, third version: nav_r2 with the faults mended that job 21 found (round2/CHECK.md).   Claude, 29 December 2026, for Project Bracknell
-Takes nav_r1's place without a change in drive_r1:  drive_r1.NAV = nav_r3.   From outside: warm(), go_to(name, east, north), stop(), guiding(), nav_r3.speak = f to hear f(pieces).
+Takes nav_r1's place without a change in drive_r1:  drive_r1.NAV = nav_r3.   From outside: warm(), go_to(name, east, north, place), stop(), guiding(), nav_r3.speak = f to hear f(pieces).
+East and north are where the car shall stop; place, if given, is where the thing itself lies (east, north): then the last sentence says on which side.  choose_r1.py knows both.
 Needs beside it (or in ../satnav): nav_r1.py + satnav.bin, route_r1.py + route.bin, voice_r1.py, voice_r2.py, roads.json.gz.
 Changed since nav_r2, each for a fault that was seen:
   he drives back along the way: a new way after 40 m (nav_r2 never noticed, he stayed within 25 m of the line)
@@ -20,7 +21,7 @@ ROUTE_FILE = os.path.join(HERE, 'route.bin'); W, H = N1.W, N1.H; MY = H * .68
 OFF_M, OFF_S, RETRY, BACK_M, AGAIN_M, NONE_S, HERE_M = 25.0, 2.0, 3.0, 40.0, 50.0, 6.0, 15.0          # off the way so far for so long: a new way; so far back along it: too; a new search only so far from the last one
 LINE = ((.20, .62, 1.0), 11.0); PANEL = (.022, .027, .036); WHITE = (.80, .84, .90); GREY = (.55, .60, .68); TOP_H, BOT_H = 64.0, 46.0
 speak = None
-G = dict(dest=None, route=None, search=None, prep=None, ask=False, off=0.0, wait=0.0, clock=0.0, seen=0.0, busy=0.0, warned=False, loaded=False, top=None, along=0.0, most=0.0, begun=None, none=0.0, there=0.0, game=0.0, round=-99.0, arrived=False, n_new=0)
+G = dict(dest=None, place=None, route=None, search=None, prep=None, ask=False, off=0.0, wait=0.0, clock=0.0, seen=0.0, busy=0.0, warned=False, loaded=False, top=None, along=0.0, most=0.0, begun=None, none=0.0, there=0.0, game=0.0, round=-99.0, arrived=False, n_new=0)
 RING = {}          # points of all roundabouts (in cm) -> the middle of theirs, in metres
 
 def ce(x, y): return x / 100.0 + 488000.0, 168000.0 - y / 100.0          # game cm -> east, north
@@ -34,14 +35,20 @@ def warm():
     try: RT.load(ROUTE_FILE); VO._load(); _rings(); G['loaded'] = True
     except Exception as e: _warn(e)
     return G['loaded']
-def go_to(name, east, north):
+def go_to(name, east, north, place=None):
     """starts guiding; False if it can't"""
     stop()
-    try: d = (name, float(east), float(north)); ok = all(math.isfinite(q) for q in d[1:])
-    except (TypeError, ValueError): ok = False
-    if not ok: _warn('no place: %r' % ((name, east, north),)); return False
+    try: d = (name, float(east), float(north)); pl = place and (float(place[0]), float(place[1])); ok = all(math.isfinite(q) for q in d[1:] + (pl or ()))
+    except (TypeError, ValueError, IndexError): ok = False
+    if not ok: _warn('no place: %r' % ((name, east, north, place),)); return False
     if not warm(): return False
-    G.update(dest=d, ask=True, none=0.0, arrived=False); return True
+    G.update(dest=d, place=pl, ask=True, none=0.0, arrived=False); return True
+def _side(r):
+    """on which side of the car the place lies when it has arrived: 'left', 'right', or None if it lies ahead, behind or right here"""
+    if not G['place'] or len(r['points']) < 2: return None
+    end = r['points'][-1]; a = RT._point_at(r['points'], r['_dist'], max(0.0, r['metres'] - 12.0)); way = math.dist(end, G['place'])
+    if way < 3.0 or math.dist(a, end) < .5: return None
+    t = RT.turn_angle(RT.bearing(end[0] - a[0], end[1] - a[1]), RT.bearing(G['place'][0] - end[0], G['place'][1] - end[1])); return None if abs(t) < 25.0 or abs(t) > 155.0 else 'right' if t > 0.0 else 'left'
 def stop(): G.update(dest=None, route=None, search=None, prep=None, ask=False, top=None, off=0.0, wait=0.0, along=0.0, most=0.0, begun=None, there=0.0)
 def guiding():
     """(name, metres left, minutes left) or None"""
@@ -102,7 +109,7 @@ def _step(x, y, yaw):
         r, steps = G['prep']
         try: next(steps)
         except StopIteration as done:
-            r['_voice'] = done.value; _round_turns(r); G.update(prep=None, route=r, off=0.0, along=0.0, most=0.0, top=None, there=0.0); G['n_new'] += 1
+            r['_voice'] = done.value; r['side'] = _side(r); _round_turns(r); G.update(prep=None, route=r, off=0.0, along=0.0, most=0.0, top=None, there=0.0); G['n_new'] += 1
 
 def _new_game(w):
     """a second Play has the same name as the first one; only its time begins anew (as in drive_r1._same_game)"""
@@ -111,6 +118,7 @@ def _new_game(w):
     G['game'] = t
 
 def tick(w, comp, x, y, yaw, v, dt):
+    """comp: the screen; None while nobody sees it (from outside the car): then it only guides"""
     if N1.S['bad'] > 2: return
     G['clock'] += dt
     if G['dest'] is not None:
@@ -124,6 +132,10 @@ def tick(w, comp, x, y, yaw, v, dt):
     N1.S['t'] -= dt
     if N1.S['t'] > 0.0: return
     N1.S['t'] = N1.EVERY
+    if comp is None:
+        try: _new_game(w); G['dest'] is not None and _guide(x, y, yaw, v)
+        except Exception as e: _warn(e); stop()
+        return
     try:
         _new_game(w); n = w.get_path_name()
         if N1.S['w'] != n: N1.S.update(w=n, rt=unreal.RenderingLibrary.create_render_target2d(w, W, H, unreal.TextureRenderTargetFormat.RTF_RGBA8), mid={}, t=N1.EVERY)
@@ -231,7 +243,7 @@ def _draw(w, x, y, yaw, v):
                 kind = t['kind'] if t else 'arrive'; onring = kind == 'roundabout' and t['at'] <= G['along']
                 if kind == 'turn round' and t['at'] <= G['along']: put('Turn round', 70.0, 4.0, 1.3, WHITE, room=W - 90.0 - cw)
                 else: put(far(max(0.0, (t['leave'] if onring else t['at'] if t else r['metres']) - G['along'])), 70.0, 4.0, 1.3, WHITE, room=W - 90.0 - cw)
-                put('when you can' if kind == 'turn round' else 'your destination' if kind == 'arrive' else t['road'], 70.0, 36.0, .95, GREY, room=W - 82.0)
+                put('when you can' if kind == 'turn round' else 'your destination' + (', on the ' + r['side'] if r.get('side') else '') if kind == 'arrive' else t['road'], 70.0, 36.0, .95, GREY, room=W - 82.0)
                 left = max(0.0, r['metres'] - G['along']); mins = r['seconds'] * left / max(r['metres'], 1.0) / 60.0
                 mi = left / 1609.344; put('%d min   %s mi' % (max(1, round(mins)), ('%.1f' % mi) if mi < 10 else '%d' % round(mi)), W - 70.0, H - 37.0, 1.05, WHITE, True)
                 lim = max(5, int(round(VO.limit_at(e0, n0, compass(yaw)) / 5.0)) * 5); rx, ry, rr = W - 34.0, H - BOT_H / 2, 18.0
