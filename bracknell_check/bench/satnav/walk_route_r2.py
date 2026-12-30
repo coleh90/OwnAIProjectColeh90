@@ -48,8 +48,8 @@ def private(tags):
 
 
 def _near(W, ok, big, cm):
-    """raises what it costs to cross a big road at road level where an underpass or a bridge of the same road is near (changes big)"""
-    cells, over = {}, {}
+    """what it costs to cross at each point at road level: as big says, and more where an underpass or a bridge of the same road is near"""
+    cells, over, dear = {}, {}, dict(big)
     key = lambda t: t.get('ref') or t.get('name') or t.get('highway')
     for w, road in W:
         if road and BIG.get(w['tags'].get('highway'), 0.0) >= 20.0:
@@ -72,7 +72,8 @@ def _near(W, ok, big, cm):
         if road and BIG.get(t.get('highway'), 0.0) >= 20.0 and key(t) in over:
             least = NEAR / 2 if t.get('oneway') in ('yes', '-1') or t.get('junction') == 'roundabout' else NEAR
             for p in w['points']:
-                if any(abs(x - p[0]) < NEAR_M and math.hypot(x - p[0], y - p[1]) < NEAR_M for x, y in over[key(t)]): big[cm(p)] = max(big[cm(p)], least)
+                if any(abs(x - p[0]) < NEAR_M and math.hypot(x - p[0], y - p[1]) < NEAR_M for x, y in over[key(t)]): dear[cm(p)] = max(dear[cm(p)], least)
+    return dear
 
 
 def build(paths, dst, roads='roads.json.gz'):
@@ -89,7 +90,7 @@ def build(paths, dst, roads='roads.json.gz'):
             k = cm(p); use[k] = use.get(k, 0) + 1
             if b > big.get(k, 0.0): big[k] = b
     ok = [(w, road) for w, road in W if walkable(w['tags'], road) and len(w['points']) > 1]
-    _near(W, ok, big, cm)
+    dear = _near(W, ok, big, cm)
     cnt = {}
     for w, _ in ok:
         pts = [cm(p) for p in w['points']]
@@ -155,7 +156,7 @@ def build(paths, dst, roads='roads.json.gz'):
                     E['e_a'].append(nd(seg[0])); E['e_b'].append(nd(seg[-1])); E['e_p0'].append(len(E['px'])); E['e_n'].append(len(seg))
                     for x, y in seg: E['px'].append(x); E['py'].append(y)
                     E['e_len'].append(L); E['e_cost'].append(L / SPEED * factor)
-                    pa, pb = big.get(seg[0], 0.0), big.get(seg[-1], 0.0); E['e_pa'].append(pa / 2 if pa > mine else 0.0); E['e_pb'].append(pb / 2 if pb > mine else 0.0)
+                    pa, pb = (dear.get(k, 0.0) / 2 if big.get(k, 0.0) > mine else 0.0 for k in (seg[0], seg[-1])); E['e_pa'].append(pa); E['e_pb'].append(pb)          # who walks along the big road itself crosses nothing
                     E['e_flags'].append(fl | (F_ENDA if start == 0 else 0) | (F_ENDB if i == len(pts) - 1 else 0)); E['e_name'].append(name_id(label))
                 start = i
     head = {'order': sys.byteorder, 'names': 0, 'sizes': []}; nb = json.dumps(names).encode(); head['names'] = len(nb)
