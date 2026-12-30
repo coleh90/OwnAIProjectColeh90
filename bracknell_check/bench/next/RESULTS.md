@@ -22,7 +22,7 @@ It works in the **real `walk_r7.py`** with the real boards, signals, sounds, car
 ## What it goes by
 - **Trains:** the boards' files say when a train *leaves* and where to; when it *comes to a stand* stands in the file that moves the trains (`sound/sound2/trains.bin`), 30 or 40 s earlier. The 40 s count from there. All 154 trains of the boards were found among the moving ones, and the other way round. Crowthorne has no board file: its 48 trains come from the moving ones, "Guildford" and "Reading" as `ride_r2` says it (many of the first go on to Redhill and Gatwick).
 - **Buses:** `times_at_stops.csv.gz`, only where `stops_here` is 1; not at the last stop in the town centre, where everybody gets off. 181 stops, 6,296 buses.
-- **Where the buses go** isn't in that table. The words come from the operators' own timetable data (Bus Open Data Service, South East, 30 December 2026, Open Government Licence v3.0) for the journey at the same time; on round trips, where the bus only says "Bracknell", the part of the town farthest away as long as it still drives there, then "Bracknell Bus Station".
+- **Where the buses go** isn't in that table. The words come from the operators' own timetable data (Bus Open Data Service, South East, 30 December 2026, Open Government Licence v3.0) for the journey at the same time, and so does the number where it is the **4a**: the table writes 4 for both; on round trips, where the bus only says "Bracknell", the part of the town farthest away as long as it still drives there, then "Bracknell Bus Station".
 - **The platform** is found by the track beside it (up to 9 m from its middle, eye 1.5 to 4.2 m above the rails), so not on the footbridge, in the subway or in the car park.
 
 ## Every script in `all_scripts/game` that reads the clock, and what a jump of 1 to 90 minutes does to it
@@ -104,6 +104,6 @@ Two faults came out on the way and are mended: on the outside of a bend of the t
 My own `nav/choose_r1.py` (job 23) hands on what others have put on `places_r1.tick` and leaves it in place when it switches itself off, so that both can be put on in either order. Its tests still pass.
 
 ## If the timetable changes
-`python3 make_next.py [timetable.csv.gz]` writes `next_times.json` anew; job 25's Saturday and Sunday tables have the same columns. The trains stay those of the Monday.
+`python3 make_next.py [timetable.csv.gz]` writes `next_times.json` anew, also from job 25's Saturday and Sunday (`../buses/weekend/times_saturday.csv.gz`). The trains stay those of the Monday.
 
 FINISHED: job 24

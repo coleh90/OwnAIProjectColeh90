@@ -106,10 +106,12 @@ for q in SOUND.S['data']['trn']:
     for a, b in q['stops']:
         x = SOUND._at(q, a + 3, q['W'][1])[0]; st = 'crowthorne' if q['typ'] == '165' else 'martins_heron' if x > 0 else 'bracknell'; side = dict(U='north', D='south', G='east', R='west')[q['name'][0]]
         to = next(t['dest'] for t in BOARD.S['D'][st]['trains'][side] if t['s'] % DAY == b % DAY) if st in BOARD.S['D'] else dict(G='Guildford', R='Reading')[q['name'][0]]; CALL[st, side].append((a, b, to, 1 if side in ('north', 'east') else 2, q))
-ROWS = list(csv.DictReader(gzip.open(os.path.join(B, 'buses', 'times_at_stops.csv.gz'), 'rt'))); BUS.load(); WHERE = BUS.X['stops']; CALLS = collections.defaultdict(list); last = {}
-for r in ROWS: last[r['route'], r['table'], r['journey']] = r
+ROWS = list(csv.DictReader(gzip.open(os.path.join(B, 'buses', 'times_at_stops.csv.gz'), 'rt'))); BUS.load(); WHERE = BUS.X['stops']; CALLS = collections.defaultdict(list); last = {}; key = lambda r: (r['route'], r['table'], r['journey']); JOB25 = collections.defaultdict(lambda: collections.defaultdict(list)); FRONT = {}
+for r in csv.DictReader(gzip.open(os.path.join(B, 'buses', 'weekend', 'times_monday.csv.gz'), 'rt')): r['route'] in ('4', '4a') and JOB25[key(r)][r['stop']].append(r['leaves'])
+for r in ROWS: last[key(r)] = r; r['route'] == '4' and FRONT.setdefault(key(r), []).append((r['stop'], r['published_leave']))
+for k, L in FRONT.items(): FRONT[k], = {j[0] for j, D in JOB25.items() if all(t in D.get(s, ()) for s, t in L)}          # the recorded table has 4 for the 4a as well: which of the two it is, by job 25's table, not by the words of make_next.py
 for r in ROWS:
-    if r['stops_here'] == '1' and not (r is last[r['route'], r['table'], r['journey']] and r['stop'].startswith(('Bracknell Bus Station', 'Bracknell High Street'))): CALLS[r['stop']].append((hms(r['arrives']), hms(r['leaves']), r['route']))
+    if r['stops_here'] == '1' and not (r is last[key(r)] and r['stop'].startswith(('Bracknell Bus Station', 'Bracknell High Street'))): CALLS[r['stop']].append((hms(r['arrives']), hms(r['leaves']), FRONT.get(key(r), r['route'])))
 first = lambda L, now: min(L, key=lambda q: (q[1] - now) % DAY)          # who leaves next
 SPEAK = json.load(open(os.path.join(B, 'sound', 'sound2', 'speakers.json')))
 def put(name, ok, what=''): FAULTS.extend([] if ok else [name]); print('%-64s %-5s %s' % (name, 'ok' if ok else 'FAULT', what)); sys.stdout.flush()

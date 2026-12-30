@@ -9,6 +9,7 @@ bus_r1.py with its faults mended (job 21, see round2/CHECK.md):
   a round trip isn't called "towards" the stop one stands at; trip_steps() does the work in slices.
 
     load()                                  stops.json, times_at_stops.csv.gz and a walk.bin made by walk_route_r2.build (while the game loads: 0.2 s)
+    load(table='weekend/times_saturday.csv.gz', stops='weekend/stops_r2.json')          another day (job 25)
     stops_near(east, north, metres)         [(metres, stop dict)], nearest first; 'buses' is how many leave there in a day
     next_buses(stop, time, n)               the next n buses that stop there: [dict(leaves, route, to, journey, tomorrow)]
     trip(from_en, to_en, time)              walk, bus, at most one change, walk; or 'walking is quicker'
@@ -31,16 +32,17 @@ def _keys(s):
     loc, nm, ind = s['locality'], s['name'], s['indicator']
     return {_norm(k) for k in ('%s, %s %s' % (loc, ind, nm), '%s %s (%s)' % (loc, nm, ind), '%s (%s)' % (nm, ind), '%s, %s' % (loc, nm), '%s %s' % (loc, nm)) if k}
 
-def load(walk_file=None):
-    S = json.load(open(os.path.join(HERE, 'stops.json'), encoding='utf-8'))['stops']; key = {}
+def load(walk_file=None, table='times_at_stops.csv.gz', stops='stops.json'):
+    S = json.load(open(os.path.join(HERE, stops), encoding='utf-8'))['stops']; key = {}
     for s in S:
         for k in _keys(s): key.setdefault(k, []).append(s)
-    rows = list(csv.DictReader(gzip.open(os.path.join(HERE, 'times_at_stops.csv.gz'), 'rt', encoding='utf-8')))
+    rows = list(csv.DictReader(gzip.open(os.path.join(HERE, table), 'rt', encoding='utf-8')))
     names = sorted({r['stop'] for r in rows}); where, missing = {}, []
     for n in names:
         c = key.get(_norm(n))
         if n in EXTRA: where[n] = dict(east=EXTRA[n][0], north=EXTRA[n][1], locality='', name=n, indicator='', code=EXTRA[n][2])
         elif c and max(math.dist((a['east'], a['north']), (b['east'], b['north'])) for a in c for b in c) < 60: where[n] = c[0]
+        elif c and sum(not s['indicator'] for s in c) == 1: where[n] = next(s for s in c if not s['indicator'])          # one pole of two has no "adj" or "opp": it is meant
         else: missing.append((n, len(c or ())))
     hms = lambda t: int(t[:2]) * 3600 + int(t[3:5]) * 60 + int(t[6:8])
     J, cars = {}, {}

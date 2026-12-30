@@ -1,10 +1,11 @@
 """python3 make_next.py [timetable.csv.gz]          writes next_times.json, the only file next_r1.py reads (job 24)
-python3 make_next.py heads cut.json.gz           writes heads.json: the words on the front of each bus of the recorded Monday, from the operators' own timetable data (../buses/weekend/gtfs.py cuts them out)
+python3 make_next.py ../buses/weekend/times_saturday.csv.gz          the same for another day (job 25); the trains stay the Monday's
+python3 make_next.py heads cut.json.gz           writes heads.json: number and words on the front of each bus of the recorded Monday, from the operators' own timetable data (../buses/weekend/gtfs.py cuts them out)
 Trains: when they leave and where to from boards7_*.json, when they come to a stand and where the track runs from ../sound/sound2/trains.bin (the file that moves them, the trains at Crowthorne included).
 Buses: ../buses/times_at_stops.csv.gz (or another file with the same columns), the stops' places from ../buses/stops.json.
 All places in Unreal cm, all times in seconds after midnight of the recorded Monday."""
 import array, collections, csv, gzip, itertools, json, math, os, struct, sys, zlib
-HERE = os.path.dirname(os.path.abspath(__file__)); B = os.path.join(HERE, '..'); sys.path[:0] = [os.path.join(B, 'buses'), os.path.join(B, 'satnav')]
+HERE = os.path.dirname(os.path.abspath(__file__)); B = os.path.join(HERE, '..'); sys.path[:0] = [os.path.join(B, 'buses'), os.path.join(B, 'satnav'), os.path.join(B, 'buses', 'weekend')]
 DAY = 86400; LONG, EVERY = 16000.0, 1000.0          # cm: how far each way from the middle of the standing train a platform may reach; a point of its line every so often
 SIDES = {('bracknell', 'U'): ('north', 1), ('bracknell', 'D'): ('south', 2), ('martins_heron', 'U'): ('north', 1), ('martins_heron', 'D'): ('south', 2), ('crowthorne', 'G'): ('east', 1), ('crowthorne', 'R'): ('west', 2)}
 NAMES = dict(bracknell='Bracknell', martins_heron='Martins Heron', crowthorne='Crowthorne'); GOAL = dict(G='Guildford', R='Reading')          # as ride_r2 says it
@@ -43,17 +44,18 @@ def platforms():
     return out
 def stops(table):
     import bus_r2 as BUS
-    BUS.load(); where = BUS.X['stops']; rows = list(csv.DictReader(gzip.open(table, 'rt', encoding='utf-8'))); J = collections.OrderedDict()
+    table = os.path.abspath(table); d, f = os.path.split(table); week = f[6:-7] if os.path.exists(os.path.join(d, 'stops_r2.json')) else None          # job 25's days have their own stops and words beside them
+    BUS.load(table=table, stops=os.path.join(d, 'stops_r2.json') if week else 'stops.json'); where = BUS.X['stops']; rows = list(csv.DictReader(gzip.open(table, 'rt', encoding='utf-8'))); J = collections.OrderedDict()
     for r in rows: J.setdefault((r['route'], r['table'], r['journey']), []).append(r)
-    f = os.path.join(HERE, 'heads.json'); H = json.load(open(f, encoding='utf-8'))['heads'] if os.path.exists(f) else {}; G = {}; dests = []; lost = set()
+    H = json.load(open(os.path.join(d if week else HERE, 'heads.json'), encoding='utf-8'))[week or 'heads']; G = {}; dests = []; lost = set()
     for (route, tab, journey), L in J.items():
         for i, r in enumerate(L):
             ends = i == len(L) - 1 and r['stop'].startswith(('Bracknell Bus Station', 'Bracknell High Street'))          # here everybody gets off; elsewhere the last row is only the model's edge
             if r['stops_here'] != '1' or ends: continue
             if r['stop'] not in where: lost.add(r['stop']); continue
-            to = head(H, where, (route, tab, journey), L, i)
+            number, to = H.get(' '.join((route, tab, journey))) or (route, None); to = head(to, where, L, i)
             if to not in dests: dests.append(to)
-            G.setdefault(r['stop'], []).append([hms(r['arrives']), hms(r['leaves']), route, dests.index(to)])
+            G.setdefault(r['stop'], []).append([hms(r['arrives']), hms(r['leaves']), number, dests.index(to)])
     out = []
     for n, L in sorted(G.items()): s = where[n]; out.append(dict(name=n, at=cm(s['east'], s['north']), buses=sorted(L)))
     if lost: print('stops without a place:', sorted(lost))
@@ -61,31 +63,31 @@ def stops(table):
 def loop(where, L):
     """a round trip: it ends where it began"""
     a, b = (where.get(L[k]['stop']) for k in (0, -1)); return bool(a and b) and math.dist((a['east'], a['north']), (b['east'], b['north'])) < 600.0
-def head(H, where, key, L, i):
+def head(front, where, L, i):
     """where the bus goes from its stop i: the words on its front; on a round trip the part of the town farthest from its end, as long as it still drives away from that"""
     end = where.get(L[-1]['stop']); bare = L[-1]['stop'].split(' (')[0]
-    if not loop(where, L): return H.get(' '.join(key), bare)
+    if not loop(where, L): return front or bare
     if any(r['stop'].startswith('Bracknell Bus Station') for r in L[i + 1:]): bare = 'Bracknell Bus Station'          # some go one stop farther, to the High Street
     far = lambda r: math.dist((where[r['stop']]['east'], where[r['stop']]['north']), (end['east'], end['north'])) if r['stop'] in where else 0.0
     m = max(L[i + 1:], key=far, default=L[-1]); return where[m['stop']]['locality'] or bare if far(m) > far(L[i]) + 300.0 else bare
-SHORT = {'Bracknell Bus Stn': 'Bracknell Bus Station', 'Bracknell Bus Stati': 'Bracknell Bus Station', 'Camberley Railway S': 'Camberley Railway Station', 'Wexham Pk Hosp': 'Wexham Park Hospital', 'Wexham Park Hospita': 'Wexham Park Hospital', 'Heathrow T5': 'Heathrow Terminal 5', 'Heatherwood Hospital - Stop B': 'Heatherwood Hospital', 'Farnborough, Kingsm': 'Farnborough, Kingsmead'}          # the data cut them off after 19 letters
 def heads(cut):
     """for each recorded journey the trip of an ordinary Monday in January that agrees best: the same route, at the most of its stops within two minutes, else the same way round at any time"""
     import bus_r2 as BUS
+    from weekend import SHORT          # the words whole that the data cut off after 19 letters
     BUS.load(); where = BUS.X['stops']; C = json.load(gzip.open(cut, 'rt', encoding='utf-8')); day = '20270118'; S, X = C['services'], C['dates']; runs = lambda s: X.get(s, {}).get(day, 0) == 1 or X.get(s, {}).get(day, 0) != 2 and s in S and S[s]['monday'] == '1' and S[s]['start_date'] <= day <= S[s]['end_date']
     T = collections.defaultdict(list)
     for t in C['trips'].values():
-        if runs(t['service']): T[C['routes'][t['route']]['name']].append(({s[1]: hms(s[3]) for s in t['stops']}, [s[1] for s in t['stops']], SHORT.get(t['head'], t['head'])))
+        if runs(t['service']): n = C['routes'][t['route']]['name']; T['4' if n == '4a' else n].append(({s[1]: hms(s[3]) for s in t['stops']}, [s[1] for s in t['stops']], (n, SHORT.get(t['head'], t['head']))))          # the recorded table has 4 for both
     J = collections.OrderedDict(); H = {}; how = collections.Counter(); left = []
     for r in csv.DictReader(gzip.open(os.path.join(B, 'buses', 'times_at_stops.csv.gz'), 'rt', encoding='utf-8')): J.setdefault((r['route'], r['table'], r['journey']), []).append(r)
     for key, L in J.items():
         if loop(where, L): how['round trips'] += 1; continue
-        P = [(where[r['stop']]['code'], hms(r['published_leave'])) for r in L if r['stop'] in where]; best = max(T[key[0]] + (T['4a'] if key[0] == '4' else []), key=lambda t: sum(abs(t[0].get(c, -1e9) - s) <= 120 for c, s in P), default=None); n = best and sum(abs(best[0].get(c, -1e9) - s) <= 120 for c, s in P)
+        P = [(where[r['stop']]['code'], hms(r['published_leave'])) for r in L if r['stop'] in where]; best = max(T[key[0]], key=lambda t: sum(abs(t[0].get(c, -1e9) - s) <= 120 for c, s in P), default=None); n = best and sum(abs(best[0].get(c, -1e9) - s) <= 120 for c, s in P)
         if best and n >= min(3, len(P)): H[' '.join(key)] = best[2]; how['same time'] += 1; continue
         way = collections.Counter(h for _, O, h in T[key[0]] if P[0][0] in O and P[-1][0] in O and O.index(P[0][0]) < O.index(P[-1][0]))
         if way: H[' '.join(key)] = way.most_common(1)[0][0]; how['same way'] += 1
         else: how['none'] += 1; left.append((key, L[0]['stop'], L[-1]['stop']))
-    f = os.path.join(HERE, 'heads.json'); json.dump(dict(what='the words on the front of the buses of the recorded Monday (route, table, journey); from the Bus Open Data Service, South East GTFS version %s, Open Government Licence v3.0' % C['info']['feed_version'], heads=H), open(f, 'w', encoding='utf-8'), indent=0, ensure_ascii=False); print('heads.json:', dict(how), collections.Counter((k.split()[0], h) for k, h in H.items()).most_common(40)); left and print('without:', left[:10])
+    f = os.path.join(HERE, 'heads.json'); s = json.dumps(dict(what='number and words on the front of the buses of the recorded Monday (route, table, journey); from the Bus Open Data Service, South East GTFS version %s, Open Government Licence v3.0' % C['info']['feed_version'], heads=H), ensure_ascii=False); open(f, 'w', encoding='utf-8').write(s.replace('], "', '],\n"') + '\n'); print('heads.json:', dict(how), collections.Counter(H.values()).most_common(40)); left and print('without:', left[:10])
 if __name__ == '__main__':
     if sys.argv[1:2] == ['heads']: heads(sys.argv[2]); sys.exit()
     P = platforms(); S, D = stops(sys.argv[1] if len(sys.argv) > 1 else os.path.join(B, 'buses', 'times_at_stops.csv.gz'))
