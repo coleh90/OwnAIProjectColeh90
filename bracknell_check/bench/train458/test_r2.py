@@ -1,9 +1,10 @@
 """Tests for the new inside of the old 458 (job 41).  They read only out/train458_in.json.gz and seats_r2.json, not the script that made the shapes.
-    python test_r2.py [faces] [holes] [walk] [sit]          Python 3.11, pip install bpy numpy shapely scipy
+    python test_r2.py [faces] [holes] [walk] [sit] [fbx]          Python 3.11, pip install bpy numpy shapely scipy
 
 faces   how many triangles; none without a size; no two materials that look the same way in one plane less than 5 mm apart
 holes   looks from every seat and from the way between them in all directions: the first thing one sees is always the front of a face, a window, a door or the open way to the next coach
 walk    a walker (radius 0.28 m, 1.8 m tall) goes through a whole unit, from one driver's wall to the other's, and in and out at every door, without touching anything
+fbx     the files for today's importer hold the same: triangles, size and direction as parts.json says (the importer checks both), two sets of UV, light in the second one, colours in the corners, every slot known to the game's table or to materials_r2.json
 sit     somebody 1.75 m tall sits on every seat without touching anything but his own seat, and has a free place on the way beside it to get up to"""
 import collections, gzip, json, math, os, sys, time
 import bpy, numpy as np
@@ -11,7 +12,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from shapely import STRtree, area, intersection, polygons, union_all, Point, Polygon, box as sbox
 from shapely.ops import unary_union
-HERE = os.path.dirname(os.path.abspath(__file__)); WHAT = [a for a in sys.argv[1:]] or ['faces', 'holes', 'walk', 'sit']; bad = []; t0 = time.time(); ZF = 1.15; LM = 19.94
+HERE = os.path.dirname(os.path.abspath(__file__)); WHAT = [a for a in sys.argv[1:]] or ['faces', 'holes', 'walk', 'sit', 'fbx']; bad = []; t0 = time.time(); ZF = 1.15; LM = 19.94
 def must(ok, s):
     if not ok: bad.append(s); print('   WRONG: ' + s)
     return ok
@@ -165,5 +166,15 @@ def sit():
             h = T.ray_cast(Vector((x + d * .57, y, ZF + .53)), Vector((d, 0, 0)), 3.0); knee.append(h[3] if h[0] is not None else 3.0); p = Point(x + d * .30, -.195 if abs(x) < 9.4 else 0); up.append(free.distance(p))
         print('   %s: %d of %d seats are good to sit on; before the knees at least %.0f cm; the free place on the way beside the row is at most %.0f cm off' % (kind, n, len(S), min(knee) * 100, max(up) * 100)); must(max(up) < .35, '%s: a row without a free place on the way beside it' % kind); must(min(knee) > .04, '%s: knees touch: %s' % (kind, [s[:3] for s, k in zip(S, knee) if k <= .04][:4]))
     print('   %.0f s' % (time.time() - t0))
-for w in WHAT: dict(faces=faces, holes=holes, walk=walk, sit=sit)[w]()
+GAME = set('ri_alu ri_gloss ri_light ri_metalgrey ri_glass rl_plain ro_pole tr_led to_paint to_matt tr_glass tr_metals tr_plain tr_shine'.split())          # slots of today_parts.json, so they are in the game's table
+def fbx():
+    print('fbx'); D = os.path.join(HERE, 'out', 'ride_inside'); P = json.load(open(os.path.join(D, 'train458', 'parts.json'))); old = json.load(open(os.path.join(HERE, 'today_parts.json'))); own = set(json.load(open(os.path.join(D, 'common', 'materials_r2.json')))['materials']); must(set(old) <= set(P), 'a part of today is missing'); known = {s for q in old.values() for s in q['slots']}; must(GAME <= known, 'unknown to today: %s' % sorted(GAME - known))
+    pics = {v for m in json.load(open(os.path.join(D, 'common', 'materials_r2.json')))['materials'].values() for k, v in m.items() if k in ('pic', 'normal')}; must(all(os.path.isfile(os.path.join(D, 'common', 'textures', p + '.png')) for p in pics), 'a picture is missing')
+    for f in sorted(os.listdir(os.path.join(D, 'train458', 'fbx'))):
+        n = f[:-4]; q = P[n]; bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.fbx(filepath=os.path.join(D, 'train458', 'fbx', f)); o = [x for x in bpy.context.scene.objects if x.type == 'MESH']; must(len(o) == 1, n + ': not one mesh'); o = o[0]; m = o.data; m.calc_loop_triangles(); v = np.empty(len(m.vertices) * 3); m.vertices.foreach_get('co', v); v = v.reshape(-1, 3) @ np.array(o.matrix_world.to_3x3()).T + np.array(o.matrix_world.translation); lo, hi = v.min(0) * 100, v.max(0) * 100; box = [lo[0], -hi[1], lo[2], hi[0], -lo[1], hi[2]]
+        slots = {s.name.split('.')[0] for s in m.materials}; must(max(abs(a - b) for a, b in zip(box, q['box_cm'])) < .2, '%s: size %s, not %s' % (n, np.round(box, 1).tolist(), q['box_cm'])); must(len(m.loop_triangles) == q['triangles'], n + ': number of triangles'); must(slots <= GAME | own, '%s: slots nobody knows: %s' % (n, sorted(slots - GAME - own))); must(len(m.uv_layers) == 2, n + ': UV')
+        u = np.empty(len(m.loops) * 2); m.uv_layers[1].data.foreach_get('uv', u); u = u.reshape(-1, 2); N = np.empty(len(m.loops) * 3); m.corner_normals.foreach_get('vector', N); N = N.reshape(-1, 3); fn = np.empty(len(m.polygons) * 3); m.polygons.foreach_get('normal', fn); fn = np.repeat(fn.reshape(-1, 3), 3, 0); k = (N * fn).sum(1); must((k > 0).mean() > .999, '%s: %d corners look the wrong way' % (n, (k <= 0).sum())); a = old.get(n); same = a is None or all(abs(x - y) < (28 if i in (0, 3) else 10) for i, (x, y) in enumerate(zip(a['box_cm'], q['box_cm'])))          # (26 cm longer at the ends: the lining of the open way to the next coach)
+        print('   %-24s %6d triangles (today %s), %2d slots, box %s cm, lamplight %.2f, daylight %.2f on average' % (n, len(m.loop_triangles), a['triangles'] if a else 'none', len(slots), [round(float(x)) for x in box], u[:, 0].mean(), 1 - u[:, 1].mean())); must(same or 'glass' in n, '%s: other size than today: %s' % (n, a and a['box_cm']))
+    print('   %.0f s' % (time.time() - t0))
+for w in WHAT: dict(faces=faces, holes=holes, walk=walk, sit=sit, fbx=fbx)[w]()
 print('\n' + ('%d THINGS ARE WRONG' % len(bad) if bad else 'all right') + '   (%.0f s)' % (time.time() - t0)); sys.exit(bool(bad))

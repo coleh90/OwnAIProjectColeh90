@@ -24,6 +24,16 @@
   "size": 0.256
  },
  {
+  "name": "ro_head",
+  "colour": [
+   176,
+   200,
+   220
+  ],
+  "roughness": 0.92,
+  "what": "cloths over the heads in the first class, pale blue"
+ },
+ {
   "name": "ro_shell",
   "colour": [
    166,
