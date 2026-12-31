@@ -53,7 +53,13 @@ OUTER = [('L3328', 'L2289'), ('L3331', 'L3093p0'), ('L3198', 'L2123p0'), ('L3669
 SPIRAL = [('L2482_0', 'L2180_1', ('L2482_0', 'L2180_0'), ('L2482_1', 'L2180_1')), ('L2482_1', 'L2180_2', ('L2482_1', 'L2180_1'), ('L2179_2', 'L2180_2')), ('L2373_0', 'L2320_1', ('L2373_0', 'L2320_0'), ('L2373_1', 'L2320_1'))] + [
     x for a, b in (('L2398', 'L2399'), ('L2158', 'L2159'), ('L2160', 'L2371'), ('L2372', 'L2370')) for x in ((a + '_1', b + '_0', (a + '_1', b + '_1'), (a + '_0', b + '_0')), (a + '_2', b + '_1', (a + '_2', b + '_2'), (a + '_1', b + '_1')))]
 SPIRAL = [x for x in SPIRAL if x[0] != 'L2372_2']          # (there the entry's second lane needs the way straight on)
-CLOSED = [('L2373_1', 'L2320_1'), ('L2373_1', 'L2320_3'), ('L2398_1', 'L2399_1'), ('L2158_1', 'L2159_1'), ('L2160_1', 'L2371_1')]          # links that only buses may use then: with them two lanes would run into one
+# ways out that the net leaves out.  At Martins Heron who comes from the east and turns right to the north had to change lanes in the middle of the crossroads, on 20 cm; instead he drove once round it, across everybody's way.
+# The others are roundabouts where who comes in from one entry is in the ring's inner lane and has no road to change on before his exit: he may leave from there, and who goes on in the outer lane lets him out
+TURNS = [(a, b, (a, c), (d, b)) for a, b, c, d in (('L6406_1', 'L4641_0', 'L4655_1', 'L6406_0'), ('L4_1', 'L17_0', 'L5_1', 'L4_0'), ('L2046_1', 'L1920_1', 'L1988_0', 'L2046_0'), ('L3719_1', 'L3572_0', 'L3720_1', 'L3719_0'), ('L3588_1', 'L3648_1', 'L3589_1', 'L3588_0'),
+         ('L3326_1', 'L3206_0', 'L3328_1', 'L3326_0'), ('L1092_1', 'L957_1', 'L1093_1', 'L1092_0'), ('L1162_1', 'L1377_0', 'L1163_1', 'L1162_0'), ('L4591_1', 'L4616_0', 'L4592_1', 'L4591_0'), ('L2092_1', 'L1970_0', 'L2044_1', 'L2092_0'), ('L963_1', 'L901_0', 'L964_1', 'L963_0'), ('L2553_1', 'L2565_0', 'L2596_1', 'L2553_0'))]
+STILL = {'L3582', 'L2871', 'L3586'}          # exits above where cars that came in by the outer lane may go on in it, after those who leave
+CLOSED = [('L2373_1', 'L2320_1'), ('L2373_1', 'L2320_3'), ('L2398_1', 'L2399_1'), ('L2158_1', 'L2159_1'), ('L2160_1', 'L2371_1'),
+          ('L2046_0', 'L1920_1'), ('L3588_0', 'L3648_1'), ('L1092_0', 'L957_1')]          # links that only buses may use then: with them two lanes would run into one
 APART = {'broad_lane_w', 'peel', 'coral_crossing', 'binfield_n', 'all_saints', 'old_wokingham', 'millennium', 'horse_groom'}          # crossings walked in halves: x0 and x1 have their own buttons
 def crossings(site, names):
     """the lines of a crossing that turn red together: [[...], ...]"""

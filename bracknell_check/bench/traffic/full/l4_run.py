@@ -74,7 +74,7 @@ class Roads:
                     if q[1] not in ctl and d + q[2] + q[3] < far: todo.append((q[1], d + q[2] + q[3]))
             if far > 45.0: room = {q: m for q, m in room.items() if not q.startswith(':') and m > 12.0}          # at a crossroads the crossing itself is always full of those who have green just now: what counts is the road behind it
             s.behind.append(room); s.after.append(nxt - {i})
-RING = set(); _head = {}
+RING = set(); _head = {}; _shape = {}
 def heading(e):
     """middle and direction of a road"""
     if e not in _head:
@@ -85,7 +85,7 @@ class Strays:
     def __init__(s, R, stands=()):
         s.R = R; bus = set(json.load(open(os.path.join(WORK, 'exits.json'))).get('bus', [])); s.next = {l: [q for q in L if q[0] not in bus] for l, L in R.next.items()}; s.free = set(); s.shut = []; s.asked = set(); s.round_ = 0; s.q = random.Random(1); s.on = {q[0]: q[1] for L in R.next.values() for q in L if q[0]}
         for a, b, l, p, i in stands: s.shut.append((a, b, (s.on.get(l, l)).rsplit('_', 1)[0]))
-        s.on.update({w: s.on[v] for w, v in json.load(open(os.path.join(WORK, 'ways.json')))['second'].items() if v in s.on}); s.slow = {}; s.live = {}; s.n = 0; s.where = collections.Counter()
+        Y = json.load(open(os.path.join(WORK, 'ways.json')))['second']; s.on.update({w: s.on[v] for w, v in Y.items() if v in s.on}); s.second = {v: w for w, v in Y.items()}; s.slow = {}; s.live = {}; s.n = 0; s.where = collections.Counter()
     def look(s, v, l, p, w, red):
         if w > 1.0: s.slow.pop(v, None); s.free.discard(v); return
         n = s.slow[v] = s.slow.get(v, 0) + 1
@@ -117,6 +117,16 @@ class Strays:
                 if u and w and u[2] * w[2] + u[3] * w[3] < -.9 and math.hypot(u[0] - w[0], u[1] - w[1]) < 45.0 and e not in RING: return True
             d += s.R.len.get(e + '_0', 0.0)
         return False
+    def loops(s, l, R):
+        """would he drive once round the middle of a crossroads, across his own way, to turn left from the lane for turning right?"""
+        shape = lambda q: _shape.get(q) or _shape.setdefault(q, list(S.lane.getShape(q))); P = shape(l)[-2:]; d = 0.0
+        for e in R[:14]:
+            N = [q for q in s.next.get(l, ()) if q[1].rsplit('_', 1)[0] == e]
+            if not N or d > 90.0: break
+            for w in (N[0][0], s.second.get(N[0][0])): P = P + (shape(w) if w else [])
+            l = N[0][1]; P = P + shape(l); d += N[0][2] + N[0][3]
+        Q = [P[0]] + [b for a, b in zip(P, P[1:]) if math.hypot(a[0] - b[0], a[1] - b[1]) > .3]; side = lambda a, b, c: (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+        return any(side(Q[i], Q[i + 1], Q[j]) * side(Q[i], Q[i + 1], Q[j + 1]) < 0 and side(Q[j], Q[j + 1], Q[i]) * side(Q[j], Q[j + 1], Q[i + 1]) < 0 for i in range(len(Q) - 3) for j in range(i + 2, len(Q) - 1))
     def mend(s, v, l, p, short=15.0):
         E = S.vehicle.getRoute(v); k = S.vehicle.getRouteIndex(v); edge = lambda q: q.rsplit('_', 1)[0]
         if k < 0: return
@@ -140,7 +150,7 @@ class Strays:
             for q in s.next[l]:
                 try: r = S.simulation.findRoute(edge(q[1]), goal)
                 except Exception: continue
-                if set(r.edges[:12]) & set(E[max(0, k - 5):k + 1]) or s.round_here(E, k, r.edges): continue          # not round and round on a crossroads
+                if set(r.edges[:12]) & set(E[max(0, k - 5):k + 1]) or s.round_here(E, k, r.edges) or s.loops(l, r.edges): continue          # not round and round on a crossroads
                 if len(r.edges) and (best is None or r.travelTime < best[0]): best = (r.travelTime, list(r.edges))
             if best: break
         if best:
@@ -199,7 +209,7 @@ class Light:
         if s.plan:
             at = 0.0; s.begin = []          # when in the round each stage's amber begins
             for v in s.plan['green']: s.begin.append((at - 5.0 - s.allred) % s.plan['round']); at += v + 5.0 + s.allred
-        s.told = {}; s.state = {i: 'G' if i in s.st[0] else 'R' for i in s.all}; s.log = {i: [] for i in s.all}; s.early = 0
+        s.seen = {}; s.turn = None; s.told = {}; s.state = {i: 'G' if i in s.st[0] else 'R' for i in s.all}; s.log = {i: [] for i in s.all}; s.early = 0
     def amber(s, t):
         """how long amber still lasts at the second t"""
         return max(0.0, plans.AMBER - (t - s.at)) if s.to is not None else 0.0
@@ -291,8 +301,13 @@ class Light:
                 else: q *= H.get('entry', 1.0) * (1.0 + min(g if i not in now else 0.0, 60.0) * H.get('age', .01))
                 v += q
             return v
+        s.seen[s.k] = t; late = [k for k in range(s.n) if k != s.k and t - s.seen.setdefault(k, t) > H.get('red', 1e9) and sum(load['wait'][i] for i in s.st[k]) > 0 and any(load['full'][i] <= H.get('nofit', .9) for i in s.st[k])]
+        if late and g >= min(H.get('least', 7.0), H.get('short', 12.0)):          # somebody has stood at red too long: a short green for him
+            j = min(late, key=lambda k: s.seen[k])
+            if not any(s.next_bus(i, t) - s.lead(i, load) < t + 2 * change + 7.0 for i in set(s.all) - set(s.st[j])): s.turn = j; s.go(t, j); return
         W = [worth(k) if s.st[k] else 0.0 for k in range(s.n)]; j = max(range(s.n), key=lambda k: W[k])
-        if g < H.get('least', 7.0) or j == s.k: return
+        if g < (H.get('least', 7.0) if s.k != s.turn else min(H.get('least', 7.0), H.get('short', 12.0))) or j == s.k: return
+        s.turn = None
         if W[j] < W[s.k] * H.get('hold', 1.25) + H.get('step', 1.0) and g < H.get('longest', 40.0): return
         if any(s.next_bus(i, t) - s.lead(i, load) < t + 2 * change + 7.0 for i in set(s.all) - set(s.st[j])): return
         s.go(t, j)
@@ -390,7 +405,8 @@ def main(label, rec=3600, share=1.0, seed=None, look=None):
             for (i, l), x in tails.items(): load['fill'][i] = max(load['fill'][i], x * 6.6 / R.ring[i])          # how far the longest row of standing cars reaches back towards the line before
         if keep: rn.append(n); most = max(most, n)
         if st % 1200 == 0: print('%5d s: %d cars, %d buses, %d waiting to start, %.0f s of computing' % (clock, len(A) - len(live), len(live), len(S.simulation.getPendingVehicles()) if hasattr(S.simulation, 'getPendingVehicles') else -1, time.time() - tw)); sys.stdout.flush()
-    if os.environ.get('SHORT'): L = open(os.path.join(WORK, 'trips_%s.rou.xml' % label)).read(); want = sum(WARM <= float(d) < end for d in re.findall(r'depart="([\d.]+)"', L)); hr = 3600.0 / rec; print('STRAYS %d' % stray.n); print('RESULT wanted %.0f an hour, came in %.0f (%.0f %%), arrived %.0f (%.0f %%); on the road at the end %d; given up %d' % (want * hr, sent * hr, 100 * sent / want, done * hr, 100 * done / want, len(A) - len(live), len(given))); S.close(); return
+    if os.environ.get('SHORT'): L = open(os.path.join(WORK, 'trips_%s.rou.xml' % label)).read(); want = sum(WARM <= float(d) < end for d in re.findall(r'depart="([\d.]+)"', L)); hr = 3600.0 / rec; print('STRAYS %d' % stray.n); print('RESULT wanted %.0f an hour, came in %.0f (%.0f %%), arrived %.0f (%.0f %%); on the road at the end %d; given up %d' % (want * hr, sent * hr, 100 * sent / want, done * hr, 100 * done / want, len(A) - len(live), len(given)))
+    if os.environ.get('SHORT') == '1': S.close(); return
     S.close()
     np.savez_compressed(os.path.join(WORK, 'sim_%s.npz' % label), v=np.array(rv, np.int32), l=np.array(rl, np.int32), p=np.array(rp, np.float32), y=np.array(ry, np.int8), n=np.array(rn, np.int32), lanes=np.array(LN), veh=np.array(VN), vtype=np.array(vt), t0=START[label], dt=DT)
     shown = {}

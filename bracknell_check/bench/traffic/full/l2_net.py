@@ -22,11 +22,15 @@ def exits(root):
     def bend(A, B, least=2.0):
         """along curve A for c metres, then over to curve B from q on, as the game draws a change of lane; the c with the gentlest bend"""
         PB = at(B, np.arange(0, ln[B], .1)); best = None
-        for c in np.arange(least, min(12.0, ln[A] - .5), .5):
+        for c in np.arange(min(least, ln[A] / 2), max(ln[A] / 2 + .1, min(12.0, ln[A] - .5)), .5):
             q = float(np.argmin(np.hypot(*(PB - at(A, [c])[0]).T)) * .1); rest = ln[B] - q; Da = min(rest, 12.0); m = np.r_[np.arange(0, c, .5), np.arange(c, c + rest, .5), c + rest]; b = m < c; w = np.where(b, .5 - (c - m) / (2 * min(c, 12.0)), .5 + np.minimum(m - c, Da) / (2 * Da)); w = (w * w * (3 - 2 * w))[:, None]; P = at(A, np.minimum(m, ln[A])) * (1 - w) + at(B, np.maximum(0.0, q + m - c)) * w
             d = np.diff(P[::2], axis=0); a = np.unwrap(np.arctan2(d[:, 1], d[:, 0])); k = np.abs(np.diff(a)).max()
             if best is None or k < best[0]: best = (k, c, q, rest, P)
         return best
+    def pace(P, *old):
+        """how fast a car takes this curve: as l1_lines.net_file(), from the turn of the line between its axles (2.6 m) over a metre"""
+        c = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; X = lambda s: np.c_[np.interp(s, c, P[:, 0]), np.interp(s, c, P[:, 1])]; s = np.arange(0, max(c[-1] - 2.6, .3), .25); v = X(s + 2.6) - X(s); a = np.unwrap(np.arctan2(v[:, 1], v[:, 0])); n = min(4, len(a) - 1); w = max(float(np.abs(a[n:] - a[:-n]).max()) / max(n * .25, 1.0) if n else 0.0, 1e-4)
+        return min([float(lanes[o].get('speed')) for o in old] + [max(3.0, min(math.sqrt(L1.SIDE[0] / w), .9 / w))])
     shape = lambda P: ' '.join('%.2f,%.2f' % (x + 3000.0, 3000.0 - y) for x, y in P)
     for ring, ex in plans.OUTER:
         C = con[ring]; c1 = next(c for c in C if c.get('to') == ex and c.get('toLane') == '1' and c.get('fromLane') == '0'); on = next(c for c in C if c.get('to') != ex and c.get('fromLane') == '1'); bus = next(c for c in C if c.get('to') == on.get('to') and c.get('fromLane') == '0'); side = next(c for L in con.values() for c in L if c.get('to') == ex and c.get('toLane') == '0' and not c.get('from').startswith(':')); A, B, Z, Q = on.get('via'), c1.get('via'), bus.get('via'), side.get('via')
@@ -49,7 +53,7 @@ def exits(root):
             q = float(np.argmin(np.hypot(*(PB - at(A, [c])[0]).T)) * .1); rest = ln[B] - q; Da = min(rest, 12.0); m = np.r_[np.arange(0, c, .5), np.arange(c, c + rest, .5), c + rest]; b = m < c; w = np.where(b, .5 - (c - m) / (2 * min(c, 12.0)), .5 + np.minimum(m - c, Da) / (2 * Da)); w = (w * w * (3 - 2 * w))[:, None]; P = at(A, np.minimum(m, ln[A])) * (1 - w) + at(B, np.maximum(0.0, q + m - c)) * w
             d = np.diff(P[::2], axis=0); a = np.unwrap(np.arctan2(d[:, 1], d[:, 0])); k = np.abs(np.diff(a)).max()
             if best is None or k < best[0]: best = (k, c, q, rest, P)
-        k, c, q, rest, P = best; out[B] = [A, round(float(c), 2), round(q, 2), round(float(c + rest), 2)]; c1.set('fromLane', '1'); lanes[B].set('shape', ' '.join('%.2f,%.2f' % (x + 3000.0, 3000.0 - y) for x, y in P)); lanes[B].set('length', '%.2f' % (c + rest)); lanes[Z].set('allow', 'bus'); bus.set('state', 'm')
+        k, c, q, rest, P = best; out[B] = [A, round(float(c), 2), round(q, 2), round(float(c + rest), 2)]; c1.set('fromLane', '1'); lanes[B].set('shape', ' '.join('%.2f,%.2f' % (x + 3000.0, 3000.0 - y) for x, y in P)); lanes[B].set('length', '%.2f' % (c + rest)); lanes[Z].set('allow', 'bus') if ring not in plans.STILL else None; bus.set('state', 'm')
         j = Ju[end[ring]]; old = j.get('intLanes').split(); k = old.index(B); new = [x for x in old if x != B]; new.insert(new.index(A), B); perm = [old.index(x) for x in new]; bits = {int(r.get('index')): r for r in j.findall('request')}; n = len(old); T = {i: ([r.get('response')[-1 - z] for z in range(n)], [r.get('foes')[-1 - z] for z in range(n)], r.get('cont')) for i, r in bits.items()}
         for i, o in enumerate(perm):          # the junction numbers its links lane by lane
             a, f, cont = [T[o][0][z] for z in perm], [T[o][1][z] for z in perm], T[o][2]
@@ -59,29 +63,29 @@ def exits(root):
         j.set('intLanes', ' '.join(new))
         L = [x for x in C if x.get('fromLane') == '1']; kids = list(root); i1, i2 = kids.index(c1), kids.index(on)          # in the file the exit comes first within the lane, as above
         if i1 > i2: raise SystemExit('order of the links of ' + ring)
-        out.setdefault('bus', []).append(Z)
+        if ring not in plans.STILL: out.setdefault('bus', []).append(Z)
     # links that are new altogether
     lane = lambda c, w: c.get(w) + '_' + c.get(w + 'Lane'); named = {(lane(c, 'from'), lane(c, 'to')): c for L in con.values() for c in L if c.get('via')}; PS = lambda i: pts(lanes[i].get('shape'))[:, :2]
     def near(P, Q, skip):
         """the least distance of two lines, the first metres left out"""
         c = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; P = P[c > skip] if (c > skip).sum() > 1 else P[-2:]; a, b = Q[:-1], Q[1:]; d = b - a; f = np.clip(((P[:, None] - a) * d).sum(2) / np.maximum((d * d).sum(1), 1e-9), 0, 1); return float(np.hypot(*np.moveaxis(P[:, None] - (a + f[..., None] * d), 2, 0)).min())
-    for n, (frm, to, (a0, a1), (b0, b1)) in enumerate(plans.SPIRAL):
+    for n, (frm, to, (a0, a1), (b0, b1)) in enumerate(plans.SPIRAL + plans.TURNS):          # (a turn that waits in the middle of its junction has two curves: the connection names the first, the junction lists the second)
         cA, cB = named[a0, a1], named[b0, b1]; A, B = cA.get('via'), cB.get('via'); road, k0 = frm.rsplit('_', 1); goal, k1 = to.rsplit('_', 1); j = Ju[end[road]]; k, c, q, rest, P = bend(A, B); new = A.rsplit('_', 2)[0] + '_%d_0' % (90 + n); out[new] = [A, round(float(c), 2), round(q, 2), round(float(c + rest), 2), B, frm, to]
-        e = ET.Element('edge', dict(id=new.rsplit('_', 1)[0], function='internal')); ET.SubElement(e, 'lane', dict(lanes[A].attrib, id=new, index='0', shape=shape(P), length='%.2f' % (c + rest))); kids = list(root); root.insert(max(i for i, x in enumerate(kids) if x.tag == 'edge' and x.get('function') == 'internal') + 1, e); lanes[new] = e.find('lane')
-        old = j.get('intLanes').split(); order = list(old); order.insert(order.index(A), new); bits = {int(r.get('index')): r for r in j.findall('request')}; m = len(old); T = {old[i]: ({old[z] for z in range(m) if r.get('response')[-1 - z] == '1'}, {old[z] for z in range(m) if r.get('foes')[-1 - z] == '1'}, r.get('cont')) for i, r in bits.items() if i < m}; via = {c_.get('via'): c_ for c_ in named.values()}; Q = PS(new); T[new] = (set(), set(), '0')
+        e = ET.Element('edge', dict(id=new.rsplit('_', 1)[0], function='internal')); ET.SubElement(e, 'lane', dict(lanes[A].attrib, id=new, index='0', shape=shape(P), length='%.2f' % (c + rest), speed='%.2f' % pace(P, A, B))); kids = list(root); root.insert(max(i for i, x in enumerate(kids) if x.tag == 'edge' and x.get('function') == 'internal') + 1, e); lanes[new] = e.find('lane')
+        old = j.get('intLanes').split(); order = list(old); half = lambda v: v if v in old else next(c_.get('via') for c_ in con[v.rsplit('_', 1)[0]] if c_.get('via')); A2, B2 = half(A), half(B); order.insert(order.index(A2), new); bits = {int(r.get('index')): r for r in j.findall('request')}; m = len(old); T = {old[i]: ({old[z] for z in range(m) if r.get('response')[-1 - z] == '1'}, {old[z] for z in range(m) if r.get('foes')[-1 - z] == '1'}, r.get('cont')) for i, r in bits.items() if i < m}; via = {half(c_.get('via')): c_ for q in {c_.get('from') for c_ in named.values() if end[c_.get('from')] == end[road]} for c_ in con[q] if c_.get('via')}; Q = PS(new); T[new] = (set(), set(), '0')
         for x in old:
             cx = via.get(x)
             if cx is not None and lane(cx, 'from') == frm: continue
-            same = cx is not None and lane(cx, 'to') == to; beside = cx is not None and cx.get('from') == road; d = near(Q, PS(x), 4.0 if beside else 0.0)
+            same = cx is not None and lane(cx, 'to') == to; beside = cx is not None and cx.get('from') == road; d = near(Q, np.vstack([PS(cx.get('via')), PS(x)]) if cx is not None and cx.get('via') != x else PS(x), 4.0 if beside else 0.0)
             if not same and d > 1.9: continue
             T[new][1].add(x); T[x][1].add(new)
-            if beside or not (x in T[A][0] or x in T[B][0]): T[x][0].add(new)
+            if beside or not (x in T[A2][0] or x in T[B2][0]): T[x][0].add(new)
             else: T[new][0].add(x)
         for r in list(bits.values()): j.remove(r)
         for i, x in enumerate(order): j.insert(i, ET.Element('request', dict(index=str(i), response=''.join('1' if y in T[x][0] else '0' for y in reversed(order)), foes=''.join('1' if y in T[x][1] else '0' for y in reversed(order)), cont=T[x][2])))
         j.set('intLanes', ' '.join(order)); a1_ = ET.Element('connection', dict(cA.attrib)); a1_.set('to', goal); a1_.set('toLane', k1); a1_.set('via', new); a1_.set('dir', 's'); a1_.set('state', 'M' if not T[new][0] else 'm'); root.insert(list(root).index(cA), a1_); con[road].append(a1_); named[frm, to] = a1_
         root.append(ET.Element('connection', {'from': new.rsplit('_', 1)[0], 'to': goal, 'fromLane': '0', 'toLane': k1, 'dir': 's', 'state': 'M'}))
-        if os.environ.get('SAY'): print('%s > %s: %.1f m along %s, then %.1f m along %s; bends %.0f degrees a metre at most; meets %s' % (frm, to, c, A, rest, B, math.degrees(k), sorted(T[new][1])))
+        if os.environ.get('SAY'): print('%s > %s: %.1f m along %s, then %.1f m along %s; bends %.0f degrees a metre at most, %.0f mph (the two curves %.0f and %.0f); meets %s' % (frm, to, c, A, rest, B, math.degrees(k), 2.237 * pace(P, A, B), 2.237 * float(lanes[A].get('speed')), 2.237 * float(lanes[B].get('speed')), sorted(T[new][1])))
     for a, b in plans.CLOSED + [x for x in [tuple(q.split('>')) for q in os.environ.get('CLOSE', '').split()]]: lanes[named[a, b].get('via')].set('allow', 'bus'); named[a, b].set('state', 'm'); out.setdefault('bus', []).append(named[a, b].get('via'))
     return out
 def main():

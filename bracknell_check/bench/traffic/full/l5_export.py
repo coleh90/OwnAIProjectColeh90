@@ -394,13 +394,13 @@ def touching(label, gone=(), most=1.0):
             if not S: break
             out.add(max(S, key=S.get))
     return out - set(gone)
-def ranks(R, seed=1, step=2.0):
-    """0 to 255 for every car: who hides all cars with a rank under 51 leaves out a fifth of them, evenly, and without a hole in any queue: of a queue those at its end go first.
-    A car gets a number between 0 (end of the queue) and 1 (its head) for each queue it stands in, the largest counts; who never stands before anybody gets one by lot; nobody goes before those who stand behind him"""
+def _rows(R, step=10.0):
+    """who stands behind whom, the head of each row first, every step seconds; and how often each car was where (square of 500 m, ten minutes)"""
     from scipy.spatial import cKDTree
-    q = np.random.default_rng(seed); u = q.random(R.n); key = u.copy(); behind = collections.Counter()
+    out = []; W = collections.Counter()
     for a in np.arange(0.0, R.T - 1.5, 120.0):
         b = min(R.T - 1.5, a + 120.0); F, TT = RC.film(R, a, b - .01, step); G, _ = RC.film(R, a + .5, b + .49, step); go = {(int(f[0]), int(f[1])): f[9] for f in G}; F = F[np.argsort(F[:, 1], kind='stable')]; cut = np.searchsorted(F[:, 1], np.arange(len(TT) + 1))
+        for i, x, y in zip(F[:, 0].astype(int).tolist(), (F[:, 2] // 50000).astype(int).tolist(), (F[:, 3] // 50000).astype(int).tolist()): W[i, (x, y, int(a // 600))] += 1
         for k in range(len(TT)):
             f = F[cut[k]:cut[k + 1]]; f = f[np.array([abs(go.get((int(z[0]), int(z[1])), 1e9) - z[9]) < .15 for z in f], bool)] if len(f) else f
             if len(f) < 2: continue
@@ -415,15 +415,34 @@ def ranks(R, seed=1, step=2.0):
                 if m in has: continue
                 Q = [m]
                 while Q[-1] in nxt and nxt[Q[-1]][1] not in Q: Q.append(nxt[Q[-1]][1])
-                for z, i in enumerate(Q): i = int(f[i, 0]); key[i] = max(key[i], (len(Q) - 1 - z + u[i]) / len(Q))
-                for i, j in zip(Q, Q[1:]): behind[int(f[i, 0]), int(f[j, 0])] += 1
-    E = [e for e, n in behind.items() if n * step >= 4.0]
-    for _ in range(60):
-        n = 0
-        for i, j in E:
-            if key[i] < key[j] + 1e-7: key[i] = key[j] + 1e-6; n += 1
-        if not n: break
-    return np.minimum(255, (np.argsort(np.argsort(key, kind='stable'), kind='stable') * 256.0 / R.n)).astype(int), E
+                out.append([int(f[i, 0]) for i in Q])
+    return out, W
+def ranks(R, seed=1, fair=1.0, upto=.6):
+    """0 to 255 for every car: who hides all cars with a rank under 51 leaves out a fifth of them.  They are taken out one by one, always the one that makes the fewest holes in queues (a hole: he is gone and somebody still stands behind him)
+    and on whose roads the fewest are missing so far; fair says how much the second counts against the first"""
+    import scipy.sparse as sp
+    ROW, W = _rows(R); n = R.n; cells = {}; I, J, V = [], [], []
+    for (i, c), w in W.items(): I.append(i); J.append(cells.setdefault(c, len(cells))); V.append(w)
+    M = sp.csr_matrix((V, (I, J)), shape=(n, len(cells)), dtype=float); tot = np.asarray(M.sum(0)).ravel() + 20.0; gone = np.zeros(len(cells)); out = np.zeros(n, bool); D = np.zeros(n); of = collections.defaultdict(list); tail = [len(r) - 1 for r in ROW]; lot = np.random.default_rng(seed).random(n) * .01; O = []
+    for q, r in enumerate(ROW):
+        for z, i in enumerate(r): of[i].append((q, z)); D[i] += z < len(r) - 1          # D: so many holes more if he goes
+    def last(q):
+        """the next one before the last of a row, and how many holes there are between them"""
+        r = ROW[q]; z = tail[q] - 1
+        while z >= 0 and out[r[z]]: z -= 1
+        return z, tail[q] - z - 1
+    for k in range(int(n * upto)):
+        s = D + 2 * fair * (M @ (gone / tot - k / n)) + lot; s[out] = 1e9; i = int(np.argmin(s))
+        for q, z in of[i]:
+            if z > tail[q]: continue
+            r = ROW[q]; z0, holes = last(q); out[i] = True
+            if z == tail[q]:
+                tail[q] = z0
+                if z0 >= 0: D[r[z0]] -= 1 + last(q)[1]          # now he is the last one
+            else: D[r[tail[q]]] -= last(q)[1] - holes
+            out[i] = False
+        out[i] = True; O.append(i); a, b = M.indptr[i], M.indptr[i + 1]; gone[M.indices[a:b]] += M.data[a:b]
+    rest = np.nonzero(~out)[0]; O += rest[np.argsort(D[rest] + lot[rest], kind='stable')].tolist(); rk = np.empty(n, int); rk[O] = np.arange(n) * 256 // n; return rk, ROW
 def save(label, vehs, N, nsteps, clock, rng, path=None, rank=None, **more):
     """writes the file; path and more (other words for its head) are for ../odd/mend.py"""
     kp, pc = np.r_[0, np.cumsum([len(q['kt']) for q in vehs])], np.r_[0, np.cumsum([len(q['way']) for q in vehs])]; W = np.array([w for q in vehs for w in q['way']]); pl, po, ps, pf = W[:, 0].astype(np.int64), W[:, 1], fine(W[:, 2], 32.0), W[:, 3]; assert po.max() * 50 < 65535, 'a lane is too long for the file form'
