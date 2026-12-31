@@ -19,5 +19,5 @@ Beside any of them, once everything is loaded: `gc.collect(); gc.freeze()` in `w
 - By day the roads are too empty: about 30 % of the real cars at the peaks, 47 % at two o'clock. It takes new recordings, made after `flow_hours.json`, and nobody knows yet how many cars the junctions can pass.
 - After an hour the cars begin again while the buses drive on: from then on the lights don't wait for buses. At Twin Bridges the lanes are too close, so cars still touch 30 to 75 times an hour.
 - The sat-nav's roads end at E 484,900: Jennett's Park, Amen Corner and Binfield are missing. At weekends the moving buses are still Monday's.
-- How old the streets are (28): for 604 older streets only "before 1995" is known, not the decade; Forest Park's "late 1980s" rests on Wikipedia. No paper gave the colours of walls and windows street by street.
+- How old the streets are (28): for 533 older streets only "before 1995" is known, not the decade; Forest Park's "late 1980s" rests on Wikipedia. No paper gave the colours of walls and windows street by street.
 - A trap: two different files are called `stops.json` and two `heads.json`. Those of `traffic/lights/` belong beside the recordings, those of `buses/` must not land there.
