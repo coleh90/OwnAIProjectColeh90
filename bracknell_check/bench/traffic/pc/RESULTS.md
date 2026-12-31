@@ -11,7 +11,7 @@
 | 12 minutes with late buses at 8 places: cars that stand for more than a minute | | 0 |
 | ms a picture on average | 0.41 | 0.43 (+4 %) |
 
-**What is left are nearly all buses that come from behind:** in the 72 s a bus ran into cars from behind 30 times, all of them waiting at a red light or in a queue. The bus drives by its timetable and no light stops it, and the car before it can't go anywhere. 6 times they met head on, because the bus turns over the lane where the car already stands; 6 times from the side.
+**What is left are nearly all buses that come from behind:** in the 72 s a bus ran into cars from behind 30 times. Most of them were waiting at a red light or in a queue, some drove more slowly than the bus. The bus drives by its timetable and nothing stops it, and a car is never ahead of its record. 6 times they met head on, because the bus turns over the lane where the car already stands; 6 times from the side.
 
 ## How it works
 - Each car near a bus looks round six times a second and compares where it will be with where the bus will be: up to as far as it needs to stop when it is behind the bus or the bus stands, 2 s for one that crosses, 1.5 s for one that comes towards it. The bus is taken to go on driving and turning as now, or to pull away.
@@ -32,7 +32,7 @@
 2. `near_buses_r1.py` must be loaded under that name before the cars' `tick`, as `walk_r7.py` does now.
 3. To look at: `traffic_r1.S['mind']` is False after a fault; `traffic_r1.S['buses']` are the buses the cars see.
 
-## `python3 test_buses.py` (step by step; `time` last, with nothing else running)
+## `python3 test_buses.py` (step by step; the time a picture takes is processor time)
 ```
 6. without near_buses_r1, or when it fails
    it is not there: 0 of 3600 pictures differ from traffic_r2.py (he stands in the road for 30 s: up to 37 cars late at once), faults 0; the log says it 1 time: traffic_r1: there is no near_buses_r1 here, so the cars do not see the buses
