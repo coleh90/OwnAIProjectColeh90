@@ -1,4 +1,4 @@
-"""Tests install_r4.py (job 37).   python3 test_install.py [quick]            needs numpy and scipy for the two steps that use them (PYTHON names a Python that has them)
+"""Tests install_r4.py (job 37).   python3 test_install.py [quick] [older]            needs numpy and scipy for the two steps that use them (PYTHON names a Python that has them)
 
 A make-believe PC is built from what is here: all_scripts/game with the six scripts of round4/pc_now over it, drive_new, sounds, lists, and the folder with the traffic, its net levelled at Twin Bridges as the PC's is (round2/t_merge_net.py).
 
@@ -72,6 +72,31 @@ def all_out(G, C, was, steps):
     for n in reversed(steps): r, o = cmd(G, C, 'undo', n); must(r == 0, 'undo %d: %s' % (n, o[-300:]))
     now = shot(G, C); d = {k for k in set(was) | set(now) if was.get(k) != now.get(k)}; must(not d, 'not as it was: %s' % sorted(d)[:9]); print('   %d files, all as they were: %s; %s' % (len(was), not d, 'the map has to be put back by hand' if 'unprepare' in cmd(G, C, 'undo', 2)[1] else 'nothing is in any more: check says %d' % cmd(G, C, 'check')[0]))
 KNOWN = {2: 'lights_r#: no actor "Live lights"', 7: 'nav_voice', 8: 'bus_voice'}
+# ---------------------------------------------------------------- 6 (while the steps are in)
+# installed name -> where the older tests look for it, in a copy of this branch
+PUT = {'walk_r7.py': ['bench/next/walk_r7.py'], 'ride_r2.py': ['bench/aboard/ride_r2.py'], 'aboard_r1.py': ['bench/aboard/aboard_fixed.py'], 'aboard_bus_r3.py': ['bench/aboard/'], 'bus_rooms.json': ['bench/aboard/'], 'sound_r2.py': ['round4/pc_now/', 'bench/sound/'], 'next_r1.py': ['bench/next/'], 'next_times.json': ['bench/next/'],
+       'places_r1.py': ['bench/nav/'], 'choose_r1.py': ['bench/nav/'], 'nav_r3.py': ['bench/nav/'], 'nav_r1.py': ['bench/nav/'], 'satnav.bin': ['bench/nav/'], 'route.bin': ['bench/nav/'], 'car_stops.json': ['bench/nav/'], 'route_r1.py': ['bench/satnav/'], 'roads.json.gz': ['bench/satnav/'], 'voice_r1.py': ['bench/satnav/'], 'voice_r2.py': ['bench/satnav/'], 'nav_voice_r1.py': ['bench/nav/voice/'], 'voice_C.json': ['round4/names/'],
+       'bus_voice_r1.py': ['bench/buses/voice/'], 'bus_voice.json': ['bench/buses/voice/'], 'lights_r1.py': ['bench/traffic/lights/'], 'stops.json': ['bench/traffic/lights/'], 'heads.json': ['bench/traffic/lights/'], 'traffic_r1.py': ['bench/traffic/pc/traffic_r3.py'], 'near_buses_r1.py': ['bench/traffic/pc/'], 'grass_r1.py': ['bench/grass/grass_fast.py'], 'open_r1.py': ['bench/open/'], 'open_hours.json': ['bench/open/'], 'rail_signals_r1.py': ['bench/signals/rail_signals_fixed.py']}
+# what the tests do themselves and the installed scripts do already
+TWICE = [('round2/t_bus.py', 'TICK = AB.wrap(RR.tick)', 'TICK = RR.tick'), ('bench/nav/voice/test_nav_voice.py', re.compile(r'    for a, b in \(\("import sound_r1.*\n'), ''), ('bench/buses/voice/test_bus_voice.py', re.compile(r'    for a, b in \(\("import sound_r1.*\n'), ''),
+         ('bench/next/test_next.py', "PLAIN = PL.tick, PL.lines, PL._draw, PL._go; N.wrap(PL); N.wrap(PL)", "import choose_r1 as CH; PLAIN = CH.OLD['tick'], dict(zip(PL.lines.__code__.co_freevars, (c.cell_contents for c in PL.lines.__closure__)))['lines'], CH.OLD['draw'], CH.OLD['go']; N.wrap(PL); CH.wrap(PL, W7.CAR)          # the list as it was before both; they are on it already"),
+         ('bench/next/test_next.py', "STEP.append(LI.in_step(w, TR, RIDE._clock, dt)); return r", "return r"),
+         ('bench/next/test_next.py', "import traffic_r2 as TR\n", "import traffic_r2 as TR          # near_buses_r1 asks this pretend game for buses, and it has no lights to change: neither is a fault here\nU.GameplayStatics.get_all_actors_of_class_with_tag = staticmethod(lambda w, c, t: []); _w = U.log_warning; U.log_warning = lambda s: None if 'Live lights' in str(s) else _w(s)\n")]
+OLDER = [('job 24, Q and the waits', 'bench/next/test_next.py', []), ('jobs 21 and 22, walking about in buses', 'bench/aboard/t_bus_r3.py', ['400']), ('jobs 23 and 33, where to?', 'bench/nav/test_choose.py', ['60']), ("jobs 34 and 36, the sat-nav's voice", 'bench/nav/voice/test_nav_voice.py', ['12', '1']), ("job 35, the buses' voice", 'bench/buses/voice/test_bus_voice.py', ['80', '1']), ('job 31, cars and buses', 'bench/traffic/pc/test_buses.py', ['ride', 'same']), ('job 29, cars', 'bench/traffic/odd/test_r2.py', []), ('job 30, lights', 'bench/traffic/lights/test_lights.py', ['1730']), ('job 12, grass', 'round2/t_grass.py', ['80', '5']), ('job 27, opening times', 'bench/open/test_open.py', []), ("job 2, the railway's signals", 'bench/signals/test_signals.py', ['rail_signals_fixed'])]
+def older(G, C, keep=False):
+    print('6. the older tests on the scripts as they are installed now', flush=True); D = os.path.join(T, 'branch'); shutil.copytree(ROOT, D, ignore=shutil.ignore_patterns('__pycache__', 'fo', 'look', '*.png', '*.jpg')); n = 0
+    for f, L in PUT.items():
+        src = next(p for p in (os.path.join(d, f) for d in (G + '/drive_new', G, C, C + '/traffic')) if os.path.isfile(p))
+        for to in L: to = os.path.join(D, to, f) if to.endswith('/') else os.path.join(D, to); must(os.path.isfile(to), 'no %s in the branch' % to); shutil.copy(src, to); n += 1
+    for f, a, b in TWICE:
+        p = os.path.join(D, f); t = open(p, encoding='utf-8').read(); u, k = (a.subn(b, t) if isinstance(a, re.Pattern) else (t.replace(a, b), t.count(a))); must(k == 1, '%s: %d times' % (f, k)); open(p, 'w', encoding='utf-8').write(u)
+    for a, b in (('bench/nav/west/paths.json.gz', 'bench/satnav/paths.json.gz'), ('round4/names/sentences_r3.json', 'bench/satnav/sentences_r2.json')): shutil.copy(os.path.join(D, a), os.path.join(D, b))          # the tests judge by the west's paths, too
+    print('   %d files of the game put where the tests look for theirs' % n)
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join((G + '/drive_new', G, C)))          # what a test doesn't bring itself comes from the game's folders
+    for what, f, a in OLDER:
+        shutil.copy(R('bench', 'traffic', 'odd', 'traffic_r2.py') if 'test_buses' in f else C + '/traffic_r1.py', os.path.join(D, 'bench/traffic/odd/traffic_r2.py'))          # (test_buses.py compares the cars of the game with the ones of job 29)
+        t0 = time.time(); r = subprocess.run([PY, os.path.basename(f), *a], cwd=os.path.dirname(os.path.join(D, f)), capture_output=True, text=True, env=env); L = [l for l in (r.stdout + r.stderr).split('\n') if l.strip()]; must(r.returncode == 0, '%s: %s' % (f, ' | '.join(L[-6:])[:900])); print('   %-42s %-38s %s   (%.0f s)' % (what, os.path.basename(f) + ' ' + ' '.join(a), (L[-1] if L else '-')[:150], time.time() - t0), flush=True)
+    if not keep: shutil.rmtree(D)
 # ---------------------------------------------------------------- 4
 def at_random(runs):
     print('4. in and out at random, %d runs' % runs, flush=True); q = random.Random(4); net = I.read(R('bench', 'traffic', 'odd', 'traffic_net_r2.bin')); keep = I.make_net; I.make_net = lambda g, p: net; n_ = {'do': 0, 'undo': 0, 'refused': 0}          # (the net was made in 1.; here only the order counts)
@@ -91,7 +116,7 @@ def at_random(runs):
 def refuses():
     print('5. what it must refuse', flush=True)
     def case(what, prepare, *a, say='', ok=None):
-        G, C = pc(os.path.join(T, 'x'), net=False); prepare(G, C); was = shot(G, C); r, o = cmd(G, C, *a); L = next((l.strip() for l in o.split('\n') if 'STOPPED' in l), o.strip()[-160:]); must(r == 2 and say in L and shot(G, C) == was, '%s: %s' % (what, o[-300:])); print('   %-62s %s' % (what, L.replace('STOPPED, nothing was changed by this step: ', '')[:230]))
+        G, C = pc(os.path.join(T, 'x'), net=False); prepare(G, C); was = shot(G, C); r, o = cmd(G, C, *a); L = next((l.strip() for l in o.split('\n') if 'STOPPED' in l), o.strip()[-160:]); must(r == 2 and say in L and shot(G, C) == was, '%s: %s' % (what, o[-300:])); print('   %-62s %s' % (what, L.replace('STOPPED, nothing was changed by this step: ', '').replace(T, '...')[:230]))
         if ok: r, o = cmd(G, C, *a, '--anyway'); must((r == 0) == ok, what + ' --anyway: ' + o[-300:])
         shutil.rmtree(os.path.join(T, 'x'))
     def edit(f, a, b, k=1):
@@ -109,7 +134,7 @@ def refuses():
         if I.KEPT not in p: count[0] += 1
         if I.KEPT not in p and count[0] == 7: raise PermissionError(13, 'the file is open somewhere', p)
         real(p, b)
-    I.write = broken; r, o = cmd(G, C, 'do', 6); I.write = real; must(r == 2 and shot(G, C) == before and not I.Game(G, C).is_in(6), 'not everything went back: ' + o[-300:]); print('   %-62s %s' % ('the seventh of nine files cannot be written', next(l.strip() for l in o.split('\n') if 'STOPPED' in l)[50:260]))
+    I.write = broken; r, o = cmd(G, C, 'do', 6); I.write = real; must(r == 2 and shot(G, C) == before and not I.Game(G, C).is_in(6), 'not everything went back: ' + o[-300:]); print('   %-62s %s' % ('the seventh of nine files cannot be written', next(l.strip() for l in o.split('\n') if 'STOPPED' in l).replace('STOPPED, nothing was changed by this step: ', '').replace(T, '...')[:230]))
     # it is cut off in the middle (power): undo knows what to do
     count[0] = 0
     def cut(p, b):
@@ -125,12 +150,13 @@ def refuses():
     r, o = cmd(G, C, 'check'); shutil.rmtree(os.path.join(T, 'y'))
     # does check notice what it is for?
     G, C = pc(os.path.join(T, 'z'), net=False); [cmd(G, C, 'do', n) for n in (4, 5, 6)]
-    for what, f, a, b, say in (('a function that another script calls is gone', 'near_buses_r1.py', 'def near(', 'def nearer(', 'near_buses_r1.near'), ('a script that cannot be read', 'rain_r1.py', 'import', 'imp ort', 'rain_r1.py'), ('KEYS twice in walk_r7.py', 'walk_r7.py', 'KEYED = {}', 'KEYS = {}; KEYED = {}', 'KEYS')):
+    for what, f, a, b, say in (('a function that another script calls is gone', 'near_buses_r1.py', 'def near(', 'def nearer(', 'near_buses_r1.near'), ('a script that cannot be read', 'rain_r1.py', 'import math, random, unreal', 'imp ort math, random, unreal', 'rain_r1.py'), ('KEYS twice in walk_r7.py', 'walk_r7.py', 'KEYED = {}', 'KEYS = {}; KEYED = {}', 'KEYS')):
         p = os.path.join(G, f); t = open(p, encoding='utf-8').read(); open(p, 'w', encoding='utf-8').write(t.replace(a, b, 1)); r, o = cmd(G, C, 'check'); must(r == 1 and say in o, 'check does not notice: ' + what); print('   check: %-55s %s' % (what, next((l.strip() for l in o.split('\n') if say in l and 'step' not in l), '-')[:150])); s = start(G, C, 3) if 'KEYS' in what else None
         if s: must(s['faults'] or s['moved'] < 100, 'the game with KEYS twice should not start'); print('          the game itself then: %s' % (s['faults'] or 'he is not moved')[:1])
         open(p, 'w', encoding='utf-8').write(t)
     shutil.rmtree(os.path.join(T, 'z'))
 if __name__ == '__main__':
     t0 = time.time(); NET.append(levelled()); G, C, was, steps = all_in(); INST = (G, C)
-    if not QUICK: older(G, C)
-    all_out(G, C, was, steps); at_random(8 if QUICK else 80); refuses(); shutil.rmtree(T); print('\n%s   (%.0f s)' % ('all right' if not bad else '%d WRONG: %s' % (len(bad), '; '.join(bad[:6])), time.time() - t0)); sys.exit(bool(bad))
+    if 'older' in sys.argv or not QUICK: older(G, C)
+    if 'older' not in sys.argv: all_out(G, C, was, steps); at_random(8 if QUICK else 80); refuses()
+    shutil.rmtree(T); print('\n%s   (%.0f s)' % ('all right' if not bad else '%d WRONG: %s' % (len(bad), '; '.join(bad[:6])), time.time() - t0)); sys.exit(bool(bad))
