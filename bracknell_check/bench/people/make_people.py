@@ -146,11 +146,14 @@ def painters(p, J, P, M):
     ha = P[1]; hl = lambda Q: np.minimum(hair.line(p, Q), .0045 + 0 * Q[:, 0]) if True else None; d = dict(head=lambda Q, N: paint.skin(p, Q, N, M['head'], hair.line(p, Q)), hair=lambda Q, N: paint.hair(p, Q, N, M['crown']), top=lambda Q, N: paint.cloth(p, Q, N, 'top', J, M['top']), legs=lambda Q, N: paint.cloth(p, Q, N, 'legs', J, M['legs']))
     for n in 'LR': d['shoe' + n] = lambda Q, N, n=n: paint.cloth(p, Q, N, 'shoes', J, M['shoe' + n]); d['hand' + n] = lambda Q, N, n=n: paint.hands(p, Q, N, M['hand' + n])
     return d
+def off_rim(X, ring=.180, thick=.0165):
+    """the thin net's corners that lie inside the wheel's rim go out to its skin (the grip is made for a straight bar, and the rim is bent)"""
+    a = np.radians(26.05); E = np.array([[np.sin(a), 0, np.cos(a)], [0, 1., 0], [np.cos(a), 0, -np.sin(a)]]); c = X @ E.T; r = np.hypot(c[:, 0], c[:, 1]); u, w = r - ring, c[:, 2]; d = np.maximum(np.hypot(u, w), 1e-6); k = np.where(d < thick, thick / d, 1.); s = (ring + u * k) / np.maximum(r, 1e-6); return np.c_[c[:, 0] * s, c[:, 1] * s, w * k] @ E
 def join_up(p, L, M, P):
     """one net in the pose's frame -> corners, triangles, UV for every corner, normals, the part of every triangle"""
     V, T, U, N, W, n = [], [], [], [], [], 0
     for q, v, t, u, off in L:
-        nn = q.turn(normals(v, t)); t = t[:, ::-1] if q.flip else t; u = u[:, ::-1] if q.flip else u; key = np.c_[t.ravel(), np.round(u.reshape(-1, 2) * 16384)].astype(int); k, i, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); V.append(q.out(v[k[:, 0]])); U.append(u.reshape(-1, 2)[i]); N.append(nn[k[:, 0]]); T.append(inv.reshape(-1, 3) + n); W += [q.name] * len(t); n += len(k)
+        nn = q.turn(normals(v, t)); t = t[:, ::-1] if q.flip else t; u = u[:, ::-1] if q.flip else u; key = np.c_[t.ravel(), np.round(u.reshape(-1, 2) * 16384)].astype(int); k, i, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); V.append(q.out(v[k[:, 0]]) if q.name[:4] != 'hand' or not p.get('_sit') else off_rim(q.out(v[k[:, 0]]))); U.append(u.reshape(-1, 2)[i]); N.append(nn[k[:, 0]]); T.append(inv.reshape(-1, 3) + n); W += [q.name] * len(t); n += len(k)
     if p.get('glasses'):
         v, t = spectacles(p, M['head'], P[1]); f = P[0]; c = normals(v, t); x, y, a, b = PLACE['extra']; V.append(f.out(v)); N.append(f.turn(c)); U.append(np.tile([x + a / 2, y + b / 2], (len(v), 1))); T.append(t + n); W += ['glasses'] * len(t); n += len(v)
     return np.concatenate(V), np.concatenate(T), np.concatenate(U), np.concatenate(N), np.array(W)
@@ -160,7 +163,7 @@ def picture(a, path):
 def make(name, how, out=None):
     p = people.BY[name]; J = body.sitting(p) if how == 'sit' else body.standing(p, 28.); P, H, M = person(p, J); say(name, how, 'fine:', {k: len(v[1]) for k, v in H.items()}); L = low(p, J, P, H, M); D = painters(p, J, P, M); C, N, R = bake([(q, v, t, u, off, D[q.name]) for q, v, t, u, off in L], H, P); d = os.path.join(HERE, 'pictures'); os.makedirs(d, exist_ok=True)
     if p.get('glasses'): x, y, a, b = [int(q * SIZE) for q in PLACE['extra']]; C[y:y + b, x:x + a] = np.array(p['glasses']) / 255; N[y:y + b, x:x + a] = (.5, .5, 1)
-    picture(C, os.path.join(d, '%s_%s_colour.jpg' % (name, how))); picture(N, os.path.join(d, '%s_%s_normal.jpg' % (name, how))); V, T, U, NN, W = join_up(p, L, M, P); say(name, how, len(T), 'triangles', {k: int((W == k).sum()) for k in dict.fromkeys(W.tolist())}); return dict(v=V, f=T, uv=U, n=NN, part=W, J=J, p=p, P=P, L=L, M=M, H=H)
+    picture(C, os.path.join(d, '%s_%s_colour.jpg' % (name, how))); picture(N, os.path.join(d, '%s_%s_normal.jpg' % (name, how))); V, T, U, NN, W = join_up(dict(p, _sit=how == 'sit'), L, M, P); say(name, how, len(T), 'triangles', {k: int((W == k).sum()) for k in dict.fromkeys(W.tolist())}); return dict(v=V, f=T, uv=U, n=NN, part=W, J=J, p=p, P=P, L=L, M=M, H=H)
 WORK = os.environ.get('WORK', '/tmp/people'); PARTS = ['head', 'hair', 'top', 'legs', 'shoeL', 'handL', 'shoeR', 'handR', 'glasses']
 def keep(r, name, how):
     """one person as he is, for pack()"""

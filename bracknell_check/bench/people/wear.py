@@ -82,7 +82,7 @@ def top(p, J, h=.0036):
     return B, marks
 def legs(p, J, h=.0040):
     H = p['tall']; f = H / 1.75; b = p['build']; fem = p['sex'] == 'f'; L = dict(jeans=.007, chinos=.012)[p['legs'][0]]; hx, st = J['hip'], J['spine']; sit = J.get('sit'); Q = np.array([J[n] for n in ('hip', 'knL', 'knR', 'anL', 'anR', 'hjL', 'hjR')]); lo, hi = Q.min(0) - .20, Q.max(0) + .20; lo[1], hi[1] = max(lo[1], -.40), min(hi[1], .40); B = Field(lo, hi, h); E = axes((1, 0, 0)); fw = np.array([1., 0, 0]); a = (1.04 if fem else 1.0) * (.5 + .5 * b); seed = sum(map(ord, p['name'])) % 13 + 20; be = p.get('belly', 0); spine = np.array([np.cross((0, 1., 0), st), [0, 1., 0], st])
-    B.egg(hx + st * .02 + [-.012, 0, 0], (.112 * b + L, (.168 if fem else .156) * b + L, .115), .04, spine); B.egg(hx + st * .085, ((.100 + .024 * be) * b + L, (.146 + .02 * be) * b + L, .085), .04, spine)
+    B.egg(hx + st * .02 + [-.012, 0, 0], (.112 * b + L, (.168 if fem else .156) * b + L, .115), .04, spine); B.egg(hx + st * .085 + [0 if sit else .022 * be * b, 0, 0], ((.100 + (.024 if sit else .010) * be) * b + L, (.146 + .02 * be) * b + L, .085), .04, spine)
     for s, n in ((1, 'L'), (-1, 'R')):
         hj, kn, an = J['hj' + n], J['kn' + n], J['an' + n]; d = unit(an - kn); calf = unit(np.cross(d, (0, 1., 0))); calf = calf if calf[0] < 0 else -calf
         if sit: B.rod(hj + [0, -s * .008, 0], kn, .083 * a + L, .054 * a + L, .035); B.egg(kn, (.054 * a + L,) * 3, .025); B.rod(kn, an - d * .02, .051 * a + L * 1.2, .040 * a + L * 1.6, .025)
@@ -93,7 +93,7 @@ def legs(p, J, h=.0040):
         else: B.push(lambda P: .006 * ridge(((((P - hj) @ unit((.35, -s * .9, -.3))) / .036 + .7 * RND(P + 3 * s, .1) + .5) % 1 - .5) * 2.) * np.exp(-(np.linalg.norm(P - hj + [-.05, s * .03, .03], axis=1) / .10) ** 2), hj - .2, hj + .2)
         def ankle(P): u, r, th = along(P, an, kn); w = u / .030 + .9 * RND(P + 2.9 * s, .09); return .0080 * ridge(((w + .5) % 1 - .5) * 1.8) * np.exp(-np.maximum(u, 0) / .07) * (.5 + .5 * np.clip(RND(P - 2.2, .06) + .3, 0, 1))
         B.push(ankle, lo_, hi_); c = an + d * .012; B.do(lambda P: (P - c) @ d, c - .12, c + .12, 'both', .004)
-    B.push(lambda P: .0030 * RND.sum(P + seed, .11, 2)); top_ = hx + st * (.150 if not sit else .115); B.do(lambda P: (P - top_) @ st, top_ - .3, top_ + .3, 'both', .004); return B, dict(seed=seed, top=top_)
+    B.push(lambda P: .0030 * RND.sum(P + seed, .11, 2)); top_ = hx + st * (.050 if not sit else .115); B.do(lambda P: (P - top_) @ st, top_ - .3, top_ + .3, 'both', .004); return B, dict(seed=seed, top=top_)
 def shoe(p, J, n, h=.0030):
     an, toe = J['an' + n], J['toe' + n]; x = unit(toe - an); lo, hi = np.minimum(an, toe) - .12, np.maximum(an, toe) + .13; B = Field(lo, hi, h); y = unit(np.cross((0, 0, 1.), x)); z = np.cross(x, y); R = np.array([x, y, z]); f = p['tall'] / 1.75 * (.96 if p['sex'] == 'f' else 1.03); at = lambda a, b, c: an + x * a * f + y * b * f + z * c * f; s = 1 if n == 'L' else -1
     B.rod(at(-.035, 0, -.038), at(.150, s * .004, -.052), .034, .030, .02); B.egg(at(.105, 0, -.045), (.095, .043, .034), .02, R); B.egg(at(-.030, 0, -.030), (.040, .033, .040), .02, R); B.rod(at(-.012, 0, -.03), at(.0, 0, .035), .040, .042, .03); sole = lambda P: _sole((P - an) @ R.T / f, s) * f; B.do(lambda P: -((P - an) @ z) - .072 * f, None, None, 'both', .004); B.do(sole, None, None, 'join', .003); return B, dict(R=R, an=an, f=f)

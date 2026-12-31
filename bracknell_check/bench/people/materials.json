@@ -64,20 +64,20 @@
   "what": "an East Asian woman in her twenties, long black hair, black quilted jacket"
  },
  {
-  "name": "person_woman_42_stand",
-  "picture": "pictures/woman_42_stand_colour.jpg",
-  "normal": "pictures/woman_42_stand_normal.jpg",
+  "name": "person_woman_30_stand",
+  "picture": "pictures/woman_30_stand_colour.jpg",
+  "normal": "pictures/woman_30_stand_normal.jpg",
   "roughness": 0.62,
   "metallic": 0,
-  "what": "a South Asian woman of about 40, black hair in a bun, mustard coat"
+  "what": "a woman of about 30, brown hair tied back, green jumper, jeans"
  },
  {
-  "name": "person_woman_25_stand",
-  "picture": "pictures/woman_25_stand_colour.jpg",
-  "normal": "pictures/woman_25_stand_normal.jpg",
+  "name": "person_man_36_stand",
+  "picture": "pictures/man_36_stand_colour.jpg",
+  "normal": "pictures/man_36_stand_normal.jpg",
   "roughness": 0.62,
   "metallic": 0,
-  "what": "an East Asian woman in her twenties, long black hair, black quilted jacket"
+  "what": "a man in his thirties, brown hair, a day without shaving, blue sweatshirt, jeans"
  },
  {
   "name": "person_man_55_stand",
@@ -88,11 +88,43 @@
   "what": "a heavy man of about 55, grey thinning hair, glasses, light blue shirt"
  },
  {
-  "name": "person_man_36_stand",
-  "picture": "pictures/man_36_stand_colour.jpg",
-  "normal": "pictures/man_36_stand_normal.jpg",
+  "name": "person_woman_62_stand",
+  "picture": "pictures/woman_62_stand_colour.jpg",
+  "normal": "pictures/woman_62_stand_normal.jpg",
   "roughness": 0.62,
   "metallic": 0,
-  "what": "a man in his thirties, brown hair, a day without shaving, blue sweatshirt, jeans"
+  "what": "a woman of about 60, grey bob, red cardigan"
+ },
+ {
+  "name": "person_man_28_stand",
+  "picture": "pictures/man_28_stand_colour.jpg",
+  "normal": "pictures/man_28_stand_normal.jpg",
+  "roughness": 0.62,
+  "metallic": 0,
+  "what": "a Black man in his twenties, hair cut close, grey hoodie"
+ },
+ {
+  "name": "person_woman_42_stand",
+  "picture": "pictures/woman_42_stand_colour.jpg",
+  "normal": "pictures/woman_42_stand_normal.jpg",
+  "roughness": 0.62,
+  "metallic": 0,
+  "what": "a South Asian woman of about 40, black hair in a bun, mustard coat"
+ },
+ {
+  "name": "person_man_71_stand",
+  "picture": "pictures/man_71_stand_colour.jpg",
+  "normal": "pictures/man_71_stand_normal.jpg",
+  "roughness": 0.62,
+  "metallic": 0,
+  "what": "a thin man of about 70, white fringe of hair, glasses, beige jacket"
+ },
+ {
+  "name": "person_woman_25_stand",
+  "picture": "pictures/woman_25_stand_colour.jpg",
+  "normal": "pictures/woman_25_stand_normal.jpg",
+  "roughness": 0.62,
+  "metallic": 0,
+  "what": "an East Asian woman in her twenties, long black hair, black quilted jacket"
  }
 ]
