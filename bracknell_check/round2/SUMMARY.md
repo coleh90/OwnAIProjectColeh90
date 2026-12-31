@@ -13,11 +13,11 @@ Nearly every test of these jobs was run again on 31 December and passed (`RERUN_
 | 7 | shop lamps by the real opening times (27) | `open/open_r1.py`, `open_hours.json`: new | its one line has never run. It makes the town centre dark from 18:45: a matter of taste, so ask first |
 
 Beside any of them, once everything is loaded: `gc.collect(); gc.freeze()` in `walk_r7.py`. It takes away a picture of 13 ms now and then.
-**Ready, but nothing in the game asks for it yet:** `bus_r2.py`, `walk_route_r2.py`, `place_facts_r2.json` (21), the timetables of Saturday and Sunday and the west's bus lines (25), `flows_r1.py` (26), `west/street_ages.csv` (28). **Overtaken, don't use:** `traffic_fast.py`, `nav_r2.py`, `aboard_bus_r1.py` and `_r2`, `walk_route_r1.py`, `bus_r1.py`, `place_facts.json`.
+**Ready, but nothing in the game asks for it yet:** `bus_r2.py`, `walk_route_r2.py`, `place_facts_r2.json` (21), the timetables of Saturday and Sunday and the west's bus lines (25), `flows_r1.py` (26). For whoever builds the houses: `west/street_ages.csv` (28), the age of 1,393 streets, 432 of them from homes really sold as new. **Overtaken, don't use:** `traffic_fast.py`, `nav_r2.py`, `aboard_bus_r1.py` and `_r2`, `walk_route_r1.py`, `bus_r1.py`, `place_facts.json`.
 
 **Not good enough yet**
 - By day the roads are too empty: about 30 % of the real cars at the peaks, 47 % at two o'clock. It takes new recordings, made after `flow_hours.json`, and nobody knows yet how many cars the junctions can pass.
 - After an hour the cars begin again while the buses drive on: from then on the lights don't wait for buses. At Twin Bridges the lanes are too close, so cars still touch 30 to 75 times an hour.
 - The sat-nav's roads end at E 484,900: Jennett's Park, Amen Corner and Binfield are missing. At weekends the moving buses are still Monday's.
-- How old the streets are (28): the Land Registry's table is missing, because its site can't be opened from here. 356 of 1,326 names have an age from documents, most of them only that of their neighbourhood.
+- How old the streets are (28): for 604 older streets only "before 1995" is known, not the decade; Forest Park's "late 1980s" rests on Wikipedia. No paper gave the colours of walls and windows street by street.
 - A trap: two different files are called `stops.json` and two `heads.json`. Those of `traffic/lights/` belong beside the recordings, those of `buses/` must not land there.

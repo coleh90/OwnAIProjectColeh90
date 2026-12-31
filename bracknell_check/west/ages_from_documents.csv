@@ -20,7 +20,7 @@ street,Bullbrook,Ellenborough Close,1957,1958,A,,1957 to 1958,"brick, low roofs,
 street,Bullbrook,Dashwood Close,1957,1958,A,,1957 to 1958,"brick, low roofs, door surrounds","council, neighbourhood plan",BB 1
 street,Bullbrook,Deepfield Road,1930,1959,B,,"mostly 1950s, some 1930s; Kelvin Gate flats 2007",up to 3 storeys,"council, neighbourhood plan",BB 1
 street,Bullbrook,Kelvin Gate,2007,2007,A,,2007,flats of 8 storeys,"council, neighbourhood plan",BB 1
-street,Bullbrook,Freeborn Way,2000,2009,B,,the Millers Thumb flats: 2000s,flats,"council, neighbourhood plan",BB 1
+building,Bullbrook,the Millers Thumb flats in Freeborn Way,2000,2009,B,,2000s,flats,"council, neighbourhood plan",BB 1
 building,Bullbrook,Bay House,1961,1961,A,,1961,flats of 6 storeys,"council, neighbourhood plan",BB 1
 street,Bullbrook,Lynwood Chase,1970,1979,B,,1970s,"brick, larger plots","council, neighbourhood plan",BB 1
 street,Bullbrook,Holly Spring Lane,1950,1989,B,,mainly 1950s to 1980s; Wick Hill House 1835,larger plots,"council, neighbourhood plan",BB 1
@@ -75,8 +75,7 @@ street,Great Hollands,Great Hollands Road,1967,1979,B,,1960s to 1970s,"brick, we
 street,Great Hollands,Turnberry,1980,1989,B,,1980s,"detached houses and flats, brick, weatherboarding, pitched roofs","council, neighbourhood plan",GH 1
 building,Southern Industrial Area,the whole area,1960,2019,B,,"1960s to 2010s; Daler Rowney 1967, Fujitsu 1969",glass and cladding,"council, neighbourhood plan + town council, town history",GH 3
 neighbourhood,Jennett's Park,,2007,2016,A,yes,"begun 2007; 1,170 homes by March 2014; end expected 2016","brick, weatherboarding, some stucco, pitched roofs; 2 to 3 storeys; one part with orange, burnt brown and blue-black roof tiles mixed","council, neighbourhood plan + council, survey of new estates 2014; council paper of 25 January 2007",GH 3
-street,Jennett's Park,Butler Drive,,,,,no date found (Butler Drive belongs to Turnpike Road; Peacock Lane was there before the estate),,,
-street,Jennett's Park,Peacock Lane,,,,,no date found (Butler Drive belongs to Turnpike Road; Peacock Lane was there before the estate),,,
+street,Jennett's Park,Peacock Lane,,,,,was there before the estate,,,
 neighbourhood,Hanworth,,1970,1979,B,yes,mainly 1970s,"brick and weatherboarding, steep lopsided roofs","council, neighbourhood plan + Wikipedia",HN 1
 street,Hanworth,Quintilis,1970,1979,C,,no date of their own; Hanworth is mainly 1970s,"dark brick, shallow roofs, garages","council, neighbourhood plan",HN 1
 street,Hanworth,Qualitas,1970,1979,C,,no date of their own; Hanworth is mainly 1970s,"dark brick, shallow roofs, garages","council, neighbourhood plan",HN 1
