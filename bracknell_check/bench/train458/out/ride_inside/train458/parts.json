@@ -1,6 +1,6 @@
 {
  "SM_In_train458": {
-  "triangles": 40756,
+  "triangles": 43966,
   "slots": [
    "r2_board",
    "r2_floor",
@@ -15,7 +15,7 @@
    "ro_pole",
    "tr_led"
   ],
-  "MB": 1.54,
+  "MB": 1.69,
   "box_cm": [
    -965.7,
    -137.2,
@@ -289,7 +289,7 @@
   "paint": "white2008"
  },
  "SM_In_train458_DM": {
-  "triangles": 38670,
+  "triangles": 41614,
   "slots": [
    "r2_blue",
    "r2_board",
@@ -305,7 +305,7 @@
    "ro_pole",
    "tr_led"
   ],
-  "MB": 1.48,
+  "MB": 1.62,
   "box_cm": [
    -965.7,
    -137.2,
