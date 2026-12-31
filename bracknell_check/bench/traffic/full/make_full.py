@@ -3,7 +3,7 @@
 Lays the changed scripts of this folder over a copy of ../lights and runs them one after the other: the net with its new ways, the lights' programmes, the buses, SUMO, what the lights show, the cars as the game wants them; smooth_links.py mends those that slide to the side; at the end thin_out.py leaves out those that brush against others most often.
 settings.json says for every time which share of the journeys drives (share), what the full junctions get at most (cap), how the lights react (how), which greens and offsets they have where that differs from l3_plan.py (plan), and the seed.
 base_<time>.rou.xml.gz are the journeys, all of the count (f0_demand.py made them; that takes a pool of 100 MB and half an hour, so they lie here).
-Needs numpy, scipy and eclipse-sumo from pip, 5 GB of memory and about 25 minutes for each time.  WORK names a folder for the big files in between (else work/ here).  The same settings give the same files again."""
+Needs numpy, scipy and eclipse-sumo from pip, 4 GB of memory and about 22 minutes for each time.  WORK names a folder for the big files in between (else work/ here).  The same settings give the same files again."""
 import glob, gzip, json, os, shutil, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); TR = os.path.dirname(HERE); WORK = os.path.abspath(os.environ.get('WORK') or os.path.join(HERE, 'work')); S = os.path.join(WORK, 'traffic', 's'); MINE = ('l1_lines.py', 'l2_net.py', 'l3_plan.py', 'l4_run.py', 'l5_export.py', 'plans.py')
 def run(*a, **env):
