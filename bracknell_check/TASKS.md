@@ -1,7 +1,7 @@
 # Jobs, in order
 
 ## Read this first (31 December, 02:15): the third round
-- **Order now: 31 first.** Then start the simulations of 32 in the background, and do 33 and 34 while they run. Then bring `round2/SUMMARY.md` up to date and stop. Every job before 31 is finished or left out on purpose.
+- **Order now: 31 first.** Then start the simulations of 32 in the background, and do 33, 34 and 35 while they run (35 needs the voice of 34). Then bring `round2/SUMMARY.md` up to date and stop. Every job before 31 is finished or left out on purpose.
 - This list is written by the Claude that works on the PC and in Unreal, and those two stay with it. `HANDOVER.md` belongs to the Claude that does these jobs.
 - Take your time. Quality counts more than speed now, and a few finished jobs are worth more than many half ones. Before you call a job finished, look for your own mistakes once more.
 - Push to GitHub after every job, and whenever something works.
@@ -251,8 +251,15 @@ The open half of `round2/MERGE.md`. `pc/traffic_r1_new.py` is `bench/traffic/tra
 It says nothing yet: the pieces are only written down.
 - **First three samples for the owner to choose from,** about 15 seconds each, put together from real pieces just as the game will play them, such as "in 200 yards", "at the roundabout", "take the second exit", "onto Bagshot Road". Show them to him in your chat as sound files, one after the other, and go on with the other jobs while he decides.
 - British, calm and clear: a woman's voice, a man's, and one of your choice. Use Kokoro (`kokoro-onnx`, Apache 2.0) with its own voices or blends of them. **Never a copy of a real person's voice, or one meant to sound like somebody.**
-- When he has chosen: every piece of `sentences_r3.json` (job 33; until then `sentences_r2.json`), mono, 24 kHz, 16 bit, all equally loud, at most 40 ms of silence at either end, in one zip of FLAC files under 90 MB, with a list of which file is which piece and how long it is.
+- **He has chosen C, the woman's voice (31 December), as the default.** Write down in the results how it is made, so that it can be made again. Now every piece of `sentences_r3.json` (job 33; until then `sentences_r2.json`), mono, 24 kHz, 16 bit, all equally loud, at most 40 ms of silence at either end, in one zip of FLAC files under 90 MB, with a list of which file is which piece and how long it is.
 - The test must show: 40 sentences put together at random and read back by a speech recogniser, with the ones it got wrong; no piece missing, empty or cut off; and the names it may say wrongly as a list for the owner to listen to.
+
+## Job 35: what the bus says (`bench/buses/voice/`)
+The owner would like voice C for the announcements inside the buses as well. Nothing is said on a bus yet. It is true to life: since October 2026 almost every local bus has to say its route, where it goes and each next stop, and the game's day is 14 December 2026.
+- The pieces in voice C, made and packed as in job 34: the number and where the bus goes ("This is the 150 to ..."), "The next stop is", every stop's name once (`weekend/stops_r2.json`: 548 stops, 304 names) and the last stop ("..., where this bus terminates"). Names as people say them: no "adj", "opp" or "W-bound", and no bay numbers. All the words in `WORDS.md` for the owner to look through.
+- `bus_voice_r1.py` for the game, beside `sound_r2.py` (`bench/sound/sound_r2.py`). Its `_in_bus` already knows the bus he sits in, the second of the day and the stops to come, and `_say` plays the sentences on the trains, so one call from there should do; say which line. The next stop comes shortly after the bus pulls away, and once more about 200 m before if the way is long. The number and where it goes come while it stands with its doors open, at every third stop at most. Only stops where it really stops are named.
+- It comes from two or three loudspeakers in the ceiling of each deck (`bench/aboard/bus_rooms.json` has the rooms): a little dull, as loud as the announcements inside the old trains (`sound2/levels.json`), and heard over the motor.
+- `test_bus_voice.py`: 200 rides at random over all routes, both ways. Every stop is named once before it, never a wrong one; no sentence cuts off another; each is over at least 5 s before the doors open; the last stop says so; no piece is missing; and it falls silent when he gets off in the middle of a sentence.
 
 ## Not now
 Moving buses for Saturday, Sunday and the west: that needs a recorded bus from the PC as an example, which comes here when somebody is next at it.
