@@ -97,15 +97,18 @@ def cut(a, t, note=None):
             if T[i] > start and low[max(0, i - 6):i + 1].max() > top - 26: hum = T[i] - start; start = T[i]
     if note is not None: note.append((how, c, round(float(end - u), 3), round(1000 * float(hum))))
     b = a[max(0, int(start * SR)):int(end * SR)].copy(); f = int(f * SR); b[-f:] *= np.linspace(1, 0, f) ** 1.2; f = int(.006 * SR); b[:f] *= np.linspace(0, 1, f); return b
-def trim(a, keep=.018, floor=-46.0):
-    """cuts the silence at both ends, keeps 18 ms with a soft edge"""
-    n = int(.005 * SR); e = np.array([np.sqrt(np.mean(a[i:i + n] ** 2) + 1e-12) for i in range(0, len(a) - n, n)]); on = np.flatnonzero(e > e.max() * 10 ** (floor / 20)); a = a[max(0, on[0] * n - int(keep * SR)):min(len(a), (on[-1] + 1) * n + int(keep * SR))].copy(); f = int(.008 * SR); a[:f] *= np.linspace(0, 1, f); a[-f:] *= np.linspace(1, 0, f); return a
+def trim(a, signs='', keep=.018, floor=-46.0):
+    """cuts the silence at both ends, keeps 18 ms with a soft edge.  Before a B, D, G, P, T, K there is nothing to hear but a faint murmur: there it begins at the burst"""
+    first = next((c for c in signs if c not in MARKS), ''); hard = first in STOP + CLAP and first != ''; n = int(.005 * SR); e = np.array([np.sqrt(np.mean(a[i:i + n] ** 2) + 1e-12) for i in range(0, len(a) - n, n)]); on = np.flatnonzero(e > e.max() * 10 ** (floor / 20)); u = np.flatnonzero(e > e.max() * 10 ** ((-34.0 if hard else floor) / 20))[0]; a = a[max(0, u * n - int(keep * SR)):min(len(a), (on[-1] + 1) * n + int(keep * SR))].copy(); f = int(.008 * SR); a[:f] *= np.linspace(0, 1, f); a[-f:] *= np.linspace(1, 0, f); return a
 def loudness(a):
     import pyloudnorm; warnings.filterwarnings('ignore'); return pyloudnorm.Meter(SR).integrated_loudness(np.tile(a, int(np.ceil(1.2 * SR / len(a)))))          # a short piece is measured several times over
 def loud(a, target=LOUD): a = a * 10 ** ((target - loudness(a)) / 20); p = np.abs(a).max(); return a if p < .97 else a * .97 / p
+def snug(a, most=.030, floor=-50.0):
+    """never more than 30 ms under -50 dB at either end"""
+    n = int(.004 * SR); e = np.array([np.sqrt(np.mean(a[i:i + n] ** 2) + 1e-14) for i in range(0, len(a) - n + 1, n)]); on = np.flatnonzero(20 * np.log10(e) > floor); u = max(0, on[0] * n - int(most * SR)); v = min(len(a), (on[-1] + 1) * n + int(most * SR)); a = a[u:v].copy(); f = int(.005 * SR); a[:f] *= np.linspace(0, 1, f); a[-f:] *= np.linspace(1, 0, f); return a
 def goes_on(piece): return piece in ('onto', 'along', 'then', 'The next stop is') or piece.startswith('in ') or piece.endswith(' to')          # the voice stays up: more comes
 def piece(p, sty, speed=SPEED, note=None, mark=None):
-    a, t = timed(sounds(p) + (mark or (',' if goes_on(p) else '.')), sty, speed); return loud(trim(cut(a, t, note)))
+    s = sounds(p) + (mark or (',' if goes_on(p) else '.')); a, t = timed(s, sty, speed); return snug(loud(trim(cut(a, t, note), s)))
 def flac(a):
     import soundfile; f = io.BytesIO(); soundfile.write(f, a, SR, format='FLAC', subtype='PCM_16'); return f.getvalue()
 def make(voice, pieces, out, say=print):
@@ -117,7 +120,7 @@ def make(voice, pieces, out, say=print):
         for i, p in enumerate(pieces):
             s = sounds(p) + (',' if goes_on(p) else '.'); f = '%04d.flac' % i
             if (p, s) in had: b, sec = had[p, s]
-            else: sty = style(voice) if sty is None else sty; a, t = timed(s, sty); a = loud(trim(cut(a, t))); b, sec = flac(a), round(len(a) / SR, 3); n += 1
+            else: sty = style(voice) if sty is None else sty; a, t = timed(s, sty); a = snug(loud(trim(cut(a, t), s))); b, sec = flac(a), round(len(a) / SR, 3); n += 1
             z.writestr(zipfile.ZipInfo(f, (2026, 12, 31, 0, 0, 0)), b); L[p] = [f, sec, s]
             if i % 200 == 199: say('%s: %d of %d after %.0f s' % (voice, i + 1, len(pieces), time.time() - t0), flush=True)
     os.replace(out + '.zip.part', out + '.zip'); json.dump(dict(voice=voice, blend=VOICES[voice], speed=SPEED, rate=SR, loudness=LOUD, pieces=L), open(out + '.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0); say('%s: %d pieces (%d new), %.1f minutes, %.1f MB, made in %.0f s' % (voice, len(L), n, sum(v[1] for v in L.values()) / 60, os.path.getsize(out + '.zip') / 1e6, time.time() - t0), flush=True)
