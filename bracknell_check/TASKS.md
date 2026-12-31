@@ -1,12 +1,13 @@
 # Jobs, in order
 
-## Read this first (29 December, 22:00): the second round
-- **Order now: 21, 30, 29, 22, 23, 24, 25, 26, 27, 28. Then write `round2/SUMMARY.md` and stop.** Every job before 21 is finished or left out on purpose.
+## Read this first (31 December, 02:15): the third round
+- **Order now: 31 first.** Then start the simulations of 32 in the background, and do 33 and 34 while they run. Then bring `round2/SUMMARY.md` up to date and stop. Every job before 31 is finished or left out on purpose.
+- This list is written by the Claude that works on the PC and in Unreal, and those two stay with it. `HANDOVER.md` belongs to the Claude that does these jobs.
 - Take your time. Quality counts more than speed now, and a few finished jobs are worth more than many half ones. Before you call a job finished, look for your own mistakes once more.
 - Push to GitHub after every job, and whenever something works.
 - Before each new job, pull the branch and read this order again: it may have grown.
 - Read only the files a job needs, not `all_scripts` as a whole. No sub-agents.
-- `aboard_fixed.py`, `drive_fixed.py` and `rail_signals_fixed.py` are used in the game now. Nothing from jobs 5, 6, 7, 8, 10, 12, 19 or 20 is yet: job 21 decides what can be.
+- `aboard_fixed.py`, `drive_fixed.py` and `rail_signals_fixed.py` are used in the game now, nothing else of these jobs yet. The seven fixes of 29 December go in first, then `round2/SUMMARY.md` step by step.
 
 These scripts belong to a walk-round model of the town of Bracknell (UK) in Unreal Engine 5.8, played on a PC at about 60 pictures a second. The processor is the limit, not the graphics card. All game logic is Python that Unreal calls once a picture.
 
@@ -221,5 +222,40 @@ The most wanted of all. Today the 529 lights never change, cars drive most of th
 - `check_lights.py`: cars and buses through red (goal: none), vehicles in one place, how many cars pass the counted points compared with `../now/`, how long they wait, the longest queue, given-up cars, everything `odd.py` finds (job 29) before and after.
 - One time of day first, all the way to the check, and push it. Then the other two.
 
+## Job 31: cars stop for buses in the new playback too (`bench/traffic/pc/`)
+The open half of `round2/MERGE.md`. `pc/traffic_r1_new.py` is `bench/traffic/traffic_r1.py`, which the game plays now, with cars that stop for buses; it waits to go in. The difference is about 15 lines: `_buses()`, one call in `_tick`, and the loop over `BN`. `pc/near_buses_r1.py` finds the live buses: `near()` gives those close to the player, each with a row of discs along its length, and `in_the_way(bus, x, y, cos, sin)` is false for a car that the bus comes up behind. The game calls its `tick(w, p, dt)` once a picture before the cars.
+- Write `pc/traffic_r3.py`: `odd/traffic_r2.py` with the same behaviour. A car that comes up behind a bus or meets one in its way waits; one that has a bus behind it drives on. Without `near_buses_r1`, or if that fails, it plays exactly like `traffic_r2.py` and says so once in the log.
+- `pc/test_buses.py`, with a stand-in for `near_buses_r1` that moves the buses of `lights/bus_tracks.npz`:
+  1. in step with the recording, the cars drive as with `traffic_r2.py`, but for a few;
+  2. with the buses 10, 20 and 30 minutes out of step, at 14:00 and 17:30, at Twin Bridges and by the bus station: the seconds in which a car stands in a bus, in 150 s, before and after. The old playback came down from 98, 51 and 83 s to 11, 17 and 7 s at Twin Bridges, and what was left were mostly buses that came up behind a car;
+  3. the same on the old recordings in `now/`;
+  4. nothing stays stuck: after 10 minutes out of step no car stands for longer than a minute without a bus, a red light or a queue in front of it;
+  5. everything `odd/test_r2.py` checks, and at most a tenth more time for a picture than `traffic_r2.py`.
+
+## Job 32: roads as full by day as counted (`bench/traffic/full/`)
+`hours/RESULTS.md` says why they are too empty: about 30 % of the counted cars at the peaks and 47 % at two o'clock, because the demand was cut when the junctions jammed. Now they have lights, so more should fit.
+- New recordings for 0800, 1400 and 1730 with `lights/make.py` (a copy in the new folder where it has to change), in the same format, each with its `lights_*.bin`. The numbers by hour and direction come from `hours/flow_hours.json`, all 66 places, with the tide the right way round.
+- Go up step by step, for instance 45, 60, 75 and 90 % of the count, and stop where the junctions jam: more than 2 % of the cars given up, queues that still grow after 40 minutes, or fewer cars through a junction than at the step before. Say which junctions set the limit, and at what number.
+- Then try to lift it at the worst three with lanes, greens and offsets. Never by cars passing at red or through each other.
+- In one table, before and after: `compare_counts.py`, `check_lights.py`, `odd.py`. No car and no bus passes a red light, and two cars in one place are no more often than now for every 1,000 cars.
+- **More cars cost the game more time.** Give the three places of `bench.py` for every step: 2 ms a picture on average is the most that all cars together may take. Give every car a rank, too, so that the game can leave some out evenly if the PC can't keep up, without gaps in a queue at a light.
+- Files under 45 MB. 1730 first, all the way to the check, and push it. Then the other two.
+
+## Job 33: the sat-nav in the west (`bench/nav/west/`)
+`west/roads_west.json.gz` has the 871 roads that were missing (E 482,800 to 484,900, N 166,800 to 172,100, 150 names: Jennett's Park, Amen Corner, Binfield), in the form of `bench/satnav/roads.json.gz`, which stays as it is. No road is in both. The points come out the same to the centimetre, so the two halves join; 75 of the new roads meet an old one. `west/paths_west.json.gz` is the same for `paths.json.gz` (611 ways on foot). The list of places hasn't grown.
+- `route.bin`, `car_stops.json` and `place_facts` made anew from both halves, with the scripts and their calls unchanged. New versions beside the old ones, not over them.
+- The road names that the voice needs now: `sentences_r3.json`, with a list of the ones that are new.
+- The test must show: a way from Bracknell station to every place in the west and back; at the seven places that `RESULTS_23.md` names as too far on foot, the car now stops within 60 m of the way in, or it says why not; ways that don't touch the west are the same as before; no road at the seam that leads nowhere; and `test_route.py`, `test_choose.py` and the tests on foot pass again.
+
+## Job 34: a voice for the sat-nav (`bench/nav/voice/`)
+It says nothing yet: the pieces are only written down.
+- **First three samples for the owner to choose from,** about 15 seconds each, put together from real pieces just as the game will play them, such as "in 200 yards", "at the roundabout", "take the second exit", "onto Bagshot Road". Show them to him in your chat as sound files, one after the other, and go on with the other jobs while he decides.
+- British, calm and clear: a woman's voice, a man's, and one of your choice. Use Kokoro (`kokoro-onnx`, Apache 2.0) with its own voices or blends of them. **Never a copy of a real person's voice, or one meant to sound like somebody.**
+- When he has chosen: every piece of `sentences_r3.json` (job 33; until then `sentences_r2.json`), mono, 24 kHz, 16 bit, all equally loud, at most 40 ms of silence at either end, in one zip of FLAC files under 90 MB, with a list of which file is which piece and how long it is.
+- The test must show: 40 sentences put together at random and read back by a speech recogniser, with the ones it got wrong; no piece missing, empty or cut off; and the names it may say wrongly as a list for the owner to listen to.
+
+## Not now
+Moving buses for Saturday, Sunday and the west: that needs a recorded bus from the PC as an example, which comes here when somebody is next at it.
+
 ## At the end: `round2/SUMMARY.md`
-At most 25 lines: what can go into the game, in which order, which file replaces which, what it still needs from someone who has Unreal, and what isn't good enough yet. Then stop.
+Bring it up to date after the third round, at most 30 lines. As before: what can go into the game, in which order, which file replaces which, what it still needs from someone who has Unreal, and what isn't good enough yet. Then stop.
