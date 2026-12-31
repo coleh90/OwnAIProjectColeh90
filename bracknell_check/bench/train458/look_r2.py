@@ -15,8 +15,9 @@ def material(n, col, rough=.5, metal=0.0, pic=None, glow=0.0, size=.24, glass=Fa
     if glow: b.inputs['Emission Color'].default_value = [1, .95, .86, 1]; b.inputs['Emission Strength'].default_value = glow
     if glass: b.inputs['Alpha'].default_value = .16; b.inputs['Roughness'].default_value = .02
     return m
-def add(name, V, F, mat, UV=None):
+def add(name, V, F, mat, UV=None, smooth=False):
     m = bpy.data.meshes.new(name); m.from_pydata([tuple(map(float, v)) for v in V], [], [tuple(map(int, f)) for f in F])
+    if smooth: m.polygons.foreach_set('use_smooth', [True] * len(m.polygons))          # corners that faces share are round, the others stay sharp
     if UV is not None: l = m.uv_layers.new(); l.data.foreach_set('uv', np.asarray(UV, np.float32).ravel())
     m.materials.append(mat); o = bpy.data.objects.new(name, m); sc.collection.objects.link(o); return o
 if WHICH == 'today':
@@ -35,7 +36,7 @@ else:
         for n, d in q.items():
             m = M[n]; MT.setdefault(n, material(n, [lin(c) for c in m['colour']], m['roughness'], m.get('metal', 0.0), os.path.join(HERE, 'pictures', m['picture']) if m.get('picture') else None, float(opt.get('lamp', 9)) if m.get('glows') else 0.0, m.get('size', 1.0), bool(m.get('glass'))))
             v = np.array(d['v']); f = np.array(d['f']); u = np.array(d['uv'])[f].reshape(-1, 2)
-            for t in ((0, 1) if 'Doors' in p else (0,)): add(p + n, v * ([-1, -1, 1] if t else [1, 1, 1]), f, MT[n], u)
+            for t in ((0, 1) if 'Doors' in p else (0,)): add(p + n, v * ([-1, -1, 1] if t else [1, 1, 1]), f, MT[n], u, True)
 # outside: a platform on one side, grass and a sky; the coach's own side walls keep the light out
 g = material('green', (.10, .16, .06), .9); s = material('stone', (.32, .31, .29), .9); add('g', [(-60, -60, -.4), (60, -60, -.4), (60, 60, -.4), (-60, 60, -.4)], [(0, 1, 2, 3)], g); add('p', [(-60, 1.6, .9), (60, 1.6, .9), (60, 5, .9), (-60, 5, .9)], [(0, 1, 2, 3)], s); add('h', [(-60, 14, -.4), (60, 14, -.4), (60, 14, 4.5), (-60, 14, 4.5)], [(0, 1, 2, 3)], g); add('h2', [(-60, -9, -.4), (60, -9, -.4), (60, -9, 3.6), (-60, -9, 3.6)], [(0, 1, 2, 3)], g)
 k = material('shell', (.4, .4, .4), .9)
