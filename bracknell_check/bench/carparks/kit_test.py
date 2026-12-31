@@ -51,19 +51,23 @@ def solid():
     # one plane, two materials
     d = np.einsum('ij,ij->i', NV, P[:, 0]); nk = np.round(NV * 400).astype(int); groups = collections.defaultdict(list)
     for i in range(len(F)): groups[tuple(nk[i])].append(i)
-    twice = []; hidden = 0
+    twice = []; hidden = 0; same = []
     for g in groups.values():
         g = np.array(g)
-        if len(set(MAT[g].tolist())) < 2: continue
-        nn = NV[g[0]]; a = np.cross(nn, (0, 0, 1) if abs(nn[2]) < .9 else (1, 0, 0)); a /= np.linalg.norm(a); b = np.cross(nn, a); U = np.stack([P[g] @ a, P[g] @ b], -1); S = polygons(U); t = STRtree(S); i, j = t.query(S, predicate='intersects'); k = (i < j) & (MAT[g[i]] != MAT[g[j]]) & (np.abs(d[g[i]] - d[g[j]]) < .4); i, j = i[k], j[k]          # (a small face's direction is only known to 2 in 1,000, which is 20 cm at the far end: measured properly below)
+        if len(set(MAT[g].tolist())) < 2 and not flat[g].any(): continue
+        nn = NV[g[0]]; a = np.cross(nn, (0, 0, 1) if abs(nn[2]) < .9 else (1, 0, 0)); a /= np.linalg.norm(a); b = np.cross(nn, a); U = np.stack([P[g] @ a, P[g] @ b], -1); S = polygons(U); t = STRtree(S); i, j = t.query(S, predicate='intersects'); k = (i < j) & ((MAT[g[i]] != MAT[g[j]]) | flat[g[i]] & flat[g[j]]) & (np.abs(d[g[i]] - d[g[j]]) < .4); i, j = i[k], j[k]          # (a small face's direction is only known to 2 in 1,000, which is 20 cm at the far end: measured properly below)
         if not len(i): continue
         q = intersection(S[i], S[j]); s = area(q); ok = s > 2e-4
         for x, y, z in zip(i[ok], j[ok], q[ok]):
             c = z.representative_point(); m = a * c.x + b * c.y; h = [float(NV[q] @ (P[q, 0] - m) / (NV[q] @ nn)) for q in (g[x], g[y])]
             if abs(h[0] - h[1]) > .0049: continue
+            if MAT[g[x]] == MAT[g[y]]:          # paint on paint of the same colour: only where it is the very same place
+                if z.area > 4e-3 and abs(h[0] - h[1]) < .001: same.append((PN[PC[g[x]]], MN[MAT[g[x]]], np.round(m + O, 2).tolist()))
+                continue
             m = m + nn * (max(h) + .004)
             if inside(body, m): hidden += 1; continue
             twice.append((PN[PC[g[x]]], MN[MAT[g[x]]], PN[PC[g[y]]], MN[MAT[g[y]]], np.round(m + O, 2).tolist(), round(abs(h[0] - h[1]) * 1e3, 1)))
+    must(not same, '%d places painted twice: %s' % (len(same), same[:5]))
     must(not twice, '%d places where two materials lie in one plane: %s' % (len(twice), [t for i, t in enumerate(twice) if t[:4] not in [u[:4] for u in twice[:i]]][:16])); print('   two materials in one plane, less than 5 mm apart: %d places one can see (%d more inside other bodies)' % (len(twice), hidden))
 def inside(t, p):
     """is this point inside a body?  Along a ray to the far end: more ways out than ways in"""

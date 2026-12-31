@@ -91,12 +91,13 @@ class Tower:
 
 class Bays:
     """rows of bays with their lines; places for cars"""
-    def __init__(s, X, wide=2.4, deep=4.8): s.X, s.w, s.d, s.L = X, wide, deep, []
+    def __init__(s, X, wide=2.4, deep=4.8): s.X, s.w, s.d, s.L, s.done = X, wide, deep, [], set()
     def row(s, piece, deck, f, nose, aisle, start, n, z, along='a', skip=(), blue=(), line='line'):
         """n bays from 'start' on, along a or b of frame f; their noses at 'nose', open at 'aisle'.  skip: numbers, or (from, to) in metres"""
         X = s.X; P = (lambda x, y: (x, y)) if along == 'a' else (lambda x, y: (y, x)); d = 1 if aisle > nose else -1; cut = [q for q in skip if isinstance(q, tuple)]; free = [i for i in range(n) if i not in skip and not any(u < start + (i + 1) * s.w - .05 and start + i * s.w + .05 < v for u, v in cut)]
         for i in range(n + 1):
-            if i in free or i - 1 in free: X.line(piece, line, f, P(start + i * s.w, nose + d * .35), P(start + i * s.w, aisle), .10, z)
+            key = (piece, nose, round(start + i * s.w, 1), along)          # the line between two rows that meet is painted once
+            if (i in free or i - 1 in free) and key not in s.done: s.done.add(key); X.line(piece, line, f, P(start + i * s.w, nose + d * .35), P(start + i * s.w, aisle), .10, z)
         for i in free:
             m = start + (i + .5) * s.w; E, N = f.at(*P(m, (nose + aisle) / 2)); s.L.append(dict(E=round(E, 2), N=round(N, 2), z=round(z, 2), heading=round(f.heading(*P(0, -d)), 1), deck=deck, blue=i in blue))
             if i in blue: X.up(piece, 'line_blue', f, [P(m - .5, aisle - d * 1.0), P(m + .5, aisle - d * 1.0), P(m + .5, aisle - d * 2.0), P(m - .5, aisle - d * 2.0)], z)

@@ -100,7 +100,7 @@ def bays():
             for i in range(15): X.line(p, 'line', A, (4.3, 13.6 + 1.15 * i), (6.6, 13.6 + 1.15 * i), .08, z)
             for i in range(4): b = 74.6 + 2.4 * i; X.box(p, 'charger', A, 3.96, 4.12, b - .14, b + .14, z - .02, z + 1.45); X.box(p, 'black', A, 4.11, 4.132, b - .09, b + .09, z + 1.0, z + 1.28)
         ar = lambda a, b, da, db: X.arrow(p, 'line', A, a, b, da, db, z + .006)
-        for b in (24.0, 46.0, 66.0): ar(A3, b, 0, 1); ar(A2, b + 6, 0, -1); ar(A1, b + 3, 0, -1)
+        for b in (24.0, 46.0, 66.0): ar(A3, b, 0, 1); ar(A2, b + 6, 0, -1); ar(A1, {24.0: 26.0, 46.0: 42.0, 66.0: 68.0}[b], 0, -1)
         for a in (20.0, 36.0): ar(a, CW, 1, 0); ar(a, CE, -1, 0)
         if k: [ar(A4, b, 0, -1) for b in (70.0, 48.0, 26.0)]; ar(53.0, CE, 1, 0); ar(53.0, CW, -1, 0)
         else: ar(A4, 66.0, 0, -1); ar(53.0, CE, 1, 0); ar(52.5, 44.1, -1, 0); ar(50.5, OUT, 1, 0); ar(50.5, IN, -1, 0)
