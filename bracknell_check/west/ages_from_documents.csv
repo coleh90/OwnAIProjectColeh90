@@ -1,0 +1,115 @@
+kind,place,name,from,to,how_sure,passes_on,what_it_says,looks_like,source,page
+neighbourhood,Priestwood,,1951,1959,B,if older than 1995,first homes lived in from Christmas Eve 1951; mainly 1950s,"traditional brick, separate garage blocks","council, neighbourhood plan + town council, town history",PW 1
+street,Priestwood,Moordale Avenue,1950,1959,B,,1950s,"traditional brick, separate garage blocks","council, neighbourhood plan",PW 1
+street,Priestwood,Priestwood Avenue,1950,1959,B,,1950s,"traditional brick, separate garage blocks","council, neighbourhood plan",PW 1
+street,Priestwood,Meadow Way,,1959,B,,"1930s and earlier, and 1950s","red brick, pitched roofs","council, neighbourhood plan",PW 1
+street,Priestwood,Stoney Road,,1959,B,,"1930s and earlier, and 1950s","red brick, pitched roofs","council, neighbourhood plan",PW 1
+street,Priestwood,Binfield Road,,1980,B,,"19th-century terraces, 1950s housing, Boyd Court 1980",red brick and tiled pitched roofs; Boyd Court dark brick,"council, neighbourhood plan",PW 1
+street,Priestwood,Wokingham Road,,2009,B,,"19th-century cottages, houses from before 1949, flats of the 2000s",flats up to 4 storeys,"council, neighbourhood plan",PW 1
+building,Priestwood,Campion House and Bryony House,1960,1969,B,,1960s,flats of 4 to 6 storeys,"council, neighbourhood plan",PW 1
+building,Western Industrial Area,the whole area,1980,2019,B,,1980s to 2010s,"glass, cladding, some brick","council, neighbourhood plan",PW 1
+street,Garth,Shepherds Lane,1950,1969,B,,1950s to 1960s and later,"brick, weatherboarding, hung tiles, pitched roofs","council, neighbourhood plan",PW 2
+street,Garth,Folder's Lane,1950,1969,B,,1950s to 1960s and later,"brick, weatherboarding, hung tiles, pitched roofs","council, neighbourhood plan",PW 2
+street,Garth,Lakeside,1970,1989,B,,1970s and later,"brick with stucco or hung tiles, low roofs","council, neighbourhood plan",PW 2
+building,Garth,Garth Hill College,2010,2016,A,,"main building 2010, sixth form 2016",stucco; the sixth form glazed black brick,"council, neighbourhood plan",PW 2
+neighbourhood,Bullbrook,,1950,1959,B,if older than 1995,1950s,"brick, weatherboarding, separate garage blocks","council, neighbourhood plan + town council, town history",BB 1
+street,Bullbrook,Bullbrook Drive,1950,1959,B,,mainly 1950s,"brick, weatherboarding, separate garage blocks, up to 3 storeys","council, neighbourhood plan",BB 1
+street,Bullbrook,Flintgrove,1957,1958,A,,1957 to 1958,"brick, low roofs, door surrounds","council, neighbourhood plan",BB 1
+street,Bullbrook,Westbrook Gardens,1957,1958,A,,1957 to 1958,"brick, low roofs, door surrounds","council, neighbourhood plan",BB 1
+street,Bullbrook,Ellenborough Close,1957,1958,A,,1957 to 1958,"brick, low roofs, door surrounds","council, neighbourhood plan",BB 1
+street,Bullbrook,Dashwood Close,1957,1958,A,,1957 to 1958,"brick, low roofs, door surrounds","council, neighbourhood plan",BB 1
+street,Bullbrook,Deepfield Road,1930,1959,B,,"mostly 1950s, some 1930s; Kelvin Gate flats 2007",up to 3 storeys,"council, neighbourhood plan",BB 1
+street,Bullbrook,Kelvin Gate,2007,2007,A,,2007,flats of 8 storeys,"council, neighbourhood plan",BB 1
+street,Bullbrook,Freeborn Way,2000,2009,B,,the Millers Thumb flats: 2000s,flats,"council, neighbourhood plan",BB 1
+building,Bullbrook,Bay House,1961,1961,A,,1961,flats of 6 storeys,"council, neighbourhood plan",BB 1
+street,Bullbrook,Lynwood Chase,1970,1979,B,,1970s,"brick, larger plots","council, neighbourhood plan",BB 1
+street,Bullbrook,Holly Spring Lane,1950,1989,B,,mainly 1950s to 1980s; Wick Hill House 1835,larger plots,"council, neighbourhood plan",BB 1
+street,Bullbrook,Martins Lane,,1989,B,,"Victorian and later: 1930s, 1950s, 1960s; Quadrant Court 1980s",mixed; detached brick houses in Park Road,"council, neighbourhood plan + council, character areas 2010, ch. 5",BB 1-2
+street,Bullbrook,Park Road,,1989,B,,"Victorian and later: 1930s, 1950s, 1960s; Quadrant Court 1980s",mixed; detached brick houses in Park Road,"council, neighbourhood plan + council, character areas 2010, ch. 5",BB 1-2
+street,Bullbrook,Goughs Lane,,,B,,Victorian with newer houses between,,"council, neighbourhood plan + council, character areas 2010, ch. 5",BB 2
+street,Bullbrook,Priory Lane,,,B,,Victorian with newer houses between,,"council, neighbourhood plan + council, character areas 2010, ch. 5",BB 2
+street,Bullbrook,Eastern Road,1950,2019,B,,firms from the 1950s on,commercial,"council, neighbourhood plan",BB 2
+street,town centre,Larges Lane,1970,2009,B,,1970s town houses; Marchmont Place and Canterville Place 2000s,brick; Canterville Place stucco and glass,"council, neighbourhood plan",BB 2
+street,town centre,Mount Pleasant,1977,1977,A,,1977,"brick, weatherboarding, low roofs","council, neighbourhood plan",BB 2
+street,town centre,Boyd Court,1980,1980,A,,1980,dark brick,"council, neighbourhood plan",PW 1
+building,town centre,The Ring and the shops outside The Lexicon,1960,1989,B,,mostly 1960s to 1980s,"concrete slabs, red and yellow brick","council, neighbourhood plan",WR 2-3
+building,town centre,Ocean House,1973,1974,A,,1973 to 1974,slab with stone-chip panels,"council, neighbourhood plan",WR 2-3
+building,town centre,Holy Trinity Church,1850,1851,A,,1850 to 1851,flint,"council, neighbourhood plan",WR 2-3
+neighbourhood,Easthampstead,,1950,1979,C,if older than 1995,"1950s to 1970s, taken together from its named streets","brick, weatherboarding, pitched roofs","council, neighbourhood plan",OB 1-2
+street,Easthampstead,Redvers Road,1950,1959,B,,1950s,"brick and weatherboarding, pitched roofs, garage blocks","council, neighbourhood plan",OB 1
+street,Easthampstead,Manston Drive,1950,1959,B,,1950s,"brick and weatherboarding, pitched roofs, garage blocks","council, neighbourhood plan",OB 1
+street,Easthampstead,The Green,1960,1969,B,,1960s,town houses; a crescent of them in Rectory Lane,"council, neighbourhood plan",OB 1
+street,Easthampstead,Rectory Lane,1960,1969,B,,1960s,town houses; a crescent of them in Rectory Lane,"council, neighbourhood plan",OB 1
+street,Easthampstead,South Hill Road,1960,1970,B,,1960s; Baptist church 1970,"houses and bungalows, brick, weatherboarding, pitched roofs","council, neighbourhood plan",OB 1
+street,Easthampstead,Greenham Wood,1970,1979,B,,1970s,"red brick, dark wood weatherboarding","council, neighbourhood plan",OB 2
+street,Easthampstead,Gainsborough,1970,1979,B,,1970s,"red brick, dark wood weatherboarding","council, neighbourhood plan",OB 2
+street,Easthampstead,Finmere,1970,1979,B,,1970s,"red brick, dark wood weatherboarding","council, neighbourhood plan",OB 2
+street,Easthampstead,Crowthorne Road,,,B,,"Victorian, 1950s, flats of the 1980s","brick, pitched roofs, fences and hedges","council, neighbourhood plan","OB 1, WR 1-2"
+street,Easthampstead,Saffron Road,1950,1959,B,,1950s,"brick, pitched roofs","council, neighbourhood plan",WR 1-2
+street,Easthampstead,Woodridge Close,1960,1969,B,,1960s,roofs that run down low on one side,"council, neighbourhood plan + council, character areas 2010, ch. 5",WR 1
+street,Easthampstead,The Ridgeway,1960,1969,B,,1960s,roofs that run down low on one side,"council, neighbourhood plan + council, character areas 2010, ch. 5",WR 1
+street,Easthampstead,Leverkusen Road,1990,1999,B,,1990s,detached houses and flats,"council, neighbourhood plan",WR 2
+street,Easthampstead,Friendship Way,1990,1999,B,,1990s,detached houses and flats,"council, neighbourhood plan",WR 2
+building,Easthampstead,Point Royal,1960,1963,A,,1960 to 1963,"17 storeys, exposed concrete frame","council, neighbourhood plan",OB 1
+building,Easthampstead,Sovereign Fields,2000,2009,B,,2000s,terraces and town houses,"council, neighbourhood plan",OB 2
+neighbourhood,Harmans Water,,1960,1969,B,yes,"under way by 1960, finished in the late 1960s",,"town council, town history + Berkshire Family History Society",
+street,Harmans Water,Harmans Water Road,1960,1964,A,,nearly all early 1960s,,"council, neighbourhood plan",HW 1
+street,Harmans Water,Ralphs Ride,1960,1964,A,,nearly all early 1960s,,"council, neighbourhood plan",HW 1
+street,Harmans Water,Wayland Close,1970,1979,B,,1970s,cluster blocks in Wayland Close,"council, neighbourhood plan",HW 1-2
+street,Harmans Water,Elizabeth Close,1970,1979,B,,1970s,cluster blocks in Wayland Close,"council, neighbourhood plan",HW 1-2
+street,Harmans Water,Calfridus Way,1950,1959,B,,mainly 1950s,"terraces, hedges, low walls","council, neighbourhood plan",HW 2
+street,Harmans Water,Drovers Way,1950,1959,B,,mainly 1950s,"terraces, hedges, low walls","council, neighbourhood plan",HW 2
+street,Harmans Water,Rowley Close,1979,1979,A,,1979,split roofs,"council, neighbourhood plan",HW 2-3
+street,Harmans Water,Rufford Gate,2000,2009,B,,2000s,,"council, neighbourhood plan",HW 2-3
+street,The Parks,Broad Lane,,,B,,of different ages; Ranelagh School 1908,,"council, neighbourhood plan",HW 1
+street,The Parks,Ranelagh Drive,,,B,,of different ages; Ranelagh School 1908,,"council, neighbourhood plan",HW 1
+street,The Parks,Larges Bridge Drive,,,B,,of different ages; Ranelagh School 1908,,"council, neighbourhood plan",HW 1
+neighbourhood,The Parks,,2006,2017,A,no,building began 2006; the plan says 2007 to 2017,"several bricks and stucco, some weatherboarding, small front gardens","council, neighbourhood plan + council, survey of new estates 2014",HW 1
+neighbourhood,Wildridings,,1965,1969,B,yes,late 1960s,"brick courtyard houses, paths apart from the roads","council, neighbourhood plan + Berkshire Family History Society",WR 1
+street,Wildridings,Aldworth Close,1970,1989,B,,1970s to 1980s,"brick, pitched roofs","council, neighbourhood plan",WR 1-2
+street,Wildridings,Wyvern Close,1970,1989,B,,1970s to 1980s,"brick, pitched roofs","council, neighbourhood plan",WR 1-2
+street,Wildridings,Beech Glen,1970,1989,B,,1970s to 1980s,"brick, pitched roofs","council, neighbourhood plan",WR 1-2
+street,Wildridings,Frog Lane,1990,1999,B,,1990s; one house about 1500,houses and flats,"council, neighbourhood plan",WR 1
+neighbourhood,Great Hollands,,1967,1979,B,yes,begun about 1967; 1960s to 1970s,"brick, weatherboarding, low roofs","council, neighbourhood plan + Wikipedia",GH 1
+street,Great Hollands,Great Hollands Road,1967,1979,B,,1960s to 1970s,"brick, weatherboarding, low roofs","council, neighbourhood plan",GH 1
+street,Great Hollands,Turnberry,1980,1989,B,,1980s,"detached houses and flats, brick, weatherboarding, pitched roofs","council, neighbourhood plan",GH 1
+building,Southern Industrial Area,the whole area,1960,2019,B,,"1960s to 2010s; Daler Rowney 1967, Fujitsu 1969",glass and cladding,"council, neighbourhood plan + town council, town history",GH 3
+neighbourhood,Jennett's Park,,2007,2016,A,yes,"begun 2007; 1,170 homes by March 2014; end expected 2016","brick, weatherboarding, some stucco, pitched roofs; 2 to 3 storeys; one part with orange, burnt brown and blue-black roof tiles mixed","council, neighbourhood plan + council, survey of new estates 2014; council paper of 25 January 2007",GH 3
+street,Jennett's Park,Butler Drive,,,,,no date found (Butler Drive belongs to Turnpike Road; Peacock Lane was there before the estate),,,
+street,Jennett's Park,Peacock Lane,,,,,no date found (Butler Drive belongs to Turnpike Road; Peacock Lane was there before the estate),,,
+neighbourhood,Hanworth,,1970,1979,B,yes,mainly 1970s,"brick and weatherboarding, steep lopsided roofs","council, neighbourhood plan + Wikipedia",HN 1
+street,Hanworth,Quintilis,1970,1979,C,,no date of their own; Hanworth is mainly 1970s,"dark brick, shallow roofs, garages","council, neighbourhood plan",HN 1
+street,Hanworth,Qualitas,1970,1979,C,,no date of their own; Hanworth is mainly 1970s,"dark brick, shallow roofs, garages","council, neighbourhood plan",HN 1
+street,Hanworth,Octavia,1970,1979,C,,no date of their own; Hanworth is mainly 1970s,"dark brick, shallow roofs, garages","council, neighbourhood plan",HN 1
+street,Hanworth,Orion,1970,1979,C,,no date of their own; Hanworth is mainly 1970s,"dark brick, shallow roofs, garages","council, neighbourhood plan",HN 1
+neighbourhood,Birch Hill,,1970,1979,B,yes,mainly 1970s,"brick and weatherboarding, lopsided roofs","council, neighbourhood plan + Berkshire Family History Society",HN 1
+street,Birch Hill,Northcott,1972,1973,A,,1972 to 1973,"town houses, black weatherboarding above","council, neighbourhood plan",HN 1
+street,Birch Hill,Jevington,1974,1978,A,,1974 to 1978,"brick, pantiled roofs","council, neighbourhood plan",HN 1
+street,Birch Hill,Kimberley,1974,1978,A,,1974 to 1978,"brick, pantiled roofs","council, neighbourhood plan",HN 1
+street,Birch Hill,Russell Close,1990,1999,B,,1990s (the plan writes Hornby Drive),"brick, pitched roofs","council, neighbourhood plan",HN 1
+street,Birch Hill,Hornby Avenue,1990,1999,B,,1990s (the plan writes Hornby Drive),"brick, pitched roofs","council, neighbourhood plan",HN 1
+street,Birch Hill,Pakenham Road,1990,1999,B,,1990s (the plan writes Hornby Drive),"brick, pitched roofs","council, neighbourhood plan",HN 1
+street,Birch Hill,Roby Drive,1990,1999,B,,1990s (the plan writes Hornby Drive),"brick, pitched roofs","council, neighbourhood plan",HN 1
+building,Birch Hill,Sainsbury's,1990,1994,B,,early 1990s,"brick walls, pitched roof","council, neighbourhood plan",HN 1-2
+neighbourhood,Crown Wood,,1975,1989,B,yes,1970s to 1980s; late 1970s by Wikipedia,"brick and weatherboarding, low lopsided roofs, parking bays","council, neighbourhood plan + Wikipedia",CW 1
+street,Crown Wood,Keepers Coombe,1970,1979,B,,1970s,"smaller houses, brick detail, low roofs, open fronts","council, neighbourhood plan",CW 1
+street,Crown Wood,Leicester,1970,1979,B,,1970s,"smaller houses, brick detail, low roofs, open fronts","council, neighbourhood plan",CW 1
+street,Crown Wood,Queens Pine,1970,1979,B,,1970s,"smaller houses, brick detail, low roofs, open fronts","council, neighbourhood plan",CW 1
+street,Crown Wood,Redditch,1975,1989,C,,no date of its own,"mock Tudor, brick, pitched roofs, hedges and open fronts","council, neighbourhood plan",CW 1
+neighbourhood,Forest Park,,1985,1989,C,yes,"late 1980s, and only by Wikipedia",,Wikipedia,
+neighbourhood,Martins Heron,,1983,1989,C,yes,houses on the grounds of a mansion that was pulled down in the early 1980s; station opened 3 October 1988,mainly large detached houses,Wikipedia,
+neighbourhood,Quelm Park,,1995,1999,C,yes,latter 1990s,,Wikipedia,
+neighbourhood,Temple Park,,1991,2003,B,yes,between 1991 and 2003 (parish study); 1990s (Wikipedia),,"Binfield parish, landscape study 2017 + Wikipedia",158
+street,Popeswood,Turnpike Road,,1991,B,,"there by 1991, in place of a farm",,"Binfield parish, landscape study 2017",158
+building,Popeswood,"Wykery Copse, the estate",2008,2010,B,,largely 2008 to 2010,detached and semi-detached,"Binfield parish, landscape study 2017",169-171
+street,Popeswood,Popeswood Road,,,B,,"groups of Victorian cottages, larger newer houses between them","cottages red brick, 2 storeys, close to the pavement","Binfield parish, landscape study 2017; council, character areas 2010, ch. 1",137-141
+street,Popeswood,St Mark's Road,,,B,,"groups of Victorian cottages, larger newer houses between them","cottages red brick, 2 storeys, close to the pavement","Binfield parish, landscape study 2017; council, character areas 2010, ch. 1",137-141
+street,Binfield,Stevenson Drive,1970,1999,B,,mostly 1970s to 1990s,,"Binfield parish, landscape study 2017",146-148
+street,Binfield,Knox Green,1970,1999,B,,mostly 1970s to 1990s,,"Binfield parish, landscape study 2017",146-148
+street,Binfield,Cressex Close,1960,1969,B,,1960s,heights stepped with the slope,"Binfield parish, landscape study 2017",122-127
+street,Binfield,Chapel Lane,1870,1899,B,,late 19th century,terrace and chapel,"Binfield parish, landscape study 2017",125-127
+building,Newell Green,"Woodhurst Park, the estate",2015,2025,B,,begun 2015; the last of 788 homes handed over in September 2025,,"Wokingham Today, September 2025",
+building,Newell Green,the old hamlet,1837,1901,B,,mostly Victorian,detached and semi-detached,"council, character areas 2010, ch. 4",50
+building,Winkfield Row,the village centre,1837,1901,B,,Victorian,"small houses, some large detached ones","council, character areas 2010, ch. 4",45 and 56
+neighbourhood,Buckler's Park,,2018,2026,A,no,"first residents September 2018; 967 homes by March 2026, not finished",,"Legal & General, Buckler's Park + council, planning commitments March 2026",
+building,Crowthorne,"the bottom of the High Street, and opposite St John the Baptist's Church",1837,1901,B,,Victorian,village houses,"council, character areas 2010, ch. 3",36 and 39
