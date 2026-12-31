@@ -73,6 +73,34 @@ def rrect(x0, x1, y0, y1, r, n=4):
     r = min(r, (x1 - x0) / 2 - 1e-4, (y1 - y0) / 2 - 1e-4); return [(cx + r * math.cos(t), cy + r * math.sin(t)) for cx, cy, a in ((x1 - r, y1 - r, 0), (x0 + r, y1 - r, 90), (x0 + r, y0 + r, 180), (x1 - r, y0 + r, 270)) for t in np.radians(np.linspace(a, a + 90, n + 1))]
 
 
+def steps(a, b, d, keep=()):
+    """stations from a to b, at most d apart, with those in keep among them: the baked light needs corners enough"""
+    k = sorted({a, b, *(q for q in keep if a < q < b)}); out = [k[0]]
+    for u, v in zip(k, k[1:]): n = max(1, math.ceil((v - u) / d - 1e-6)); out += [u + (v - u) * (i + 1) / n for i in range(n)]
+    return out
+def rr(x0, x1, z0, z1, r):
+    """rrect with points on its straight sides as well: two on the long ones, one on the short ones"""
+    P = rrect(x0, x1, z0, z1, r, 4); out = []
+    for i, p in enumerate(P):
+        out.append(p)
+        if i % 5 == 4: q = P[(i + 1) % len(P)]; n = 3 if i in (4, 14) else 2; out += [(p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n) for k in range(1, n)]
+    return out
+def bar(m, mat, xs, y0, y1, z0, z1, sg, skip=''):
+    """a long bar along the wall: front y1, top, underside, with corners at every station"""
+    c = ((xs[0] + xs[-1]) / 2, 0, 2.3); 'y' in skip or m.grid(mat, [[(x, sg * y1, z) for x in xs] for z in (z0, z1)], c); 'Z' in skip or m.grid(mat, [[(x, sg * y, z1) for x in xs] for y in (y0, y1)], (c[0], 0, 9)); 'z' in skip or m.grid(mat, [[(x, sg * y, z0) for x in xs] for y in (y0, y1)], (c[0], 0, -9))
+def cells(m, mat, poly, holes, f, out, d=.3):
+    """a flat sheet cut into squares of the size d, so that the light has corners in its middle too"""
+    from shapely import Polygon, box as sbox
+    import mapbox_earcut as EC
+    S = Polygon(poly, holes); x0, y0, x1, y1 = S.bounds; V, F, at = [], [], {}
+    for i in range(int((x1 - x0) / d) + 1):
+        for j in range(int((y1 - y0) / d) + 1):
+            q = S.intersection(sbox(x0 + i * d, y0 + j * d, x0 + (i + 1) * d, y0 + (j + 1) * d))
+            for g in getattr(q, 'geoms', [q]):
+                if g.is_empty or g.geom_type != 'Polygon' or g.area < 1e-7: continue
+                R_ = [list(g.exterior.coords)[:-1]] + [list(h.coords)[:-1] for h in g.interiors]; W_ = np.array([p for r in R_ for p in r]); T = EC.triangulate_float64(W_, np.cumsum([len(r) for r in R_]).astype(np.uint32)).reshape(-1, 3); k = [at.setdefault((round(p[0], 5), round(p[1], 5)), len(at)) for p in W_]; F += [[k[a] for a in t] for t in T.tolist()]
+    U = np.array(list(at)); P = np.array([f(*p) for p in U]); F = np.array(F); a, b, c = P[F].transpose(1, 0, 2); n = np.cross(b - a, c - a); k = np.sum(n * (np.asarray(out, float) - (a + b + c) / 3), 1) < 0; F[k] = F[k][:, ::-1]; m.put(mat, P, F[np.linalg.norm(n, axis=1) > 1e-8], U)
+def sheet(m, mat, xs, ys, f, out): m.grid(mat, [[f(x, y) for y in ys] for x in xs], out, uv=[[x, y] for x in xs for y in ys])
 # ---------------------------------------------------------------- seats
 def lean(z): return -.115 * np.clip((z - .40) / .8, 0, 1.2) ** 1.05
 def seat(m, cloth, w=W, arm=0, handle=0, free=True):
@@ -108,21 +136,30 @@ def wall(m, a, b, wins, sg):
     """the side wall from x = a to b with its windows"""
     P = lambda x, z, u=0.: (x, sg * (yw(z) + u), z); inn = (0, 0, 2.3); xs = [a] + [(p[0] + p[1] + q[0] - q[1]) / 2 for p, q in zip(wins, wins[1:])] + [b]
     for i, (c, h, hop) in enumerate(wins):
-        H = rrect(c - h - .022, c + h + .022, *WZ, .09, 4); lo, hi = xs[i], xs[i + 1]; m.flat('ro_cream', [(lo, ZD), (hi, ZD), (hi, 2.3), (hi, ZT), (lo, ZT), (lo, 2.3)], [H], P, ((lo + hi) / 2, 0, 2.3))
-        G = rrect(c - h + .004, c + h - .004, WZ[0] + .026, WZ[1] - .026, .068, 4); m.ring('ro_cream', [P(*p) for p in H], [P(*p, .040) for p in G], (c, 0, 2.3), smooth=True); K = rrect(c - h + .026, c + h - .026, WZ[0] + .048, WZ[1] - .048, .05, 4); m.ring('ri_black', [P(*p, .040) for p in G], [P(*p, .040) for p in K], (c, 0, 2.3), smooth=True)
+        H = rr(c - h - .022, c + h + .022, *WZ, .09); lo, hi = xs[i], xs[i + 1]; O = []
+        for k, (u, z) in enumerate(H):          # its partner on the panel's edge: the corner points go round the corner, the others straight out
+            g = k - sum(1 for q in (5, 6, 12, 18, 19, 25) if q < k); x_ = hi if u > c else lo; z_ = ZT if z > 2.3 else ZD; right = u > c; up = z > 2.3
+            if k in (5, 6): O.append((u, ZT))
+            elif k == 12: O.append((lo, z))
+            elif k in (18, 19): O.append((u, ZD))
+            elif k == 25: O.append((hi, z))
+            else: s = g % 5; side = [(x_, z), (x_, (z + z_) / 2), (x_, z_), ((u + x_) / 2, z_), (u, z_)]; O.append(side[s if (right and up) or (not right and not up) else 4 - s])
+        far = max(hi - c - h, c - h - lo) > .34; mid = [((u + a_) / 2, (z + b_) / 2) for (u, z), (a_, b_) in zip(H, O)]; L = [H, mid, O] if far else [H, O]
+        for A, B in zip(L, L[1:]): m.ring('ro_cream', [P(*p) for p in A], [P(*p) for p in B], (c, 0, 2.3), smooth=True)
+        G = rr(c - h + .004, c + h - .004, WZ[0] + .026, WZ[1] - .026, .068); m.ring('ro_cream', [P(*p) for p in H], [P(*p, .040) for p in G], (c, 0, 2.3), smooth=True); K = rr(c - h + .026, c + h - .026, WZ[0] + .048, WZ[1] - .048, .05); m.ring('ri_black', [P(*p, .040) for p in G], [P(*p, .040) for p in K], (c, 0, 2.3), smooth=True)
         if hop: y = sg * (yw(hop) + .036); m.box('ri_black', c - h + .02, c + h - .02, y - sg * .012, y + sg * .012, hop - .020, hop + .020); m.box('ri_metalgrey', c - .06, c + .06, y - sg * .010, y - sg * .032, hop + .018, hop + .040)
         if i: m.box('ri_edge', lo - .003, lo + .003, sg * (yw(2.3) - .0055), sg * (yw(2.3) + .01), ZD + .02, ZT - .02, skip='zZ' + ('Y' if sg > 0 else 'y'))          # the joint between two panels
     if not wins: m.flat('ro_cream', [(a, ZD), (b, ZD), (b, ZT), (a, ZT)], [], P, ((a + b) / 2, 0, 2.3))
-    zs = [ZF, 1.36, 1.58, ZD]; m.grid('ro_dado', [[P(x, z) for x in (a, b)] for z in zs], ((a + b) / 2, 0, 1.5)); y = lambda z, e: sg * (yw(z) - e)
-    m.box('ro_cream', a, b, y(ZD, 0) + sg * .02, y(ZD, .012), ZD - .014, ZD + .014, skip='xX' + ('Y' if sg > 0 else 'y')); m.box('ri_metalgrey', a, b, y(1.2, 0) + sg * .02, y(1.2, .052), ZF, ZF + .155, skip='xXz' + ('Y' if sg > 0 else 'y')); n = max(1, int((b - a) / .30))          # the heater along the floor and its slots
+    zs = [1.300, 1.42, 1.60, ZD]; X = steps(a, b, .7); m.grid('ro_dado', [[P(x, z) for x in X] for z in zs], ((a + b) / 2, 0, 1.5)); y = lambda z, e: sg * (yw(z) - e)
+    bar(m, 'ro_cream', X, yw(ZD) + .004, yw(ZD) - .012, ZD - .014, ZD + .014, sg); bar(m, 'ri_metalgrey', X, yw(1.3) + .004, yw(1.2) - .052, ZF, ZF + .155, sg, 'z'); n = max(1, int((b - a) / .30))          # the heater along the floor and its slots
     for i in range(n): u = a + (b - a) * (i + .5) / n; m.box('ri_slot', u - .115, u + .115, y(1.2, .050), y(1.2, .0575), ZF + .050, ZF + .100, skip='xXzZ' + ('Y' if sg > 0 else 'y'))
 COVE = [(1.312, 2.85), (1.255, 2.93), (1.205, 3.02), (1.150, 3.10), (1.0997, 3.157), (1.075, 3.185), (.970, 3.258), (.860, 3.305), (.740, 3.330), (.690, ZC)]; UP = 4          # from the wall to the ceiling; over the doors only its upper part, from the point UP on
 def ceiling(m, a, b, cut):
     for sg in (1, -1):
-        rest = [a] + cut[1:-1] + [b]; P = [[(x, sg * (y if i else yw(ZT)), z) for x in rest] for i, (y, z) in enumerate(COVE)]; mm = Mesh(); mm.piece('c'); mm.grid('ro_cream', P, ((a + b) / 2, 0, 2.2)); d = mm.P['c']['ro_cream']; v = np.array(d['v']); f = np.array(d['f']); c = v[f].mean(1); hole = (c[:, 2] < COVE[UP][1]) & np.any([(c[:, 0] > p) & (c[:, 0] < q) for p, q in zip(cut[1:-1:2], cut[2:-1:2])], 0); m.put('ro_cream', v, f[~hole], d['uv'])
+        rest = steps(a, b, .72, cut); P = [[(x, sg * (y if i else yw(ZT)), z) for x in rest] for i, (y, z) in enumerate(COVE)]; mm = Mesh(); mm.piece('c'); mm.grid('ro_cream', P, ((a + b) / 2, 0, 2.2)); d = mm.P['c']['ro_cream']; v = np.array(d['v']); f = np.array(d['f']); c = v[f].mean(1); hole = (c[:, 2] < COVE[UP][1]) & np.any([(c[:, 0] > p) & (c[:, 0] < q) for p, q in zip(cut[1:-1:2], cut[2:-1:2])], 0); m.put('ro_cream', v, f[~hole], d['uv'])
         for i, x in enumerate(cut[1:-1]): e = 1 if i % 2 == 0 else -1; m.flat('ro_cream', [(yw(ZT) if not k else y, z) for k, (y, z) in enumerate(COVE[:UP + 1])] + [(1.352, COVE[UP][1]), (1.352, 2.85)], [], lambda y, z: (x, sg * y, z), (x + e * 9, sg * 1.2, 3.0))
-        m.face('ri_ceil', [(a, sg * .690, ZC), (b, sg * .690, ZC), (b, sg * .640, ZC), (a, sg * .640, ZC)], to=(0, 0, 0)); m.face('ri_ceil', [(a, sg * .640, ZC), (b, sg * .640, ZC), (b, sg * .620, ZC + .035), (a, sg * .620, ZC + .035)], to=((a + b) / 2, 0, 2.2))
-    z = ZC + .035; m.face('ri_ceil', [(a, -.62, z), (b, -.62, z), (b, .62, z), (a, .62, z)], to=(0, 0, 0)); L = b - a; n = int(L // 1.45); p = L / n
+        X = steps(a, b, .72); m.grid('ri_ceil', [[(x, sg * y, z) for x in X] for y, z in ((.690, ZC), (.640, ZC))], (0, 0, 0)); m.grid('ri_ceil', [[(x, sg * y, z) for x in X] for y, z in ((.640, ZC), (.620, ZC + .035))], ((a + b) / 2, 0, 2.2))
+    z = ZC + .035; sheet(m, 'ri_ceil', steps(a, b, .72), [-.62, -.40, -.17, .17, .40, .62], lambda x, y: (x, y, z), (0, 0, 0)); L = b - a; n = int(L // 1.45); p = L / n
     for i in range(n):
         x = a + (i + .5) * p
         for sg in (1, -1):          # a lamp: white frame, a pane that glows, a bar across its middle
@@ -133,7 +170,7 @@ def ceiling(m, a, b, cut):
         if i % 3 == 1: C = [(.052 * math.cos(t), .052 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 13)[:-1]]; c = (x + p / 2, 0); m.flat('ro_shell', [(c[0] + u, c[1] + v) for u, v in C], [], lambda s, t: (s, t, z - .034), (c[0], 0, 0)); [m.face('ro_shell', [(c[0] + C[j][0], C[j][1], z - .034), (c[0] + C[(j + 1) % 12][0], C[(j + 1) % 12][1], z - .034), (c[0] + C[(j + 1) % 12][0] * 1.25, C[(j + 1) % 12][1] * 1.25, z), (c[0] + C[j][0] * 1.25, C[j][1] * 1.25, z)], to=(c[0] + C[j][0] * 9, C[j][1] * 9, 2.6)) for j in range(12)]
 def rack(m, a, b, sg):
     """for bags, over the windows: a strong rail in front, metal slats behind it, a bracket every 1.45 m"""
-    y0, y1, z = 1.205, .855, 2.965; m.tube('ri_alu', [(a, sg * y1, z), (b, sg * y1, z)], .017, 8, caps=True)
+    y0, y1, z = 1.205, .855, 2.965; m.tube('ri_alu', [(x, sg * y1, z) for x in steps(a, b, 1.5)], .017, 8, caps=True)
     for k in range(5): y = y1 + .055 + k * .062; m.box('ri_alu', a + .02, b - .02, sg * (y - .016), sg * (y + .016), z - .012 + (y - y1) * .06, z - .004 + (y - y1) * .06)
     n = max(1, round((b - a) / 1.45))
     for i in range(n + 1): x = a + .03 + (b - a - .06) * i / n; C = [(y1 + .012, z - .018), (y1 + .012, z - .042), (y0 - .05, z - .062), (y0 + .035, z - .10), (y0 + .015, z + .008), (y1 + .05, z - .020)]; [m.flat('ro_shell', C, [], lambda y, q, d=d: (x + d, sg * y, q), (x + d * 99, sg * 1.0, z)) for d in (-.013, .013)]; [m.face('ro_shell', [(x - .013, sg * C[j][0], C[j][1]), (x + .013, sg * C[j][0], C[j][1]), (x + .013, sg * C[j + 1][0], C[j + 1][1]), (x - .013, sg * C[j + 1][0], C[j + 1][1])], to=(x, sg * 1.0, 0) if j else (x, 0, 2.9)) for j in (0, 1, 2)]
@@ -143,10 +180,10 @@ def doorway(m, d, ends):
         yi = .30 if sg > 0 else .685
         for q in (1, -1):
             x0 = d + q * (DW + .035); x1 = d + q * (DW + .235); xs = d + q * (DW + .150); zt = DTOP - .06; O = [(0, 1.372), (0, 1.232), (.030, 1.198), (.115, 1.190), (.200, 1.198), (.200, 1.316)]
-            for (u0, v0), (u1, v1) in zip(O, O[1:]): m.face('ro_frame', [(x0 + q * u0, sg * v0, ZF), (x0 + q * u1, sg * v1, ZF), (x0 + q * u1, sg * v1, zt), (x0 + q * u0, sg * v0, zt)], to=(x0 + q * (.10 + 9 * ((u0 + u1) / 2 - .10)), sg * (1.33 + 9 * ((v0 + v1) / 2 - 1.33)), (ZF + zt) / 2))
-            m.box('ri_metalgrey', xs - .022, xs + .022, sg * (yi + .030), sg * 1.21, ZF, ZF + .10, skip='z' + 'yY'[sg > 0]); m.box('ro_frame', xs - .015, xs + .015, sg * (yi + .014), sg * 1.21, ZF, ZF + .90, skip='zZ' + 'yY'[sg > 0]); m.box('ri_metalgrey', xs - .021, xs + .021, sg * (yi + .008), sg * 1.21, ZF + .895, ZF + .935, skip='yY'[sg > 0]); r = .16; T = ZF + 1.86; y0, y1 = yi + .012, 1.20
+            for (u0, v0), (u1, v1) in zip(O, O[1:]): m.grid('ro_frame', [[(x0 + q * u, sg * v, z) for z in (ZF, ZF + .5, ZF + 1.05, ZF + 1.6, 3.10, zt)] for u, v in ((u0, v0), (u1, v1))], (x0 + q * (.10 + 9 * ((u0 + u1) / 2 - .10)), sg * (1.33 + 9 * ((v0 + v1) / 2 - 1.33)), (ZF + zt) / 2))
+            m.box('ri_metalgrey', xs - .022, xs + .022, sg * (yi + .030), sg * 1.191, ZF, ZF + .10, skip='z' + 'yY'[sg > 0]); m.box('ro_frame', xs - .015, xs + .015, sg * (yi + .014), sg * 1.191, ZF + .095, ZF + .90, skip='zZ' + 'yY'[sg > 0]); m.box('ri_metalgrey', xs - .021, xs + .021, sg * (yi + .008), sg * 1.191, ZF + .895, ZF + .935, skip='yY'[sg > 0]); r = .16; T = ZF + 1.86; y0, y1 = yi + .012, 1.20
             G = [(y0, ZF + .93), (y1, ZF + .93), (y1, T)] + [(y0 + r - r * math.sin(t), T - r + r * math.cos(t)) for t in np.linspace(0, math.pi / 2, 5)]; m.p_ = m.p; m.piece(m.p + '_glass'); m.flat('ri_glass', G, [], lambda y, z: (xs, sg * y, z), (xs - q * 9, sg * .7, 2)); m.piece(m.p_)
-            m.tube('ri_metalgrey', [(xs, sg * y, z) for y, z in G[2:]], .009, 6); m.tube('ro_pole', [(xs, sg * yi, ZF), (xs, sg * yi, 2.2), (xs, sg * yi, ZC)], .0175, 10); [m.tube('ri_black', [(xs, sg * yi, z), (xs, sg * yi, z + .035)], .027, 10, caps=True) for z in (ZF + .001, ZC - .036)]
+            m.tube('ri_metalgrey', [(xs, sg * y, z) for y, z in G[2:]], .009, 6); m.tube('ro_pole', [(xs, sg * yi, z) for z in (ZF, ZF + .045, ZF + .6, 2.25, 2.85, ZC - .045, ZC)], .0175, 10); [m.tube('ri_black', [(xs, sg * yi, z), (xs, sg * yi, z + .035)], .027, 10, caps=True) for z in (ZF + .001, ZC - .036)]
             Y = sg * 1.150; m.tube('ro_pole', [(x0 + q * .085, sg * 1.195, ZF + .78), (x0 + q * .085, Y + sg * .012, ZF + .785), (x0 + q * .085, Y, ZF + .83), (x0 + q * .085, Y, ZF + 1.52), (x0 + q * .085, Y + sg * .012, ZF + 1.565), (x0 + q * .085, sg * 1.195, ZF + 1.57)], .0145, 8)          # a grip beside the door
             bent(m, 'ri_black', d + q * (DW - .020), x0 + q * .002, ZF + .007, 3.14, .014, sg, .0015)          # the rubber the closed leaf lies against
             if q > 0:          # the button that opens the door, on the post
@@ -156,11 +193,17 @@ def doorway(m, d, ends):
         for (y0, z0), (y1, z1) in zip(L, L[1:]): m.face('ro_cream', [(a, sg * y0, z0), (b, sg * y0, z0), (b, sg * y1, z1), (a, sg * y1, z1)], to=(d, 0, 2.4 if y0 < 1.08 or y0 > 1.3 else 0))
         for x in (a, b): m.flat('ro_cream', L + [(1.352, 3.246)], [], lambda y, z, x=x: (x, sg * y, z), (x + (9 if x > d else -9), sg * 1.2, 3.1))
         s = sg; w = .394; n = np.array([-.120, -.050]) / .130; Q = lambda x, u: (x, sg * (1.070 - .050 * u + n[0] * .0065), 3.126 + .120 * u + n[1] * .0065); m.face('ri_signs_line', [Q(d - s * w, .02), Q(d + s * w, .02), Q(d + s * w, .775), Q(d - s * w, .775)], uv=[[0, 0], [1, 0], [1, 1], [0, 1]]); m.box('ri_gloss', d + s * .56 - .03, d + s * .56 + .03, sg * 1.115, sg * 1.150, 3.100, 3.120)
-        m.box('ri_alu', d - DW - .03, d + DW + .03, sg * 1.18, sg * 1.352, ZF - .02, ZF + .006, skip='xXz'); m.box('ri_yellow', d - DW, d + DW, sg * 1.095, sg * 1.178, ZF - .01, ZF + .0068, skip='z')
-    m.box('ro_mat', d - DW - .02, d + DW + .02, -1.09, 1.09, ZF - .01, ZF + .0062, skip='z')
+        m.box('ri_alu', d - DW - .035, d + DW + .035, sg * 1.18, sg * 1.352, ZF - .02, ZF + .006, skip='z'); m.box('ri_yellow', d - DW - .02, d + DW + .02, sg * 1.095, sg * 1.18, ZF - .01, ZF + .0068, skip='z')
+    m.box('ro_mat', d - DW - .02, d + DW + .02, -1.095, 1.095, ZF - .01, ZF + .0062, skip='zZ'); sheet(m, 'ro_mat', steps(d - DW - .02, d + DW + .02, .55), steps(-1.095, 1.095, .55), lambda x, y: (x, y, ZF + .0062), (0, 0, 9))
+def outline(e=0.):
+    """the coach's cross-section inside, from the floor on the right over the ceiling to the floor on the left; e: so much wider than walls, cove and ceiling"""
+    R_ = [(yw(1.4) + e, ZF), (yw(1.4) + e, 2.42), (yw(2.65) + e, 2.65), (yw(ZT) + e, ZT)] + [(y + e * .8, z + e * .6) for y, z in COVE[1:-1]] + [(.690, ZC + e), (.640, ZC + e), (.620, ZC + .035 + e)]; return [(-y, z) for y, z in R_] + R_[::-1]
+def across(m, mat, x, out, gate=None):
+    """a wall across the coach; it reaches a finger behind walls and ceiling, so that no light comes through the corners"""
+    O = outline(); f = lambda y, z: (x, y, z); cells(m, mat, O if gate is None else O + [(gate[1], ZF), (gate[1], gate[2]), (gate[0], gate[2]), (gate[0], ZF)], [], f, out); W_ = outline(.012); [m.face(mat, [f(*O[i]), f(*O[i + 1]), f(*W_[i + 1]), f(*W_[i])], to=out) for i in range(len(O) - 1)]
 def end_wall(m, x, q):
     """the wall at the coach's end with the way to the next one, its door pushed open; q = +1 at the front end"""
-    y0, y1, zt = GATE; o = (x - q * 5, 0, 2.2); T = [(yw(ZT), ZT)] + COVE[1:]; left = [(y1, ZF), (yw(1.4), ZF), (yw(1.4), 1.8)] + T; O = [(-.44, ZF), (-yw(1.4), ZF), (-yw(1.4), 1.8)] + [(-y, z) for y, z in T] + [(-.62, ZC + .035), (.62, ZC + .035)] + [(y, z) for y, z in T[::-1]] + [(yw(1.4), 1.8), (yw(1.4), ZF), (y1, ZF), (y1, zt), (y0, zt)]; m.flat('ro_cream', O, [], lambda y, z: (x, y, z), o); X1 = q * XE
+    y0, y1, zt = GATE; o = (x - q * 5, 0, 2.2); across(m, 'ro_cream', x, o, GATE); X1 = q * XE
     for (a, b), n in (((y0, y0), 1), ((y1, y1), -1)): m.face('ro_frame', [(x, a, ZF), (X1, a, ZF), (X1, a, zt), (x, a, zt)], to=(x, 0, 2))
     m.face('ro_frame', [(x, y0, zt), (X1, y0, zt), (X1, y1, zt), (x, y1, zt)], to=(x, 0, 0)); m.face('ro_mat', [(x, y0, ZF), (X1, y0, ZF), (X1, y1, ZF), (x, y1, ZF)], to=(x, 0, 9)); [m.box('ro_frame', X1 - q * .012, X1, *sorted(a), *b, skip=('x' if q > 0 else 'X') + ('Z' if b[1] == ZF else '')) for a, b in (((y0 + .0005, -.452), (1.05, zt + .02)), ((y1 - .0005, .452), (1.05, zt + .02)), ((y0, y1), (zt - .0005, zt + .02)), ((y0, y1), (1.05, ZF)))]
     for a, b in (((y0 - .055, ZF), (y0, zt + .055)), ((y1, ZF), (y1 + .055, zt + .055)), ((y0, zt), (y1, zt + .055))): m.box('ri_alu', x - q * .010, x, a[0], b[0], a[1], b[1], skip='X' if q > 0 else 'x')          # a metal frame round it
@@ -174,8 +217,8 @@ def coach(m, kind):
     for a, b in zip(cut[::2], cut[1::2]):
         w = sorted(v for v in W_ if a < v[0] < b)
         for sg in (1, -1): wall(m, a, b, w, sg); rack(m, a + .10, b - .10, sg)
-        m.face('ro_floor', [(a - .10 * (a > -9), -1.312, ZF), (b + .10 * (b < 8.3), -1.312, ZF), (b + .10 * (b < 8.3), 1.312, ZF), (a - .10 * (a > -9), 1.312, ZF)], uv=[[a, -1.312], [b, -1.312], [b, 1.312], [a, 1.312]], to=(0, 0, 9))
-    for d in DOORS: m.face('ro_floor', [(d - .90, -1.352, ZF), (d + .90, -1.352, ZF), (d + .90, 1.352, ZF), (d - .90, 1.352, ZF)], to=(0, 0, 9)); doorway(m, d, (1, 1))
+        sheet(m, 'ro_floor', steps(a - .215 * (a > -9), b + .215 * (b < 8.3), .62), [-1.312, -.90, -.52, -.195, .13, .55, .95, 1.312], lambda x, y: (x, y, ZF), (0, 0, 9))
+    for d in DOORS: doorway(m, d, (1, 1))
     for d in DOORS:          # the wall over the doors, between the ceiling's curve and the panel
         for sg in (1, -1): m.face('ro_cream', [(d - DW - .235, sg * 1.312, ZT), (d + DW + .235, sg * 1.312, ZT), (d + DW + .235, sg * 1.255, 2.93), (d - DW - .235, sg * 1.255, 2.93)], to=(d, 0, 2.5)) if False else None
     ceiling(m, -XB, end, cut)
@@ -191,7 +234,7 @@ def coach(m, kind):
         for x, s in FIRST_TABLES: table(m, x, s, .80, .52)
         cab_wall(m); partition(m, 5.80)
 def cab_wall(m):
-    x = CAB; T = [(yw(ZT), ZT)] + COVE[1:]; O = [(-yw(1.4), ZF), (-yw(1.4), 1.8)] + [(-y, z) for y, z in T] + [(-.62, ZC + .035), (.62, ZC + .035)] + [(y, z) for y, z in T[::-1]] + [(yw(1.4), 1.8), (yw(1.4), ZF)]; m.flat('ro_gold', O, [], lambda y, z: (x, y, z), (x - 5, 0, 2.2)); m.box('ro_shell', x - .012, x + .01, -.36, .36, ZF + .01, ZF + 1.93, skip='X'); m.box('ri_gloss', x - .018, x, -.14, .14, ZF + 1.35, ZF + 1.70, skip='X'); m.box('ri_alu', x - .045, x, -.32, -.26, ZF + .98, ZF + 1.10); [m.box('ri_black', x - .015, x, y - .008, y + .008, ZF, ZF + 1.94, skip='X') for y in (-.372, .372)]; m.box('ri_black', x - .015, x, -.38, .38, ZF + 1.932, ZF + 1.948, skip='X')
+    x = CAB; across(m, 'ro_gold', x, (x - 5, 0, 2.2)); m.box('ro_shell', x - .012, x + .01, -.36, .36, ZF + .01, ZF + 1.93, skip='X'); m.box('ri_gloss', x - .018, x, -.14, .14, ZF + 1.35, ZF + 1.70, skip='X'); m.box('ri_alu', x - .045, x, -.32, -.26, ZF + .98, ZF + 1.10); [m.box('ri_black', x - .015, x, y - .008, y + .008, ZF, ZF + 1.94, skip='X') for y in (-.372, .372)]; m.box('ri_black', x - .015, x, -.38, .38, ZF + 1.932, ZF + 1.948, skip='X')
 def partition(m, x):
     """between the doors and the first class: glass above, panels below, open in the middle"""
     for sg in (1, -1):
@@ -237,12 +280,9 @@ def lining_part(m, d, sg, half):
         v = np.array(q['v']); f = np.array(q['f']); c = v[f].mean(1)[:, 0] - d; keep = np.zeros(len(f), bool)
         for h in half: keep |= c * h > 0
         if keep.any(): m.put(mat, v[f[keep]].reshape(-1, 3), np.arange(keep.sum() * 3).reshape(-1, 3), np.array(q['uv'])[f[keep]].reshape(-1, 2))
-def way(m):
-    """what one walks on between two coaches, inside the folds of today's SM_Train458_Gangway, which stays.  x = 0: the coupling plane, half way between the coaches (9.97 m from the middle of each)"""
-    m.piece('SM_In_train458_Way').at(); h = 9.97 - XE + .004; m.box('ro_mat', -h - .05, h + .05, -.405, .395, ZF - .022, ZF + .0062, skip='xXz'); [m.box('ri_alu', s * (h - .15), s * (h + .06), -.40, .39, ZF - .02, ZF + .0125, skip='z') for s in (-1, 1)]; [m.box('ri_yellow', s * (h - .185), s * (h - .1505), -.40, .39, ZF - .02, ZF + .0118, skip='z') for s in (-1, 1)]
 def main():
-    m = Mesh(); coach(m, 'M'); coach(m, 'DM'); way(m); doors(m); os.makedirs(os.path.join(HERE, 'out'), exist_ok=True)
-    with open(os.path.join(HERE, 'out', 'train458_in.json.gz'), 'wb') as g: g.write(gzip.compress(json.dumps(dict(origin=[0, 0, 0], frame='x forward, half way between the bogies; y to the left; z up from the top of the rails; SM_In_train458_Way: x = 0 in the coupling plane', pieces=m.P), separators=(',', ':')).encode(), 9, mtime=0))
+    m = Mesh(); coach(m, 'M'); coach(m, 'DM'); doors(m); os.makedirs(os.path.join(HERE, 'out'), exist_ok=True)
+    with open(os.path.join(HERE, 'out', 'train458_in.json.gz'), 'wb') as g: g.write(gzip.compress(json.dumps(dict(origin=[0, 0, 0], frame='x forward, half way between the bogies; y to the left; z up from the top of the rails', pieces=m.P), separators=(',', ':')).encode(), 9, mtime=0))
     S = {k: [] for k in ('M', 'DM')}          # where one sits: eye 12 cm in front of the foot of the back (x, y, which way he looks), and the foot itself
     for k in S:
         for x, d in ROWS: S[k] += [[round(x + .12 * d, 3), round(y, 3), d, x] for y in LEFT + RIGHT[::-1]] if k == 'M' or x < 4.72 else []
