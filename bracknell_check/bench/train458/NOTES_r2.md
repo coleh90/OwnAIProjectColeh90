@@ -48,7 +48,7 @@ New files beside the old ones, all with `_r2`; nothing old was changed. Same axe
 
 ## Today's ten worst things, and what became of them
 Written down from today's pictures before anything was made (`look/*_today.jpg`):
-1. Seats like thin folded sheets -> cushion, back with sides and head, grey shell behind, a seat 166 triangles of cloth.
+1. Seats like thin folded sheets -> cushion, back with sides and head, a grey shell behind it with a panel and a ledge to hold on to.
 2. No armrests -> one at every seat, on its inner side.
 3. The way between the seats 36 cm wide: nobody could walk there -> 65 cm (seats 39 cm wide instead of 44.5).
 4. Doorway: a small thin screen, nothing round the door -> posts in pale blue, screens with a panel below and glass above in a bent metal frame, poles with black feet, a rail overhead, a panel with the line map.

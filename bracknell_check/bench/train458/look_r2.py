@@ -44,7 +44,7 @@ else:
         q = J['pieces'][p]
         for n, d in q.items():
             m = M[n]; MT.setdefault(n, material(n, [lin(c) for c in m['colour']], m['roughness'], m.get('metal', 0.0), os.path.join(HERE, 'pictures', m['picture']) if m.get('picture') else None, (float(opt.get('lamp', 9)) if n == 'ri_light' else 1.6) if m.get('glows') else 0.0, m.get('size', 1.0), bool(m.get('glass'))))
-            if 'baked' in opt and 'light' in d and not m.get('glows') and not MT[n].get('done'): baked(MT[n]); MT[n]['done'] = 1
+            if 'baked' in opt and 'light' in d and not m.get('glows') and not m.get('glass') and not MT[n].get('done'): baked(MT[n]); MT[n]['done'] = 1
             v = np.array(d['v']); f = np.array(d['f']); u = np.array(d['uv'])[f].reshape(-1, 2)
             add(p + n, v * ([-1, -1, 1] if turned else [1, 1, 1]) + [dx, 0, 0], f, MT[n], u, True, np.array(d['light']) if 'light' in d and 'baked' in opt else None)
     if 'unit' in opt and os.path.isfile(WORK + '/gangway.npz'):          # today's folds between the coaches, they stay

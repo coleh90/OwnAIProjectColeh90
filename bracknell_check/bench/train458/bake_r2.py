@@ -11,12 +11,12 @@ K = dict(a.split('=') for a in sys.argv[1:]); RAYS = int(K.get('rays', 48)); SKY
 LIM = dict(ro_gold=.6); EVEN = dict(ri_ceil=(.55, .05, .05), ro_cream=(.16, .05, .06), ro_floor=(.12, .12, .05), ro_dado=(.12, .05, .06), ro_shell=(.04, .04, .05), ro_gold=(.05, .16, .06))
 lin = lambda c: np.array([v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in np.array(c, float) / 255]); COL = {k: lin(v[0]) for k, v in I.STUFF.items()}; grey_ = lambda c: .2126 * c[0] + .7152 * c[1] + .0722 * c[2]
 def soup(P):
-    """triangles with corner normals: round where faces share their corners"""
+    """triangles with corner normals: round where faces share their corners; a corner whose mean direction does not suit its face takes the face's own"""
     V, N, U, M = [], [], [], []
     for m, d in P.items():
         v = np.array(d['v'], float); f = np.array(d['f'], int); u = np.array(d['uv'], float); t = v[f]; q = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); n = np.zeros_like(v)
         for i in range(3): a, b = t[:, (i + 1) % 3] - t[:, i], t[:, (i + 2) % 3] - t[:, i]; w = np.arccos(np.clip(np.einsum('ij,ij->i', a, b) / np.maximum(np.linalg.norm(a, axis=1) * np.linalg.norm(b, axis=1), 1e-12), -1, 1)); np.add.at(n, f[:, i], q / np.maximum(np.linalg.norm(q, axis=1), 1e-12)[:, None] * w[:, None])
-        n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]; k = np.linalg.norm(q, axis=1) > 2e-8; V.append(t[k]); N.append(n[f][k]); U.append(u[f][k]); M += [m] * int(k.sum())
+        n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]; k = np.linalg.norm(q, axis=1) > 2e-8; c = n[f]; u_ = q / np.maximum(np.linalg.norm(q, axis=1), 1e-12)[:, None]; hard = np.einsum('ijk,ik->ij', c, u_) < .30; c = np.where(hard[..., None], np.repeat(u_[:, None], 3, 1), c); V.append(t[k]); N.append(c[k]); U.append(u[f][k]); M += [m] * int(k.sum())
     return np.concatenate(V), np.concatenate(N), np.concatenate(U), np.array(M)
 def split(V, N, U, M):
     W = np.concatenate([U, N], 2); V, W, M, _ = R.tess(V, W, M, np.zeros(len(V), int), {m: LIM.get(m, 1e9) for m in set(M)}); N = W[..., 2:]; return V, N / np.maximum(np.linalg.norm(N, axis=2, keepdims=True), 1e-12), W[..., :2], M
