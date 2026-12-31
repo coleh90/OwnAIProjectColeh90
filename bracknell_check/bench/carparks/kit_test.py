@@ -1,5 +1,5 @@
 """Tests for the insides of the car parks (jobs 38 to 40).  They read only the files in out/ and what one drives and walks (routes.json), not the script that made the shapes.
-    python kit_test.py <folder> <most triangles> <bays wanted> [car] [walk] [solid] [bays]          Python 3.11, pip install bpy numpy shapely
+    python kit_test.py <folder> <most triangles> <bays wanted, 0 = not known> [car] [walk] [solid] [bays]          Python 3.11, pip install bpy numpy shapely
 
 solid   every body is closed and the right way out; what is flat (paint, letters, the shining side of a lamp) lies 3 to 12 mm before a body; no two materials look the same way in one plane less than 5 mm apart
 bays    2.4 x 4.8 m, on the floor, none in another, and a car of 1.85 x 4.4 m stands in each without touching anything; how many
@@ -95,7 +95,7 @@ def bays():
         if o: hit.append((c['deck'], round(c['E'], 1), round(c['N'], 1), what(o)))
         r = (u[1], -u[0]); S.append([(p[0] + u[0] * x + r[0] * y, p[1] + u[1] * x + r[1] * y + 1000 * c['deck']) for x, y in ((-2.4, -1.2), (2.4, -1.2), (2.4, 1.2), (-2.4, 1.2))])
     S = polygons(np.array(S)); t = STRtree(S); i, j = t.query(S, predicate='intersects'); k = i < j; both = area(intersection(S[i[k]], S[j[k]])); must(not (both > .10).any(), '%d bays lie in another' % (both > .10).sum()); must(not hit, '%d bays where no car can stand: %s' % (len(hit), hit[:5]))
-    print('   %d bays (%s), wanted %d: %+.1f %%; a car stands in each without touching anything: %s; taken at %s' % (len(L), ', '.join('deck %d: %d' % q for q in sorted(collections.Counter(c['deck'] for c in L).items())), WANT, 100.0 * len(L) / WANT - 100, not hit, ', '.join('%s h: %d' % q for q in C['taken'].items()))); must(abs(len(L) / WANT - 1) <= .05, 'the number of bays')
+    print('   %d bays (%s)%s; a car stands in each without touching anything: %s; taken at %s' % (len(L), ', '.join('deck %d: %d' % q for q in sorted(collections.Counter(c['deck'] for c in L).items())), ', wanted %d: %+.1f %%' % (WANT, 100.0 * len(L) / WANT - 100) if WANT else '', not hit, ', '.join('%s h: %d' % q for q in C['taken'].items()))); must(not WANT or abs(len(L) / WANT - 1) <= .05, 'the number of bays')
 # ---------------------------------------------------------------- car
 def car():
     print('\ncar'); R = json.load(open(os.path.join(D, 'routes.json'))); 

@@ -49,4 +49,6 @@ all right   (23 s)
 ```
 The car comes in from Millennium Way, drives up to the top, once round all of it, down and out: 1,510 m.
 
-(two pictures are being taken again)
+All ten pictures looked at, one by one; two were taken again after an arrow had lain on the zebra crossing and some lines had been painted twice (the test looks for that now). Left out: the car-cleaning place on the lower ground floor and the machine for late payers at the way out, which the council names but nobody describes.
+
+FINISHED: job 40
