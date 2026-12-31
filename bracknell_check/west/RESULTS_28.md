@@ -73,6 +73,6 @@ python3 street_years.py get FOLDER              a folder outside this repository
 python3 street_years.py make FOLDER/area.csv.gz
 python3 street_ages.py
 ```
-2. Then look at a few streets one knows, write their lines here, and put `FINISHED: job 28` at the end of this file.
+2. Then look at a few streets one knows, write their lines here, and mark the job as finished at the end of this file, the way the other jobs do.
 
 Licence: the table made by `street_years.py` must carry the line "Contains HM Land Registry data (c) Crown copyright and database right 2021. This data is licensed under the Open Government Licence v3.0."
