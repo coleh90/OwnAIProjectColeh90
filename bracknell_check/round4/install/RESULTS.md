@@ -15,7 +15,7 @@ Twelve steps, `list` tells what each one is, what it needs before it, what has t
 **How it protects the game**
 - Before a step it looks at every script it changes: is it the one that was expected? Comments, spaces and line ends may differ, code not; then it stops and says in which line. `--anyway` goes on when somebody knows that the change does no harm.
 - A line goes in only where its place is found exactly once, between two marks. `undo` takes the marked lines out and leaves later changes of others alone.
-- Every file that it replaces or changes is kept first, with the date, in `_before_r4` beside the game's files. If one file of a step can't be written, all of them go back.
+- Every file that it replaces or changes is kept first, with the date, in the folder `install_r4_kept` beside the game's scripts. If one file of a step can't be written, all of them go back.
 - After a step all scripts are read by Python, all names that they use of each other are looked up, and a name that is given twice in `walk_r7.py` is refused: that made the black screen on 29 December.
 
 **What it can't know:** the PC's folder. The test folder is built from `all_scripts/game` and the six scripts of `round4/pc_now`. If the PC has other versions, `check` and `do` say so before anything is changed. Nothing here ran in Unreal.
