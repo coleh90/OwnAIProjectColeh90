@@ -1,6 +1,6 @@
 # What can go into the game (31 December 2026)
 
-**None of this has ever run in Unreal.** So one step at a time: put it in, start the game once, read the log, look, then the next. The lines to add stand in each folder's results file. The seven fixes of 29 December that wait on the game's PC go in before all this; two of them change the same files as step 1.
+Nearly every test of these jobs was run again on 31 December and passed (`RERUN_2026-12-31.txt`), but **none of this has ever run in Unreal.** So one step at a time: put it in, start the game once, read the log, look, then the next. The lines to add stand in each folder's results file. The seven fixes of 29 December that wait on the game's PC go in before all this; two of them change the same files as step 1.
 
 | | what | files under `bench/`, and what they replace | what it needs from somebody with Unreal |
 |---|---|---|---|

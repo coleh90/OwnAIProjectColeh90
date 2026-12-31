@@ -1,0 +1,19 @@
+The second round's tests, run once more on 31 December 2026 on an untouched copy (two cores, 7 GB)
+
+bench/open                   python3 test_open.py                                 exit 0     4 s  | OK
+bench/traffic/lights         python3 test_lights.py 0800 1400 1730                exit 0     5 s  | all right
+bench/traffic/lights         python3 test_both.py                                 exit 0    71 s  | all right
+bench/traffic/odd            python3 test_r2.py                                   exit 0    88 s  | all right
+bench/buses/weekend          python3 test_weekend.py                              exit 0     1 s  | all right
+bench/aboard                 python3 walk_bus_r3.py                               exit 0     6 s  | 10 of 10 kinds are fine
+bench/aboard                 python3 t_bus_r3.py 600                              exit 0    53 s  |    nearest to anything solid, body: 3.0 cm from: seat (brack, at x -184 y -14 z 226 deck 0)
+bench/nav                    python3 test_choose.py                               exit 0    11 s  | all right
+round2                       python3 t_nav.py nav_r3 calls                        exit 0     3 s  | nav_r3: 23 of 23 attacks held
+bench/next                   python3 test_next.py                                 exit 0   213 s  | all right
+bench/grass                  python3 compare.py                                   exit 0    27 s  | jumps 3         3000 frames: 0 near cells missing, 0 frames where anything differs
+bench/traffic/hours          python3 test_hours.py                                exit 0     4 s  | all right
+bench/traffic/lights         python3 check_lights.py 0800                         stopped twice: its second half (what odd.py finds) needs more than 7 GB. Its first half came out as in RESULTS.md:
+  cars passed a line 42788 times: 42060 at green, 728 at amber, 0 at red (0 of them more than half a second after it had come)
+  buses passed a line 286 times: 286 at green, 0 at amber, 0 at red (0 of them more than half a second after it had come)
+
+Not run again: check_lights.py for 1400 and 1730, test_both.py way, t_bus_r3.py with 4000 scenes (600 here, none with a fault), t_nav.py's drives, the comparison of job 25 with the raw timetable data.
