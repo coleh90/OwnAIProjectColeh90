@@ -1,0 +1,61 @@
+{
+ "what": "How it stands on the ground.  The made-up house that stands here now goes.  from and to: E, N; z: from, to",
+ "heights": {
+  "floors": [
+   64.2,
+   66.95,
+   69.7,
+   72.45,
+   75.2
+  ],
+  "top_of_blinds": 76.32,
+  "top_of_stair_tower": 78.96
+ },
+ "openings": [
+  {
+   "what": "end of the way in: the road joins here",
+   "from": [
+    486711.24,
+    169464.77
+   ],
+   "to": [
+    486710.69,
+    169456.21
+   ],
+   "z": [
+    66.3,
+    69.2
+   ]
+  },
+  {
+   "what": "door of the stair tower south",
+   "from": [
+    486705.13,
+    169422.75
+   ],
+   "to": [
+    486703.93,
+    169422.83
+   ],
+   "z": [
+    64.32,
+    66.42
+   ]
+  },
+  {
+   "what": "door of the stair tower north_east",
+   "from": [
+    486728.77,
+    169463.15
+   ],
+   "to": [
+    486729.97,
+    169463.07
+   ],
+   "z": [
+    66.83,
+    68.93
+   ]
+  }
+ ]
+}

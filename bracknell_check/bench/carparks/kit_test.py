@@ -97,21 +97,22 @@ def car():
     print('\ncar'); R = json.load(open(os.path.join(D, 'routes.json'))); 
     for name, way, z in ([('', R['car'], R['start_z'])] if not isinstance(R['car'], dict) else [(k, *v) for k, v in R['car'].items()]): drive(name, np.array(way, float) - O[:2], z)
 def drive(name, W, z):
-    s = np.r_[0, np.cumsum(np.hypot(*np.diff(W, axis=0).T))]; d = np.gradient(W, axis=0); H = np.unwrap(np.arctan2(d[:, 1], d[:, 0])); k = np.abs(np.gradient(H, s)); k = np.convolve(k, np.ones(5) / 5, 'same')[3:-3]; tight = 1 / max(k.max(), 1e-9); least = math.sqrt(5.5 ** 2 - 2.65 ** 2) - .775; must(tight >= least - .02, 'a bend of %.2f m, the car needs %.2f' % (tight, least)); hits = []; Z = []; low = 9.0; down = Vector((0, 0, -1)); lost = 0
+    s = np.r_[0, np.cumsum(np.hypot(*np.diff(W, axis=0).T))]; d = np.gradient(W, axis=0); H = np.unwrap(np.arctan2(d[:, 1], d[:, 0])); k = np.abs(np.gradient(H, s)); k = np.convolve(k, np.ones(5) / 5, 'same')[3:-3]; tight = 1 / max(k.max(), 1e-9); least = math.sqrt(5.5 ** 2 - 2.65 ** 2) - .775; must(tight >= least - .02, 'a bend of %.2f m, the car needs %.2f' % (tight, least)); hits = []; Z = []; low = 9.0; down = Vector((0, 0, -1)); lost = kerbs = 0; FOUR = ((0, -.78), (0, .78), (2.65, -.78), (2.65, .78))
     for i in range(len(W)):
         u = (math.cos(H[i]), math.sin(H[i])); r = (u[1], -u[0]); w = []
-        for x, y in ((0, -.78), (0, .78), (2.65, -.78), (2.65, .78)):
-            h = T.ray_cast(Vector((W[i][0] + u[0] * x + r[0] * y, W[i][1] + u[1] * x + r[1] * y, z + .75)), down, 1.6); w.append(h[0][2] if h[0] is not None else None)
+        
+        def floor(x, y): h = T.ray_cast(Vector((W[i][0] + u[0] * x + r[0] * y, W[i][1] + u[1] * x + r[1] * y, z + .75)), down, 1.6); return h[0][2] if h[0] is not None else None
+        w = [floor(*q) for q in FOUR]
         if None in w[:2]:
             if i < 80 or i > len(W) - 80: w = [z if q is None else q for q in w]          # still on the street, which is not part of the building
             else: lost += 1; w = [z if q is None else q for q in w]
-        w = [z if q is None else q for q in w]; za, zb = max(w[:2]), max(w[2:]); must(abs(w[0] - w[1]) < .05 and abs(w[2] - w[3]) < .05, 'a wheel on a kerb at %s' % np.round(W[i] + O[:2], 1).tolist()) if len(bad) < 9 else None; Z.append(za); z = za; pitch = (zb - za) / 2.65
+        w = [z if q is None else q for q in w]; za, zb = max(w[:2]), max(w[2:]); kerbs += any(abs(floor(x, y + e) - q) > .08 for (x, y), q in zip(FOUR, w) for e in (-.13, .13) if q is not None and floor(x, y + e) is not None); Z.append(za); z = za; pitch = (zb - za) / 2.65
         o = block((W[i][0], W[i][1], za), u, -1.05, 3.95, -1.125, 1.125, .18, 2.1, pitch).overlap(T)
         if o: hits.append((round(s[i], 1), np.round(W[i] + O[:2], 1).tolist(), round(za, 2), what(o)))
         if i % 5 == 0:
             for x in (-.8, .6, 2.0, 3.6):
                 for y in (-.9, 0, .9): h = T.ray_cast(Vector((W[i][0] + u[0] * x + r[0] * y, W[i][1] + u[1] * x + r[1] * y, za + pitch * x + .3)), Vector((0, 0, 1)), 9.0); low = min(low, h[3] + .3 if h[0] is not None else 9.0)
-    Z = np.array(Z); n = max(1, int(round(1.0 / (s[-1] / len(s))))); g = (Z[n:] - Z[:-n]) / (s[n:] - s[:-n]); jump = np.abs(np.diff(Z)).max(); half = np.abs(np.diff(g[::n])).max(); must(not hits, '%d of %d places where something is nearer than 0.2 m: %s' % (len(hits), len(W), hits[:1] + hits[len(hits) // 3:len(hits) // 3 + 1] + hits[len(hits) // 2:len(hits) // 2 + 1] + hits[-1:])); must(np.abs(g).max() <= 1 / 6 + .002, 'steeper than 1 in 6: 1 in %.1f' % (1 / np.abs(g).max())); must(jump < .03, 'a step of %.2f m' % jump); must(half < .105, 'the slope changes by %.3f within a metre' % half); must(not lost, 'no floor under it at %d places' % lost)
+    Z = np.array(Z); n = max(1, int(round(1.0 / (s[-1] / len(s))))); g = (Z[n:] - Z[:-n]) / (s[n:] - s[:-n]); jump = np.abs(np.diff(Z)).max(); half = np.abs(np.diff(g[::n])).max(); must(not hits, '%d of %d places where something is nearer than 0.2 m: %s' % (len(hits), len(W), hits[:1] + hits[len(hits) // 3:len(hits) // 3 + 1] + hits[len(hits) // 2:len(hits) // 2 + 1] + hits[-1:])); must(np.abs(g).max() <= 1 / 6 + .002, 'steeper than 1 in 6: 1 in %.1f' % (1 / np.abs(g).max())); must(jump < .03, 'a step of %.2f m' % jump); must(half < .105, 'the slope changes by %.3f within a metre' % half); must(not kerbs, 'a wheel on a kerb, or a hand from it, at %d places' % kerbs); must(not lost, 'no floor under it at %d places' % lost)
     print('   %s%.0f m, %d places looked at; heights %.2f to %.2f; tightest bend %.2f m at the back axle (this car can do %.2f); steepest 1 in %.1f, the slope changes by at most %.3f within a metre; least headroom %.2f m; something nearer than 0.2 m: %d times' % (name + ': ' if name else '', s[-1], len(W), Z.min(), Z.max(), tight, least, 1 / max(np.abs(g).max(), 1e-9), half, low, len(hits)))
 # ---------------------------------------------------------------- walk
 def walk():

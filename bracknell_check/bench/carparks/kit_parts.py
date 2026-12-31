@@ -58,7 +58,7 @@ class Tower:
             z = zs[ex[1]]; n = max(2, round(s.drop / .165)); r = s.drop / n
             for i in range(n - 1): w = 3.3 - .25 * i; t = z - r * (i + 1); B('step', 3.38, 4.62, w - .25, w + .02, ex[0] - .06, t); X.up(P, 'nosing', f, [(3.40, w - .245), (4.60, w - .245), (4.60, w - .20), (3.40, w - .20)], t)
             B('step', 3.27, 4.73, .12, 3.3 - .25 * (n - 1) + .02, ex[0] - .1, ex[0]); B(wall, 3.26, 3.38, .37, 3.34, ex[0] - .112, z + .95); B(wall, 4.62, 4.74, .37, 3.34, ex[0] - .112, z + .95)
-        elif s.street: B('step', 3.30, 4.70, .12, .75, zs[ex[1]] - .1, ex[0])
+        elif s.street and ex[0] > zs[ex[1]] + .01: B('step', 3.30, 4.70, .12, .75, zs[ex[1]] - .12, ex[0])
         for k in range(len(zs) - 1): s.flight(zs[k], zs[k + 1], s.m[k])
         z5 = zs[-1]; [X.bar(R, s.door, (*f.at(.2, s.land - .04), z5 + q), (*f.at(1.55, s.land - .04), z5 + q), .05, .05) for q in (.95, .5)]
         for k, z in enumerate(zs):
