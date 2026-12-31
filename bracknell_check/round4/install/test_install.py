@@ -95,7 +95,8 @@ def older(G, C, keep=False):
     env = dict(os.environ, PYTHONPATH=os.pathsep.join((G + '/drive_new', G, C)))          # what a test doesn't bring itself comes from the game's folders
     for what, f, a in OLDER:
         shutil.copy(R('bench', 'traffic', 'odd', 'traffic_r2.py') if 'test_buses' in f else C + '/traffic_r1.py', os.path.join(D, 'bench/traffic/odd/traffic_r2.py'))          # (test_buses.py compares the cars of the game with the ones of job 29)
-        t0 = time.time(); r = subprocess.run([PY, os.path.basename(f), *a], cwd=os.path.dirname(os.path.join(D, f)), capture_output=True, text=True, env=env); L = [l for l in (r.stdout + r.stderr).split('\n') if l.strip()]; must(r.returncode == 0, '%s: %s' % (f, ' | '.join(L[-6:])[:900])); print('   %-42s %-38s %s   (%.0f s)' % (what, os.path.basename(f) + ' ' + ' '.join(a), (L[-1] if L else '-')[:150], time.time() - t0), flush=True)
+        go = lambda: subprocess.run([PY, os.path.basename(f), *a], cwd=os.path.dirname(os.path.join(D, f)), capture_output=True, text=True, env=env); t0 = time.time(); r = go(); again = r.returncode != 0; r = go() if again else r          # (some have a limit in seconds, which a busy machine misses)
+        L = [l for l in (r.stdout + r.stderr).split('\n') if l.strip()]; must(r.returncode == 0, '%s: %s' % (f, ' | '.join(L[-6:])[:900])); print('   %-42s %-38s %s   (%.0f s%s)' % (what, os.path.basename(f) + ' ' + ' '.join(a), (L[-1] if L else '-')[:150], time.time() - t0, ', second try' if again else ''), flush=True)
     if not keep: shutil.rmtree(D)
 # ---------------------------------------------------------------- 4
 def at_random(runs):

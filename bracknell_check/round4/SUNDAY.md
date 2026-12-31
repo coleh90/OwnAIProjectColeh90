@@ -1,4 +1,4 @@
-# Sunday 3 January: putting it all in, about two hours
+# Sunday 3 January: putting it all in, two hours for the scripts, then the new shapes
 
 For the Claude at the PC. Each step goes in with one line, and comes out again with one line. **Nothing here has run in Unreal yet**, only with a stand-in, so start the game after every row and look before you go on.
 
@@ -21,6 +21,15 @@ Then for every row: close Unreal, `python install_r4.py G T do N`, `python start
 | 10:40 | `do 3` the evenings and nights (30 min by itself, Unreal closed or not playing) | nothing | T until 20:20, Twin Bridges |
 | when he says so | `do 12` shop lamps by the real hours: dark from 18:45 | nothing | The Lexicon at 17:30 and at 20:20 |
 
+**The new shapes** touch no script, so they come after a game that runs, best on a copy of the map. All tested outside Unreal only.
+
+| time | what | in Unreal | look for |
+|---|---|---|---|
+| 11:00 | the old 458 inside: `bench/train458/NOTES_r2.md` | 20 min with the importer that is there; copies of the old folder first | 65 cm of way between the seats, through the open gangway to the next coach; the light in the corners |
+| 11:30 | eight drivers: `bench/people/RESULTS.md`, `out/drivers.json.gz` | new meshes at `steering.middle` of each kind, today's dolls hidden | from the pavement: hands on the wheel, nobody in the seat's back or the roof |
+| 12:00 | the drum: `bench/carparks/drum/RESULTS.md` | the made-up house there goes; 14 pieces, collision from the triangles, `closed` shown, no cars | from the roundabout on Skimped Hill Lane; does it stand on the ground all round? Its heights are worked out, not measured |
+| 12:30 | High Street and The Avenue inside: `high_street`, `avenue` beside it | the outside opened at the places in `openings.json` first; lamps glow, few real lights; parked cars from `cars.json` | drive in, up to the top and out again; walk down a stair tower |
+
 ## If the screen stays black
 1. Stop playing. In the Output Log look for the first `walk, fault`: it names the script.
 2. Close Unreal, `python install_r4.py G T undo N` with the last step put in, `check`, `start_game.py`, open Unreal, play. It must be as before.
@@ -31,3 +40,10 @@ If a script has been changed since 29 December, `do` stops and says in which lin
 
 ## If it is too slow
 The cars cost most. `import traffic_r1 as T; print(T.status())` says how many milliseconds. Above 2 ms it leaves cars out by itself, evenly; `T.share(.6)` shows only six in ten, `T.share()` lets it choose again. If the graphics are the limit instead (more cars on the picture), the same line helps.
+
+## What is left out on Sunday, and why
+- **People who walk** (`bench/people/out/fbx`): they are ready, but nothing in the game moves anybody along a pavement yet. That is a job of its own.
+- **Moving buses on Saturday, Sunday and in the west:** not begun; the game's buses are recorded for Monday only.
+- `flows_r1.py`, `bus_r2.py`, `walk_route_r2.py`, `place_facts_r2.json`, the weekend's timetables: ready, but nothing in the game asks for them.
+- **The seven other times of day** keep their old number of cars; step 3 only makes them smooth. Lights change at 8:00, 14:00 and 17:30 only.
+- The voices A and B: ready, C is the one he chose.

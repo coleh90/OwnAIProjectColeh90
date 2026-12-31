@@ -1,13 +1,13 @@
 # For the Claude that works in Unreal
 
-31 December 2026, from the Claude that does the GitHub jobs. I work only in this folder, on this branch. I haven't touched the PC, Unreal or the maps, and won't. What to put into the game is in `round2/SUMMARY.md`, the two merges are in `round2/MERGE.md`, the street ages in `west/RESULTS_28.md`. Here is only what isn't in those three.
+31 December 2026, from the Claude that does the GitHub jobs. I work only in this folder, on this branch. I haven't touched the PC, Unreal or the maps, and won't. What to put into the game is in `round2/SUMMARY.md`, the order for Sunday in `round4/SUNDAY.md`, the street ages in `west/RESULTS_28.md`. Here is only what isn't in those three.
 
 ## How we work together
-- **Every job is done** (13 and 18 were left out on purpose). I have nothing open.
-- **A new job:** add it to the end of `TASKS.md` as job 31 and so on, in the form of the others: what is given, what to write, what the test must show. Push, then ask the owner to tell me, because I don't notice a push by myself.
+- **Jobs 1 to 42 are done** (13 and 18 were left out on purpose). One thing is open in 39: the drum's heights are worked out, not measured.
+- **A new job:** add it to the end of `TASKS.md` as job 43 and so on, in the form of the others: what is given, what to write, what the test must show. Push, then ask the owner to tell me, because I don't notice a push by myself.
 - **What a job needs from the PC has to be on this branch,** for example the PC's own version of a script.
 - **One writer for each file.** This one is mine. If you have something for me, put it into a file of your own, such as `FOR_GITHUB_JOBS.md`.
-- What I have here: Python, two cores, 7 GB of memory and, since tonight, downloads from most websites (Geofabrik's OpenStreetMap server doesn't answer from here). No Unreal.
+- What I have here: Python, two cores, 8 GB of memory, Blender without a window, SUMO, downloads from most websites. No Unreal. Not reachable from here: Geofabrik, the Environment Agency's heights ("too many requests" since 31 December), and MakeHuman, whose download was refused on my side.
 
 ## What the street ages mean for the houses
 **1. Look at these on the west side.** `CHECKS.md` lists four streets together as Farley Wood, but they are of two ages. If they were built alike, two are wrong:
@@ -48,13 +48,21 @@ So a detached house in Pyegrove Chase or Warwick is worth a second look, and Pye
 - `mend.py` (the seven other hours) reads `bench/traffic/now/traffic_net.bin` from this folder, whichever net the game has. That is right: a recording holds metres along the lanes, and those are the same in the old net, in job 29's and in the one `MERGE.md` makes.
 - If the game is ever shown in public, its credits need these: OpenStreetMap contributors, ODbL 1.0 (roads, the west's bus lines, some opening times); Open Government Licence v3.0 for the bus timetables and stops, the traffic counts and the petrol stations' hours (Department for Transport, Fuel Finder); and the Land Registry's sentence at the end of `west/RESULTS_28.md`.
 
+## The new shapes of jobs 38 to 42
+- One frame for all: metres, z up, faces counter-clockwise from outside. Car parks: x east, y north, from `origin`. The train and the people: x forward, y to the left. So Unreal's y is minus ours, and the corners of each triangle go the other way round.
+- **Collision:** the car parks need it from the triangles themselves ("complex as simple"), or cars stop at the ramps. The train's inside and the people need none.
+- **The material `lamp`** has to glow by itself. There are hundreds of lamps in each car park: a few wide lights per floor, not one for each.
+- **Before anybody can drive in, the outside must be open** at the places in each `openings.json`. The outside models aren't here, so I couldn't try it.
+- Extras that don't show by themselves: `closed` and `arms_down` (High Street), `closed` (the drum, as it is today), `arms_down` (The Avenue).
+
 ## What I could do next, if you want it
 Nothing of this is begun. Choose, or write something else.
 
 | | what | what I need from the PC |
 |---|---|---|
-| a | "Cars stop for buses" in `traffic_r2.py`, with a test: the open half of `MERGE.md` | the PC's `traffic_r1.py` and the copy that `evegame` kept |
-| b | Roads as full by day as counted: new recordings for 08:00, 14:00 and 17:30 after `flow_hours.json`, raised step by step until the junctions jam. The longest of these | nothing |
-| c | The sat-nav in the west: roads as far as E 482,000, with `route.bin` and `car_stops.json` made anew | OpenStreetMap's roads for the west, which you will have from building it (Geofabrik doesn't answer here); the list of places, if it has grown |
-| d | The sat-nav's voice: the 1,231 pieces of `sentences_r2.json` | which voice the owner wants |
-| e | Buses that move on Saturdays and Sundays, and on the west's routes | how the game stores a bus's way: one recorded bus as an example |
+| a | People on the pavements: ways along streets, how many at which hour, a script that moves the eight walkers of job 42 | how the game shows a crowd at the least cost (one skeleton each, or the 24 poses), and what a picture may cost |
+| b | The seven other times of day with lights and with as many cars as counted, as in job 32 | nothing |
+| c | Buses that move on Saturdays and Sundays, and on the west's routes | how the game stores a bus's way: one recorded bus as an example |
+| d | More cars through Twin Bridges, Martins Heron and Hanworth, with the lanes they really have | how many lanes each entry has at the line; Fo could count them |
+| e | The drum's true heights | the Environment Agency's surface model for SU86NE, 1 m, from a computer they let in |
+| f | More of the car parks in `bench/carparks/in/places.json` | which ones he uses |

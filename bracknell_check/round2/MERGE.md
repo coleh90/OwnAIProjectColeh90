@@ -1,5 +1,7 @@
 # Two files that were changed in two places
 
+**Done since (31 December):** job 31 put both changes of `traffic_r1.py` together, with a test (`bench/traffic/pc/traffic_r3.py`), job 32 went on from there (`bench/traffic/full/traffic_r4.py`), and step 1 of `round4/install/install_r4.py` puts it in and makes the net from the PC's own file as described here. What follows is kept as the explanation.
+
 The game's PC has seven fixes of 29 December waiting. Two of them change files that job 29 replaces. I don't have the PC's versions here, so this is how to get both changes, tried as far as it goes without them.
 
 ## `traffic_net.bin`: new heights (`evelevel`) and smooth lanes (job 29)
