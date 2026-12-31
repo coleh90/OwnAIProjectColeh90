@@ -274,14 +274,15 @@ def box(p, hl, hw):
 class Crowd:
     """where everybody is every half second, buses too, to look up who is in whose way"""
     def __init__(s, R, clock):
-        s.R = R; F = []; s.first = {}; n = 0; s.base = {}
-        for i in range(R.n): a = int(round(R.t0[i] / DTK)); b = int(round(R.t1[i] / DTK)); k = np.arange(a, b + 1); p = R.place(i, k * DTK); K = R.K[R.kind[i]]; F.append(np.c_[np.full(len(k), i), p['x'], p['y'], p['c'], p['s'], np.full(len(k), K['hl']), np.full(len(k), K['hw']), k, p['z']]); s.base[i] = (n, a, b); n += len(k)
-        s.cars = n; BU = RC.Buses(); steps = int(R.T / DTK) + 1
-        for k in range(steps):
-            B = BU.at(clock + k * DTK)
-            if len(B): F.append(np.c_[B, np.full(len(B), k), np.zeros(len(B))])
-        s.F = np.vstack(F); s.order(); s.gone = np.zeros(R.n, bool)
-    def order(s): s.o = np.argsort(s.F[:, 7], kind='stable'); s.cut = np.searchsorted(s.F[s.o, 7], np.arange(int(s.F[:, 7].max()) + 2))
+        s.R = R; s.first = {}; n = 0; s.base = {}; A = np.round(R.t0 / DTK).astype(int); E = np.round(R.t1 / DTK).astype(int); BU = RC.Buses(); steps = int(R.T / DTK) + 1; B = [BU.at(clock + k * DTK) for k in range(steps)]
+        s.F = np.empty((int((E - A + 1).sum()) + sum(len(b) for b in B), 9), np.float32)          # one place for all, and half as fine as Python's own numbers (0.03 cm): a full evening hour needed more than 5 GB before
+        for i in range(R.n):
+            a, b = int(A[i]), int(E[i]); k = np.arange(a, b + 1); p = R.place(i, k * DTK); K = R.K[R.kind[i]]; f = s.F[n:n + len(k)]; f[:, 0] = i; f[:, 1] = p['x']; f[:, 2] = p['y']; f[:, 3] = p['c']; f[:, 4] = p['s']; f[:, 5] = K['hl']; f[:, 6] = K['hw']; f[:, 7] = k; f[:, 8] = p['z']; s.base[i] = (n, a, b); n += len(k)
+        s.cars = n
+        for k, b in enumerate(B):
+            if len(b): f = s.F[n:n + len(b)]; f[:, :7] = b; f[:, 7] = k; f[:, 8] = 0; n += len(b)
+        s.order(); s.gone = np.zeros(R.n, bool)
+    def order(s): s.o = np.argsort(s.F[:, 7], kind='stable'); c = np.bincount(s.F[:, 7].astype(np.int64)); s.cut = np.r_[0, np.cumsum(c)]; s.o = s.o.astype(np.int32)
     def pairs(s):
         """[(step, row, row)] of all outlines that overlap; the second may be a bus"""
         out = []
@@ -460,4 +461,7 @@ def save(label, vehs, N, nsteps, clock, rng, path=None, rank=None, **more):
     mb = write(path or os.path.join(WORK, 'traffic_%s.bin' % label), b'BRKTVEH1', dict(head, **more), [('kind', 'B', [q['kind'] for q in vehs]), ('col', 'B', [q['col'] if 'col' in q else rng.choices(range(8), VANW if q['kind'] >= 8 else CARW)[0] for q in vehs]), ('seed', 'B', [q['seed'] if 'seed' in q else rng.randrange(256) for q in vehs]), ('fl', 'B', fl)] + ([('rank', 'B', rank)] if rank is not None else []) + [('key0', 'I', kp), ('pc0', 'I', pc), ('kt', 'H', kt), ('ks', 'f', ks), ('pl', 'H', pl), ('po', 'H', np.minimum(65535, np.round(po * 50))), ('ps', 'f', ps), ('pf', 'B', pf), ('cs', 'I', cs), ('cv', 'H', cv)])
     if not path: json.dump([q['name'] for q in vehs], open(os.path.join(WORK, 'names_%s.json' % label), 'w'))
     return mb
-if __name__ == '__main__': main(sys.argv[1])
+def again(path, fair=.6):
+    """new ranks for a finished file, after cars were left out of it (thin_out.py)"""
+    R = RC.Rec(path, RC.Net()); rk, _ = ranks(R, fair=fair); head, A = RC.read(path); A['rank'] = np.asarray(rk); L = head.pop('arrays'); mb = write(path, b'BRKTVEH1', head, [(n, c, A[n]) for n, c, _ in L]); print('%s: new ranks for %d cars, %.2f MB' % (os.path.basename(path), R.n, mb))
+if __name__ == '__main__': again(sys.argv[2], *map(float, sys.argv[3:4])) if sys.argv[1] == 'ranks' else main(sys.argv[1])

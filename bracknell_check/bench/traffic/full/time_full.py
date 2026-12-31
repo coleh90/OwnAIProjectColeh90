@@ -1,20 +1,22 @@
-"""What the cars cost the game, at the three places of ../bench.py (job 32).   python3 time_full.py name=recording.bin ...      ms a picture, 20 s each after 6 s, the middle one of three runs; the cars' script is traffic_r4.py with all cars
+"""What the cars cost the game, at the three places of ../bench.py (job 32).   python3 time_full.py name=recording.bin[@share] ...      ms a picture, 20 s each after 6 s, the middle one of three runs; the cars' script is traffic_r4.py with all cars
 
-bench.py begins at the first second of the recording; here also in the middle of the hour, when the queues are longest.  'within 450 m' is how many cars drive or stand there: the script shows the 160 nearest at most (NEAR)."""
+@0.5: only the half of the cars with the lowest rank is shown, as traffic_r4.share(0.5) does it in the game.  bench.py begins at the first second of the recording; here also in the middle of the hour, when the queues are longest.  'within 450 m' is how many cars drive or stand there: the script shows the 160 nearest at most (NEAR)."""
 import importlib.util, os, statistics, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); TR = os.environ.get('TRAFFIC') or os.path.join(HERE, '..'); sys.path[:0] = [os.path.join(TR, d) for d in ('odd', 'lights', '')]
 import numpy as np, recording as RC, unreal as U, play as PL; U.log_warning = lambda *a: None
 NET = os.path.join(TR, 'now', 'traffic_net.bin'); FPS = 60; PLACES = (('Bagshot Road by the Sports Centre roundabout', (2330, 2640)), ('Twin Bridges roundabout', (1265, 3935)), ('a quiet street (Ringwood)', (700, 1400)))
 def one(path, place, t0, which, secs=20, near=None):
+    path, share = (path.split('@') + ['1'])[:2]; share = float(share)
     T, lab = PL.cars(which, path, NET); hour = int(lab[:2]) + int(lab[2:]) / 60.0; w = PL.world(T); p = U.Actor('player'); p.loc = U.Vector((place[0] - 3000.0) * 100.0, (3000.0 - place[1]) * 100.0, 7000.0); ms = []; n = []
     if near: T.NEAR = near
-    if hasattr(T, 'share'): T.share(1.0)
+    if hasattr(T, 'share'): T.share(share)
     T.tick(w, p, 1 / FPS, hour, 0.0); T.S['t'] = t0; T._clear()
     for k in range((6 + secs) * FPS):
         a = time.process_time(); T.tick(w, p, 1 / FPS, hour, 0.0); b = (time.process_time() - a) * 1000.0
         if k >= 6 * FPS: ms.append(b); n.append(len(T.S['shown']))
     assert T.S['fail'] == 0; return statistics.mean(ms), sorted(ms)[int(len(ms) * .95)], statistics.mean(n), T
 def around(path, place, t0, N):
+    path = path.split('@')[0]
     F, _ = RC.film(RC.Rec(path, N), t0 + 6.0, t0 + 26.0, 5.0); x, y = (place[0] - 3000.0) * 100.0, (3000.0 - place[1]) * 100.0; return (np.hypot(F[:, 2] - x, F[:, 3] - y) < 45000.0).sum() / len(np.unique(F[:, 1]))
 def main(files, which=None, near=None):
     N = RC.Net(NET); which = which or os.path.join(HERE, 'traffic_r4.py'); R = {}; print('| | | %s |\n|---|---|%s' % (' | '.join(n for n, _ in files), '---|' * len(files)))
