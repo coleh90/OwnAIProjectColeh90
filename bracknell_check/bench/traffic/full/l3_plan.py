@@ -99,7 +99,7 @@ def main():
                 if was == p: break
             if start == 0 or cost(p) < best[0]: best = (cost(p), dict(p))
         for ci in step: S[ci]['offset'] = best[1][ci]
-        json.dump(dict(controllers=out, flow={G[i]['id']: round(f) for i, f in flow.items()}), open(os.path.join(WORK, 'plan_%s.json' % label), 'w'), indent=0); tot = sum(f for a, b, f, d in pairs)
+        json.dump(dict(controllers=out, flow={G[i]['id']: round(f) for i, f in flow.items()}, worst={G[i]['id']: round(f) for i, f in worst.items()}), open(os.path.join(WORK, 'plan_%s.json' % label), 'w'), indent=0); tot = sum(f for a, b, f, d in pairs)
         print('%s: %d pairs of lights one after the other, %.0f cars an hour between them; wait at the next light %.1f s on average (all offsets 0: %.1f)' % (label, len(pairs), tot, best[0] / max(tot, 1), cost({ci: 0.0 for ci in S}) / max(tot, 1)))
         if label == '0800': [print('   %-24s round %.0f offset %2.0f green %s  y %s' % (i, v['round'], v['offset'], v['green'], v['y'])) for i, v in out.items() if v['step']]
 if __name__ == '__main__': main()

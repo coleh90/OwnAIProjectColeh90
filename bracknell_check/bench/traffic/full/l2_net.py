@@ -53,7 +53,7 @@ def exits(root):
             q = float(np.argmin(np.hypot(*(PB - at(A, [c])[0]).T)) * .1); rest = ln[B] - q; Da = min(rest, 12.0); m = np.r_[np.arange(0, c, .5), np.arange(c, c + rest, .5), c + rest]; b = m < c; w = np.where(b, .5 - (c - m) / (2 * min(c, 12.0)), .5 + np.minimum(m - c, Da) / (2 * Da)); w = (w * w * (3 - 2 * w))[:, None]; P = at(A, np.minimum(m, ln[A])) * (1 - w) + at(B, np.maximum(0.0, q + m - c)) * w
             d = np.diff(P[::2], axis=0); a = np.unwrap(np.arctan2(d[:, 1], d[:, 0])); k = np.abs(np.diff(a)).max()
             if best is None or k < best[0]: best = (k, c, q, rest, P)
-        k, c, q, rest, P = best; out[B] = [A, round(float(c), 2), round(q, 2), round(float(c + rest), 2)]; c1.set('fromLane', '1'); lanes[B].set('shape', ' '.join('%.2f,%.2f' % (x + 3000.0, 3000.0 - y) for x, y in P)); lanes[B].set('length', '%.2f' % (c + rest)); lanes[Z].set('allow', 'bus') if ring not in plans.STILL else None; bus.set('state', 'm')
+        k, c, q, rest, P = best; out[B] = [A, round(float(c), 2), round(q, 2), round(float(c + rest), 2)]; c1.set('fromLane', '1'); lanes[B].set('shape', ' '.join('%.2f,%.2f' % (x + 3000.0, 3000.0 - y) for x, y in P)); lanes[B].set('length', '%.2f' % (c + rest)); lanes[Z].set('allow', 'bus') if ring not in plans.STILL else None; bus.set('state', 'm' if ring not in plans.STILL else 'M')
         j = Ju[end[ring]]; old = j.get('intLanes').split(); k = old.index(B); new = [x for x in old if x != B]; new.insert(new.index(A), B); perm = [old.index(x) for x in new]; bits = {int(r.get('index')): r for r in j.findall('request')}; n = len(old); T = {i: ([r.get('response')[-1 - z] for z in range(n)], [r.get('foes')[-1 - z] for z in range(n)], r.get('cont')) for i, r in bits.items()}
         for i, o in enumerate(perm):          # the junction numbers its links lane by lane
             a, f, cont = [T[o][0][z] for z in perm], [T[o][1][z] for z in perm], T[o][2]
@@ -86,6 +86,8 @@ def exits(root):
         j.set('intLanes', ' '.join(order)); a1_ = ET.Element('connection', dict(cA.attrib)); a1_.set('to', goal); a1_.set('toLane', k1); a1_.set('via', new); a1_.set('dir', 's'); a1_.set('state', 'M' if not T[new][0] else 'm'); root.insert(list(root).index(cA), a1_); con[road].append(a1_); named[frm, to] = a1_
         root.append(ET.Element('connection', {'from': new.rsplit('_', 1)[0], 'to': goal, 'fromLane': '0', 'toLane': k1, 'dir': 's', 'state': 'M'}))
         if os.environ.get('SAY'): print('%s > %s: %.1f m along %s, then %.1f m along %s; bends %.0f degrees a metre at most, %.0f mph (the two curves %.0f and %.0f); meets %s' % (frm, to, c, A, rest, B, math.degrees(k), 2.237 * pace(P, A, B), 2.237 * float(lanes[A].get('speed')), 2.237 * float(lanes[B].get('speed')), sorted(T[new][1])))
+    for l in lanes.values():
+        if l.get('id').rsplit('_', 1)[0] in plans.RINGS: l.set('changeLeft', 'bus')          # ('left' is towards the higher number, whichever side people drive on)
     for a, b in plans.CLOSED + [x for x in [tuple(q.split('>')) for q in os.environ.get('CLOSE', '').split()]]: lanes[named[a, b].get('via')].set('allow', 'bus'); named[a, b].set('state', 'm'); out.setdefault('bus', []).append(named[a, b].get('via'))
     return out
 def main():

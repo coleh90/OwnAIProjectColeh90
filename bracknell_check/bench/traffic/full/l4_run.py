@@ -27,7 +27,14 @@ def trips(label, end, share, seed=5):
     lit = {}
     for g in json.load(open(os.path.join(WORK, 'groups.json')))['groups']:
         for l in g['links'] if CAP.get(g['site'], 9.0) < share else (): lit[l[0].rsplit('_', 1)[0], l[1].rsplit('_', 1)[0]] = g['site']
-    n1 = len(V); V = [v for v in V if not any(q.random() > CAP[c] / share for E in [v[4].split()] for c in dict.fromkeys(lit[p] for p in zip(E, E[1:]) if p in lit))]; print('%d of %d trips left out because a junction on their way is full: %s' % (n1 - len(V), n1, CAP)); n0 = len(V)
+    n1 = len(V); where = [list(dict.fromkeys(lit[p] for p in zip(E, E[1:]) if p in lit)) for E in (v[4].split() for v in V)]; through = collections.Counter(c for w in where for c in w); f = dict.fromkeys(through, 1.0)
+    for _ in range(100 if f else 0):          # a journey may meet two or three full junctions: factors for each of them, so that every one gets just what it can pass, and not less
+        got = dict.fromkeys(f, 0.0)
+        for w in where:
+            x = share * math.prod(f[c] for c in w)
+            for c in w: got[c] += x
+        for c in f: f[c] = min(1.0, f[c] * CAP[c] * through[c] / got[c])
+    V = [v for v, w in zip(V, where) if not w or q.random() < math.prod(f[c] for c in w)]; print('%d of %d trips left out because a junction on their way is full: %s' % (n1 - len(V), n1, CAP)); n0 = len(V)
     V = [v for v in V if not any(q.random() < stay[p] for E in [v[4].split()] for p in zip(E, E[1:]) if p in stay)]; print('%d of %d trips left out where the lights cannot pass them' % (n0 - len(V), n0))
     out = [(float(v[2]), v[0], v[1], v[3], v[4]) for v in V if v[0].startswith('early') and q.random() < share]; V = [v for v in V if not v[0].startswith('early')]
     for n in range(int(math.ceil(end / 2400.0))):

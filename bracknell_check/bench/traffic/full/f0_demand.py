@@ -141,7 +141,24 @@ def wanted(label):
     """[(place, letter, cars and vans in that hour)]"""
     F = json.load(open(os.path.join(TR, 'hours', 'flow_hours.json'), encoding='utf-8')); C = {p['id']: p['counted'] for p in F['points']}; H = HOURS[label]; return [(p, w, sum(C[p['id']][w][q][h - 7] for h in H for q in ('cars', 'vans')) / len(H)) for p in json.load(open(os.path.join(WORK, 'places.json'))) if 'why' not in p for w, e in p['roads'].items() if e]
 CAP = dict(residential=200.0, living_street=60.0, unclassified=500.0, tertiary=1000.0)          # vehicles an hour one way at most on roads where nobody has counted
-def fit(label, seed=1):
+def lights(label, ids, off, E):
+    """how the journeys of the pool load the lights: (journeys x groups of lights, share of an hour's green that one car takes in each group, [(name, stages, what is left of an hour after the changes)]); needs groups.json (l2_net.py) and plan_<time>.json (l3_plan.py)"""
+    from scipy import sparse
+    import plans
+    G = json.load(open(os.path.join(WORK, 'groups.json')))['groups']; P = json.load(open(os.path.join(WORK, 'plan_%s.json' % label))); last = np.zeros(len(E), bool); last[off[1:] - 1] = True; to = np.where(last, -1, np.r_[E[1:], -1]); row = np.repeat(np.arange(len(off) - 1), np.diff(off)); I, J = [], []; road = lambda l: l.rsplit('_', 1)[0].split('~')[0]
+    for i, g in enumerate(G):
+        m = np.zeros(len(E), bool)
+        for a, b in {(road(q[0]), road(q[1])) for q in g['links']}:
+            if a in ids and b in ids: m |= (E == ids[a]) & (~last if a == b else to == ids[b])          # (a road that is cut at the line)
+        r = np.unique(row[m]); I.append(r); J.append(np.full(len(r), i))
+    M = sparse.csc_matrix((np.ones(sum(map(len, I))), (np.concatenate(I), np.concatenate(J))), shape=(len(off) - 1, len(G))); one = np.array([P['worst'].get(g['id'], 0.0) / max(P['flow'].get(g['id'], 0.0), 1.0) / 1700.0 for g in G])
+    return M, one, [(c['id'], [[i for i in z if not (k and i in c['stages'][0])] for k, z in enumerate(c['stages'])], 1.0 - len(c['stages']) * (5.0 + c['allred']) / P['controllers'][c['id']]['round']) for c in plans.controllers(G) if c['kind'] == 'stages']
+def say(before, w, J, one, stop):
+    x = [[sum(max([one[i] * f[i] for i in z] or [0.0]) for z in Z) / left for n, Z, left in stop] for f in (before @ J, w @ J)]; order = np.argsort(-np.array(x[0]))[:16]
+    print('   how full the lights are with the whole count, and now: ' + ', '.join('%s %.2f %.2f' % (stop[k][0], x[0][k], x[1][k]) for k in order)); print('   journeys an hour %d, now %d; %d of the pool are taken more than twice as often as before' % (before.sum(), w.sum(), (w > 2 * before).sum()))
+def fit(label, seed=1, full=None, share=1.0):
+    """full: {junction: how full its lights may be, 1 = every second of green used at 1,700 cars an hour and lane; 'rest': the same for all others}.  Then the counts are met as well as they can be without sending more than that through any junction:
+    who doesn't meet a full one makes up for those who do, as far as side streets carry it"""
     from scipy import sparse
     T = Town(); Z = np.load(os.path.join(WORK, 'pool.npz')); names = Z['names'].tolist(); ids = {e: i for i, e in enumerate(names)}; off, E, kind = Z['off'], Z['edges'], Z['kind']; n = len(kind); row = np.repeat(np.arange(n), np.diff(off)); M = sparse.csr_matrix((np.ones(len(E)), (row, E)), shape=(n, len(names))); w = np.array(SHARE[label])[kind] / np.maximum(np.bincount(kind, minlength=8), 1)[kind]
     G = wanted(label); A = []; b = []
@@ -153,9 +170,11 @@ def fit(label, seed=1):
             e, d = todo.pop()
             if e in seen or d > 700.0 or T.big[e]: continue
             seen.add(e); lim[ids[e]] = max(lim[ids[e]], 1.3 * c); todo += [(x, d + T.len[x]) for x in T.out[e] + T.back[e]]
-    w0 = w.copy(); hist = []
-    for it in range(400):
-        eta = 1.0 if it < 150 else .5
+    w0 = w.copy(); hist = []; stop = []; b = b * share
+    for it in range(800 if full else 400):
+        if it == 400:          # all of the count is fitted: from here on with the full junctions
+            J, one, stop = lights(label, ids, off, E); before = w.copy(); goal = [full.get(s[0], full.get(s[0].split(':')[0], full['rest'])) for s in stop]
+        eta = 1.0 if it < 150 else .5 if it < 400 or it > 600 else 1.0
         for k in range(len(b)):
             m = A[k] > 0; now = w[m].sum()
             if now > 0: w[m] *= min(4.0, max(.25, max(b[k], 1.0) / now)) ** eta
@@ -163,6 +182,12 @@ def fit(label, seed=1):
         if it % 5 == 4:
             f = np.asarray(w @ M).ravel(); over = f > lim * 1.02
             if over.any(): r = np.where(over, lim / np.maximum(f, 1e-9), 1.0); s = np.ones(n); np.minimum.at(s, row, r[E]); w *= s
+        for _ in range(4 if stop else 0):          # (a journey may meet several of them)
+            y = one * (w @ J)
+            for (_, stages, left), m in zip(stop, goal):
+                top = [max(z, key=lambda i: y[i]) for z in stages if z]; x = sum(y[i] for i in top) / left
+                if x > m:
+                    for i in top: w[J.indices[J.indptr[i]:J.indptr[i + 1]]] *= (m / x) ** (1.0 / 1.5)
         if it % 100 == 99: hist.append(float(np.abs(A @ w - b).sum() / b.sum()))
     q = np.random.default_rng(seed); x = w * BLOCK / 3600.0; order = np.lexsort((E[off[1:] - 1], E[off[:-1]], kind)); c = np.cumsum(x[order]) + q.random(); times = np.diff(np.r_[0, np.floor(c)]).astype(int); chosen = np.repeat(order, times); d = np.sort(q.random(len(chosen)) * BLOCK); q.shuffle(chosen)
     f = np.asarray(w @ M).ravel(); got = np.asarray(np.bincount(chosen, minlength=n).astype(float) @ M).ravel() * 3600.0 / BLOCK; tab = []
@@ -174,6 +199,7 @@ def fit(label, seed=1):
     early.sort()
     with open(os.path.join(WORK, 'base_%s.rou.xml' % label), 'w') as h: h.write('<routes>\n'); [h.write('<vehicle id="%s" depart="%.1f"%s><route edges="%s"/></vehicle>\n' % (i, t, tail, ' '.join(R))) for t, i, R in out + early]; h.write('</routes>\n')
     free = np.array([T.time[e] for e in names]); long = np.asarray(M @ free).ravel()[chosen]; mk = np.bincount(kind[chosen], minlength=8) / len(chosen); json.dump(dict(label=label, places=tab), open(os.path.join(WORK, 'fit_%s.json' % label), 'w')); e = np.abs(A @ w - b); busy = sorted(((f[i], names[i]) for i in range(len(names)) if i not in counted and T.big[names[i]]), reverse=True)[:1]
-    print('%s: %d numbers at %d places; off by %.1f %% on average (%s), worst %s' % (label, len(b), len({p['id'] for p, _, _ in G}), 100 * e.sum() / b.sum(), ', '.join('%.3f' % h for h in hist), '; '.join('%s %s to %s: %d instead of %d' % (G[k][0]['road'], G[k][0]['name'], G[k][1], A[k] @ w, b[k]) for k in np.argsort(-e)[:5]))); print('   %d journeys an hour, %.0f s of free driving on average, %.0f cars at once if nobody waits; made up of %s; %d on the way when it begins; most on a road nobody counted: %.0f an hour on %s' % (len(chosen) * 3600 / BLOCK, long.mean(), len(chosen) / BLOCK * long.mean(), ', '.join('%s %.0f %%' % (k, 100 * v) for k, v in zip(KINDS, mk)), len(early), *busy[0]))
+    full and say(before, w, J, one, stop); print('%s: %d numbers at %d places; off by %.1f %% on average (%s), worst %s' % (label, len(b), len({p['id'] for p, _, _ in G}), 100 * e.sum() / b.sum(), ', '.join('%.3f' % h for h in hist), '; '.join('%s %s to %s: %d instead of %d' % (G[k][0]['road'], G[k][0]['name'], G[k][1], A[k] @ w, b[k]) for k in np.argsort(-e)[:5]))); print('   %d journeys an hour, %.0f s of free driving on average, %.0f cars at once if nobody waits; made up of %s; %d on the way when it begins; most on a road nobody counted: %.0f an hour on %s' % (len(chosen) * 3600 / BLOCK, long.mean(), len(chosen) / BLOCK * long.mean(), ', '.join('%s %.0f %%' % (k, 100 * v) for k, v in zip(KINDS, mk)), len(early), *busy[0]))
 if __name__ == '__main__':
-    for a in sys.argv[1:] or ['pool', *HOURS]: pool() if a == 'pool' else (lambda T: (keep(T), look(T)))(Town()) if a == 'keep' else look(Town()) if a == 'places' else fit(a)
+    for a in sys.argv[1:] or ['pool', *HOURS]:          # ('1730+{"twin_bridges": 0.6}': with full junctions)
+        pool() if a == 'pool' else (lambda T: (keep(T), look(T)))(Town()) if a == 'keep' else look(Town()) if a == 'places' else fit(a.split('+')[0], full=json.loads(a.split('+')[1]) if '+' in a else None)
