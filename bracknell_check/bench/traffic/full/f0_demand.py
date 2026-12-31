@@ -118,7 +118,7 @@ def pool(n=130000):
             for x, y in zip(a, b):
                 if x.lstrip('-') != y.lstrip('-'): f.write('<trip id="%s.%d" depart="%d" from="%s" to="%s"/>\n' % (k, m, m, x, y)); m += 1
         f.write('</routes>\n')
-    net = os.path.join(WORK, 'town.net.xml')
+    import l1_lines; net = l1_lines.net_file()          # with the bends and the shortened road of job 30
     if not os.path.exists(net): open(net, 'wb').write(gzip.open(os.path.join(LI, 'town.net.xml.gz')).read())
     import sumo
     r = subprocess.run([os.path.join(sumo.SUMO_HOME, 'bin', 'duarouter'), '-n', net, '--route-files', os.path.join(WORK, 'pool.trips.xml'), '-o', os.path.join(WORK, 'pool.rou.xml'), '--ignore-errors', 'true', '--no-warnings', 'true', '--no-step-log', 'true', '--weights.random-factor', '1.5', '--seed', '7', '--xml-validation', 'never'], capture_output=True, text=True); print('duarouter', r.returncode, r.stderr[-200:])

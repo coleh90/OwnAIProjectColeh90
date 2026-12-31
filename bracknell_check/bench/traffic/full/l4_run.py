@@ -13,6 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); imp
 import libsumo as S
 from libsumo import constants as K
 WORK = L1.WORK; NET2 = os.path.join(WORK, 'lights.net.xml'); WARM, DT = int(os.environ.get('WARM', 1200)), .5; HOW = json.loads(os.environ.get('HOW') or '{}'); START = L1.START; REACH = 110.0; SLOW = float(os.environ.get('SLOW', '2.0'))          # m/s
+CAP = json.loads(os.environ.get('CAP') or '{}')          # junction -> share of the count that its lights can pass; of the journeys through it no more are taken, in the rest of the town as many as asked for
 LESS = json.loads(os.environ.get('LESS') or '{"twin_bridges/s8.0": 0.12, "martins_heron/s4.0": 0.1}')          # where the lights can't pass all who come: this share of those cars stays at home
 def kinds():
     """vtypes.add.xml with drivers who brake gently (3 m/s2 instead of 4) and keep an even foot (sigma 0.15 instead of 0.4): with these the fewest cars got stuck and the fewest braked hard.
@@ -23,6 +24,10 @@ def trips(label, end, share, seed=5):
     q = random.Random(seed); V = re.findall(r'<vehicle id="([^"]+)" ([^>]*?)depart="([\d.]+)"([^>]*)>\s*<route edges="([^"]+)"', open(os.path.join(WORK, '%s.rou.xml' % label)).read()); stay = {}; n0 = len(V)
     for g in json.load(open(os.path.join(WORK, 'groups.json')))['groups']:
         for l in g['links'] if g['id'] in LESS else (): stay[l[0].rsplit('_', 1)[0], l[1].rsplit('_', 1)[0]] = LESS[g['id']]
+    lit = {}
+    for g in json.load(open(os.path.join(WORK, 'groups.json')))['groups']:
+        for l in g['links'] if CAP.get(g['site'], 9.0) < share else (): lit[l[0].rsplit('_', 1)[0], l[1].rsplit('_', 1)[0]] = g['site']
+    n1 = len(V); V = [v for v in V if not any(q.random() > CAP[c] / share for E in [v[4].split()] for c in dict.fromkeys(lit[p] for p in zip(E, E[1:]) if p in lit))]; print('%d of %d trips left out because a junction on their way is full: %s' % (n1 - len(V), n1, CAP)); n0 = len(V)
     V = [v for v in V if not any(q.random() < stay[p] for E in [v[4].split()] for p in zip(E, E[1:]) if p in stay)]; print('%d of %d trips left out where the lights cannot pass them' % (n0 - len(V), n0))
     out = [(float(v[2]), v[0], v[1], v[3], v[4]) for v in V if v[0].startswith('early') and q.random() < share]; V = [v for v in V if not v[0].startswith('early')]
     for n in range(int(math.ceil(end / 2400.0))):
@@ -175,8 +180,8 @@ class Bus:
 class Light:
     """one controller"""
     def __init__(s, c, G, R, lines, q, plan):
-        s.plan = plan if plan and plan['step'] else None; s.skip = -1.0; s.keep = None; s.c = c; s.G = G; s.R = R; s.q = q; s.st = c['stages']; s.k = 0; s.since = -30.0 * q.random(); s.to = None; s.at = 0.0; s.all = sorted({i for z in s.st for i in z}); s.walk = c['kind'] == 'walk'; s.round = s.since; s.call = q.uniform(20.0, plans.WALK['every'][1]); s.allred = c['allred'] if c['site'] not in HOW.get('press', ()) else HOW.get('allred', c['allred'])
-        if c['site'] in plans.STEP: s.allred = HOW.get('allred_ring', c['allred'])
+        s.H = dict(HOW, **HOW.get(c['site'], {})); s.plan = plan if plan and plan['step'] else None; s.skip = -1.0; s.keep = None; s.c = c; s.G = G; s.R = R; s.q = q; s.st = c['stages']; s.k = 0; s.since = -30.0 * q.random(); s.to = None; s.at = 0.0; s.all = sorted({i for z in s.st for i in z}); s.walk = c['kind'] == 'walk'; s.round = s.since; s.call = q.uniform(20.0, plans.WALK['every'][1]); s.allred = c['allred'] if c['site'] not in HOW.get('press', ()) else s.H.get('allred', c['allred'])
+        if c['site'] in plans.STEP: s.allred = s.H.get('allred_ring', c['allred'])
         s.allred += min(3.0, max([max(0.0, max([x[6] for x in G[i]['follow']] or [0.0]) - 12.0) / 8.0 for z in c['stages'] for i in z] or [0.0]) // .5 * .5)          # a long way over the junction: a little more all red
         s.bus = collections.defaultdict(list); s.n = len(s.st); own = {G[i]['id']: i for i in s.all}
         for t, g, b, v in lines:
@@ -186,10 +191,10 @@ class Light:
             d = {}
             for i in z: d[i], d['f', i] = (''.join('g' if any(R.owner.get(v) is None or R.owner[v] in z for v in l[4]) else 'G' for l in G[i][w]) for w in ('links', 'follow'))
             s.letters.append(d)
-        main = max(range(s.n), key=lambda k: sum(len(G[i]['now']) for i in s.st[k])) if not s.walk else 0; s.main = main; lost = s.n * (5.0 + s.allred); rest = plans.CYCLE[1] - lost; e = [k for k in range(s.n) if not s.st[k]]
+        main = max(range(s.n), key=lambda k: sum(len(G[i]['now']) for i in s.st[k])) if not s.walk else 0; s.main = main; lost = s.n * (5.0 + s.allred); rest = plans.LONGEST.get(c['site'], plans.CYCLE[1]) - lost; e = [k for k in range(s.n) if not s.st[k]]
         s.least = [(16.0 if k == main else 9.0 if s.n > 2 else 11.0) for k in range(s.n)]; s.most = [rest - sum(s.least[j] for j in range(s.n) if j != k) for k in range(s.n)]
         for k in e: s.least[k] = s.most[k] = 14.0
-        s.most = [min(m, 45.0) for m in s.most]
+        s.most = [min(m, 45.0 if c['site'] not in plans.LONGEST else 60.0) for m in s.most]
         if s.n > 2: s.least = [8.0] * s.n; s.most = [max(9.0, round(v * 1.1)) for v in plan['green']]
         if s.plan:
             at = 0.0; s.begin = []          # when in the round each stage's amber begins
@@ -261,7 +266,7 @@ class Light:
         and nobody is let into a short road that is full.  No change while a bus of this stage is near"""
         p = (t - s.plan['offset']) % s.plan['round']; k = min(range(s.n), key=lambda j: (p - s.begin[j]) % s.plan['round']); short = s.R.ring
         mine = lambda z: max([load['fill'][i] for i in s.st[z] if short[i] < 110] or [0.0]); on = lambda z: max([load['fill'][a] for i in s.st[z] for a in s.R.after[i] if short[a] < 110] or [0.0]); entry = lambda z: s.st[z] and all(short[i] >= 110 for i in s.st[z])
-        H = HOW
+        H = s.H
         if s.keep is not None and (mine(s.keep) < H.get('empty', .25) or t > s.skip): s.keep = None
         if s.keep is None:
             o = max((z for z in range(s.n) if z != s.k), key=mine)
@@ -275,7 +280,7 @@ class Light:
         s.go(t, k)
     def press(s, t, g, load, change, now):
         """who has the most to gain: every second each stage is worth the cars that can go through at once, less those that would find no room behind the line; a short road between two lines counts more the fuller it is"""
-        H = HOW; short = s.R.ring
+        H = s.H; short = s.R.ring
         def worth(k):
             v = 0.0
             for i in s.st[k]:

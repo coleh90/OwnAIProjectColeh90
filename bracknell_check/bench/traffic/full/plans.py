@@ -5,6 +5,7 @@ Everything that is not here is a crossing for walkers: CROSS says which of its l
 British order: green, amber 3 s, all red 2 s, red with amber 2 s, green."""
 AMBER, ALLRED, REDAMBER = 3.0, 2.0, 2.0
 CYCLE = (60.0, 90.0)          # shortest and longest round of a junction
+LONGEST = {'martins_heron': 120.0, 'coral_reef': 120.0}          # crossroads with three stages: with 90 s a quarter of the round is lost in changing
 WALK = dict(red=20.0, every=(120.0, 240.0))          # crossings: how long red, how often
 STAGES = {
  # roundabouts with lights: at each entry the ring and the entry in turn
@@ -51,7 +52,8 @@ OUTER = [('L3328', 'L2289'), ('L3331', 'L3093p0'), ('L3198', 'L2123p0'), ('L3669
 # a ring marked as a spiral (Twin Bridges): behind an exit the outer lane, which only leaves there, opens again, and each lane goes over into the next one outside.  (lane, next lane, the curve it begins on, the curve it ends on); each curve is named by the two lanes it joins
 SPIRAL = [('L2482_0', 'L2180_1', ('L2482_0', 'L2180_0'), ('L2482_1', 'L2180_1')), ('L2482_1', 'L2180_2', ('L2482_1', 'L2180_1'), ('L2179_2', 'L2180_2')), ('L2373_0', 'L2320_1', ('L2373_0', 'L2320_0'), ('L2373_1', 'L2320_1'))] + [
     x for a, b in (('L2398', 'L2399'), ('L2158', 'L2159'), ('L2160', 'L2371'), ('L2372', 'L2370')) for x in ((a + '_1', b + '_0', (a + '_1', b + '_1'), (a + '_0', b + '_0')), (a + '_2', b + '_1', (a + '_2', b + '_2'), (a + '_1', b + '_1')))]
-CLOSED = [('L2373_1', 'L2320_1'), ('L2373_1', 'L2320_3')]          # links that only buses may use then
+SPIRAL = [x for x in SPIRAL if x[0] != 'L2372_2']          # (there the entry's second lane needs the way straight on)
+CLOSED = [('L2373_1', 'L2320_1'), ('L2373_1', 'L2320_3'), ('L2398_1', 'L2399_1'), ('L2158_1', 'L2159_1'), ('L2160_1', 'L2371_1')]          # links that only buses may use then: with them two lanes would run into one
 APART = {'broad_lane_w', 'peel', 'coral_crossing', 'binfield_n', 'all_saints', 'old_wokingham', 'millennium', 'horse_groom'}          # crossings walked in halves: x0 and x1 have their own buttons
 def crossings(site, names):
     """the lines of a crossing that turn red together: [[...], ...]"""
