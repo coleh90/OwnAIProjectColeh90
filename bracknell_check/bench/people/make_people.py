@@ -1,6 +1,7 @@
 """Eight grown-ups for the cars and the street (job 42).     Claude, 31 December 2026, for Project Bracknell.
-    python make_people.py sit [names]        behind the wheel; 0 = the middle of the steering wheel, x forward, y left, z up     -> out/drivers.json.gz, pictures/<name>_sit_*.png
-    python make_people.py stand [names]      on their feet, and 24 poses of one walking step; 0 = the ground between the feet  -> out/walkers.json.gz, pictures/<name>_stand_*.png
+    python make_people.py sit [names]        behind the wheel; 0 = the middle of the steering wheel, x forward, y left, z up     -> out/drivers.json.gz, pictures/<name>_sit_*.jpg
+    python make_people.py stand [names]      on their feet; 0 = the ground between the feet; walk.py makes 24 poses of one step   -> out/walkers.json.gz, pictures/<name>_stand_*.jpg
+    python make_people.py pack               puts everybody who has been made into the two files
 Python 3.11, pip install bpy numpy<2 scipy scikit-image shapely Pillow.   First everything is made fine (half a million triangles a person: kit, face, hair, body, wear), then a net of 4,000 to 7,000 triangles is laid over it, and colour and relief of the fine one are painted on it (paint)."""
 import gzip, json, os, sys, time
 import numpy as np
@@ -10,7 +11,7 @@ import people, face, hair, body, wear, paint
 import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-SIZE = 1024; WANT = dict(head=1700, hair=960, top=1860, legs=860, hands=440, shoes=150); t0 = time.time(); say = lambda *a: print('%5.0f s %4d MB ' % (time.time() - t0, __import__('resource').getrusage(0).ru_maxrss // 1024), *a, flush=True)
+SIZE = 1024; WANT = dict(sit=dict(head=1700, hair=1180, top=1860, legs=640, hands=440, shoes=130), stand=dict(head=1560, hair=1060, top=1700, legs=960, hands=330, shoes=260)); t0 = time.time(); say = lambda *a: print('%5.0f s %4d MB ' % (time.time() - t0, __import__('resource').getrusage(0).ru_maxrss // 1024), *a, flush=True)
 # where each part lies on the picture: x, y, width, height (0 to 1, y up)
 PLACE = dict(head=(0, .46, .58, .54), hair=(.58, .66, .42, .34), handL=(.58, .46, .21, .20), handR=(.79, .46, .21, .20), top=(0, 0, .62, .46), legs=(.62, 0, .38, .34), shoeL=(.62, .34, .15, .12), shoeR=(.77, .34, .15, .12), extra=(.92, .34, .08, .12))
 class Part:
@@ -117,21 +118,21 @@ def spectacles(p, M, W):
             for k in range(4): j = (i + 1) % n; x, y, z, w = base + 4 * i + k, base + 4 * i + (k + 1) % 4, base + 4 * j + (k + 1) % 4, base + 4 * j + k; T.extend([(x, y, z), (x, z, w)])
         if not loop: T.extend([(base, base + 2, base + 1), (base, base + 3, base + 2)]); e = base + 4 * (n - 1); T.extend([(e, e + 1, e + 2), (e, e + 2, e + 3)])
     r = .0011 if p['name'] == 'man_71' else .0016; rx, rz = .0245, .0175; x0 = V0[6][0] + .0035; ze = M['lid'][0]['mid'][2] - .0025
-    for s in (1, -1): t = np.linspace(0, 2 * np.pi, 15)[:-1]; y = s * .0325 + rx * np.sign(np.cos(t)) * np.abs(np.cos(t)) ** .75; z = ze + rz * np.sign(np.sin(t)) * np.abs(np.sin(t)) ** .80; bar(np.c_[x0 - .9 * np.maximum(np.abs(y) - .012, 0) ** 1.35, y, z], r, True); e = M['ears'][0 if s > 0 else 1]; yo = s * (.0325 + rx); bar([(x0 - .9 * .045 ** 1.35, yo, ze + .006), (x0 - .032, s * (abs(e[1]) + .004), ze + .008), (e[0] + .010, s * (abs(e[1]) + .0045), e[2] + .026), (e[0] - .010, s * (abs(e[1]) + .001), e[2] + .014)], r, False, 1.3)
+    for s in (1, -1): t = np.linspace(0, 2 * np.pi, 15)[:-1]; y = s * .0325 + rx * np.sign(np.cos(t)) * np.abs(np.cos(t)) ** .75; z = ze + rz * np.sign(np.sin(t)) * np.abs(np.sin(t)) ** .80; bar(np.c_[x0 - .9 * np.maximum(np.abs(y) - .012, 0) ** 1.35, y, z], r, True); e = M['ears'][0 if s > 0 else 1]; yo = s * (.0325 + rx); xh = x0 - .9 * .045 ** 1.35; bar([(xh, yo - s * .002, ze + .006), (xh - .001, s * .0640, ze + .007), (xh - .006, s * .0675, ze + .0075), ((xh + e[0]) / 2, s * (abs(e[1]) * .55 + .0675 * .45 + .0015), ze + .0085), (e[0] + .012, s * (abs(e[1]) + .0035), e[2] + .024), (e[0] - .010, s * (abs(e[1]) + .001), e[2] + .013)], r, False, 1.3)
     bar([(x0, -.0095, ze + .004), (x0 + .002, 0, ze + .0065), (x0, .0095, ze + .004)], r); V, T = np.array(V), np.array(T); q = V[T]; n = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]); return V, T
 def person(p, J, h=1.):
     """all parts, fine -> parts, {name: fine net}, marks"""
     P, H, M = [], {}, {}; k = p['tall'] ** .35 / 1.75 ** .35 * (.965 if p['sex'] == 'f' else 1.); hf, mk = face.head(dict(p['face'], age=p['age']), h=.0016 * h); tip = np.radians(p.get('nod', 4 if J.get('sit') else 2)); turn = np.radians(p.get('look', 0)); Ry = np.array([[np.cos(tip), 0, -np.sin(tip)], [0, 1, 0], [np.sin(tip), 0, np.cos(tip)]]); Rz = np.array([[np.cos(turn), np.sin(turn), 0], [-np.sin(turn), np.cos(turn), 0], [0, 0, 1]]); R = Ry @ Rz; piv = np.array([-.062, 0, -.055]); e = np.array([.027, 0, .026]); o = J['eye'] - (e - piv) * k - piv * k + (piv * k - piv * k @ R)          # nods and turns about the top of the neck
-    hd = Part('head', hf, R, o, k); P.append(hd); M['head'] = mk; hh, crown = hair.make(p, hf, mk['bald'], h=.0019 * h); ha = Part('hair', hh, R, o, k); P.append(ha); M['crown'] = crown; tf, tm = wear.top(p, J, .0036 * h); P.append(Part('top', tf)); M['top'] = tm; lf, lm = wear.legs(p, J, .0042 * h); P.append(Part('legs', lf)); M['legs'] = lm
+    hd = Part('head', hf, R, o, k); P.append(hd); M['head'] = mk; hh, crown = hair.make(p, hf, mk['bald'], h=.0019 * h); ha = Part('hair', hh, R, o, k); P.append(ha); M['crown'] = crown; mk['crown'] = crown; tf, tm = wear.top(p, J, .0036 * h); P.append(Part('top', tf)); M['top'] = tm; lf, lm = wear.legs(p, J, .0042 * h); P.append(Part('legs', lf)); M['legs'] = lm
     for n in 'LR':
-        sf, sm = wear.shoe(p, J, n, .0030 * h); P.append(Part('shoe' + n, sf)); M['shoe' + n] = sm; R_ = J['hand' + n]; fore = R_ @ unit(J['el' + n] - J['wr' + n]); bf, bm = body.hand(grip=1 if J.get('sit') else 0, slim=p['slim'], old=p.get('old', 0) + .5 * (p['age'] > .7), h=.0015 * h, fore=fore); P.append(Part('hand' + n, bf, R_, J['wr' + n], p['hand'])); M['hand' + n] = bm
+        sf, sm = wear.shoe(p, J, n, .0030 * h); P.append(Part('shoe' + n, sf)); M['shoe' + n] = sm; R_ = J['hand' + n]; fore = R_ @ unit(J['el' + n] - J['wr' + n]); bf, bm = body.hand(size=p['hand'], grip=1 if J.get('sit') else 0, slim=p['slim'], old=p.get('old', 0) + .5 * (p['age'] > .7), h=.0015 * h, fore=fore); P.append(Part('hand' + n, bf, R_, J['wr' + n], p['hand'])); M['hand' + n] = bm
     for q in P: v, t = q.f.mesh(); H[q.name] = biggest(v, t)
     return P, H, M
 def low(p, J, P, H, M):
     """the thin nets with their places on the picture"""
     out = []; hd = P[0]; ha = P[1]
     for q in P:
-        V, T = H[q.name] if q.name != 'head' else biggest(*M['head']['plain'].mesh()); n = q.name; kind = 'hands' if 'hand' in n else 'shoes' if 'shoe' in n else n; w = None; want = WANT[kind]
+        V, T = H[q.name] if q.name != 'head' else biggest(*M['head']['plain'].mesh()); n = q.name; kind = 'hands' if 'hand' in n else 'shoes' if 'shoe' in n else n; w = None; want = WANT['sit' if J.get('sit') else 'stand'][kind]
         if n == 'head':          # what the hair hides, and the end of the neck, is not needed
             c = V[T].mean(1); hid = ha.f.at(c) < -.0035; low_ = c[:, 2] < -.168; V, T = tidy(V, T[~(hid | low_)]); w = np.clip(.10 + .55 * step(-V[:, 0], -.03, .02) + .35 * step(-V[:, 2], .085, .12) - 0, 0, 1); ear = np.min([np.linalg.norm(V - e, axis=1) for e in M['head']['ears']], 0); w = np.where(ear < .042, .22, w)
         if n in ('handL', 'handR'): c = V[T].mean(1); V, T = tidy(V, T[c[:, 0] > -.055])
@@ -157,9 +158,35 @@ def picture(a, path):
     from PIL import Image
     Image.fromarray((np.clip(a[::-1], 0, 1) * 255).round().astype('uint8')).save(path, quality=93, subsampling=0) if path.endswith('.jpg') else Image.fromarray((np.clip(a[::-1], 0, 1) * 255).round().astype('uint8')).save(path, optimize=True)
 def make(name, how, out=None):
-    p = people.BY[name]; J = body.sitting(p) if how == 'sit' else body.standing(p); P, H, M = person(p, J); say(name, how, 'fine:', {k: len(v[1]) for k, v in H.items()}); L = low(p, J, P, H, M); D = painters(p, J, P, M); C, N, R = bake([(q, v, t, u, off, D[q.name]) for q, v, t, u, off in L], H, P); d = os.path.join(HERE, 'pictures'); os.makedirs(d, exist_ok=True)
+    p = people.BY[name]; J = body.sitting(p) if how == 'sit' else body.standing(p, 28.); P, H, M = person(p, J); say(name, how, 'fine:', {k: len(v[1]) for k, v in H.items()}); L = low(p, J, P, H, M); D = painters(p, J, P, M); C, N, R = bake([(q, v, t, u, off, D[q.name]) for q, v, t, u, off in L], H, P); d = os.path.join(HERE, 'pictures'); os.makedirs(d, exist_ok=True)
     if p.get('glasses'): x, y, a, b = [int(q * SIZE) for q in PLACE['extra']]; C[y:y + b, x:x + a] = np.array(p['glasses']) / 255; N[y:y + b, x:x + a] = (.5, .5, 1)
     picture(C, os.path.join(d, '%s_%s_colour.jpg' % (name, how))); picture(N, os.path.join(d, '%s_%s_normal.jpg' % (name, how))); V, T, U, NN, W = join_up(p, L, M, P); say(name, how, len(T), 'triangles', {k: int((W == k).sum()) for k in dict.fromkeys(W.tolist())}); return dict(v=V, f=T, uv=U, n=NN, part=W, J=J, p=p, P=P, L=L, M=M, H=H)
+WORK = os.environ.get('WORK', '/tmp/people'); PARTS = ['head', 'hair', 'top', 'legs', 'shoeL', 'handL', 'shoeR', 'handR', 'glasses']
+def keep(r, name, how):
+    """one person as he is, for pack()"""
+    os.makedirs(WORK, exist_ok=True); J = r['J'] if how == 'sit' else body.standing(r['p']); m = dict(neck=J['neck'] + [.0, 0, .02], wristL=J['wrL'], wristR=J['wrR'], hips=J['hip'] + J['spine'] * .10, ankleL=J['anL'], ankleR=J['anR']); np.savez(os.path.join(WORK, '%s_%s.npz' % (name, how)), marks=json.dumps({k: np.round(v, 4).tolist() for k, v in m.items()}), J=json.dumps({k: (v.tolist() if isinstance(v, np.ndarray) else v) for k, v in r['J'].items()}), **{k: r[k] for k in ('v', 'f', 'uv', 'n', 'part')})
+def moved(Z, p):
+    """who was made with his arms held away: standing at ease, and his 24 poses -> corners, normals, poses, metres of a step"""
+    import walk
+    T = Z['f']; vp = np.empty(len(Z['v']), object); vp[T.ravel()] = np.repeat(Z['part'], 3); J = {k: (np.array(v) if isinstance(v, list) else v) for k, v in json.loads(str(Z['J'])).items()}; V, N = Z['v'].astype(float), Z['n'].astype(float); W = walk.weights(V, vp.astype(str), J, p['top'][0] == 'coat', T); a, b = walk.put(V, N, W, J, *walk.hang(J)); A, go = walk.walk(V, N, W, J); return a, b, A, go
+def pack(how):
+    """all that are there -> out/drivers.json.gz or out/walkers.json.gz, materials.json"""
+    f = dict(sit='drivers', stand='walkers')[how]; P = {}; mats = []; R = lambda a, k: np.round(np.asarray(a, float), k).tolist()
+    for p in people.P:
+        q = os.path.join(WORK, '%s_%s.npz' % (p['name'], how))
+        if not os.path.isfile(q): continue
+        Z = np.load(q); n = p['name']; V, N = Z['v'].astype(float), Z['n'].astype(float)
+        if how == 'stand': V, N, A, go = moved(Z, p)
+        d = dict(v=R(V, 4), f=Z['f'].tolist(), uv=R(Z['uv'], 5), n=R(N, 3), part=[PARTS.index(k) for k in Z['part'].tolist()], marks=json.loads(str(Z['marks'])))
+        if how == 'stand': d.update(poses=[np.round(a * 1e4).astype(int).ravel().tolist() for a in A], stride=round(go, 3), seconds=round(go / 1.32, 2), tall=p['tall'])
+        P[('SM_Driver_' if how == 'sit' else 'SM_Walker_') + n] = {'person_%s_%s' % (n, how): d}; mats.append(dict(name='person_%s_%s' % (n, how), picture='pictures/%s_%s_colour.jpg' % (n, how), normal='pictures/%s_%s_normal.jpg' % (n, how), roughness=.62, metallic=0, what=people.BY[n]['what']))
+    os.makedirs(os.path.join(HERE, 'out'), exist_ok=True); J = dict(origin=[0, 0, 0], frame='metres, x forward, y to the left, z up; ' + ('0 is the middle of the steering wheel' if how == 'sit' else '0 is the ground between the feet; poses: 24 moments of one whole step, corners in tenths of a millimetre, stride: how far it goes, seconds: how long it takes'), parts=PARTS, pieces=P)
+    with open(os.path.join(HERE, 'out', f + '.json.gz'), 'wb') as g: g.write(gzip.compress(json.dumps(J, separators=(',', ':')).encode(), 9, mtime=0))
+    F_ = os.path.join(HERE, 'materials.json'); old = json.load(open(F_)) if os.path.isfile(F_) else []; names = {m['name'] for m in mats}; json.dump([m for m in old if m['name'] not in names] + mats, open(F_, 'w'), indent=1); say(f, len(P), 'people', os.path.getsize(os.path.join(HERE, 'out', f + '.json.gz')) // 1024, 'kB')
 if __name__ == '__main__':
-    how = sys.argv[1]; r = {}
-    for n in sys.argv[2:] or list(people.BY): r[n] = make(n, how); np.savez('/tmp/pp_%s_%s.npz' % (n, how), **{k: r[n][k] for k in ('v', 'f', 'uv', 'n', 'part')}); r[n] = None
+    how = sys.argv[1]
+    if how == 'pack': [pack(h) for h in sys.argv[2:] or ('sit', 'stand')]; sys.exit()
+    for n in sys.argv[2:] or list(people.BY):
+        r = make(n, how); keep(r, n, how); q = {k: r[k] for k in ('v', 'f', 'uv', 'n', 'part')}
+        if how == 'stand': q['v'], q['n'], _, _ = moved(np.load(os.path.join(WORK, '%s_stand.npz' % n)), r['p'])
+        np.savez('/tmp/pp_%s_%s.npz' % (n, how), **q); r = None

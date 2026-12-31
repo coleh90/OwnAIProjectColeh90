@@ -37,12 +37,15 @@ def edge_of(T):
     for t in np.asarray(T).tolist():
         for a, b in zip(t, t[1:] + t[:1]): k = (min(a, b), max(a, b)); E[k] = E.get(k, 0) + 1
     out = np.zeros(int(np.max(T)) + 1, bool); out[[i for k, n in E.items() if n == 1 for i in k]] = True; return out
+def skull(P, c, r, n=2.45):
+    """the brain case: a ball below, broader above, as heads are: wide to well above the forehead, then flat"""
+    q = (P - c) / r; w = np.maximum(np.hypot(q[:, 0], q[:, 1]), 1e-6); z = np.maximum(np.abs(q[:, 2]), 1e-6); m = np.where(q[:, 2] > 0, n, 2.); S = w ** m + z ** m; e = S ** (1 / m); k = S ** (1 / m - 1); gw = k * w ** (m - 1); G = np.sqrt((gw * q[:, 0] / w / r[0]) ** 2 + (gw * q[:, 1] / w / r[1]) ** 2 + (k * z ** (m - 1) / r[2]) ** 2); return (e - 1) / np.maximum(G, 6.)
 def head(k, h=.0016, say=print):
     """the bare head with its neck -> (Field, marks): marks holds places for the paint (eyes, lips ...)"""
     V, T = shape(k); g = lambda n: float(k.get(n, 0.)); S, ST = V, T
     for _ in range(3): S, ST = finer(S, ST)
     B = Field((-.165, -.105, -.200), (.095, .105, .165), h); W = 1 + .05 * g('wide'); L = 1 + .03 * g('skull'); neck = .0545 + .006 * g('neck'); tilt = .030
-    B.egg((-.048, 0, .046), (.095 * L, .0752 * W, .099), .01); B.egg((-.082, 0, .034), (.066 * L, .069 * W, .074), .03)          # brain case, back of the head
+    B.do(lambda P: skull(P, (-.048, 0, .046), (.095 * L, .0752 * W, .0955)), None, None, 'join', .01); B.egg((-.082, 0, .034), (.066 * L, .069 * W, .074), .03)          # brain case, back of the head
     B.rod((-.052, 0, -.020), (-.052 - tilt, 0, -.21), neck * .98, neck * 1.08, .030); B.rod((.012, 0, -.068), (-.045, 0, -.088), .020 + .004 * g('full'), .036 + .004 * g('full'), .020)          # neck, floor of the mouth
     if g('adam'): B.egg((-.006, 0, -.118), (.012, .010, .014), .014)
     for s in (1, -1): B.rod((-.052, s * .060, -.012), (-.030, s * .018, -.200), .012, .010, .016)          # the muscle from behind the ear to the breastbone
@@ -60,7 +63,8 @@ def head(k, h=.0016, say=print):
         def ear(P):
             q = (P - c.astype(F)) @ R.T / E; e = egg(q, (.010, .0, -.001), (.0175, .0315, .0050)); e = join(e, egg(q, (.004, -.026, -.0005), (.0090, .0110, .0042)), .006); e = join(e, rim.query(q)[0] - .0027, .0025); e = cut(e, egg(q, (.0045, -.004, .0062), (.0082, .0120, .0062)), .003); e = cut(e, egg(q, (.0115, .0185, .0052), (.0095, .0070, .0036)), .003); e = join(e, limb(q, (.0135, .012, .0015), (.0105, -.016, .0022), .0024, .0026), .003); return join(e, egg(q, (-.0045, -.0055, .0022), (.0036, .0056, .0042)), .003) * E
         B.do(ear, c - .05, c + .05, 'join', .005)
-    plain = B.copy()          # the thin net is laid over this one: its eyes are closed, they are painted on
+    plain = B.copy()          # the thin net is laid over this one: its eyes and its mouth are closed, they are painted on
+    r_ = V[LIP_IN]; m_ = [(r_[i] + r_[-i % len(r_)]) / 2 - [.0030, 0, 0] for i in range(len(r_) // 2 + 1)]; [plain.rod(a, b, .0034, .0034, .0015) for a, b in zip(m_, m_[1:])]
     lid = []
     for E, s in ((EYE_L, 1), (EYE_R, -1)):
         c = V[E].mean(0); o_ = S[E]; ec = np.array([V[E][3][0] * .5 + V[E][13][0] * .5 - .0131, c[1] + s * .0003, c[2]]); y, z = o_[:, 1] - c[1], o_[:, 2] - c[2]; a = np.arctan2(z, y); o = np.argsort(a); A, Q = a[o], np.hypot(y, z)[o]; gapf = lambda P: np.hypot(P[:, 1] - c[1], P[:, 2] - c[2]) - np.interp(np.arctan2(P[:, 2] - c[2], P[:, 1] - c[1]), A, Q, period=2 * np.pi)

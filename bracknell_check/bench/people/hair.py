@@ -22,28 +22,29 @@ def make(k, Bh, bald, scale=1., h=.0020):
     kind = k['hair'][0]; fem = k['sex'] == 'f'; g = lambda n: 0.; crown = np.array([-.085, .012 if kind in ('short', 'receding') else 0., .150]); W = 1 + .05 * k['face'].get('wide', 0) - .02 * k['face'].get('narrow', 0)
     if kind in ('crop', 'fringe', 'receding', 'short'):
         thick = dict(crop=.0050, fringe=.0065, receding=.0095, short=.0150)[kind]; B = Field((-.185, -.105, -.10), (.075, .105, .175), h)
-        def shell(P): d = bald.at(P); e = line(k, P); t = np.clip(e / .026, 0, 1) ** .85; up = step(P[:, 2], .02, .11); th = thick * (.45 + .55 * up if kind != 'crop' else .8 + .2 * up); return d - th * t + .004 * (e < 0)
+        def shell(P): d = bald.at(P); e = line(k, P); t = np.clip((e - .0035) / .026, -.12, 1); t = np.sign(t) * np.abs(t) ** .85; up = step(P[:, 2], .02, .11); th = thick * (.45 + .55 * up if kind != 'crop' else .8 + .2 * up); return d - th * t + .003 * (e < 0)
         B.do(shell, None, None, lambda a, b: b)
         if kind == 'short':          # the front is brushed up and to the side
             B.egg((.026, -.012, .108), (.034, .050, .018), .014); B.egg((-.02, .0, .137), (.06, .055, .018), .02)
-        if kind == 'receding': B.egg((-.045, 0, .139), (.055, .045, .014), .02)
+        if kind == 'receding': B.egg((-.055, 0, .124), (.060, .058, .018), .03)
         B.push((lambda P: .0011 * np.clip(RND(P, .0055) + .7 * RND(P + 5, .003), -2, 2)) if kind == 'crop' else (lambda P: dict(short=.0030, receding=.0022, fringe=.0020)[kind] * strands(P, crown + ([.03, .02, 0] if kind == 'short' else 0), 5. if kind == 'short' else 2., .25, sum(map(ord, k['name'])))), near=.02); return B, crown
     long_ = dict(bob=-.095, long=-.215, tail=-.02, bun=-.02)[kind]; B = Field((-.215, -.135, long_ - .06), (.085, .135, .185), h)
     def cap(P):
-        d = bald.at(P); e = line(k, P); t = np.clip(e / .016, 0, 1) ** .55; th = dict(bob=.021, long=.017, tail=.0085, bun=.0085)[kind]; return d - th * t + .004 * (e < 0)
+        d = bald.at(P); e = line(k, P); t = np.clip((e - dict(long=0., bob=.004).get(kind, .005)) / dict(long=.016, bob=.036).get(kind, .034), -.12, 1); t = np.sign(t) * np.abs(t) ** dict(long=.55, bob=.75).get(kind, .9); th = dict(bob=.021, long=.017, tail=.0125, bun=.0125)[kind]; th = th * (1 - (.40 if kind in ('bob', 'long') else .15) * step(P[:, 2], .115, .165)); return d - th * t + .004 * (e < 0)
     B.do(cap, None, None, lambda a, b: b)
     if kind in ('bob', 'long'):
-        w = .078 * W + (.022 if kind == 'bob' else .014)
+        w = .078 * W + (.016 if kind == 'bob' else .014)
         for s in (1, -1):          # what falls at the sides, past the face, and behind
-            P0 = [(-.012, s * (w - .012), .070), (-.014, s * (w + .004), .020), (-.018, s * (w + .006), -.040), (-.010 if kind == 'bob' else -.030, s * (w - (.012 if kind == 'bob' else .004)), long_ + .02)]
+            P0 = [(-.012, s * (w - .012), .070), (-.014, s * (w + .004), .020), (-.018, s * (w + .006), -.040), (-.012 if kind == 'bob' else -.030, s * (w - (.020 if kind == 'bob' else .004)), long_ - .012)]
             for a, b, r in zip(P0, P0[1:], (.017, .019, .020)): B.rod(a, b, r, r + .001, .016, .55, (0, 1, 0))
-            Q0 = [(-.075, s * (w - .004), .060), (-.080, s * (w + .002), .0), (-.085, s * w, -.060), (-.085, s * (w - .012), long_ + .015)]
+            Q0 = [(-.075, s * (w - .004), .060), (-.080, s * (w + .002), .0), (-.085, s * w, -.060), (-.085, s * (w - .012), long_ - .012)]
             for a, b, r in zip(Q0, Q0[1:], (.034, .036, .034)): B.rod(a, b, r, r, .03, .55, (0, 1, 0))
         B.rod((-.135, 0, .03), (-.128 if kind == 'long' else -.118, 0, long_ + .03), .060, .050, .04, .62, (1, 0, 0)); B.do(lambda P: long_ + .010 * RND(P * [1, 1, 0], .03) - P[:, 2], None, None, 'both', .006)
         if k['name'] == 'woman_25' or kind == 'long':          # a fringe over the forehead
-            B.do(lambda P: np.maximum(np.maximum(np.abs(Bh.at(P) - .0045) - .0045, (.0475 + .004 * RND(P * [0, 1, 0], .012)) - P[:, 2]), np.maximum(np.abs(P[:, 1]) - .056, -.010 - P[:, 0])), (-.02, -.08, .03), (.09, .08, .12), 'join', .006)
-        inner = lambda P: Bh.at(P) + .0015; B.do(inner, None, None, 'cut', .001)
+            B.do(lambda P: np.maximum(np.maximum(np.abs(Bh.at(P) - .0040) - (.0030 + .17 * np.clip(P[:, 2] - .052, 0, .055)), (.0480 + .0030 * RND(P * [0, 1, 0], .007) + .0025 * RND(P * [0, 1, 0], .003) + .20 * np.maximum(np.abs(P[:, 1]) - .040, 0)) - P[:, 2]), np.maximum(np.abs(P[:, 1]) - .074, -.020 - P[:, 0])), (-.03, -.09, .03), (.09, .09, .12), 'join', .010)
+        inner = (lambda P: Bh.at(P) + .0015) if kind == 'long' else (lambda P: np.maximum(Bh.at(P) + .0015, P[:, 2] - .052)); B.do(inner, None, None, 'cut', .001)
         B.do(lambda P: np.maximum(np.abs(P[:, 1]) - (.058 * W + .10 * np.maximum(P[:, 0] - .0, 0) * 0), np.maximum(-.004 - P[:, 0], P[:, 2] - .046)), None, None, 'cut', .008)          # the face stays free
     if kind == 'tail': B.egg((-.150, 0, .062), (.020, .022, .022), .008); [B.rod(a, b, ra, rb, .012) for a, b, ra, rb in (((-.155, 0, .060), (-.185, 0, .035), .015, .024), ((-.185, 0, .035), (-.190, .004, -.040), .024, .022), ((-.190, .004, -.040), (-.178, .008, -.075), .022, .007))]
     if kind == 'bun': B.egg((-.150, 0, .098), (.034, .040, .036), .010); B.push(lambda P: .0030 * np.sin(16 * np.arctan2(P[:, 1], P[:, 2] - .098) + 70 * (P[:, 0] + .15)) * step(-P[:, 0], .125, .145), (-.21, -.06, .04), (-.11, .06, .15))
-    c = np.array([-.150, 0, .070]) if kind in ('tail', 'bun') else np.array([-.055, .010, .152]); st = (lambda P: strands(P, c, 0., .15, 3)) if kind in ('bob', 'long') else (lambda P: strands(P, c, 0., .05, 5)); B.push(lambda P: dict(bob=.0036, long=.0034, tail=.0017, bun=.0015)[kind] * st(P), near=.025); return B, c
+    if kind in ('tail', 'bun'): B.push(lambda P: -.0022 * np.exp(-((P[:, 1] - .012 - .004 * RND(P * [1, 0, 0], .03)) / .0020) ** 2) * step(P[:, 0], -.09, -.05) * (P[:, 2] > .06))          # the parting
+    c = np.array([-.150, 0, .070]) if kind in ('tail', 'bun') else np.array([-.055, .010, .152]); st = (lambda P: strands(P, c, 0., .15, 3)) if kind in ('bob', 'long') else (lambda P: strands(P, c, 0., .05, 5)); B.push(lambda P: dict(bob=.0036, long=.0034, tail=.0027, bun=.0026)[kind] * st(P), near=.025); return B, c

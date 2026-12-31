@@ -9,6 +9,8 @@ for i, a in enumerate(sys.argv):
 A = [a for a in A if a not in opt.values()]; HERE = os.path.dirname(os.path.abspath(__file__)); src, name, how, out = A[:4]
 if src.endswith('.npz'): Z = np.load(src); V, T, U, N = Z['v'], Z['f'], Z['uv'], Z['n']
 else: J = json.load(gzip.open(src, 'rt')); q = next(iter(J['pieces'][A[1] if A[1] in J['pieces'] else name].values())); V, T, U, N = (np.array(q[k]) for k in ('v', 'f', 'uv', 'n'))
+if 'moment' in opt:          # one of the 24 moments of the walk
+    V = np.array(q['poses'][int(opt['moment']) % 24], float).reshape(-1, 3) / 1e4; g, inv = np.unique(np.round(np.array(q['v']), 4), axis=0, return_inverse=True); c = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); s = np.zeros((len(g), 3)); [np.add.at(s, inv.ravel()[T[:, k]], c) for k in range(3)]; N = (s / np.maximum(np.linalg.norm(s, axis=1), 1e-12)[:, None])[inv.ravel()]
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 def mesh(n, V, T, mat, U=None, N=None):
     m = bpy.data.meshes.new(n); m.from_pydata(np.asarray(V, float).tolist(), [], np.asarray(T).tolist())
