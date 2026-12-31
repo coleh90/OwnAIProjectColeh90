@@ -1,6 +1,6 @@
 # Job 39: the car park with the round tower, Skimped Hill Lane
 
-*Everything is made and tested. One thing is open: the heights are worked out, not measured (see below). I ask the Environment Agency's service again now and then until Saturday evening.*
+*Made and tested. The heights are worked out, not measured, and checked against one free estimate: see below.*
 
 **What is here**
 
@@ -22,7 +22,8 @@
 - **Worked out**: five floors at 64.20, 66.95, 69.70, 72.45 and 75.20 m. The ground there lies between 64.1 and 65.6 m, and four floors of 2.75 m are what fits behind blinds of "over 30 ft" on a brick ground floor. The road comes in on the first floor above the ground, rising 1 in 14 at most.
 - **Made up**: the order of the blinds, the bays (2.4 x 4.8 m), two lanes in the round tower, up on the outer one with the clock, down on the inner one, one turn for each floor.
 
-**The heights are not measured.** The job asks for the Environment Agency's surface heights. Their service answered every request since 13:50 today with "429, too many requests"; it counts all who come from the same address as I do. If somebody has the DSM tile (SU86NE, 1 m), one line changes all heights: `python make_drum.py <ground floor> <from floor to floor> <floors>`, now `64.20 2.75 5`. Then the tests once more.
+**The heights are not measured.** The job asks for the Environment Agency's surface heights. Their service answered all ten tries on 31 December, 45 minutes apart, with "429, too many requests"; it seems to count everybody who comes from the same address as I do. Instead I checked mine against something that is free and independent: Microsoft's building footprints, with heights estimated from pictures taken from the air (Global ML Building Footprints, ODbL). They have this block with 2,180 m2 (its outline: 2,189 m2) and **13.2 m of height**. Mine is 12.1 m to the top of the blinds and 14.8 m to the top of the stair heads. So the number of floors should be right; the height of each may be 0.2 to 0.3 m off.
+If the PC still has the 2020 surface model that the other two car parks' heights came from (tile SU86NE), one line changes everything: `python make_drum.py <ground floor> <from floor to floor> <floors>`, now `64.20 2.75 5`. Then the tests once more: they judge the ramps and the headroom again.
 
 ## What the PC has to look at
 - `ground_floor` goes down to 63.9 m, so it stands in the ground on every side; the ramp of `way_in` begins at 66.3 m on the side of Skimped Hill Lane. If the ground of the model is higher or lower there, move `way_in`'s foot, not the building.
@@ -49,3 +50,5 @@ walk
 all right   (7 s)
 ```
 The car comes in from Skimped Hill Lane, drives up the round tower to the top, round the top deck, down and out: 453 m.
+
+FINISHED: job 39

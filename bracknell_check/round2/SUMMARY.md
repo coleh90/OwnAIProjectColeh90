@@ -21,6 +21,6 @@ Everything here is tested, but **nothing has ever run in Unreal.** `round4/insta
 **Not good enough yet**
 - Roads: 54 to 72 % of the counted cars, not 100; Twin Bridges is full at 59 %. One waits longer there, and queues are up to 400 m long. The seven other times of day are as empty as before, and their lights stand still.
 - After an hour the cars begin again while the buses drive on; moving buses exist for Mondays only.
-- The drum's heights are worked out, not measured: the Environment Agency's service never let me in. Nobody found a picture of any car park's inside, so plans and ramps there are worked out from the outline, the heights and the number of bays.
+- The drum's heights are worked out, not measured: the Environment Agency's service never let me in. Microsoft's estimate for the block (13.2 m) agrees with them. Nobody found a picture of any car park's inside, so plans and ramps there are worked out from the outline, the heights and the number of bays.
 - The people's hair is solid and their faces don't move: fine behind glass and in the street, not for talking to.
 - The names in the voices: 41 that may be said wrongly stand in `nav/voice/`; he hasn't answered yet.
