@@ -1,0 +1,80 @@
+{
+ "what": "Where the outside has to be open, or one stands before a wall.  from and to: E, N of the two sides; z: from, to",
+ "openings": [
+  {
+   "what": "way in from The Ring",
+   "from": [
+    486912.28,
+    169144.19
+   ],
+   "to": [
+    486911.53,
+    169148.52
+   ],
+   "z": [
+    72.04,
+    74.89
+   ]
+  },
+  {
+   "what": "way out to The Ring",
+   "from": [
+    486911.33,
+    169149.71
+   ],
+   "to": [
+    486910.58,
+    169154.04
+   ],
+   "z": [
+    71.87,
+    74.72
+   ]
+  },
+  {
+   "what": "door of the stair tower south_west",
+   "from": [
+    486888.47,
+    169128.1
+   ],
+   "to": [
+    486887.28,
+    169127.9
+   ],
+   "z": [
+    70.75,
+    72.85
+   ]
+  },
+  {
+   "what": "door of the stair tower west",
+   "from": [
+    486865.84,
+    169221.01
+   ],
+   "to": [
+    486865.64,
+    169222.19
+   ],
+   "z": [
+    68.32,
+    70.42
+   ]
+  },
+  {
+   "what": "door of the stair tower east",
+   "from": [
+    486896.59,
+    169282.52
+   ],
+   "to": [
+    486896.53,
+    169281.32
+   ],
+   "z": [
+    69.3,
+    71.4
+   ]
+  }
+ ]
+}

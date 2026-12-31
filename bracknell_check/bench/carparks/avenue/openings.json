@@ -1,0 +1,80 @@
+{
+ "what": "Where the outside has to be open, or one stands before a wall.  from and to: E, N of the two sides; z: from, to",
+ "openings": [
+  {
+   "what": "way out to Millennium Way",
+   "from": [
+    487017.87,
+    169580.72
+   ],
+   "to": [
+    487022.22,
+    169580.05
+   ],
+   "z": [
+    68.42,
+    71.32000000000001
+   ]
+  },
+  {
+   "what": "way in from Millennium Way",
+   "from": [
+    487023.8,
+    169579.81
+   ],
+   "to": [
+    487028.15,
+    169579.14
+   ],
+   "z": [
+    68.42,
+    71.32000000000001
+   ]
+  },
+  {
+   "what": "door of the hall to The Avenue",
+   "from": [
+    487033.49,
+    169497.79
+   ],
+   "to": [
+    487035.86,
+    169497.43
+   ],
+   "z": [
+    71.75,
+    74.1
+   ]
+  },
+  {
+   "what": "door of the stair tower north_west",
+   "from": [
+    486993.95,
+    169568.6
+   ],
+   "to": [
+    486993.95,
+    169569.8
+   ],
+   "z": [
+    67.25,
+    69.35
+   ]
+  },
+  {
+   "what": "door of the stair tower north_east",
+   "from": [
+    487088.14,
+    169573.18
+   ],
+   "to": [
+    487089.33,
+    169573.0
+   ],
+   "z": [
+    69.2,
+    71.3
+   ]
+  }
+ ]
+}

@@ -223,7 +223,11 @@ def fittings():
                 for b in (4.87, 12.25, 20.75, 27.90):
                     if a > 78 or 34 < a < 46.5 and b > 27: continue
                     lamp(p, F2, a, b, um + .02)
-            for a in (53.0, 60.0, 66.0): z = on(soft(RAMP1, MAIN[k], RAMP0, MAIN[k + 1]), a); [X.box(p, 'lamp_body', F1, a - .6, a + .6, b - .06, b + .06, z + .55, z + .67) for b in ()]
+            if k < 3:          # on the underside of the next ramp
+                R = soft(RAMP1, MAIN[k + 1] - .20, RAMP0, MAIN[k + 2] - .20)
+                for a in (53.2, 58.2, 63.2, 67.8):
+                    for b in ((C0 + CM) / 2, (CM + C1) / 2):
+                        q, r = ((*F1.at(s, b), on(R, s) - .03) for s in (a - .6, a + .6)); X.bar(p, 'lamp_body', q, r, .14, .09); X.face(p, 'lamp', [(*F1.at(a + s * .58, b + w * .055), on(R, a + s * .58) - .03 - .045 / math.cos(math.atan((r[2] - q[2]) / 1.2)) - .006) for s, w in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
             if k == 0: [lamp(p, F1, a, b, SOUTH[2] - BEAM + .02) for a in (IN, OUT, 26.0) for b in (23.5, 29.5)]
         # rails at the noses of the outer rows, from column to column
         for f, b, a0, a1, z in ((F1, W0 + .10, 41.7, 91.9, zm), (F1, W0 + .10, 101.7, 113.6, zm), (F1, 32.30, 34.5, 111.2, zm), (F2, .74, 4.5, 71.6, zm), (F2, 32.10, 6.8, 35.4, zm), (F2, 32.10, 45.4, 71.6, zm)) + (((F1, W0 + .10, 5.7, 36.0, zs), (F1, 32.30, 5.6, 28.0, zs)) if k > 1 else ((F1, W0 + .10, 5.7, 36.0, zs),) if k else ((F1, W0 + .10, 13.0, 36.0, zs),)): X.box(p, 'galvanised', f, a0, a1, b - .02, b + .02, z + .38, z + .69)
@@ -271,6 +275,7 @@ def entrance():
     for a, z, w in ((IN, STREET_IN, 'IN'), (OUT, STREET_OUT, 'OUT')):
         X.box(p, 'yellow', F1, a - 2.05, a + 2.05, 32.62, 32.70, z + 2.20, z + 2.32); [X.rod(p, 'dark_steel', (*F1.at(a + s * 1.8, 32.66), z + 2.28), (*F1.at(a + s * 1.8, 32.66), SOUTH[2] - .3), .012, 4) for s in (-1, 1)]
         X.box(p, 'sign_blue', F1, a - .75, a + .75, 32.60, 32.64, z + 2.38, z + 2.80); out = 1 if w == 'IN' else -1; X.write(p, 'white', (*F1.at(a, 32.60 - .006 if out < 0 else 32.64 + .006), z + 2.59), _dir(F1, out, 0), (0, 0, 1), .26, w + (' v' if out > 0 else ' ^'))
+    X.rod(p, 'red', (*F1.at(OUT, 32.63), STREET_OUT + 2.59), (*F1.at(OUT, 32.665), STREET_OUT + 2.59), .30, 16); X.face(p, 'white', [(*F1.at(OUT + s * .21, 32.671), STREET_OUT + 2.59 + h * .05) for s, h in ((-1, -1), (1, -1), (1, 1), (-1, 1))])          # no way in
     X.write(p, 'black', (*F1.at(IN - 1.5, 32.706), STREET_IN + 2.26), _dir(F1, 1, 0), (0, 0, 1), .08, '2.0 M')
     for a, b, da, db, z in ((IN, 34.6, 0, -1, None), (OUT, 28.0, 0, 1, STREET_OUT)): z and X.arrow(p, 'line', F1, a, b, da, db, z)
     # what stands at the edge of the hole over the way in, one floor up
@@ -318,4 +323,6 @@ if __name__ == '__main__':
     json.dump(dict(what='A place is taken at an hour if its number "take" is below the share of its deck at that hour. The shares are my own guess: council staff and shoppers fill the lower decks first (nobody has published counts). heading: compass, the car stands nose in; E, N the middle of the bay; z the floor. The closed car park has none.', bays=n, share=share, taken={h: sum(p['take'] < s[p['deck'] - 1] for p in L) for h, s in share.items()}, places=L), open(os.path.join(HERE, 'cars.json'), 'w'), indent=0)
     car, foot = routes(); json.dump(dict(car=[[round(float(v), 3) for v in p] for p in car], start_z=STREET_IN, foot=foot), open(os.path.join(HERE, 'routes.json'), 'w')); by = {}
     for p, q in X.P.items(): by[p] = sum(len(m['f']) for m in q.values())
+    P = lambda f, a, b: [round(q, 2) for q in f.at(a, b)]; H = [dict(what='way in from The Ring', from_=P(F1, IN - 2.2, 32.7), to=P(F1, IN + 2.2, 32.7), z=[STREET_IN, STREET_IN + 2.85]), dict(what='way out to The Ring', from_=P(F1, OUT - 2.2, 32.7), to=P(F1, OUT + 2.2, 32.7), z=[STREET_OUT, STREET_OUT + 2.85])]
+    H += [dict(what='door of the stair tower ' + c.name, from_=P(c.f, 3.4, 0), to=P(c.f, 4.6, 0), z=[round(c.street, 2), round(c.street + 2.1, 2)]) for c in CORES]; json.dump(dict(what='Where the outside has to be open, or one stands before a wall.  from and to: E, N of the two sides; z: from, to', openings=[{k.strip('_'): v for k, v in h.items()} for h in H]), open(os.path.join(HERE, 'openings.json'), 'w'), indent=1)
     print('%d triangles: %s' % (X.n, ', '.join('%s %d' % z for z in by.items()))); print('%d bays: %s' % (sum(n), n)); print('%d metres of driving' % (len(car) // 10))

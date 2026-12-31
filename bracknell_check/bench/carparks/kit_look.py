@@ -50,6 +50,7 @@ def cars(hour):
 # ground and sky
 g = mesh('ground', [(-400, -400, -9), (400, -400, -9), (400, 400, -9), (-400, 400, -9)], [(0, 1, 2, 3)], 'kerb') if 'ground' not in opt else None
 if g: g.location.z = float(json.load(open(os.path.join(D, 'views.json'))).get('_ground', 60.0)) + 9
+[mesh('patch', [tuple(p[i] - O[i] for i in range(3)) for p in q['P']], [tuple(range(len(q['P'])))], q['mat']) for q in V.get('_patches', [])]          # bits of street, only for the picture
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (.60, .72, .92, 1); sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); sc.collection.objects.link(sun); sun.data.angle = .02
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = S; sc.cycles.use_denoising = True; sc.cycles.denoiser = 'OPENIMAGEDENOISE'; sc.cycles.max_bounces = 5; sc.cycles.diffuse_bounces = 3; sc.cycles.use_adaptive_sampling = True; sc.render.threads_mode = 'FIXED'; sc.render.threads = int(opt.get('threads', 2)); sc.view_settings.view_transform = 'AgX'; sc.render.resolution_x, sc.render.resolution_y = W, W * 9 // 16; sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 82; sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False
 now = None; stand = []
