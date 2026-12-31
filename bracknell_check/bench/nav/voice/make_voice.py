@@ -13,7 +13,7 @@ What Kokoro does badly with single words is mended here, not by hand but by one 
   - the last sound of a piece is drawn out to half a second.
 The model knows how long each of its sounds lasts; that value is read out of it (timed).  The sound itself runs 85 ms ahead of those times (measured).  From them it is known where the first and the
 last sound are; where exactly they begin and end is looked for in the sound itself."""
-import io, json, os, sys, time, warnings, zipfile
+import io, json, os, re, sys, time, warnings, zipfile
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import names
 KOKORO = os.environ.get('KOKORO', '/home/claude/voice'); SR = 24000
@@ -39,7 +39,8 @@ def sounds(text):
         for k, v in names.SAY.items(): d = _g.lexicon.golds; d[k] = v; d[k.lower()] = v if k[0].islower() else d.get(k.lower(), v)
     n = names.number(text)
     if n: return n
-    p = _g(text)[0]; return p.replace('ʃɪə', 'ʃə') if 'shire' in text else p
+    p = _g(text)[0].replace('Aə', 'ɛː').replace('iə', 'ɪə')          # espeak's signs for FAIR and NEAR; Kokoro learnt them written like this (heard as Fay-er otherwise)
+    return re.sub('ʃɪə(?![a-zəɪ])', 'ʃə', p) if 'shire' in text else p
 def kokoro():
     """Kokoro with the length of every sound as a second output: the same file, only that one more of its inner values is named as an output"""
     global _k
@@ -102,18 +103,23 @@ def trim(a, keep=.018, floor=-46.0):
 def loudness(a):
     import pyloudnorm; warnings.filterwarnings('ignore'); return pyloudnorm.Meter(SR).integrated_loudness(np.tile(a, int(np.ceil(1.2 * SR / len(a)))))          # a short piece is measured several times over
 def loud(a, target=LOUD): a = a * 10 ** ((target - loudness(a)) / 20); p = np.abs(a).max(); return a if p < .97 else a * .97 / p
-def goes_on(piece): return piece in ('onto', 'along', 'then', 'to') or piece.startswith('in ')          # the voice stays up: more comes
+def goes_on(piece): return piece in ('onto', 'along', 'then', 'The next stop is') or piece.startswith('in ') or piece.endswith(' to')          # the voice stays up: more comes
 def piece(p, sty, speed=SPEED, note=None, mark=None):
     a, t = timed(sounds(p) + (mark or (',' if goes_on(p) else '.')), sty, speed); return loud(trim(cut(a, t, note)))
 def flac(a):
     import soundfile; f = io.BytesIO(); soundfile.write(f, a, SR, format='FLAC', subtype='PCM_16'); return f.getvalue()
 def make(voice, pieces, out, say=print):
-    """-> out.zip and out.json: {voice, rate, pieces: {piece: [file in the zip, seconds]}}"""
-    sty = style(voice); L = {}; t0 = time.time()
+    """-> out.zip and out.json: {voice, rate, pieces: {piece: [file in the zip, seconds, its sounds]}}.  What is there already and would sound the same is taken over"""
+    import soundfile; sty = None; L = {}; t0 = time.time(); had = {}; n = 0
+    if os.path.exists(out + '.zip') and os.path.exists(out + '.json'):
+        J = json.load(open(out + '.json', encoding='utf-8')); same = (J['blend'], J['speed'], J['loudness']) == (VOICES[voice], SPEED, LOUD); old = zipfile.ZipFile(out + '.zip'); had = {(p, q[2]): (old.read(q[0]), q[1]) for p, q in J['pieces'].items() if len(q) > 2} if same else {}
     with zipfile.ZipFile(out + '.zip.part', 'w', zipfile.ZIP_STORED) as z:
         for i, p in enumerate(pieces):
-            a = piece(p, sty); f = '%04d.flac' % i; z.writestr(zipfile.ZipInfo(f, (2026, 12, 31, 0, 0, 0)), flac(a)); L[p] = [f, round(len(a) / SR, 3)]
+            s = sounds(p) + (',' if goes_on(p) else '.'); f = '%04d.flac' % i
+            if (p, s) in had: b, sec = had[p, s]
+            else: sty = style(voice) if sty is None else sty; a, t = timed(s, sty); a = loud(trim(cut(a, t))); b, sec = flac(a), round(len(a) / SR, 3); n += 1
+            z.writestr(zipfile.ZipInfo(f, (2026, 12, 31, 0, 0, 0)), b); L[p] = [f, sec, s]
             if i % 200 == 199: say('%s: %d of %d after %.0f s' % (voice, i + 1, len(pieces), time.time() - t0), flush=True)
-    os.replace(out + '.zip.part', out + '.zip'); json.dump(dict(voice=voice, blend=VOICES[voice], speed=SPEED, rate=SR, loudness=LOUD, pieces=L), open(out + '.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0); say('%s: %d pieces, %.1f minutes, %.1f MB, made in %.0f s' % (voice, len(L), sum(v[1] for v in L.values()) / 60, os.path.getsize(out + '.zip') / 1e6, time.time() - t0), flush=True)
+    os.replace(out + '.zip.part', out + '.zip'); json.dump(dict(voice=voice, blend=VOICES[voice], speed=SPEED, rate=SR, loudness=LOUD, pieces=L), open(out + '.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0); say('%s: %d pieces (%d new), %.1f minutes, %.1f MB, made in %.0f s' % (voice, len(L), n, sum(v[1] for v in L.values()) / 60, os.path.getsize(out + '.zip') / 1e6, time.time() - t0), flush=True)
 if __name__ == '__main__':
     voice, src, out = sys.argv[1:4]; P = json.load(open(src, encoding='utf-8'))['pieces'] if src.endswith('.json') else [l.strip() for l in open(src, encoding='utf-8') if l.strip()]; make(voice, list(dict.fromkeys(P)), out)
