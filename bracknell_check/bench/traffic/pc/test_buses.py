@@ -71,7 +71,7 @@ class Game:
     def tick(s, dt=1 / FPS, night=0.0):
         BusActor.clock = s.start + s.T.S['t'] + dt + s.off
         if s.NB: s.NB.tick(s.w, s.p, dt)
-        a = time.perf_counter(); n = s.T.tick(s.w, s.p, dt, s.hour, night); s.ms.append((time.perf_counter() - a) * 1000.0); s.k += 1; return n
+        a = time.process_time(); n = s.T.tick(s.w, s.p, dt, s.hour, night); s.ms.append((time.process_time() - a) * 1000.0); s.k += 1; return n
 def beside(x, y):
     """a place beside the road near x, y: 5 m or more from the middle of every lane (play.stand looks at the lanes' points only, and a straight road has few)"""
     N = NETS(); P = N.pts[:, :2]; m = N.of; i = np.nonzero((m[:-1] == m[1:]) & (np.abs(P[:-1, 0] - x) < 40000) & (np.abs(P[:-1, 1] - y) < 40000))[0]; A, B = P[i], P[i + 1]; d = B - A; l = np.maximum((d ** 2).sum(1), 1e-6)

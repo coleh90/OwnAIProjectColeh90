@@ -58,7 +58,7 @@ PATIENCE = 4.0                    # s that late cars wait for each other in a ri
 BUS_R = 105.0; BUS = 1.4          # cm: the discs of a bus are taken so big, so that a car gets past it where it got past in the recording; m more than these need that a car keeps to the bus before it (2.3 m from bumper to bumper)
 BUS_FAR = 23000.0                 # cm: cars this near the player mind the buses (near_buses_r1 gives those within 220 m of him)
 SOON = 6                          # half seconds that a bus is taken to go on turning as now; after that straight on
-TURNS = 6                         # pictures: so often each car looks round for buses and ahead
+TURNS = 10                        # pictures: so often each car looks round for buses and ahead (an even number, because far cars are moved every second picture)
 ACROSS = 4; TOWARDS = 3           # half seconds that he looks ahead at a bus that crosses his way or comes towards him: where such a bus will be is not known for longer (behind a bus, or before one that stands, he looks as far as he needs to stop)
 LET = 3.5                         # m/s slower than a bus beside him drives a car whose way runs together with it
 R2D = 57.29577951308232
