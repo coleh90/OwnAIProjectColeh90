@@ -100,6 +100,13 @@ def cut(a, t, note=None):
 def trim(a, signs='', keep=.018, floor=-46.0):
     """cuts the silence at both ends, keeps 18 ms with a soft edge.  Before a B, D, G, P, T, K there is nothing to hear but a faint murmur: there it begins at the burst"""
     first = next((c for c in signs if c not in MARKS), ''); hard = first in STOP + CLAP and first != ''; n = int(.005 * SR); e = np.array([np.sqrt(np.mean(a[i:i + n] ** 2) + 1e-12) for i in range(0, len(a) - n, n)]); on = np.flatnonzero(e > e.max() * 10 ** (floor / 20)); u = np.flatnonzero(e > e.max() * 10 ** ((-34.0 if hard else floor) / 20))[0]; a = a[max(0, u * n - int(keep * SR)):min(len(a), (on[-1] + 1) * n + int(keep * SR))].copy(); f = int(.008 * SR); a[:f] *= np.linspace(0, 1, f); a[-f:] *= np.linspace(1, 0, f); return a
+def unhiss(a, signs):
+    """a word that begins with M, N, L, R, W, Y or a vowel has no business beginning with a hiss ("Zmill Lane"): it goes"""
+    first = next((c for c in signs if c not in MARKS), '')
+    if not first or first not in 'mnlɹwj' + VOWEL: return a
+    T, low, mid, high = bands(a); k = [i for i in range(min(len(T), 28)) if high[i] > low[i] + 2 and high[i] > high.max() - 24]
+    if len(k) < 3 or k[-1] > 25: return a
+    b = a[int(T[k[-1]] * SR):].copy(); f = int(.010 * SR); b[:f] *= np.linspace(0, 1, f); return b
 def loudness(a):
     import pyloudnorm; warnings.filterwarnings('ignore'); return pyloudnorm.Meter(SR).integrated_loudness(np.tile(a, int(np.ceil(1.2 * SR / len(a)))))          # a short piece is measured several times over
 def loud(a, target=LOUD): a = a * 10 ** ((target - loudness(a)) / 20); p = np.abs(a).max(); return a if p < .97 else a * .97 / p
@@ -112,7 +119,7 @@ def lead(a):
     T, low, _, high = bands(a); on = np.flatnonzero(low > low.max() - 20); return float(T[on[0]]) if len(on) else 0.0
 def say(signs, sty, speed=SPEED, note=None):
     """signs -> the finished piece.  A first F, S, Sh or Th of which less than 55 ms is left (the hum lay over it) is tried in two more ways of writing; the clearest beginning is taken"""
-    def one(s, note=None): a, t = timed(s, sty, speed); return snug(loud(trim(cut(a, t, note), s)))
+    def one(s, note=None): a, t = timed(s, sty, speed); return snug(loud(unhiss(trim(cut(a, t, note), s), s)))
     a = one(signs, note); first = next((c for c in signs if c not in MARKS), '')
     if first and first in HISS and lead(a) < .055:
         for s in ('ˈ' + signs.replace('ˈ', '', 1), ', ' + signs):

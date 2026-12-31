@@ -30,7 +30,7 @@
 ],
 "in 300 yards": [
 "0004.flac",
-1.4,
+1.36,
 "ɪn θɹˈiː hˈʌndɹəd jˈɑːdz,"
 ],
 "in 400 yards": [
@@ -45,7 +45,7 @@
 ],
 "in 500 yards": [
 "0007.flac",
-1.37,
+1.342,
 "ɪn fˈIv hˈʌndɹəd jˈɑːdz,"
 ],
 "in 600 yards": [
@@ -65,7 +65,7 @@
 ],
 "in one mile": [
 "0011.flac",
-0.918,
+0.878,
 "ɪn wˈʌn mˈIl,"
 ],
 "in two miles": [
@@ -150,7 +150,7 @@
 ],
 "at the roundabout, take the seventh exit": [
 "0028.flac",
-2.253,
+2.225,
 "at ðə ɹˈWndəbWt, tˈAk ðə sˈɛvnθ ˈɛksɪt."
 ],
 "at the roundabout, take the eighth exit": [
@@ -180,7 +180,7 @@
 ],
 "along": [
 "0034.flac",
-0.526,
+0.474,
 "əlˈɒŋ,"
 ],
 "then": [
@@ -195,7 +195,7 @@
 ],
 "you have arrived": [
 "0037.flac",
-0.925,
+0.885,
 "juː hav əɹˈIvd."
 ],
 "your destination is on the left": [
@@ -305,7 +305,7 @@
 ],
 "Ambassador": [
 "0059.flac",
-0.866,
+0.826,
 "ambˈasədə."
 ],
 "Ambleside": [
@@ -2130,7 +2130,7 @@
 ],
 "Englemere Road": [
 "0424.flac",
-0.972,
+0.952,
 "ˈɛŋɡᵊlmɪə ɹˈQd."
 ],
 "Ennerdale": [
@@ -2145,7 +2145,7 @@
 ],
 "Epping Way": [
 "0427.flac",
-0.757,
+0.737,
 "ˈɛpɪŋ wˈA."
 ],
 "Essex Rise": [
@@ -3525,7 +3525,7 @@
 ],
 "Lake End Way": [
 "0703.flac",
-0.953,
+0.897,
 "lˈAk ˈɛnd wˈA."
 ],
 "Lakeside": [
@@ -3535,7 +3535,7 @@
 ],
 "Lambourne Grove": [
 "0705.flac",
-1.03,
+0.99,
 "lˈambɔːn ɡɹˈQv."
 ],
 "Lammas Mead": [
@@ -3585,7 +3585,7 @@
 ],
 "Lavant Way": [
 "0715.flac",
-0.834,
+0.81,
 "lˈavənt wˈA."
 ],
 "Lawrence Grove": [
@@ -3665,12 +3665,12 @@
 ],
 "Lily Hill Park": [
 "0731.flac",
-1.175,
+1.151,
 "lˈɪli hˈɪl pˈɑːk."
 ],
 "Lily Hill Road": [
 "0732.flac",
-1.022,
+0.99,
 "lˈɪli hˈɪl ɹˈQd."
 ],
 "Lime Tree Copse": [
@@ -3680,7 +3680,7 @@
 ],
 "Lime Walk": [
 "0734.flac",
-0.825,
+0.805,
 "lˈIm wˈɔːk."
 ],
 "Limerick Close": [
@@ -3695,17 +3695,17 @@
 ],
 "Lindenhill Road": [
 "0737.flac",
-1.07,
+1.034,
 "lˈɪndənhˌɪl ɹˈQd."
 ],
 "Lingwood": [
 "0738.flac",
-0.546,
+0.506,
 "lˈɪŋwʊd."
 ],
 "Linkway": [
 "0739.flac",
-0.662,
+0.638,
 "lˈɪŋkwA."
 ],
 "Linnet Close": [
@@ -3720,7 +3720,7 @@
 ],
 "Little Ringdale": [
 "0742.flac",
-0.873,
+0.829,
 "lˈɪtᵊl ɹˈɪŋdAl."
 ],
 "Littledale Close": [
@@ -3735,7 +3735,7 @@
 ],
 "Llangar Grove": [
 "0745.flac",
-1.07,
+1.046,
 "lˈaŋɡɑː ɡɹˈQv."
 ],
 "Lochinver": [
@@ -3750,12 +3750,12 @@
 ],
 "London Road": [
 "0748.flac",
-0.846,
+0.806,
 "lˈʌndən ɹˈQd."
 ],
 "Long Hill Road": [
 "0749.flac",
-1.022,
+0.986,
 "lˈɒŋ hˈɪl ɹˈQd."
 ],
 "Long Hill Roundabout": [
@@ -3770,7 +3770,7 @@
 ],
 "Longmoors": [
 "0752.flac",
-0.682,
+0.658,
 "lˈɒŋmɔːz."
 ],
 "Longshot Lane": [
@@ -3800,17 +3800,17 @@
 ],
 "Lowbury": [
 "0758.flac",
-0.61,
+0.59,
 "lˈQbɹi."
 ],
 "Lower Broadmoor Road": [
 "0759.flac",
-1.322,
+1.282,
 "lˈQə bɹˈɔːdmɔː ɹˈQd."
 ],
 "Lower Wokingham Road": [
 "0760.flac",
-1.345,
+1.329,
 "lˈQə wˈQkɪŋəm ɹˈQd."
 ],
 "Lucas Place": [
@@ -3820,12 +3820,12 @@
 ],
 "Ludlow": [
 "0762.flac",
-0.586,
+0.57,
 "lˈʌdlQ."
 ],
 "Lupin Ride": [
 "0763.flac",
-0.87,
+0.846,
 "lˈuːpɪn ɹˈId."
 ],
 "Lutterworth Close": [
@@ -3835,7 +3835,7 @@
 ],
 "Lydbury": [
 "0765.flac",
-0.642,
+0.626,
 "lˈɪdbɹi."
 ],
 "Lydney": [
@@ -3850,7 +3850,7 @@
 ],
 "Lyneham Road": [
 "0768.flac",
-0.794,
+0.758,
 "lˈInəm ɹˈQd."
 ],
 "Lynwood Chase": [
@@ -3865,12 +3865,12 @@
 ],
 "Lyon Road": [
 "0771.flac",
-0.77,
+0.73,
 "lˈIən ɹˈQd."
 ],
 "Lysander Drive": [
 "0772.flac",
-1.11,
+1.074,
 "lIsˈandə dɹˈIv."
 ],
 "Lytchett Minster Close": [
@@ -3880,7 +3880,7 @@
 ],
 "Lytham": [
 "0774.flac",
-0.525,
+0.509,
 "lˈɪðəm."
 ],
 "Macbeth Court": [
@@ -4040,7 +4040,7 @@
 ],
 "Membury Walk": [
 "0806.flac",
-0.975,
+0.943,
 "mˈɛmbɹi wˈɔːk."
 ],
 "Mendip Road": [
@@ -4110,7 +4110,7 @@
 ],
 "Mill Lane": [
 "0820.flac",
-0.75,
+0.714,
 "mˈɪl lˈAn."
 ],
 "Mill Park": [
@@ -4510,7 +4510,7 @@
 ],
 "Orion": [
 "0900.flac",
-0.65,
+0.63,
 "əɹˈIən."
 ],
 "Ormathwaites Corner": [
@@ -6140,12 +6140,12 @@
 ],
 "Upavon Gardens": [
 "1226.flac",
-1.133,
+1.109,
 "ˈʌpˌAvᵊn ɡˈɑːdᵊnz."
 ],
 "Upper Broadmoor Road": [
 "1227.flac",
-1.269,
+1.241,
 "ˈʌpə bɹˈɔːdmɔː ɹˈQd."
 ],
 "Upshire Gardens": [
@@ -6780,12 +6780,12 @@
 ],
 "Yardley": [
 "1354.flac",
-0.598,
+0.578,
 "jˈɑːdli."
 ],
 "Yarrow Hill": [
 "1355.flac",
-0.794,
+0.762,
 "jˈaɹQ hˈɪl."
 ],
 "Yew Close": [
@@ -6795,12 +6795,12 @@
 ],
 "Yew Corner": [
 "1357.flac",
-0.769,
+0.733,
 "jˈuː kˈɔːnə."
 ],
 "York Road": [
 "1358.flac",
-0.746,
+0.722,
 "jˈɔːk ɹˈQd."
 ],
 "Yorkshire Place": [

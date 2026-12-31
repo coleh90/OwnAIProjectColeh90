@@ -24,7 +24,7 @@ I didn't put the call into `_in_bus`, as the job suggests: that runs only while 
 `python3 test_bus_voice.py`, run on `sound_r2.py` with just these two lines put in, on a stand-in for Unreal:
 
 ```
-200 rides on 13 routes {'108': 9, '150': 9, '156': 9, '157': 9, '158': 9, '171': 9, '172': 9, '194': 18, '4': 44, '53': 11, '701': 17, '703': 15, 'X94': 32}, 539 stops, 70 s
+200 rides on 13 routes {'108': 9, '150': 9, '156': 9, '157': 9, '158': 9, '171': 9, '172': 9, '194': 18, '4': 44, '53': 11, '701': 17, '703': 15, 'X94': 32}, 539 stops, 69 s
 named again on a long way 129 times, 19 to 58 s before the stop; end of the line 53 times; number and destination 120 times, 11 of them at the stop where he got on; got off in the middle of a sentence 34 times
 over before the doors open: at least 12.1 s, half of them 50 s; pause between two pieces 0.06 to 0.14 s; louder than motor and road together: at least 2.1 dB, half of them 5.3 dB
 OK
