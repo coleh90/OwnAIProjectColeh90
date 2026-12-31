@@ -126,7 +126,7 @@ def rail(p, f, a, b, z, h=1.05):
     for i in range(n + 1): t = min(max(i / n, .03 / d), 1 - .03 / d); u = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t; X.box(p, 'galvanised', f, u[0] - .03, u[0] + .03, u[1] - .03, u[1] + .03, z - .02, z + h + .02)
 def beams(k, q):
     """under deck k: a beam every 2.4 m across, girders along the middle"""
-    zm, zs = MAIN[k], SOUTH[k]; M = M_FLOOR.difference(WELL).difference(INCORE); S = S_FLOOR.difference(WEST).difference(INCORE); S = S.difference(VOID) if k == 1 else S.difference(EAST); south = BEND
+    zm, zs = MAIN[k], SOUTH[k]; M = M_FLOOR.difference(WELL).difference(INCORE); S = S_FLOOR.difference(WEST).difference(INCORE); S = S.difference(VOID.buffer(.09)) if k == 1 else S.difference(EAST)
     for f, n, reg, high in ((F1, 49, M.intersection(BEND), lambda a: zm), (F2, 34, M.difference(BEND), lambda a: zm), (F1, 17, S, lambda a: zs), (F1, 17, WEST.intersection(SREG), lambda a: on(W_SLOPE[k], a)), (F1, 17, EAST.intersection(SREG) if k > 1 else Polygon(), lambda a: on(E_SLOPE[k], a))):
         for i in range(n):
             a = (GRID1[0] if f is F1 else GRID2[0]) - (2 if f is F1 else 2) * BAY + BAY * i; c = LineString([f.at(a, -2), f.at(a, 36)]).intersection(reg)
@@ -254,7 +254,7 @@ def fittings():
 def board(p, f, a, b, da, db, under, text, mat):
     """a sign that hangs over an aisle, read by whoever drives along (da, db)"""
     if not text: return
-    w = .16 * len(text) + .35; z0, z1 = under - .02, under + .30; X.box(p, mat, f, a - .02, a + .02, b - w / 2, b + w / 2, z0 + .02, z1); d = -1 if da > 0 else 1; X.write(p, 'white', (*f.at(a + d * .026, b), (z0 + z1) / 2 + .01), _dir(f, 0, 1 if da > 0 else -1), (0, 0, 1), .17, text)
+    w = .16 * len(text) + .35; z0, z1 = under - .125, under + .14; X.box(p, mat, f, a - .02, a + .02, b - w / 2, b + w / 2, z0, z1); d = -1 if da > 0 else 1; X.write(p, 'white', (*f.at(a + d * .026, b), under - .035), _dir(f, 0, 1 if da > 0 else -1), (0, 0, 1), .14, text)          # below the beams, or one couldn't read it from afar
 
 # ---------------------------------------------------------------- the way in and out
 def entrance():
@@ -275,7 +275,7 @@ def entrance():
     for a, z, w in ((IN, STREET_IN, 'IN'), (OUT, STREET_OUT, 'OUT')):
         X.box(p, 'yellow', F1, a - 2.05, a + 2.05, 32.62, 32.70, z + 2.20, z + 2.32); [X.rod(p, 'dark_steel', (*F1.at(a + s * 1.8, 32.66), z + 2.28), (*F1.at(a + s * 1.8, 32.66), SOUTH[2] - .3), .012, 4) for s in (-1, 1)]
         X.box(p, 'sign_blue', F1, a - .75, a + .75, 32.60, 32.64, z + 2.38, z + 2.80); out = 1 if w == 'IN' else -1; X.write(p, 'white', (*F1.at(a, 32.60 - .006 if out < 0 else 32.64 + .006), z + 2.59), _dir(F1, out, 0), (0, 0, 1), .26, w + (' v' if out > 0 else ' ^'))
-    X.rod(p, 'red', (*F1.at(OUT, 32.63), STREET_OUT + 2.59), (*F1.at(OUT, 32.665), STREET_OUT + 2.59), .30, 16); X.face(p, 'white', [(*F1.at(OUT + s * .21, 32.671), STREET_OUT + 2.59 + h * .05) for s, h in ((-1, -1), (1, -1), (1, 1), (-1, 1))])          # no way in
+    X.rod(p, 'red', (*F1.at(OUT, 32.63), STREET_OUT + 2.59), (*F1.at(OUT, 32.665), STREET_OUT + 2.59), .20, 16); X.face(p, 'white', [(*F1.at(OUT + s * .14, 32.671), STREET_OUT + 2.59 + h * .035) for s, h in ((-1, -1), (1, -1), (1, 1), (-1, 1))])          # no way in
     X.write(p, 'black', (*F1.at(IN - 1.5, 32.706), STREET_IN + 2.26), _dir(F1, 1, 0), (0, 0, 1), .08, '2.0 M')
     for a, b, da, db, z in ((IN, 34.6, 0, -1, None), (OUT, 28.0, 0, 1, STREET_OUT)): z and X.arrow(p, 'line', F1, a, b, da, db, z)
     # what stands at the edge of the hole over the way in, one floor up

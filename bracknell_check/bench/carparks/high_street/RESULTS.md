@@ -15,7 +15,7 @@
 **Open or closed.** As it is, it is open. For the closed car park (since 31 October 2023) show `closed` as well (fences before the lanes, boards on the doors), show `arms_down`, and no cars.
 
 ## What is known, and what I made up
-Known: the outline, the heights of all decks, the ground, the way in from The Ring, about 980 places, and that the bays in the middle were taken out of use at the end to spare the structure (the council's page on the closure). Nobody has published a picture of the inside, so the rest is worked out from what has to fit:
+Known: the outline, the heights of all decks, the ground, the way in from The Ring, about 980 places, and that the bays in the middle were taken out of use at the end to spare the structure (the council's page on the closure). I found no picture of the inside, and neither did Fo (`fo/ANSWERS_places.md`, 3 and 7), so the rest is worked out from what has to fit:
 - **Four rows of bays and two aisles**, because the building is 32.7 m wide and there were bays in the middle. One drives with the clock: up the west aisle, down the east one.
 - **Two ramps side by side in the middle** (E 486885, N 169186), up on the east half, down on the west half, so that every turn is one to the right. 20.2 m long, 1 in 6, with 3 m at 1 in 12 at each end.
 - **The south part is half a metre lower**, as in `places.json`; both aisles climb it in 4.5 m.
@@ -25,6 +25,7 @@ Known: the outline, the heights of all decks, the ground, the way in from The Ri
 
 ## What the PC has to look at
 - The outside must be open at the five places in `openings.json`. The bands of brick and the white edges may run across the two lanes at level 2 (z 73.3 to 74.5): there one has to be able to pass from z 72.0 to 74.3.
+- Fo saw a BBC photo of the way in: a big green arch on thick green pillars, two openings under it, each with a white arrow pointing down. If the arch isn't on the outside model yet, it belongs before my two lanes; the height bars, signs and barriers behind it are here.
 - My walls stand 0.15 m inside the outline and end 1 cm below the top of the brick bands.
 - The lamps' shining side is a material of its own (`lamp`): it should glow. There are 421 lamps, far too many for real lights: glow and a few wide lights per level.
 
@@ -47,8 +48,8 @@ walk
    west: from the decks 1, 2, 3, 4, 5 to the street at 68.32 m; from the highest 55 m and 89 steps, none higher than 0.17 m
    east: from the decks 1, 2, 3, 4, 5 to the street at 69.30 m; from the highest 46 m and 83 steps, none higher than 0.17 m
 
-all right   (9 s)
+all right   (8 s)
 ```
 The car is 4.6 x 1.85 m and turns in 11 m. It comes in from The Ring, drives up to the top deck, once round all of it, down and out: 1,274 m. The height bar says 2.0 m and hangs at 2.2 m; everywhere else there are at least 2.12 m.
 
-(the pictures are still being made)
+FINISHED: job 38

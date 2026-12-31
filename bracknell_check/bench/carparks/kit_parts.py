@@ -30,7 +30,7 @@ def rail(X, p, f, a, b, z, h=1.05, mat='galvanised', gap=2.4):
     for i in range(n + 1): t = min(max(i / n, .03 / d), 1 - .03 / d); u = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t; X.box(p, mat, f, u[0] - .03, u[0] + .03, u[1] - .03, u[1] + .03, z - .02, z + h + .02)
 def board(X, p, f, a, b, da, db, under, text, mat='sign_blue', high=.17):
     """a sign that hangs over a way, read by whoever goes along (da, db)"""
-    w = high * .94 * len(text) + .35; z0, z1 = under - high * 1.75, under + .02; g = Frame(*f.at(a, b), *dirn(f, da, db)[:2]); X.box(p, mat, g, -.02, .02, -w / 2, w / 2, z0, z1); X.write(p, 'white', (*g.at(-.026, 0), (z0 + under) / 2), dirn(g, 0, 1), (0, 0, 1), high, text)
+    w = high * .94 * len(text) + .35; z0, z1 = under - high * 1.6, under + .02; g = Frame(*f.at(a, b), *dirn(f, da, db)[:2]); X.box(p, mat, g, -.02, .02, -w / 2, w / 2, z0, z1); X.write(p, 'white', (*g.at(-.026, 0), (z0 + under) / 2), dirn(g, 0, 1), (0, 0, 1), high, text)
 def plate(X, p, f, a, b, da, db, z, w, h, text, high, mat='sign_blue', ink='white', thick=.03):
     """a plate on a wall or a column at (a, b), looking to (da, db)"""
     g = Frame(*f.at(a, b), *dirn(f, da, db)[:2]); X.box(p, mat, g, -.015, thick, -w / 2, w / 2, z - h / 2, z + h / 2); text and X.write(p, ink, (*g.at(thick + PAINT, 0), z), dirn(g, 0, -1), (0, 0, 1), high, text)
