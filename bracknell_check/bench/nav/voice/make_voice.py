@@ -1,7 +1,7 @@
 """Makes the spoken pieces of the sat-nav (job 34) and of the buses (job 35): one FLAC file a piece, mono, 24 kHz, 16 bit, all equally loud, in one zip, with a list.
 
     python make_voice.py C ../west/sentences_r3.json voice_C        -> voice_C.zip, voice_C.json
-    python make_voice.py C words.txt voice_x                         (a text file: one piece a line)
+    python make_voice.py C words.txt voice_x                         (a text file: one piece a line; behind a tab, between strokes, its sounds, if they shall not come from the spelling)
 
 Not for the game: this runs once, on any computer.  It needs (all free, all run without the internet afterwards):
     pip install kokoro-onnx==0.7.0 onnx soundfile pyloudnorm phonemizer espeakng-loader spacy ; pip install --no-deps misaki==0.7.4 ; the small English model of spaCy (en_core_web_sm)
@@ -107,22 +107,35 @@ def snug(a, most=.030, floor=-50.0):
     """never more than 30 ms under -50 dB at either end"""
     n = int(.004 * SR); e = np.array([np.sqrt(np.mean(a[i:i + n] ** 2) + 1e-14) for i in range(0, len(a) - n + 1, n)]); on = np.flatnonzero(20 * np.log10(e) > floor); u = max(0, on[0] * n - int(most * SR)); v = min(len(a), (on[-1] + 1) * n + int(most * SR)); a = a[u:v].copy(); f = int(.005 * SR); a[:f] *= np.linspace(0, 1, f); a[-f:] *= np.linspace(1, 0, f); return a
 def goes_on(piece): return piece in ('onto', 'along', 'then', 'The next stop is') or piece.startswith('in ') or piece.endswith(' to')          # the voice stays up: more comes
+def lead(a):
+    """s of hiss before the voice begins"""
+    T, low, _, high = bands(a); on = np.flatnonzero(low > low.max() - 20); return float(T[on[0]]) if len(on) else 0.0
+def say(signs, sty, speed=SPEED, note=None):
+    """signs -> the finished piece.  A first F, S, Sh or Th of which less than 55 ms is left (the hum lay over it) is tried in two more ways of writing; the clearest beginning is taken"""
+    def one(s, note=None): a, t = timed(s, sty, speed); return snug(loud(trim(cut(a, t, note), s)))
+    a = one(signs, note); first = next((c for c in signs if c not in MARKS), '')
+    if first and first in HISS and lead(a) < .055:
+        for s in ('ˈ' + signs.replace('ˈ', '', 1), ', ' + signs):
+            b = one(s)
+            if lead(b) > lead(a) + .01: a = b
+            if lead(a) >= .055: break
+    return a
 def piece(p, sty, speed=SPEED, note=None, mark=None):
-    s = sounds(p) + (mark or (',' if goes_on(p) else '.')); a, t = timed(s, sty, speed); return snug(loud(trim(cut(a, t, note), s)))
+    return say(sounds(p) + (mark or (',' if goes_on(p) else '.')), sty, speed, note)
 def flac(a):
     import soundfile; f = io.BytesIO(); soundfile.write(f, a, SR, format='FLAC', subtype='PCM_16'); return f.getvalue()
-def make(voice, pieces, out, say=print):
+def make(voice, pieces, out, tell=print, given={}):
     """-> out.zip and out.json: {voice, rate, pieces: {piece: [file in the zip, seconds, its sounds]}}.  What is there already and would sound the same is taken over"""
     import soundfile; sty = None; L = {}; t0 = time.time(); had = {}; n = 0
     if os.path.exists(out + '.zip') and os.path.exists(out + '.json'):
         J = json.load(open(out + '.json', encoding='utf-8')); same = (J['blend'], J['speed'], J['loudness']) == (VOICES[voice], SPEED, LOUD); old = zipfile.ZipFile(out + '.zip'); had = {(p, q[2]): (old.read(q[0]), q[1]) for p, q in J['pieces'].items() if len(q) > 2} if same else {}
     with zipfile.ZipFile(out + '.zip.part', 'w', zipfile.ZIP_STORED) as z:
         for i, p in enumerate(pieces):
-            s = sounds(p) + (',' if goes_on(p) else '.'); f = '%04d.flac' % i
+            s = (given.get(p) or sounds(p)) + (',' if goes_on(p) else '.'); f = '%04d.flac' % i
             if (p, s) in had: b, sec = had[p, s]
-            else: sty = style(voice) if sty is None else sty; a, t = timed(s, sty); a = snug(loud(trim(cut(a, t), s))); b, sec = flac(a), round(len(a) / SR, 3); n += 1
+            else: sty = style(voice) if sty is None else sty; a = say(s, sty); b, sec = flac(a), round(len(a) / SR, 3); n += 1
             z.writestr(zipfile.ZipInfo(f, (2026, 12, 31, 0, 0, 0)), b); L[p] = [f, sec, s]
-            if i % 200 == 199: say('%s: %d of %d after %.0f s' % (voice, i + 1, len(pieces), time.time() - t0), flush=True)
-    os.replace(out + '.zip.part', out + '.zip'); json.dump(dict(voice=voice, blend=VOICES[voice], speed=SPEED, rate=SR, loudness=LOUD, pieces=L), open(out + '.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0); say('%s: %d pieces (%d new), %.1f minutes, %.1f MB, made in %.0f s' % (voice, len(L), n, sum(v[1] for v in L.values()) / 60, os.path.getsize(out + '.zip') / 1e6, time.time() - t0), flush=True)
+            if i % 200 == 199: tell('%s: %d of %d after %.0f s' % (voice, i + 1, len(pieces), time.time() - t0), flush=True)
+    os.replace(out + '.zip.part', out + '.zip'); json.dump(dict(voice=voice, blend=VOICES[voice], speed=SPEED, rate=SR, loudness=LOUD, pieces=L), open(out + '.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0); tell('%s: %d pieces (%d new), %.1f minutes, %.1f MB, made in %.0f s' % (voice, len(L), n, sum(v[1] for v in L.values()) / 60, os.path.getsize(out + '.zip') / 1e6, time.time() - t0), flush=True)
 if __name__ == '__main__':
-    voice, src, out = sys.argv[1:4]; P = json.load(open(src, encoding='utf-8'))['pieces'] if src.endswith('.json') else [l.strip() for l in open(src, encoding='utf-8') if l.strip()]; make(voice, list(dict.fromkeys(P)), out)
+    voice, src, out = sys.argv[1:4]; P = json.load(open(src, encoding='utf-8'))['pieces'] if src.endswith('.json') else [l.strip() for l in open(src, encoding='utf-8') if l.strip()]; G = {q[0]: q[1].strip('/') for l in P for q in [l.split('\t')] if len(q) > 1}; make(voice, list(dict.fromkeys(l.split('\t')[0] for l in P)), out, given=G)
