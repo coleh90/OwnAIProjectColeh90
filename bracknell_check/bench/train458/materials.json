@@ -300,16 +300,6 @@
   "size": 1.0
  },
  {
-  "name": "ri_folds",
-  "colour": [
-   74,
-   76,
-   80
-  ],
-  "roughness": 0.8,
-  "what": "folds of the way between two coaches"
- },
- {
   "name": "ro_bin",
   "colour": [
    112,
