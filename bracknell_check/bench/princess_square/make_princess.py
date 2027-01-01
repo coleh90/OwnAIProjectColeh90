@@ -90,7 +90,7 @@ def floors():
     flat(p, hall, -.25, 0.0, 'floor_tiles', 1, side='wall_white', bottom='sheet_back'); X.along(p, 'floor_tiles', GY, [(y, z + Z0) for y, z in ZN[1:]], .25, *MALL_N, dict(bottom='sheet_back', side='wall_white'))
     p = 'gallery'; flat(p, UPPER.difference(OP), LOW, UP, 'wall_white', 1, top='floor_tiles'); edge = grow(.25).difference(OP).difference(GAP); flat(p, edge, UP - .02, EDGE, 'wall_white'); flat(p, grow(.22).difference(OP), LOW - .10, LOW + .01, 'wall_white')
     flat(p, grow(.03).difference(grow(-.025)).difference(GAP), BAND + .012, EDGE - .03, 'black_slot')
-    ceil = unary_union([BOX(E_LO - .05, MALL_E[0] - .2, DOOR_E + .1, MALL_E[1] + .2), BOX(SW_END, S_LO - .2, W_UP + .05, 4.55), BOX(37.9, S_LO - .2, LOBBY + .12, 4.0)]).difference(UPPER.buffer(-.03)); flat('malls', ceil, LOW + .001, LOW + .2, 'wall_white')
+    ceil = unary_union([BOX(E_LO - .05, MALL_E[0] - .2, DOOR_E + .1, MALL_E[1] + .2), BOX(SW_END, S_LO - .2, W_UP + .05, 4.55), BOX(-6.4, 4.4, W_UP + .05, 5.2), BOX(37.9, S_LO - .2, LOBBY + .12, 4.0)]).difference(UPPER.buffer(-.03)); flat('malls', ceil, LOW + .001, LOW + .2, 'wall_white')
 def lamps_below():
     """round lamps under the gallery and in the malls"""
     p = 'malls'

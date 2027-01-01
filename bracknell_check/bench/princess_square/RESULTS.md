@@ -7,7 +7,7 @@
 
 | file | what |
 |---|---|
-| `out/princess_square.json.gz` | 71,134 triangles in 20 pieces, in the same form as the car parks (origin E 486950, N 169194, z 0) |
+| `out/princess_square.json.gz` | 71,142 triangles in 20 pieces, in the same form as the car parks (origin E 486950, N 169194, z 0) |
 | | `floors`, `gallery` (the upper floor), `malls` (ceilings below), `band` (1,000 timber slats), `rails`, `columns`, `ceiling`, `lantern_west`, `lantern_east`, `frames` (12 and 6 of them), `escalators`, `walls`, `pilasters`, `shops_up`, `shops_down`, `block`, `signs`, `doors`, `furniture`, and `portal` (the front on Braccan Walk: leave it out if yours has one) |
 | `materials.json`, `pictures/` | 57 materials; 12 pictures, all reckoned by `make_pictures.py` |
 | `places.json` | the three ways in, what has to be free of your shapes, where the glass roofs stick out |
@@ -43,7 +43,7 @@
 `python test_princess.py`. The newest one is `sky`: from every two metres of the twelve ways it looks in 12,000 directions. It found slits of 5 to 60 mm that the other tests had let through (between shop fronts, over the glass doors, above the kiosk), and a wider one at the top of a wall. They are closed.
 ```
 solid
-   71134 triangles in 20 pieces and 57 materials; the smallest 0.1 cm2
+   71142 triangles in 20 pieces and 57 materials; the smallest 0.1 cm2
    4121 bodies, all closed and the right way out; 7890 flat faces, 5 to 13 mm before a body
    two materials in one plane, less than 5 mm apart: 0 places one can see (11 more inside other bodies)
 floor
