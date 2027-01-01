@@ -7,10 +7,11 @@
 
 | | file in `bench/carparks/` | `kit_laser_r2.py` | your ground has to lie at or under | on Sunday |
 |---|---|---|---|---|
-| round tower (the drum) | `drum/out/drum_r2.json.gz`, 55,717 triangles, 15 pieces | **94.0 %, 0 of 196 cells off** | 63.9 m inside, 61 m inside the tower | yes: `slats` and `hedge`, no `blinds`, no cars |
-| High Street, inside **and** outside | `high_street/out/high_street_r2.json.gz`, 58,561, 12 pieces | **97.2 %, 0 of 463 cells off** | 70.6 m inside, 69.1 m under the way out | yes: job 48 is in |
-| The Avenue, inside **and** outside | `avenue/out/avenue_r2.json.gz`, 87,984, 12 pieces, and `avenue/out/avenue_outside_r2.json.gz`, 49,674, 11 pieces, at the same place | **96.3 %, 0 of 447 cells off** | 68.1 m inside | yes, last: job 50 is in |
+| round tower (the drum) | `drum/out/drum_r2.json.gz`, 56,709 triangles, 16 pieces | **94.1 %, 0 of 196 cells off** | 63.9 m inside, 61 m inside the tower | yes: `slats` and `hedge`, no `blinds`, no cars |
+| High Street, inside **and** outside | `high_street/out/high_street_r2.json.gz`, 61,009, 13 pieces | **97.2 %, 0 of 463 cells off** | 70.6 m inside, 69.1 m under the way out | yes: job 48 is in |
+| The Avenue, inside **and** outside | `avenue/out/avenue_r2.json.gz`, 86,760, 12 pieces, and `avenue/out/avenue_outside_r2.json.gz`, 50,210, 11 pieces, at the same place | **96.3 %, 0 of 447 cells off** | 68.1 m inside | yes, last: job 50 is in |
 
+- **All three files are new since the evening of 1 January, please take them again.** You lower the ground inside the outline, so one could have looked in under the lowest floors from the street: along a third of The Avenue's outline, at 2 places at the drum and 3 at High Street, and at many more wherever your ground slopes down before the wall. Now walls go down into the ground there (piece `feet`; at The Avenue the lowest floor's own walls). `kit_under.py` tests it.
 - **High Street's side to The Ring is as you described it** (job 48). Undersides are flat now, and the headroom is the same as before, 2.15 m at the lowest place. If you have pulled the file before this, take the new one: a strip of floor lay across the door to the north footbridge.
 - **New materials there:** `grille` and `bars` need a mask (solid where u modulo 0.10 is under 0.018), `fin` has its mask in `pictures/`, `waffle` a colour picture and a relief (green down). The Avenue has `timber` and `ivy` the same way. All of it stands in `materials.json`, with the size of each tile.
 - **In all my files v runs upwards,** v = 0 is a picture's lower edge. Unreal counts from the upper one: take 1 - v. At The Avenue one would see it if not, moss at the planks' heads.

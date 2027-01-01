@@ -66,7 +66,7 @@ def zt(E, N):
     a, b = A.ab(E, N); i = min(max(np.searchsorted(KA, a) - 1, 0), len(KA) - 2); j = min(max(np.searchsorted(KB, b) - 1, 0), len(KB) - 2); u, v = (a - KA[i]) / (KA[i + 1] - KA[i]), (b - KB[j]) / (KB[j + 1] - KB[j]); c = TRI[2 * (i * (len(KB) - 1) + j) + (0 if u >= v else 1)][1]; return float(c[0] * (E - E0) + c[1] * (N - N0) + c[2])
 ztop = lambda a, b: zt(*A.at(a, b))
 ZS = lambda x, y: Z[:5] + [round(zt(*at_(x, y)), 3)]
-NW = RoundStair(X, 'north_west', NWF, ZS(-.2, 67.8), 1, base=67.6, names=NAME); NE = RoundStair(X, 'north_east', NEF, ZS(92.6, 65.2), -1, base=68.1, names=NAME)
+NW = RoundStair(X, 'north_west', NWF, ZS(-.2, 67.8), 1, base=66.6, names=NAME); NE = RoundStair(X, 'north_east', NEF, ZS(92.6, 65.2), -1, base=68.1, names=NAME)
 S = Stair(X, 'south', Frame(*A.at(-3.2, 52.7), *dirn(A, 0, -1)[:2]), Z[:5] + [round(ztop(12.9, 48.1), 3)], 8.9, 15.8, deck=(3.35, 5.75), front=(72.0, 3.35, 5.75), lifts=True, sign=7.3, wall='wall_white', slab=SLAB, names=NAME, top=3.45, words='LIFTS', street=1); TOWERS = [NW, NE, S]
 S.all = area(S.f, 0, S.L, .2, S.deep)
 TW = unary_union([t.all.buffer(-.02) for t in TOWERS]); LANE = T(84.7, 64.0, 92.7, 99)          # the way in and out, on the lowest floor
@@ -92,7 +92,8 @@ def arrow(k, f, a, b, da, db, long=2.4, wide=.75, lift=.012):
     n = math.hypot(da, db); da, db = da / n, db / n; P = lambda u, v: (a + u * da - v * db, b + u * db + v * da); h = long / 2; paint(k, 'line', f, [P(-h, -.09), P(h - .8, -.09), P(h - .8, .09), P(-h, .09)], lift); paint(k, 'line', f, [P(h - .8, -wide / 2), P(h, 0), P(h - .8, wide / 2)], lift)
 # ---------------------------------------------------------------- floors, beams, columns
 DOOR = (.35, 1.55)          # from the north-west stairs over the lowest floor to the street: a door in the closed part of the front, E from, to
-AI = [20.25, 35.75, 51.25]; NOSE = [12.5, 28.0, 43.5, 59.0]; CW, CE = 10.4, 87.0; W = 2.4; B0 = 13.4; FEET = unary_union([band('W', 19, 31.3), band('E', 2.4, 15)]); JOINT = unary_union([T(6.5, 71.2, 11.95, 72.0), T(70.75, 70.4, 76.0, 71.2)]); ER = Frame(A.E, A.N, *dirn(A, 0, 1)[:2])          # ER: the same axes, its a is b, its b is -a
+AI = [20.25, 35.75, 51.25]; NOSE = [12.5, 28.0, 43.5, 59.0]; CW, CE = 10.4, 87.0; W = 2.4; B0 = 13.4; EARTH = unary_union([T(-20, -10, 120, 27.2), T(80, 20, 120, 64.5)])          # the south and the east, where the survey's ground lies 1.5 to 3 m over the lowest floor
+FEET = unary_union([band('W', 19, 31.3), band('E', 2.4, 15)]); JOINT = unary_union([T(6.5, 71.2, 11.95, 72.0), T(70.75, 70.4, 76.0, 71.2)]); ER = Frame(A.E, A.N, *dirn(A, 0, 1)[:2])          # ER: the same axes, its a is b, its b is -a
 def decks():
     for k, z in enumerate(Z):
         p = PIECE(k); g = floor(k); m = dict(bottom='ceiling', side='frame')
@@ -100,6 +101,7 @@ def decks():
         else:
             for t, c in TRI: h = lambda E, N, d=0.0, c=c: c[0] * (E - E0) + c[1] * (N - N0) + c[2] + d; slab(X, p, g.intersection(t), lambda E, N: h(E, N, -SLAB), h, 'top_deck', top='top_deck', **m)
         gaps = [TW.buffer(.32, join_style=2), *([JOINT] if k else [LANE, NORTHWALL.buffer(.02), T(DOOR[0], 73.5, DOOR[1], 99)]), *([band('W', 19, 99, -2.9, 2.9), band('E', -9, 15, -2.9, 2.9), T(32.1, 67.2, 37.9, 68.4), T(44.1, 66.4, 49.9, 67.6)] if k < 5 else [])]; gaps = unary_union(gaps + ([area(A, -30, -2.9, 38, 57)] if k == 1 else []) + ([T(14.4, 72.9, 37.0, 74.4), T(45.8, 72.3, 68.3, 73.7)] if k == 5 else [])); ring = g.buffer(-.008, join_style=2).difference(g.buffer(-.15, join_style=2)).difference(gaps); h = zt if k == 5 else lambda E, N: z
+        if k == 0: slab(X, p, ring.intersection(EARTH).normalize(), 67.95, Z[1] - SLAB + .032, 'frame'); ring = ring.difference(EARTH); gaps = gaps.union(EARTH)          # the lowest floor lies in the ground there: a closed wall up to the next floor
         slab(X, p, ring.segmentize(3.0) if k == 5 else ring.normalize(), (lambda E, N: h(E, N) - .06) if k else (lambda E, N: 67.95), lambda E, N: h(E, N) + (.42 if k < 5 else 1.10), 'frame')          # (round the lowest floor it goes down into the ground, so that nobody looks in under it)
         if k < 5:
             for c in [g.buffer(-.075, join_style=2).simplify(.02)]:

@@ -6,7 +6,7 @@
 
 | file | what |
 |---|---|
-| `out/high_street_r2.json.gz` | inside and outside, 58,561 triangles in 12 pieces (origin E 486888, N 169240, z 0): inside 44,517, outside 14,044 |
+| `out/high_street_r2.json.gz` | inside and outside, 61,009 triangles in 13 pieces (origin E 486888, N 169240, z 0): inside 46,965, outside 14,044. New in the evening: the piece `feet`, a wall under the edge of the lowest floors, down into the ground |
 | | `level_1` to `level_5` (each both halves of a storey, with slopes, rails, paint, signs), `columns`, `cores` and `roof_heads` (four stair towers), `entrance` (both ways in and the way out), `outside`, and two extras: `arms_down` (barriers shut) and `closed` |
 | `cars.json` | 965 bays (the council said 980), and which are taken at 8, 11, 14, 18 and 22 h: 198, 488, 457, 137, 26. `roll` is new: at the south end the floor slopes along the rows |
 | `openings.json` | ways in and out, doors, footbridges, how low the ground has to lie, heights of walls and towers |
@@ -65,9 +65,9 @@ FINISHED: job 48
 ## Tests
 `python ../kit_test.py . 75000 980` (60,000 inside and 15,000 outside)
 ```
-58561 triangles in 12 pieces and 43 materials; the smallest 0.3 cm2
+61009 triangles in 13 pieces and 43 materials; the smallest 0.3 cm2
 solid
-   3547 bodies, all closed and the right way out; 8737 flat faces, 5 to 8 mm before a body
+   3553 bodies, all closed and the right way out; 8737 flat faces, 5 to 8 mm before a body
    two materials in one plane, less than 5 mm apart: 0 places one can see (45 more inside other bodies)
 bays
    965 bays (deck 1: 181, deck 2: 187, deck 3: 204, deck 4: 204, deck 5: 189), wanted 980: -1.5 %; a car stands in each without touching anything: True; taken at 8 h: 198, 11 h: 488, 14 h: 457, 18 h: 137, 22 h: 26
@@ -80,6 +80,13 @@ walk
    east: from the decks 1, 2, 3, 4, 5 to the street at 70.87 m; from the highest 46 m and 65 steps, none higher than 0.18 m
    north_east: from the decks 1, 2, 3, 4, 5 to the street at 69.58 m; from the highest 48 m and 73 steps, none higher than 0.18 m
 all right   (14 s)
+```
+`python ../kit_under.py . ../in/ground_high_street.csv.gz` (new on 1 January in the evening: can one look in under the lowest floor from the street, where the ground was lowered for it?)
+```
+high_street: 899 places along 449 m of outline
+one looks in under it, over the ground: 0 places
+only where the ground slopes down before the wall: 0 places
+all right
 ```
 The steepest stretch is the way in, and no real slope is steeper than the test allows, so no test had to give way.
 

@@ -6,8 +6,8 @@
 
 | file | what |
 |---|---|
-| `out/drum_r2.json.gz` | outside and inside, 55,717 triangles in 15 pieces (origin E 486706, N 169442, z 0) |
-| | `level_0` to `level_5` (six laps of one sloping floor), `columns`, `drum` (the round tower), `way_in` (its foot, from the yard), `ground_floor` (brick and dark glass), `canopy` (south side), `cores` and `roof_heads` (two stair towers), `slats` (round the upper floors), `hedge` |
+| `out/drum_r2.json.gz` | outside and inside, 56,709 triangles in 16 pieces (origin E 486706, N 169442, z 0) |
+| | `level_0` to `level_5` (six laps of one sloping floor), `columns`, `drum` (the round tower), `way_in` (its foot, from the yard), `ground_floor` (brick and dark glass), `canopy` (south side), `cores` and `roof_heads` (two stair towers), `slats` (round the upper floors), `hedge`, and new in the evening `feet`: a wall under the edge of the lowest floor, down into the ground |
 | `out/drum_r2_blinds.json.gz` | only one piece, `blinds`: the tall, uneven blinds of the 2014 photo. **Lay either `slats` or `blinds`, never both** |
 | `cars.json` | 516 bays. `share` is 0 at every hour, as decided. New: `roll`, because the floor slopes along the rows |
 | `openings.json` | where it meets the ground, the yard and the pavement, and how low the ground has to lie inside it |
@@ -52,9 +52,9 @@ The stairs and lifts inside the towers (their outlines and heights are measured)
 ## Tests
 `python ../kit_test.py . 60000 0`
 ```
-55717 triangles in 15 pieces and 29 materials; the smallest 0.6 cm2
+56709 triangles in 16 pieces and 29 materials; the smallest 0.6 cm2
 solid
-   2760 bodies, all closed and the right way out; 5883 flat faces, 5 to 8 mm before a body
+   2764 bodies, all closed and the right way out; 5883 flat faces, 5 to 8 mm before a body
    two materials in one plane, less than 5 mm apart: 0 places one can see (181 more inside other bodies)
 bays
    516 bays (deck 0: 81, deck 1: 87, deck 2: 87, deck 3: 87, deck 4: 87, deck 5: 87); a car stands in each without touching anything: True; taken at 8 h: 179, 11 h: 159, 14 h: 159, 18 h: 220, 22 h: 269
@@ -69,12 +69,19 @@ all right   (7 s)
 `python ../kit_laser_r2.py out/drum_r2.json.gz ../in/laser_drum.csv.gz slats not=486706.3,169418.5,486717.3,169421.9`
 ```
 drum_r2.json.gz without slats
-7772 first returns over the model, 1139 of them from the side or from a rim; the middle one 0.028 m off (model minus laser +0.006); within 15 cm 94.0 %, within 50 cm 96.1 %
+7772 first returns over the model, 1147 of them from the side or from a rim; the middle one 0.028 m off (model minus laser +0.006); within 15 cm 94.1 %, within 50 cm 96.2 %
 those hit: level_5 galvanised 254, drum coping 160, level_4 deck 112, level_3 deck 99, level_2 deck 93, level_1 deck 79, cores brick 57, level_0 deck 54, drum spiral 26
 0 of 196 cells of 4 m more than 30 cm off
 all right
 ```
-**Left out:** `slats` (they came after 2020) and one box, E 486706.3 to 486717.3, N 169418.5 to 169421.9: trees over the canopy.
+`python ../kit_under.py . ../in/ground_drum.csv.gz` (new on 1 January in the evening: can one look in under the lowest floor from the street, where the ground was lowered for it?)
+```
+drum: 365 places along 183 m of outline
+one looks in under it, over the ground: 0 places
+only where the ground slopes down before the wall: 0 places
+all right
+```
+**Left out of the laser test:** `slats` (they came after 2020) and one box, E 486706.3 to 486717.3, N 169418.5 to 169421.9: trees over the canopy.
 
 **Why a second laser test?** `kit_laser.py` compares each point with the highest surface. Here it says:
 ```

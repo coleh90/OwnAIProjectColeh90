@@ -7,8 +7,8 @@
 
 | file | what |
 |---|---|
-| `out/avenue_r2.json.gz` | the inside, 87,984 triangles in 12 pieces (origin E 487040, N 169540, z 0): `level_lg`, `level_g`, `level_1` to `level_4` (each floor with the ramps that leave it, rails, paint, signs, and the beams over it), `columns`, `cores` and `roof_heads` (three stair towers, the lifts, the plant on the top deck), `hall` (glass, to The Avenue), `entrance` (two lanes), and one extra: `arms_down` (barriers shut) |
-| `out/avenue_outside_r2.json.gz` | **the outside, 49,674 triangles in 11 pieces** (the same origin): `bands`, `slats`, `planting`, `braces`, `shutter`, `sign`, `hedge`, `paving`, `stair_heads`, `east_wall`, `west_wall` |
+| `out/avenue_r2.json.gz` | the inside, 86,760 triangles in 12 pieces (origin E 487040, N 169540, z 0): `level_lg`, `level_g`, `level_1` to `level_4` (each floor with the ramps that leave it, rails, paint, signs, and the beams over it), `columns`, `cores` and `roof_heads` (three stair towers, the lifts, the plant on the top deck), `hall` (glass, to The Avenue), `entrance` (two lanes), and one extra: `arms_down` (barriers shut) |
+| `out/avenue_outside_r2.json.gz` | **the outside, 50,210 triangles in 11 pieces** (the same origin): `bands`, `slats`, `planting`, `braces`, `shutter`, `sign`, `hedge`, `paving`, `stair_heads`, `east_wall`, `west_wall` |
 | `cars.json` | **1,192 bays; the council says 1,194.** Blue badges exactly as by the council: 16, 16, 8, 10, 10, 8. Taken at 8, 11, 14, 18 and 22 h: 178, 801, 925, 549, 238 |
 | `openings.json` | the three ways in, the room both ramps need, the height of each floor, the ground, **where my top deck ends in the air over the shops**, and the neighbours |
 | `materials.json`, `pictures/` | 44 materials for both files; weathered planks with moss at their feet, and ivy, both reckoned by `make_pictures.py` |
@@ -46,6 +46,7 @@ The laser says so, and pictures on the page of the firm that built it say the sa
 - **The whole old outside of the car park goes,** slats, black bands, drum and stair heads. Lay both files at the same place. Nothing has to be cut open.
 - **Yours to close: the south edge of my top deck, which ends in the air over the shops,** from (486987.4, 169518.4) by way of (487027.6, 169514.3), (487042.1, 169512.2) and (487079.2, 169506.4) to (487089.4, 169541.0), surface at 84.05 to 84.7 m. A wall 1.1 m high stands on it. Every corner with its height is in `openings.json`.
 - **The ground has to lie at 68.1 m or lower inside the outline.** Yours rises to 71.8 m towards The Avenue. Along the front my hedges, towers and blades reach 0.24 m or more into the pavement of the survey, 68.5 m in the west to 69.0 m in the east, and the lowest floor's edge goes down to 67.95 m all round, so that nobody looks in under it.
+- **The lowest floor lies in the ground** in the south and the east: the survey has 70.2 to 71.9 m there, 1.5 to 3 m over it. So a closed wall stands along those sides, up to the next floor, and behind the planks of the eastern tower up to 71.15 m.
 - **At the way in both lanes end at 69.0 m,** at E 487084.7 to 487092.7, N 169574.9. That is the survey's ground there; Millennium Way itself lies at 68.9 m at this place. If your street is lower, let it rise to that, or the cars meet a step.
 - **West side:** if the department store in the game ends at the map's outline, a slit of up to 1.4 m is open to the sky between it and my wall. Nobody sees it from the street or the decks.
 - **Two things I didn't build, because they aren't the car park:** a wall full of ivy east of the eastern tower (from E 487100.3 on, N 169571 to 169571.7, 72.6 m high, ground at 70.6 m), and planting with white braces along the south side over the shops, which the same pictures show.
@@ -57,17 +58,17 @@ The laser says so, and pictures on the page of the firm that built it say the sa
 ## Tests
 `python ../kit_test.py . 60000 0 solid file=avenue_outside_r2.json.gz` (the outside alone)
 ```
-49674 triangles in 11 pieces and 13 materials; the smallest 3.1 cm2
+50210 triangles in 11 pieces and 13 materials; the smallest 3.1 cm2
 solid
-   1964 bodies, all closed and the right way out; 144 flat faces, 5 to 6 mm before a body
+   1966 bodies, all closed and the right way out; 144 flat faces, 5 to 6 mm before a body
    two materials in one plane, less than 5 mm apart: 0 places one can see (0 more inside other bodies)
 all right   (2 s)
 ```
-`python ../kit_test.py . 150000 1194 also=avenue_outside_r2.json.gz` (both together; the inside alone passes, too, with 87,984 of 90,000 triangles)
+`python ../kit_test.py . 150000 1194 also=avenue_outside_r2.json.gz` (both together; the inside alone passes, too, with 86,760 of 90,000 triangles)
 ```
-137658 triangles in 23 pieces and 44 materials; the smallest 0.5 cm2
+136970 triangles in 23 pieces and 44 materials; the smallest 0.5 cm2
 solid
-   5498 bodies, all closed and the right way out; 8756 flat faces, 5 to 13 mm before a body
+   5397 bodies, all closed and the right way out; 8756 flat faces, 5 to 13 mm before a body
    two materials in one plane, less than 5 mm apart: 0 places one can see (66 more inside other bodies)
 bays
    1192 bays (deck 1: 198, deck 2: 199, deck 3: 201, deck 4: 200, deck 5: 200, deck 6: 194), wanted 1194: -0.2 %; a car stands in each without touching anything: True; taken at 8 h: 178, 11 h: 801, 14 h: 925, 18 h: 549, 22 h: 238
@@ -92,14 +93,21 @@ materials and pictures
    planks: v from 0.00 to 3.49 m on a picture of 3.50 m, so its foot with the moss shows once
    timber: on 100.0 % of its surface a metre of the picture is a metre (within a quarter)
    ivy: on 91.4 % of its surface a metre of the picture is a metre (within a quarter)
-49674 triangles outside, 60000 allowed
+50210 triangles outside, 60000 allowed
+all right
+```
+`python ../kit_under.py . ../in/ground_avenue.csv.gz also=avenue_outside_r2.json.gz` (new on 1 January in the evening: can one look in under the lowest floor from the street, where the ground was lowered for it?)
+```
+avenue: 748 places along 374 m of outline
+one looks in under it, over the ground: 0 places
+only where the ground slopes down before the wall: 0 places
 all right
 ```
 `python ../kit_laser_r2.py out/avenue_r2.json.gz ../in/laser_avenue.csv.gz also=avenue_outside_r2.json.gz not=486985,169514,486996.2,169526.5 not=487077.5,169505,487085.6,169517.5` (both against the survey, the towers and the edge of the top deck included)
 ```
 avenue_r2.json.gz and avenue_outside_r2.json.gz
-18126 first returns over the model, 956 of them from the side or from a rim; the middle one 0.023 m off (model minus laser -0.000); within 15 cm 96.3 %, within 50 cm 97.3 %
-those hit: planting ivy 211, slats timber 146, level_4 frame 77, level_4 top_deck 68, roof_heads galvanised 58, level_3 frame 38, level_3 aisle 32, cores wall_white 31, stair_heads band 31
+18136 first returns over the model, 966 of them from the side or from a rim; the middle one 0.023 m off (model minus laser -0.000); within 15 cm 96.3 %, within 50 cm 97.3 %
+those hit: planting ivy 211, slats timber 146, level_4 frame 78, level_4 top_deck 67, roof_heads galvanised 58, level_3 frame 38, stair_heads band 35, cores wall_white 32, level_3 aisle 32
 0 of 447 cells of 4 m more than 30 cm off
 all right
 ```

@@ -230,6 +230,16 @@
   "what": "chipboard over doors of the closed car park"
  },
  {
+  "name": "grille",
+  "colour": [
+   58,
+   60,
+   62
+  ],
+  "roughness": 0.5,
+  "what": "upright metal bars before the gaps.  The pieces are thin closed sheets: make them see-through with a mask, solid where (u modulo 0.10 m) is below 0.018 m; u and v are in metres, u runs along the front"
+ },
+ {
   "name": "brick",
   "colour": [
    116,
@@ -268,16 +278,6 @@
   ],
   "roughness": 0.45,
   "what": "the green of the arch over the way in"
- },
- {
-  "name": "grille",
-  "colour": [
-   58,
-   60,
-   62
-  ],
-  "roughness": 0.5,
-  "what": "upright metal bars before the gaps.  The pieces are thin closed sheets: make them see-through with a mask, solid where (u modulo 0.10 m) is below 0.018 m; u and v are in metres, u runs along the front"
  },
  {
   "name": "shutter",
