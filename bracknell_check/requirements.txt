@@ -1,0 +1,26 @@
+# What the tests and the building tools need.  The game needs none of it: its scripts use nothing but Python 3.11 and Unreal.
+# Not for the owner's PC: nothing is installed with pip there.  (The requirements.txt one folder up belongs to another project.)
+#
+#   python3.11 -m venv env                                         3.11, because bpy 5.0 comes for that version only
+#   env/bin/pip install -r bracknell_check/requirements.txt
+#   PATH=$PWD/env/bin:$PATH python3 bracknell_check/run_all.py     every test of the jobs, as one table
+
+# the tests
+numpy<2              # 1.26: bpy 5.0 is made with it
+scipy
+shapely>=2.1
+pillow               # pictures of the sat-nav's screen
+soundfile            # the two voices: test_voice.py, test_names.py
+pandas               # bench/traffic/hours
+
+# car parks, trains, buses and figures are built and looked at with Blender as a module
+bpy==5.0.1
+mapbox_earcut
+
+# the traffic is simulated with SUMO
+eclipse-sumo==1.29.0.1
+libsumo==1.29.0.1
+sumolib
+matplotlib           # l1_lines.py draws a plan
+
+# making the two voices anew takes more (kokoro_onnx, misaki, phonemizer, espeakng_loader, pyloudnorm, onnx, faster_whisper) and the voice model itself: see bench/nav/voice/RESULTS.md

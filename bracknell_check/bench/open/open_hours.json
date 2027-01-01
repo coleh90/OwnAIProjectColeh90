@@ -1,0 +1,439 @@
+{
+ "about": "Opening hours of the shops, pubs, petrol stations, surgeries, libraries and leisure places of places.json: the usual week in term time, not the weeks of Christmas and New Year.",
+ "how_to_read": "hours: for each day from-until, two times if closed at lunch; an end that is smaller than the beginning is on the next day; 24:00 is midnight. lit: hours when it is lit though not open to everybody. any_of: open when one of these places is. names: the names in places.json. Read by open_r1.py.",
+ "how": {"own page": "read on the page of whoever runs it", "own page, as the search engine shows it": "the page did not open here, came without its hours or showed the holiday week only; its text from the search engine", "Fuel Finder": "the opening times every petrol station has to give the government's Fuel Finder itself; read from the public copy https://github.com/matthewgall/fuelfinder-archive (data.csv)", "CAMRA": "the pub guide of the Campaign for Real Ale", "OpenStreetMap": "opening_hours in OpenStreetMap, state of 29 December 2026", "AccessAble guide": "the access guides made for Bracknell Forest Council", "directory": "a directory, for want of anything better: the weakest", "news": "a newspaper"},
+ "credit": ["Contains public sector information licensed under the Open Government Licence v3.0 (Fuel Finder).", "Map data from OpenStreetMap: (c) OpenStreetMap contributors, Open Database Licence."],
+ "places": {
+  "Tesco, Martins Heron": {
+   "kind": "shop", "names": ["Tesco, Martins Heron", "Tesco, Martins Heron, inside"],
+   "hours": {"Mon": "07:00-22:00", "Tue": "07:00-22:00", "Wed": "07:00-22:00", "Thu": "07:00-22:00", "Fri": "07:00-22:00", "Sat": "07:30-22:00", "Sun": "10:00-16:00"},
+   "how": "own page", "address": "https://www.tesco.com/store-locator/bracknell/whitton-rd", "read": "2026-12-30",
+   "note": "The page showed the New Year week: shorter on Thursday and Friday. The usual week is in the same page, with the services."},
+  "Tesco, Warfield": {
+   "kind": "shop", "names": ["Tesco, Warfield", "Tesco, Warfield, inside"],
+   "hours": {"Mon": "07:00-22:00", "Tue": "07:00-22:00", "Wed": "07:00-22:00", "Thu": "07:00-22:00", "Fri": "07:00-22:00", "Sat": "07:00-22:00", "Sun": "10:00-16:00"},
+   "how": "own page", "address": "https://www.tesco.com/store-locator/bracknell/17-county-lane", "read": "2026-12-30",
+   "note": "The page showed the New Year week: shorter on Thursday and Friday. The usual week from the search engine's copy of the same page."},
+  "Sainsbury's": {
+   "kind": "shop", "names": ["Sainsbury's", "Sainsbury's, inside"],
+   "hours": {"Mon": "07:00-22:00", "Tue": "07:00-22:00", "Wed": "07:00-22:00", "Thu": "07:00-22:00", "Fri": "07:00-22:00", "Sat": "07:00-22:00", "Sun": "10:00-16:00"},
+   "how": "own page, as the search engine shows it", "address": "https://stores.sainsburys.co.uk/0673/bagshot-road", "read": "2026-12-30", "also": ["https://www.openstreetmap.org/way/53568972"],
+   "note": "The own page gives today only (7 to 22); the week from OpenStreetMap and https://openhours.co.uk/spots/sainsbury-s-bagshot-road-bracknell-ringmead-1eb3ad2733, which agree."},
+  "Waitrose": {
+   "kind": "shop", "names": ["Waitrose", "Waitrose, inside"],
+   "hours": {"Mon": "07:00-21:00", "Tue": "07:00-21:00", "Wed": "07:00-21:00", "Thu": "07:00-21:00", "Fri": "07:00-21:00", "Sat": "07:00-20:00", "Sun": "10:00-16:00"},
+   "how": "own page, as the search engine shows it", "address": "https://www.waitrose.com/find-a-store/bracknell", "read": "2026-12-30"},
+  "Morrisons": {
+   "kind": "shop", "names": ["Morrisons", "Morrisons, inside"],
+   "hours": {"Mon": "07:00-23:00", "Tue": "07:00-23:00", "Wed": "07:00-23:00", "Thu": "07:00-23:00", "Fri": "07:00-23:00", "Sat": "07:00-23:00", "Sun": "10:00-16:00"},
+   "how": "own page", "address": "https://www.morrisons.com/storefinder/346/bracknell/", "read": "2026-12-30"},
+  "Lidl, Crowthorne": {
+   "kind": "shop", "names": ["Lidl, Crowthorne", "Lidl, Crowthorne, inside"],
+   "hours": {"Mon": "08:00-22:00", "Tue": "08:00-22:00", "Wed": "08:00-22:00", "Thu": "08:00-22:00", "Fri": "08:00-22:00", "Sat": "08:00-22:00", "Sun": "10:00-16:00"},
+   "how": "OpenStreetMap", "address": "https://www.openstreetmap.org/way/175968074", "read": "2026-12-30", "also": ["https://lidlnearme.com/store/lidl-crowthorne-high-street"],
+   "note": "The own page (https://www.lidl.co.uk/s/en-GB/store-finder/crowthorne/high-street-80/) could not be opened. One directory says 11 to 17 on Sundays."},
+  "Aldi, Birch Hill": {
+   "kind": "shop", "names": ["Aldi, Birch Hill", "Aldi, Birch Hill, inside"],
+   "hours": {"Mon": "08:00-22:00", "Tue": "08:00-22:00", "Wed": "08:00-22:00", "Thu": "08:00-22:00", "Fri": "08:00-22:00", "Sat": "08:00-22:00", "Sun": "10:00-16:00"},
+   "how": "own page", "address": "https://www.aldi.co.uk/store-finder/l/bracknell/136-liscombe/c443", "read": "2026-12-30",
+   "note": "From the general answer on the page of this shop; its own table showed the New Year week."},
+  "M&S, The Lexicon": {
+   "kind": "shop", "names": ["M&S, The Lexicon", "M&S, The Lexicon, inside"],
+   "hours": {"Mon": "08:30-20:00", "Tue": "08:30-20:00", "Wed": "08:30-20:00", "Thu": "08:30-20:00", "Fri": "08:30-20:00", "Sat": "08:30-20:00", "Sun": "11:00-17:00"},
+   "how": "own page", "address": "https://www.marksandspencer.com/stores/bracknell-2099", "read": "2026-12-30",
+   "note": "The weeks of January. In the weeks before Christmas it opened from 7 to 21 (https://www.thelexiconbracknell.com/about/opening-times, week of 21 December)."},
+  "Spar, Binfield Road": {
+   "kind": "shop", "names": ["Spar, Binfield Road", "Spar, Binfield Road, inside"],
+   "hours": {"Mon": "07:00-22:00", "Tue": "07:00-22:00", "Wed": "07:00-22:00", "Thu": "07:00-22:00", "Fri": "07:00-22:00", "Sat": "07:00-22:00", "Sun": "07:00-22:00"},
+   "how": "directory", "address": "https://www.openingtimesin.uk/spar-binfield-bracknell", "read": "2026-12-30",
+   "note": "The own page (spar.co.uk) could not be opened; three directories say the same."},
+  "Co-op, Buckler's Park": {
+   "kind": "shop", "names": ["Co-op, Buckler's Park", "Co-op, Buckler's Park, inside"],
+   "hours": {"Mon": "07:00-22:00", "Tue": "07:00-22:00", "Wed": "07:00-22:00", "Thu": "07:00-22:00", "Fri": "07:00-22:00", "Sat": "07:00-22:00", "Sun": "07:00-22:00"},
+   "how": "OpenStreetMap", "address": "https://www.openstreetmap.org/node/12488475489", "read": "2026-12-30",
+   "note": "The operator (Midcounties Co-operative) wrote the same when the shop opened (x.com/coop_food, as the search engine shows it)."},
+  "Co-op, Crowthorne": {
+   "kind": "shop", "names": ["Co-op, Crowthorne", "Co-op, Crowthorne, inside"],
+   "hours": {"Mon": "07:00-22:00", "Tue": "07:00-22:00", "Wed": "07:00-22:00", "Thu": "07:00-22:00", "Fri": "07:00-22:00", "Sat": "07:00-22:00", "Sun": "10:00-16:00"},
+   "how": "own page, as the search engine shows it", "address": "https://www.coop.co.uk/store-finder/RG45-7AF/high-street", "read": "2026-12-30"},
+  "Shell, Bagshot Road": {
+   "kind": "petrol station", "names": ["Shell, Bagshot Road", "Shell, Bagshot Road, inside"],
+   "hours": {"Mon": "00:00-24:00", "Tue": "00:00-24:00", "Wed": "00:00-24:00", "Thu": "00:00-24:00", "Fri": "00:00-24:00", "Sat": "00:00-24:00", "Sun": "00:00-24:00"},
+   "how": "Fuel Finder", "address": "https://www.gov.uk/guidance/access-the-latest-fuel-prices-and-forecourt-data-via-api-or-email", "read": "2026-12-30",
+   "note": "Entry of \"SHELL LITTLE WAITROSE BRACKNELL\", RG12 9RP."},
+  "BP, Bagshot Road": {
+   "kind": "petrol station", "names": ["BP, Bagshot Road", "BP, Bagshot Road, inside"],
+   "hours": {"Mon": "00:00-24:00", "Tue": "00:00-24:00", "Wed": "00:00-24:00", "Thu": "00:00-24:00", "Fri": "00:00-24:00", "Sat": "00:00-24:00", "Sun": "00:00-24:00"},
+   "how": "Fuel Finder", "address": "https://www.gov.uk/guidance/access-the-latest-fuel-prices-and-forecourt-data-via-api-or-email", "read": "2026-12-30",
+   "note": "Entry of \"HORNBILL SF CONNECT\", RG12 0SH."},
+  "Sainsbury's petrol station": {
+   "kind": "petrol station", "names": ["Sainsbury's petrol station", "Sainsbury's petrol station, inside"],
+   "hours": {"Mon": "06:00-22:00", "Tue": "06:00-22:00", "Wed": "06:00-22:00", "Thu": "06:00-22:00", "Fri": "06:00-22:00", "Sat": "06:00-22:00", "Sun": "06:00-22:00"},
+   "how": "Fuel Finder", "address": "https://www.gov.uk/guidance/access-the-latest-fuel-prices-and-forecourt-data-via-api-or-email", "read": "2026-12-30",
+   "note": "Entry of \"SAINSBURYS BAGSHOT ROAD\", RG12 7SS."},
+  "Esso, Binfield Road": {
+   "kind": "petrol station", "names": ["Esso, Binfield Road", "Esso, Binfield Road, inside"],
+   "hours": {"Mon": "05:00-24:00", "Tue": "05:00-24:00", "Wed": "05:00-24:00", "Thu": "05:00-24:00", "Fri": "05:00-24:00", "Sat": "05:00-24:00", "Sun": "05:00-24:00"},
+   "how": "Fuel Finder", "address": "https://www.gov.uk/guidance/access-the-latest-fuel-prices-and-forecourt-data-via-api-or-email", "read": "2026-12-30",
+   "note": "Entry of \"MFG BINFIELD ROAD\", RG42 2AS."},
+  "Esso, Downshire Way": {
+   "kind": "petrol station", "names": ["Esso, Downshire Way", "Esso, Downshire Way, inside"],
+   "hours": {"Mon": "00:00-24:00", "Tue": "00:00-24:00", "Wed": "00:00-24:00", "Thu": "00:00-24:00", "Fri": "00:00-24:00", "Sat": "00:00-24:00", "Sun": "00:00-24:00"},
+   "how": "Fuel Finder", "address": "https://www.gov.uk/guidance/access-the-latest-fuel-prices-and-forecourt-data-via-api-or-email", "read": "2026-12-30",
+   "note": "Entry of \"ASDA TWIN BRIDGES EXPRESS PETROL\", RG12 1QN."},
+  "BP, Wokingham Road": {
+   "kind": "petrol station", "names": ["BP, Wokingham Road", "BP, Wokingham Road, inside"],
+   "hours": {"Mon": "00:00-24:00", "Tue": "00:00-24:00", "Wed": "00:00-24:00", "Thu": "00:00-24:00", "Fri": "00:00-24:00", "Sat": "00:00-24:00", "Sun": "00:00-24:00"},
+   "how": "Fuel Finder", "address": "https://www.gov.uk/guidance/access-the-latest-fuel-prices-and-forecourt-data-via-api-or-email", "read": "2026-12-30",
+   "note": "Entry of \"BRACKNELL SF CONNECT\", RG42 1NB."},
+  "Esso, London Road": {
+   "kind": "petrol station", "names": ["Esso, London Road", "Esso, London Road, inside"],
+   "hours": {"Mon": "00:00-24:00", "Tue": "00:00-24:00", "Wed": "00:00-24:00", "Thu": "00:00-24:00", "Fri": "00:00-24:00", "Sat": "00:00-24:00", "Sun": "00:00-24:00"},
+   "how": "Fuel Finder", "address": "https://www.gov.uk/guidance/access-the-latest-fuel-prices-and-forecourt-data-via-api-or-email", "read": "2026-12-30",
+   "note": "Entry of \"MFG EAST BERKS\", RG12 2TB."},
+  "BP, Crowthorne": {
+   "kind": "petrol station", "names": ["BP, Crowthorne", "BP, Crowthorne, inside"],
+   "hours": {"Mon": "06:00-23:00", "Tue": "06:00-23:00", "Wed": "06:00-23:00", "Thu": "06:00-23:00", "Fri": "06:00-23:00", "Sat": "06:00-23:00", "Sun": "06:00-23:00"},
+   "how": "Fuel Finder", "address": "https://www.gov.uk/guidance/access-the-latest-fuel-prices-and-forecourt-data-via-api-or-email", "read": "2026-12-30",
+   "note": "Entry of \"CROWTHORNE SF CONNECT\", RG45 6ST."},
+  "Tesco petrol station, Warfield": {
+   "kind": "petrol station", "names": ["Tesco petrol station, Warfield", "Tesco petrol station, Warfield, inside"],
+   "hours": {"Mon": "06:00-22:00", "Tue": "06:00-22:00", "Wed": "06:00-22:00", "Thu": "06:00-22:00", "Fri": "06:00-22:00", "Sat": "06:00-22:00", "Sun": "07:00-21:00"},
+   "how": "own page, as the search engine shows it", "address": "https://www.tesco.com/store-locator/bracknell/17-county-lane/petrol-filling-station", "read": "2026-12-30",
+   "note": "In the Fuel Finder Tesco itself says 6 to 22 on every day; two directories agree with the own page on Sunday."},
+  "The Golden Retriever": {
+   "kind": "pub", "names": ["The Golden Retriever", "The Golden Retriever, inside", "The Golden Retriever, at the bar", "The Golden Retriever, by the fire"],
+   "hours": {"Mon": "11:30-23:00", "Tue": "11:30-23:00", "Wed": "11:30-23:00", "Thu": "11:30-23:00", "Fri": "11:30-23:00", "Sat": "09:00-23:00", "Sun": "09:00-22:30"},
+   "how": "own page", "address": "https://www.vintageinn.co.uk/restaurants/south-east/thegoldenretrieverbracknell/contactus", "read": "2026-12-30"},
+  "The Old Manor": {
+   "kind": "pub", "names": ["The Old Manor", "The Old Manor, the bar", "The Old Manor, the lounge", "The Old Manor, the courtyard"],
+   "hours": {"Mon": "08:00-24:00", "Tue": "08:00-24:00", "Wed": "08:00-24:00", "Thu": "08:00-24:00", "Fri": "08:00-01:00", "Sat": "08:00-01:00", "Sun": "08:00-24:00"},
+   "how": "own page", "address": "https://www.jdwetherspoon.com/pubs/the-old-manor-bracknell/", "read": "2026-12-30"},
+  "The Bull": {
+   "kind": "pub", "names": ["The Bull, at the bar", "The Bull, the old bar room"],
+   "hours": {"Mon": "11:00-23:00", "Tue": "11:00-23:00", "Wed": "11:00-23:00", "Thu": "11:00-23:00", "Fri": "11:00-24:00", "Sat": "09:00-24:00", "Sun": "09:00-22:30"},
+   "how": "own page", "address": "https://www.bullbracknell.co.uk/", "read": "2026-12-30"},
+  "The Crown Wood": {
+   "kind": "pub", "names": ["The Crown Wood"],
+   "hours": {"Mon": "11:30-23:00", "Tue": "11:30-23:00", "Wed": "11:30-23:00", "Thu": "11:30-23:00", "Fri": "11:30-24:00", "Sat": "11:30-24:00", "Sun": "11:30-23:00"},
+   "how": "own page", "address": "https://www.greeneking.co.uk/pubs/berkshire/crown-wood/find-us", "read": "2026-12-30"},
+  "The Woodcutters, Forest Park": {
+   "kind": "pub", "names": ["The Woodcutters, Forest Park"],
+   "hours": {"Mon": "12:00-23:00", "Tue": "12:00-23:00", "Wed": "11:00-23:00", "Thu": "12:00-23:00", "Fri": "12:00-23:00", "Sat": "12:00-23:00", "Sun": "12:00-22:30"},
+   "how": "CAMRA", "address": "https://camra.org.uk/pubs/woodcutters-bracknell-152116", "read": "2026-12-30",
+   "note": "No own page found. Entry of 7 March 2026; several directories have it open until midnight on Friday and Saturday."},
+  "The Market Inn": {
+   "kind": "pub", "names": ["The Market Inn"],
+   "hours": {"Mon": "09:00-24:00", "Tue": "09:00-24:00", "Wed": "09:00-24:00", "Thu": "09:00-24:00", "Fri": "09:00-01:00", "Sat": "09:00-01:00", "Sun": "09:00-24:00"},
+   "how": "own page", "address": "https://www.craftunionpubs.com/market-inn-bracknell/opening-times", "read": "2026-12-30", "also": ["https://seberks.camra.org.uk/viewnode.php?id=136084"],
+   "note": "The own page showed the New Year week on Wednesday to Friday; those three days from CAMRA (which opens it at 10 on Saturday)."},
+  "The old Red Lion, High Street": {
+   "kind": "pub", "names": ["The old Red Lion, High Street"],
+   "hours": {"Mon": "16:00-22:30", "Tue": "16:00-22:30", "Wed": "16:00-22:30", "Thu": "16:00-22:30", "Fri": "12:00-23:00", "Sat": "12:00-23:00", "Sun": "12:00-22:00"},
+   "how": "own page", "address": "https://eatatblues.co.uk/book-now/", "read": "2026-12-30",
+   "note": "Today Blue's Smokehouse, a restaurant. The page of The Lexicon still has longer, older hours."},
+  "The Boot, Park Road": {
+   "kind": "pub", "names": ["The Boot, Park Road"],
+   "hours": {"Mon": "15:00-22:00", "Tue": "15:00-22:00", "Wed": "12:00-23:00", "Thu": "12:00-21:00", "Fri": "12:00-23:00", "Sat": "12:00-23:00", "Sun": "12:00-20:00"},
+   "how": "CAMRA", "address": "https://whatpub.com/pubs/SEB/17/boot-bracknell", "read": "2026-12-30",
+   "note": "No own page found. Entry of 6 December 2026."},
+  "The pub at Fosters Lane, Buckler's Park": {
+   "kind": "pub", "names": ["The pub at Fosters Lane, Buckler's Park"],
+   "hours": {"Mon": "10:00-23:00", "Tue": "10:00-23:00", "Wed": "10:00-23:00", "Thu": "10:00-23:00", "Fri": "10:00-23:00", "Sat": "09:30-23:00", "Sun": "09:30-22:00"},
+   "how": "own page", "address": "https://www.hall-woodhousecrowthorne.co.uk/", "read": "2026-12-30",
+   "note": "Hall & Woodhouse Crowthorne."},
+  "The Plough and Harrow, Newell Green": {
+   "kind": "pub", "names": ["The Plough and Harrow, Newell Green"],
+   "hours": {"Mon": "17:00-23:00", "Tue": "12:00-23:00", "Wed": "12:00-23:00", "Thu": "12:00-23:00", "Fri": "12:00-23:00", "Sat": "12:00-23:00", "Sun": "12:00-23:00"},
+   "how": "own page", "address": "https://www.ploughandharrow-warfield.com/contact", "read": "2026-12-30"},
+  "The Stag and Hounds, Forest Road": {
+   "kind": "pub", "names": ["The Stag and Hounds, Forest Road"],
+   "hours": {"Mon": "12:00-23:00", "Tue": "12:00-23:00", "Wed": "12:00-23:00", "Thu": "12:00-23:00", "Fri": "12:00-23:00", "Sat": "09:00-23:00", "Sun": "09:00-22:00"},
+   "how": "own page", "address": "https://thestagandhounds.com/", "read": "2026-12-30"},
+  "The old White Horse, Winkfield Row": {
+   "kind": "pub", "names": ["The old White Horse, Winkfield Row"],
+   "hours": {"Mon": "15:00-22:30", "Tue": "15:00-22:30", "Wed": "15:00-22:30", "Thu": "15:00-22:30", "Fri": "14:00-22:30", "Sat": "12:00-23:00", "Sun": "12:00-22:00"},
+   "how": "own page", "address": "https://www.don-beni-restaurant.co.uk/locations/winkfield/", "read": "2026-12-30",
+   "note": "Today Don Beni, an Italian restaurant."},
+  "The Horse and Groom, Bagshot Road": {
+   "kind": "pub", "names": ["The Horse and Groom, Bagshot Road"],
+   "hours": {"Mon": "11:30-22:00", "Tue": "11:30-22:00", "Wed": "11:30-22:00", "Thu": "11:30-22:00", "Fri": "09:00-23:00", "Sat": "09:00-23:00", "Sun": "09:00-22:00"},
+   "how": "own page, as the search engine shows it", "address": "https://www.harvester.co.uk/restaurants/southeast/thehorseandgroombracknell", "read": "2026-12-30",
+   "note": "A Harvester. CAMRA opens it at 9 on every day."},
+  "The Green Man, Crowthorne Road": {
+   "kind": "pub", "names": ["The Green Man, Crowthorne Road"],
+   "hours": {"Mon": "12:00-23:00", "Tue": "12:00-23:00", "Wed": "12:00-23:00", "Thu": "12:00-23:00", "Fri": "12:00-24:00", "Sat": "12:00-24:00", "Sun": "12:00-22:30"},
+   "how": "own page", "address": "https://www.greeneking.co.uk/pubs/berkshire/green-man/find-us", "read": "2026-12-30"},
+  "The Downshire Arms, Downshire Way": {
+   "kind": "pub", "names": ["The Downshire Arms, Downshire Way"],
+   "hours": {"Mon": "closed", "Tue": "closed", "Wed": "closed", "Thu": "closed", "Fri": "closed", "Sat": "closed", "Sun": "closed"},
+   "how": "news", "address": "https://www.bracknellnews.co.uk/news/25350552.changes-coming-historic-bracknell-pub-restaurant/", "read": "2026-12-30", "also": ["https://www.beefeater.co.uk/en-gb/locations/berkshire/downshire-arms"],
+   "note": "Closed for good in July 2024 (Bracknell News, 29 July 2025); 12 hotel rooms are planned in it. The Beefeater page still lists the old hours below a title that says it is closed."},
+  "The Victoria Arms": {
+   "kind": "pub", "names": ["The Victoria Arms"],
+   "hours": {"Mon": "12:00-23:00", "Tue": "12:00-23:00", "Wed": "12:00-23:00", "Thu": "12:00-23:00", "Fri": "12:00-23:30", "Sat": "12:00-23:30", "Sun": "12:00-22:30"},
+   "how": "own page", "address": "https://www.victoriaarmsbinfield.co.uk/", "read": "2026-12-30"},
+  "The Jack o'Newbury": {
+   "kind": "pub", "names": ["The Jack o'Newbury"],
+   "hours": {"Mon": "closed", "Tue": "07:30-23:00", "Wed": "07:30-23:00", "Thu": "07:30-23:00", "Fri": "07:30-23:00", "Sat": "07:30-23:00", "Sun": "12:00-19:00"},
+   "how": "own page", "address": "https://jackonewbury.com/contact-us/", "read": "2026-12-30",
+   "note": "Open again since September 2026. CAMRA opens it on every day from 7:30."},
+  "The medical centre by Sainsbury's": {
+   "kind": "surgery", "names": ["The medical centre by Sainsbury's", "The medical centre, the waiting room"],
+   "hours": {"Mon": "08:00-18:30", "Tue": "08:00-18:30", "Wed": "08:00-18:30", "Thu": "08:00-18:30", "Fri": "08:00-18:30", "Sat": "closed", "Sun": "closed"},
+   "how": "NHS page", "address": "https://www.nhs.uk/services/gp-surgery/forest-health-group-bagshot-road/K81610002/contact-details-and-opening-times", "read": "2026-12-30", "also": ["https://www.foresthealthgroup.co.uk/contact/"],
+   "note": "Forest End Medical Centre, now Forest Health Group, Bagshot Road. The own page (as the search engine shows it) says the same for Monday."},
+  "The library, Town Square": {
+   "kind": "library", "names": ["The library, Town Square"],
+   "hours": {"Mon": "09:30-17:00", "Tue": "09:30-19:00", "Wed": "closed", "Thu": "09:30-19:00", "Fri": "09:30-19:00", "Sat": "09:30-16:00", "Sun": "closed"},
+   "how": "own page", "address": "https://www.bracknell-forest.gov.uk/libraries/library-directory/bracknell-library", "read": "2026-12-30", "also": ["https://libraryon.org/libraries/bracknell-forest/bracknell-central", "https://find-open.co.uk/bracknell/bracknell-library-123127"],
+   "note": "The page shows the current week only (New Year): it gives Tuesday, Wednesday, Saturday and Sunday. Monday, Thursday and Friday from LibraryOn (July 2026, as the search engine shows it; the site has since been closed down) and a directory, which agree."},
+  "Whitegrove, library and youth centre": {
+   "kind": "library", "names": ["Whitegrove, library and youth centre"],
+   "hours": {"Mon": "09:30-13:00 14:00-17:00", "Tue": "09:30-17:00", "Wed": "09:30-18:00", "Thu": "09:30-17:00", "Fri": "09:30-13:00 14:00-17:00", "Sat": "09:30-13:00 14:00-16:00", "Sun": "closed"},
+   "lit": {"Mon": "08:00-20:00", "Tue": "08:00-20:00", "Wed": "08:00-20:00", "Thu": "08:00-20:00", "Fri": "08:00-20:00", "Sat": "08:00-18:00", "Sun": "10:00-18:00"},
+   "how": "own page", "address": "https://www.bracknell-forest.gov.uk/libraries/library-directory/whitegrove-library", "read": "2026-12-30",
+   "note": "With staff. Monday and Friday from the search engine's copy of the page (week of 23 November). Outside these hours members let themselves in (Open+): \"lit\"."},
+  "Binfield library and Memorial Hall": {
+   "kind": "library", "names": ["Binfield library and Memorial Hall"],
+   "hours": {"Mon": "14:00-19:00", "Tue": "14:00-17:00", "Wed": "closed", "Thu": "09:30-17:00", "Fri": "14:00-17:00", "Sat": "09:30-12:00 13:00-16:00", "Sun": "closed"},
+   "lit": {"Mon": "08:00-20:00", "Tue": "08:00-20:00", "Wed": "08:00-20:00", "Thu": "08:00-20:00", "Fri": "08:00-20:00", "Sat": "08:00-18:00", "Sun": "10:00-18:00"},
+   "how": "parish council", "address": "https://binfieldparishcouncil.gov.uk/the-parish/community-spaces-halls/", "read": "2026-12-30", "also": ["https://www.bracknell-forest.gov.uk/libraries/library-directory/binfield-library"],
+   "note": "With staff. The council's own page shows the current week only (New Year); it agrees on Tuesday, Wednesday and Saturday and adds the lunch hour. Outside these hours members let themselves in (Open+): \"lit\". The hall beside it is hired by the hour."},
+  "The Look Out": {
+   "kind": "leisure", "names": ["The Look Out"],
+   "hours": {"Mon": "09:30-16:30", "Tue": "09:30-16:30", "Wed": "09:30-16:30", "Thu": "09:30-16:30", "Fri": "09:30-16:30", "Sat": "09:30-16:30", "Sun": "09:30-16:30"},
+   "how": "own page", "address": "https://www.bracknell-forest.gov.uk/leisure-and-events/look-out-discovery-centre/visiting-us", "read": "2026-12-30",
+   "note": "The gift shop and the building."},
+  "The Look Out, the science hall": {
+   "kind": "leisure", "names": ["The Look Out, the science hall"],
+   "hours": {"Mon": "09:30-15:30", "Tue": "09:30-16:30", "Wed": "09:30-16:30", "Thu": "09:30-16:30", "Fri": "09:30-15:30", "Sat": "09:30-16:30", "Sun": "09:30-16:30"},
+   "how": "own page", "address": "https://www.bracknell-forest.gov.uk/leisure-and-events/look-out-discovery-centre/visiting-us", "read": "2026-12-30",
+   "note": "In term time, with a booking. In the school holidays 9:30 to 16:30 on every day."},
+  "The Look Out, the cafe": {
+   "kind": "cafe", "names": ["The Look Out, the cafe"],
+   "hours": {"Mon": "09:00-17:00", "Tue": "09:00-17:00", "Wed": "09:00-17:00", "Thu": "09:00-17:00", "Fri": "09:00-17:00", "Sat": "09:00-17:00", "Sun": "09:00-17:00"},
+   "how": "own page", "address": "https://www.bracknell-forest.gov.uk/leisure-and-events/swinley-forest/woodlarks-cafe-takeaway", "read": "2026-12-30"},
+  "The Look Out, the car park": {
+   "kind": "car park", "names": ["The Look Out, the car park"],
+   "hours": {"Mon": "07:00-18:00", "Tue": "07:00-18:00", "Wed": "07:00-18:00", "Thu": "07:00-18:00", "Fri": "07:00-18:00", "Sat": "07:00-18:00", "Sun": "07:00-18:00"},
+   "how": "own page", "address": "https://www.bracknell-forest.gov.uk/roads-parking-and-transport/parking/car-park-directory/look-out-car-park", "read": "2026-12-30",
+   "note": "October to March; April to September until 20:30."},
+  "South Hill Park": {
+   "kind": "arts centre", "names": ["South Hill Park"],
+   "hours": {"Mon": "09:30-17:00", "Tue": "09:30-19:00", "Wed": "09:30-22:00", "Thu": "09:30-22:00", "Fri": "09:30-23:00", "Sat": "09:30-23:00", "Sun": "09:30-19:00"},
+   "how": "own page", "address": "https://www.southhillpark.org.uk/eat-drink/", "read": "2026-12-30",
+   "note": "The bar and restaurant; the box office has 10 to 17 from Monday to Saturday. Longer on evenings with a show."},
+  "Leisure centre": {
+   "kind": "leisure", "names": ["Leisure centre"],
+   "hours": {"Mon": "06:00-22:00", "Tue": "06:00-22:00", "Wed": "06:00-22:00", "Thu": "06:00-22:00", "Fri": "06:00-22:00", "Sat": "07:00-20:00", "Sun": "07:00-20:00"},
+   "how": "own page, as the search engine shows it", "address": "https://www.everyoneactive.com/centre/bracknell-leisure-centre/", "read": "2026-12-30"},
+  "Leisure centre, the padel courts": {
+   "kind": "leisure", "names": ["Leisure centre, the padel courts"],
+   "hours": {"Mon": "08:00-22:00", "Tue": "08:00-22:00", "Wed": "08:00-22:00", "Thu": "08:00-22:00", "Fri": "08:00-22:00", "Sat": "08:00-20:00", "Sun": "08:00-20:00"},
+   "how": "directory", "address": "https://trustpadel.com/padel-courts/padel4all-bracknell/", "read": "2026-12-30", "also": ["https://padel4all.com/centres/bracknell"],
+   "note": "The own page gives no hours; three directories say this, a fourth has 8 to 22 at weekends too."},
+  "Coral Reef": {
+   "kind": "leisure", "names": ["Coral Reef"],
+   "hours": {"Mon": "09:00-20:45", "Tue": "closed", "Wed": "closed", "Thu": "10:30-20:45", "Fri": "09:00-20:45", "Sat": "08:00-20:00", "Sun": "08:00-20:00"},
+   "how": "own page", "address": "https://everyoneactivecoralreefwaterworld.digitickets.co.uk/faqs", "read": "2026-12-30",
+   "note": "In term time. In the school holidays 8 to 20:45 on every day, on bank holidays 9 to 19."},
+  "Great Hollands Recreation Ground": {
+   "kind": "cafe", "names": ["Great Hollands Recreation Ground"],
+   "hours": {"Mon": "09:00-16:00", "Tue": "09:00-16:00", "Wed": "09:00-16:00", "Thu": "09:00-16:00", "Fri": "09:00-16:00", "Sat": "08:15-16:00", "Sun": "08:15-16:00"},
+   "how": "own page", "address": "https://www.bracknelltowncouncil.gov.uk/council-services/coffee-shops/", "read": "2026-12-30",
+   "note": "The coffee shop in the pavilion, in winter. In summer until 17:00, on weekdays from 9:15."},
+  "Great Hollands, the splash pad": {
+   "kind": "leisure", "names": ["Great Hollands, the splash pad"],
+   "hours": {"Mon": "closed", "Tue": "closed", "Wed": "closed", "Thu": "closed", "Fri": "closed", "Sat": "closed", "Sun": "closed"},
+   "how": "own page", "address": "https://www.bracknelltowncouncil.gov.uk/council-services/play-areas-and-green-spaces/great-hollands-recreation-ground/", "read": "2026-12-30",
+   "note": "In winter. From the May half term to the beginning of September: weekdays 10 to 17, weekends 11 to 17."},
+  "Mill Park, the pavilion": {
+   "kind": "cafe", "names": ["Mill Park, the pavilion"],
+   "hours": {"Mon": "closed", "Tue": "08:00-13:30", "Wed": "08:00-13:30", "Thu": "08:00-13:30", "Fri": "08:00-13:30", "Sat": "09:00-13:30", "Sun": "closed"},
+   "how": "AccessAble guide", "address": "https://www.accessable.co.uk/bracknell-forest-council/access-guides/mill-park-cafe", "read": "2026-12-30",
+   "note": "Mill Park Cafe. No own page with hours; directories have it open until 14:00 or 13:45."},
+  "The health club, Nine Mile Ride": {
+   "kind": "leisure", "names": ["The health club, Nine Mile Ride"],
+   "hours": {"Mon": "06:00-22:00", "Tue": "06:00-22:00", "Wed": "06:00-22:00", "Thu": "06:00-22:00", "Fri": "06:00-22:00", "Sat": "07:00-20:00", "Sun": "07:00-20:00"},
+   "how": "own page, as the search engine shows it", "address": "https://www.davidlloyd.co.uk/clubs/royal-berkshire", "read": "2026-12-30",
+   "note": "David Lloyd Royal Berkshire. Directories have an hour or two more in the evening, OpenStreetMap less."},
+  "John Nike ski slope": {
+   "kind": "leisure", "names": ["John Nike ski slope"],
+   "hours": {"Mon": "closed", "Tue": "closed", "Wed": "closed", "Thu": "closed", "Fri": "closed", "Sat": "closed", "Sun": "closed"},
+   "how": "news", "address": "https://wokingham.today/revealed-new-plans-could-see-former-bracknell-ski-slope-turned-into-solar-farm/", "read": "2026-12-30",
+   "note": "Closed for good since March 2020."},
+  "Coppid Beech Hotel": {
+   "kind": "hotel", "names": ["Coppid Beech Hotel"],
+   "hours": {"Mon": "00:00-24:00", "Tue": "00:00-24:00", "Wed": "00:00-24:00", "Thu": "00:00-24:00", "Fri": "00:00-24:00", "Sat": "00:00-24:00", "Sun": "00:00-24:00"},
+   "how": "directory", "address": "https://hrs.com/en/hotel/coppid-beech/a-66803", "read": "2026-12-30", "also": ["https://www.coppidbeech.com/eat-drink/rowans-restaurant/"],
+   "note": "The reception. The restaurant: breakfast 6:30 to 9:30 (weekends 7 to 10:30), dinner on Friday and Saturday 18:00 to 21:45."},
+  "Easthampstead Park": {
+   "kind": "hotel", "names": ["Easthampstead Park"],
+   "hours": {"Mon": "00:00-24:00", "Tue": "00:00-24:00", "Wed": "00:00-24:00", "Thu": "00:00-24:00", "Fri": "00:00-24:00", "Sat": "00:00-24:00", "Sun": "00:00-24:00"},
+   "how": "OpenStreetMap", "address": "https://www.openstreetmap.org/node/13176629002", "read": "2026-12-30", "also": ["https://www.eastpark.co.uk/"],
+   "note": "Easthampstead Park Hotel: the reception."},
+  "Buckler's Park, the community hub": {
+   "kind": "cafe", "names": ["Buckler's Park, the community hub"],
+   "hours": {"Mon": "08:00-16:00", "Tue": "08:00-16:00", "Wed": "08:00-16:00", "Thu": "08:00-16:00", "Fri": "08:00-16:00", "Sat": "09:00-17:00", "Sun": "09:00-16:00"},
+   "how": "own page", "address": "https://stablescoffee.co.uk/pages/bucklers-park", "read": "2026-12-30",
+   "note": "The cafe in it (Stables Coffee). Hours of the hub itself with its sports hall: couldn't find."},
+  "The Lexicon": {
+   "kind": "shops", "names": ["Union Square, The Lexicon", "The Avenue, The Lexicon", "Bond Square, The Lexicon", "The Bull and The Lexicon", "Princess Square"],
+   "hours": {"Mon": "09:00-18:00", "Tue": "09:00-18:00", "Wed": "09:00-18:00", "Thu": "09:00-18:00", "Fri": "09:00-18:00", "Sat": "09:00-18:00", "Sun": "11:00-17:00"},
+   "how": "own page", "address": "https://www.thelexiconbracknell.com/faqs", "read": "2026-12-30",
+   "note": "The shops as a whole; single shops differ, restaurants stay open later. In the weeks before Christmas many open longer. Princess Square belongs to it."},
+  "Crown Wood shops, Morrisons Daily": {
+   "kind": "shop", "names": [],
+   "hours": {"Mon": "06:00-21:00", "Tue": "06:00-21:00", "Wed": "06:00-21:00", "Thu": "06:00-21:00", "Fri": "06:00-21:00", "Sat": "06:00-21:00", "Sun": "07:00-21:00"},
+   "how": "own page, as the search engine shows it", "address": "https://my.morrisons.com/storefinder/66679/morrisons-daily-bracknell-crown-wood/", "read": "2026-12-30",
+   "note": "With the post office."},
+  "Crown Wood shops, Londis": {
+   "kind": "shop", "names": [],
+   "hours": {"Mon": "07:00-22:00", "Tue": "07:00-22:00", "Wed": "07:00-22:00", "Thu": "07:00-22:00", "Fri": "07:00-22:00", "Sat": "07:00-22:00", "Sun": "08:00-22:00"},
+   "how": "directory", "address": "https://www.localopeningtimes.co.uk/londis/londis-bracknell-bracknell-6-crown-row-crown-wood-opening-hours.html", "read": "2026-12-30"},
+  "Crown Wood shops": {
+   "kind": "parade", "names": ["Crown Wood shops"],
+   "any_of": ["Crown Wood shops, Morrisons Daily", "Crown Wood shops, Londis"],
+   "how": "the shops in it", "address": null, "read": "2026-12-30"},
+  "Forest Park shops, Tesco Express": {
+   "kind": "shop", "names": [],
+   "hours": {"Mon": "06:00-23:00", "Tue": "06:00-23:00", "Wed": "06:00-23:00", "Thu": "06:00-23:00", "Fri": "06:00-23:00", "Sat": "06:00-23:00", "Sun": "06:00-23:00"},
+   "how": "own page", "address": "https://www.tesco.com/store-locator/bracknell/7-9-horndean-rd", "read": "2026-12-30"},
+  "Forest Park shops, Tops Pizza": {
+   "kind": "takeaway", "names": [],
+   "hours": {"Mon": "11:30-24:00", "Tue": "11:30-24:00", "Wed": "11:30-24:00", "Thu": "11:30-24:00", "Fri": "11:30-24:00", "Sat": "11:30-24:00", "Sun": "11:30-24:00"},
+   "how": "OpenStreetMap", "address": "https://www.openstreetmap.org/node/8477338526", "read": "2026-12-30"},
+  "Forest Park shops": {
+   "kind": "parade", "names": ["Forest Park shops"],
+   "any_of": ["Forest Park shops, Tesco Express", "Forest Park shops, Tops Pizza"],
+   "how": "the shops in it", "address": null, "read": "2026-12-30"},
+  "Harmans Water Square, Budgens": {
+   "kind": "shop", "names": [],
+   "hours": {"Mon": "07:00-22:00", "Tue": "07:00-22:00", "Wed": "07:00-22:00", "Thu": "07:00-22:00", "Fri": "07:00-22:00", "Sat": "07:00-22:00", "Sun": "07:00-22:00"},
+   "how": "own page", "address": "https://www.budgens.co.uk/our-stores/harmans-water", "read": "2026-12-30",
+   "note": "Until lately a Londis. The post office in it: 7 to 20."},
+  "Harmans Water Square": {
+   "kind": "parade", "names": ["Harmans Water Square"],
+   "any_of": ["Harmans Water Square, Budgens"],
+   "how": "the shops in it", "address": null, "read": "2026-12-30"},
+  "Birch Hill Centre, Aldi": {
+   "kind": "shop", "names": [],
+   "hours": {"Mon": "08:00-22:00", "Tue": "08:00-22:00", "Wed": "08:00-22:00", "Thu": "08:00-22:00", "Fri": "08:00-22:00", "Sat": "08:00-22:00", "Sun": "10:00-16:00"},
+   "how": "own page", "address": "https://www.aldi.co.uk/store-finder/l/bracknell/136-liscombe/c443", "read": "2026-12-30",
+   "note": "The same as \"Aldi, Birch Hill\"."},
+  "Birch Hill Centre, Morrisons Daily": {
+   "kind": "shop", "names": [],
+   "hours": {"Mon": "06:00-22:00", "Tue": "06:00-22:00", "Wed": "06:00-22:00", "Thu": "06:00-22:00", "Fri": "06:00-22:00", "Sat": "06:00-22:00", "Sun": "07:00-22:00"},
+   "how": "own page", "address": "https://www.morrisons.com/storefinder/66506/morrisons-daily-bracknell-birch-hill", "read": "2026-12-30",
+   "note": "Saturday from a directory: the page showed Boxing Day."},
+  "Birch Hill Centre, Kamsons Pharmacy": {
+   "kind": "pharmacy", "names": [],
+   "hours": {"Mon": "09:00-18:00", "Tue": "09:00-18:00", "Wed": "09:00-18:00", "Thu": "09:00-18:00", "Fri": "09:00-18:30", "Sat": "09:00-13:00", "Sun": "closed"},
+   "how": "OpenStreetMap", "address": "https://www.openstreetmap.org/node/3132295454", "read": "2026-12-30"},
+  "Birch Hill Centre, Ringmead Medical Practice": {
+   "kind": "surgery", "names": [],
+   "hours": {"Mon": "08:00-18:30", "Tue": "08:00-18:30", "Wed": "08:00-18:30", "Thu": "08:00-18:30", "Fri": "08:00-18:30", "Sat": "closed", "Sun": "closed"},
+   "how": "OpenStreetMap", "address": "https://www.openstreetmap.org/way/307966364", "read": "2026-12-30"},
+  "Birch Hill Centre": {
+   "kind": "parade", "names": ["Birch Hill Centre"],
+   "any_of": ["Birch Hill Centre, Aldi", "Birch Hill Centre, Morrisons Daily", "Birch Hill Centre, Kamsons Pharmacy", "Birch Hill Centre, Ringmead Medical Practice"],
+   "how": "the shops in it", "address": null, "read": "2026-12-30"},
+  "Great Hollands Square, Londis": {
+   "kind": "shop", "names": [],
+   "hours": {"Mon": "07:00-21:00", "Tue": "07:00-21:00", "Wed": "07:00-21:00", "Thu": "07:00-21:00", "Fri": "07:00-21:30", "Sat": "07:00-21:30", "Sun": "08:00-21:00"},
+   "how": "own page", "address": "https://www.londis.co.uk/our-stores/londis-bracknell", "read": "2026-12-30"},
+  "Great Hollands Square, Morrisons Daily": {
+   "kind": "shop", "names": [],
+   "hours": {"Mon": "06:00-20:00", "Tue": "06:00-20:00", "Wed": "06:00-20:00", "Thu": "06:00-20:00", "Fri": "06:00-20:00", "Sat": "06:00-20:00", "Sun": "07:00-20:00"},
+   "how": "own page", "address": "https://www.morrisons.com/storefinder/66678/morrisons-daily-bracknell-great-holland", "read": "2026-12-30",
+   "note": "With the post office. The page showed Boxing Day (7 to 20) for Saturday; OpenStreetMap has 6 to 20 on every day."},
+  "Great Hollands Square": {
+   "kind": "parade", "names": ["Great Hollands Square"],
+   "any_of": ["Great Hollands Square, Londis", "Great Hollands Square, Morrisons Daily"],
+   "how": "the shops in it", "address": null, "read": "2026-12-30"},
+  "Priestwood Square, Morrisons Daily": {
+   "kind": "shop", "names": [],
+   "hours": {"Mon": "07:00-22:00", "Tue": "07:00-22:00", "Wed": "07:00-22:00", "Thu": "07:00-22:00", "Fri": "07:00-22:00", "Sat": "07:00-22:00", "Sun": "07:00-22:00"},
+   "how": "own page", "address": "https://www.morrisons.com/storefinder/64863/morrisons-daily-bracknell-priestwood-square", "read": "2026-12-30"},
+  "Priestwood Square": {
+   "kind": "parade", "names": ["Priestwood Square"],
+   "any_of": ["Priestwood Square, Morrisons Daily"],
+   "how": "the shops in it", "address": null, "read": "2026-12-30"},
+  "Wildridings Square, Costcutter": {
+   "kind": "shop", "names": [],
+   "hours": {"Mon": "07:30-21:30", "Tue": "07:30-21:30", "Wed": "07:30-21:30", "Thu": "07:30-21:30", "Fri": "07:00-22:00", "Sat": "07:00-22:00", "Sun": "07:30-21:00"},
+   "how": "OpenStreetMap", "address": "https://www.openstreetmap.org/node/1598702364", "read": "2026-12-30",
+   "note": "Directories differ by half an hour."},
+  "Wildridings Square, Age UK": {
+   "kind": "shop", "names": [],
+   "hours": {"Mon": "09:00-17:00", "Tue": "09:00-17:00", "Wed": "09:00-17:00", "Thu": "09:00-17:00", "Fri": "09:00-17:00", "Sat": "09:00-17:00", "Sun": "closed"},
+   "how": "OpenStreetMap", "address": "https://www.openstreetmap.org/node/4561279183", "read": "2026-12-30"},
+  "Wildridings Square, Service Washers": {
+   "kind": "laundry", "names": [],
+   "hours": {"Mon": "12:00-19:00", "Tue": "12:00-19:00", "Wed": "12:00-19:00", "Thu": "12:00-19:00", "Fri": "12:00-19:00", "Sat": "12:00-19:00", "Sun": "12:00-19:00"},
+   "how": "OpenStreetMap", "address": "https://www.openstreetmap.org/node/4561279180", "read": "2026-12-30"},
+  "Wildridings Square, Image": {
+   "kind": "hairdresser", "names": [],
+   "hours": {"Mon": "09:00-18:00", "Tue": "09:00-18:00", "Wed": "09:00-20:00", "Thu": "09:00-20:00", "Fri": "09:00-18:00", "Sat": "09:00-17:00", "Sun": "10:00-16:00"},
+   "how": "OpenStreetMap", "address": "https://www.openstreetmap.org/node/4561279178", "read": "2026-12-30"},
+  "Wildridings Square": {
+   "kind": "parade", "names": ["Wildridings Square"],
+   "any_of": ["Wildridings Square, Costcutter", "Wildridings Square, Age UK", "Wildridings Square, Service Washers", "Wildridings Square, Image"],
+   "how": "the shops in it", "address": null, "read": "2026-12-30"},
+  "Bullbrook shops, Daily Food Store": {
+   "kind": "shop", "names": [],
+   "hours": {"Mon": "06:30-18:30", "Tue": "06:30-18:30", "Wed": "06:30-18:30", "Thu": "06:30-18:30", "Fri": "06:30-18:30", "Sat": "06:30-18:30", "Sun": "07:00-14:00"},
+   "how": "directory", "address": "https://www.yell.com/biz/daily-food-store-bracknell-3887339/", "read": "2026-12-30"},
+  "Bullbrook shops, New Local": {
+   "kind": "off-licence", "names": [],
+   "hours": {"Mon": "12:00-22:00", "Tue": "12:00-22:00", "Wed": "12:00-22:00", "Thu": "12:00-22:00", "Fri": "12:00-22:00", "Sat": "12:00-22:00", "Sun": "12:00-22:00"},
+   "how": "directory", "address": "https://find-open.co.uk/bracknell/new-local-1844332", "read": "2026-12-30"},
+  "Bullbrook shops": {
+   "kind": "parade", "names": ["Bullbrook shops"],
+   "any_of": ["Bullbrook shops, Daily Food Store", "Bullbrook shops, New Local"],
+   "how": "the shops in it", "address": null, "read": "2026-12-30"},
+  "Rectory Row shops, Co-op": {
+   "kind": "shop", "names": [],
+   "hours": {"Mon": "07:00-22:00", "Tue": "07:00-22:00", "Wed": "07:00-22:00", "Thu": "07:00-22:00", "Fri": "07:00-22:00", "Sat": "07:00-22:00", "Sun": "07:00-22:00"},
+   "how": "own page, as the search engine shows it", "address": "https://www.coop.co.uk/store-finder/RG12-7BN/5-rectory-row", "read": "2026-12-30"},
+  "Rectory Row shops, Easthampstead": {
+   "kind": "parade", "names": ["Rectory Row shops, Easthampstead"],
+   "any_of": ["Rectory Row shops, Co-op"],
+   "how": "the shops in it", "address": null, "read": "2026-12-30"},
+  "Greenwood Road shops, Tesco Express": {
+   "kind": "shop", "names": [],
+   "hours": {"Mon": "07:00-22:00", "Tue": "07:00-22:00", "Wed": "07:00-22:00", "Thu": "07:00-22:00", "Fri": "07:00-22:00", "Sat": "07:00-22:00", "Sun": "07:00-22:00"},
+   "how": "own page", "address": "https://www.tesco.com/store-locator/crowthorne/tesco-express", "read": "2026-12-30",
+   "note": "OpenStreetMap still has shorter hours at weekends."},
+  "Greenwood Road shops, Rogers": {
+   "kind": "hardware shop", "names": [],
+   "hours": {"Mon": "08:00-18:00", "Tue": "08:00-18:00", "Wed": "08:00-18:00", "Thu": "08:00-18:00", "Fri": "08:00-18:00", "Sat": "08:00-18:00", "Sun": "09:00-14:00"},
+   "how": "OpenStreetMap", "address": "https://www.openstreetmap.org/way/1034554809", "read": "2026-12-30"},
+  "Greenwood Road shops, Ray's Kitchen": {
+   "kind": "restaurant", "names": [],
+   "hours": {"Mon": "17:00-22:00", "Tue": "17:00-22:00", "Wed": "17:00-22:00", "Thu": "17:00-22:00", "Fri": "17:00-22:00", "Sat": "17:00-22:00", "Sun": "17:00-22:00"},
+   "how": "OpenStreetMap", "address": "https://www.openstreetmap.org/way/1341887924", "read": "2026-12-30"},
+  "Greenwood Road shops, Crowthorne": {
+   "kind": "parade", "names": ["Greenwood Road shops, Crowthorne"],
+   "any_of": ["Greenwood Road shops, Tesco Express", "Greenwood Road shops, Rogers", "Greenwood Road shops, Ray's Kitchen"],
+   "how": "the shops in it", "address": null, "read": "2026-12-30"},
+  "Jennett's Park, Co-op": {
+   "kind": "shop", "names": [],
+   "hours": {"Mon": "07:00-22:00", "Tue": "07:00-22:00", "Wed": "07:00-22:00", "Thu": "07:00-22:00", "Fri": "07:00-22:00", "Sat": "07:00-22:00", "Sun": "07:00-22:00"},
+   "how": "own page, as the search engine shows it", "address": "https://www.coop.co.uk/store-finder/RG12-8QD/falcon-way", "read": "2026-12-30"},
+  "Jennett's Park, the shop and school": {
+   "kind": "parade", "names": ["Jennett's Park, the shop and school"],
+   "any_of": ["Jennett's Park, Co-op"],
+   "how": "the shops in it", "address": null, "read": "2026-12-30"},
+  "Binfield village, Co-op": {
+   "kind": "shop", "names": [],
+   "hours": {"Mon": "07:00-22:00", "Tue": "07:00-22:00", "Wed": "07:00-22:00", "Thu": "07:00-22:00", "Fri": "07:00-22:00", "Sat": "07:00-22:00", "Sun": "07:00-22:00"},
+   "how": "own page", "address": "https://southern.coop/store-locator/l/berkshire/binfield/forest-road/4705354", "read": "2026-12-30",
+   "note": "In Forest Road, with the post office. The older one in Oakmede Place, still in OpenStreetMap, is closed."},
+  "Binfield village, the shops": {
+   "kind": "parade", "names": ["Binfield village, the shops"],
+   "any_of": ["Binfield village, Co-op"],
+   "how": "the shops in it", "address": null, "read": "2026-12-30"}
+ }
+}

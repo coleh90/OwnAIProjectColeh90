@@ -1,0 +1,47 @@
+{
+ "player": {
+  "stride": 1.666,
+  "seconds": 1.067,
+  "run": {
+   "stride": 2.462,
+   "seconds": 0.767
+  },
+  "stand": 47.0,
+  "tall": 1.89,
+  "materials": [
+   "person_player",
+   "person_player_head",
+   "person_player_hair"
+  ]
+ },
+ "player_short": {
+  "stride": 1.666,
+  "seconds": 1.067,
+  "run": {
+   "stride": 2.462,
+   "seconds": 0.767
+  },
+  "stand": 47.0,
+  "tall": 1.89,
+  "materials": [
+   "person_player_short",
+   "person_player_head",
+   "person_player_hair"
+  ]
+ },
+ "player_hoodie": {
+  "stride": 1.67,
+  "seconds": 1.067,
+  "run": {
+   "stride": 2.468,
+   "seconds": 0.767
+  },
+  "stand": 47.0,
+  "tall": 1.89,
+  "materials": [
+   "person_player_hoodie",
+   "person_player_head",
+   "person_player_hair"
+  ]
+ }
+}

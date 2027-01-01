@@ -1,0 +1,82 @@
+{
+ "materials": {
+  "r2_red": {
+   "kind": "picture",
+   "colour": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rough": 0.92,
+   "metal": 0.0,
+   "inside": 1.0,
+   "pic": "T_R2_RED_Color",
+   "normal": "T_R2_RED_Normal",
+   "bump": 0.6
+  },
+  "r2_blue": {
+   "kind": "picture",
+   "colour": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rough": 0.92,
+   "metal": 0.0,
+   "inside": 1.0,
+   "pic": "T_R2_BLUE_Color",
+   "normal": "T_R2_BLUE_Normal",
+   "bump": 0.6
+  },
+  "r2_floor": {
+   "kind": "picture",
+   "colour": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rough": 0.62,
+   "metal": 0.0,
+   "inside": 1.0,
+   "pic": "T_R2_FLOOR_Color",
+   "normal": "T_R2_FLOOR_Normal",
+   "bump": 0.6
+  },
+  "r2_line": {
+   "kind": "picture",
+   "colour": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rough": 0.38,
+   "metal": 0.0,
+   "inside": 1.0,
+   "pic": "T_R2_LINE_Color"
+  },
+  "r2_board": {
+   "kind": "picture",
+   "colour": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rough": 0.38,
+   "metal": 0.0,
+   "inside": 1.0,
+   "pic": "T_R2_BOARD_Color"
+  },
+  "r2_notice": {
+   "kind": "picture",
+   "colour": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rough": 0.38,
+   "metal": 0.0,
+   "inside": 1.0,
+   "pic": "T_R2_NOTICE_Color"
+  }
+ }
+}

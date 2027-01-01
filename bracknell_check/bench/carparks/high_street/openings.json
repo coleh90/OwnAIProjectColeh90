@@ -1,0 +1,240 @@
+{
+ "what": "How it meets the ground, the streets and the footbridges.  The outside that stands in the game goes: the piece \"outside\" takes its place, and nothing has to be cut open.  E, N; z in metres",
+ "credit": "Environment Agency LIDAR, Open Government Licence v3.0. (c) Environment Agency copyright and/or database right 2020. All rights reserved. Outline and roads: OpenStreetMap contributors, ODbL.",
+ "openings": [
+  {
+   "what": "way in from The Ring, south lane, under the arch",
+   "from": [
+    486912.17,
+    169143.93
+   ],
+   "to": [
+    486911.47,
+    169147.97
+   ],
+   "z": [
+    72.06,
+    76.3
+   ]
+  },
+  {
+   "what": "way in from The Ring, north lane, under the arch",
+   "from": [
+    486911.04,
+    169150.43
+   ],
+   "to": [
+    486910.34,
+    169154.47
+   ],
+   "z": [
+    71.86,
+    76.3
+   ]
+  },
+  {
+   "what": "way out at the north end to the small road, at ground level",
+   "from": [
+    486867.15,
+    169321.99
+   ],
+   "to": [
+    486876.84,
+    169321.53
+   ],
+   "z": [
+    69.4,
+    72.1
+   ]
+  },
+  {
+   "what": "door of the stair tower south_west",
+   "from": [
+    486881.3,
+    169130.22
+   ],
+   "to": [
+    486881.11,
+    169131.3
+   ],
+   "z": [
+    70.86,
+    72.96
+   ]
+  },
+  {
+   "what": "door of the stair tower west",
+   "from": [
+    486861.24,
+    169241.89
+   ],
+   "to": [
+    486861.1,
+    169242.7
+   ],
+   "z": [
+    68.02,
+    70.12
+   ]
+  },
+  {
+   "what": "door of the stair tower east",
+   "from": [
+    486907.55,
+    169178.29
+   ],
+   "to": [
+    486907.73,
+    169177.21
+   ],
+   "z": [
+    70.87,
+    72.97
+   ]
+  },
+  {
+   "what": "door of the stair tower north_east",
+   "from": [
+    486899.01,
+    169306.86
+   ],
+   "to": [
+    486898.96,
+    169305.76
+   ],
+   "z": [
+    69.58,
+    71.68
+   ]
+  },
+  {
+   "what": "door to the southern footbridge",
+   "from": [
+    486905.97,
+    169187.71
+   ],
+   "to": [
+    486905.73,
+    169189.09
+   ],
+   "z": [
+    76.621,
+    78.77
+   ]
+  },
+  {
+   "what": "door to the northern footbridge",
+   "from": [
+    486898.46,
+    169292.07
+   ],
+   "to": [
+    486898.54,
+    169293.67
+   ],
+   "z": [
+    78.02,
+    80.17
+   ]
+  }
+ ],
+ "ground": [
+  {
+   "what": "inside the whole outline the ground has to lie at 70.6 m or lower, or it comes up through the lowest floor in the south part (the survey's ground is up to 72.7 m there)",
+   "outline": [
+    [
+     486882.29,
+     169127.45
+    ],
+    [
+     486862.45,
+     169242.24
+    ],
+    [
+     486866.24,
+     169321.94
+    ],
+    [
+     486898.16,
+     169320.42
+    ],
+    [
+     486894.54,
+     169244.16
+    ],
+    [
+     486913.77,
+     169132.89
+    ]
+   ],
+   "z": 70.6
+  },
+  {
+   "what": "under the way out at 69.1 m or lower (the floor there: 69.43 to 70.9 m; the small road before it lies at 69.3 to 69.5 m)",
+   "outline": [
+    [
+     486866.02,
+     169317.29
+    ],
+    [
+     486866.24,
+     169321.94
+    ],
+    [
+     486892.91,
+     169320.67
+    ],
+    [
+     486892.52,
+     169312.33
+    ],
+    [
+     486881.63,
+     169312.84
+    ],
+    [
+     486881.81,
+     169316.54
+    ]
+   ],
+   "z": 69.1
+  }
+ ],
+ "heights": {
+  "west": [
+   72.4,
+   75.2,
+   78.0,
+   80.8,
+   83.6
+  ],
+  "east": [
+   70.99,
+   73.79,
+   76.59,
+   79.39,
+   82.19
+  ],
+  "top_of_rims": {
+   "west": 84.85,
+   "east": 83.46,
+   "south": 83.92
+  },
+  "stair_towers": {
+   "south_west": [
+    85.5,
+    89.4
+   ],
+   "west": 87.4,
+   "east": [
+    85.5,
+    89.3
+   ],
+   "north_east": [
+    85.5,
+    89.3
+   ]
+  },
+  "arch": 78.25
+ }
+}

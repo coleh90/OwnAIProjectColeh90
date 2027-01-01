@@ -1,0 +1,6842 @@
+{
+"voice": "C",
+"blend": {
+"bf_emma": 0.72,
+"bm_lewis": 0.28
+},
+"speed": 0.95,
+"rate": 24000,
+"loudness": -19.0,
+"pieces": {
+"in 50 yards": [
+"0000.flac",
+1.106,
+"ɪn fˈɪfti jˈɑːdz,"
+],
+"in 100 yards": [
+"0001.flac",
+1.354,
+"ɪn wˈʌn hˈʌndɹəd jˈɑːdz,"
+],
+"in 150 yards": [
+"0002.flac",
+1.679,
+"ɪn wˈʌn hˈʌndɹəd fˈɪfti jˈɑːdz,"
+],
+"in 200 yards": [
+"0003.flac",
+1.318,
+"ɪn tˈuː hˈʌndɹəd jˈɑːdz,"
+],
+"in 300 yards": [
+"0004.flac",
+1.36,
+"ɪn θɹˈiː hˈʌndɹəd jˈɑːdz,"
+],
+"in 400 yards": [
+"0005.flac",
+1.376,
+"ɪn fˈɔː hˈʌndɹəd jˈɑːdz,"
+],
+"in a quarter of a mile": [
+"0006.flac",
+1.333,
+"ɪn ɐ kwˈɔːtə ɒv ɐ mˈIl,"
+],
+"in 500 yards": [
+"0007.flac",
+1.342,
+"ɪn fˈIv hˈʌndɹəd jˈɑːdz,"
+],
+"in 600 yards": [
+"0008.flac",
+1.418,
+"ɪn sˈɪks hˈʌndɹəd jˈɑːdz,"
+],
+"in half a mile": [
+"0009.flac",
+1.05,
+"ɪn hˈɑːf ɐ mˈIl,"
+],
+"in three quarters of a mile": [
+"0010.flac",
+1.583,
+"ɪn θɹˈiː kwˈɔːtəz ɒv ɐ mˈIl,"
+],
+"in one mile": [
+"0011.flac",
+0.878,
+"ɪn wˈʌn mˈIl,"
+],
+"in two miles": [
+"0012.flac",
+0.942,
+"ɪn tˈuː mˈIlz,"
+],
+"in three miles": [
+"0013.flac",
+1.158,
+"ɪn θɹˈiː mˈIlz,"
+],
+"turn left": [
+"0014.flac",
+0.803,
+"tˈɜːn lˈɛft."
+],
+"turn right": [
+"0015.flac",
+0.751,
+"tˈɜːn ɹˈIt."
+],
+"bear left": [
+"0016.flac",
+0.868,
+"bˈɛː lˈɛft."
+],
+"bear right": [
+"0017.flac",
+0.768,
+"bˈɛː ɹˈIt."
+],
+"turn sharp left": [
+"0018.flac",
+1.148,
+"tˈɜːn ʃˈɑːp lˈɛft."
+],
+"turn sharp right": [
+"0019.flac",
+1.153,
+"tˈɜːn ʃˈɑːp ɹˈIt."
+],
+"turn round when you can": [
+"0020.flac",
+1.278,
+"tˈɜːn ɹˈWnd wˌɛn juː kˈan."
+],
+"carry straight on": [
+"0021.flac",
+1.028,
+"kˈaɹi stɹˈAt ˌɒn."
+],
+"at the roundabout, take the first exit": [
+"0022.flac",
+2.183,
+"at ðə ɹˈWndəbWt, tˈAk ðə fˈɜːst ˈɛksɪt."
+],
+"at the roundabout, take the second exit": [
+"0023.flac",
+2.278,
+"at ðə ɹˈWndəbWt, tˈAk ðə sˈɛkᵊnd ˈɛksɪt."
+],
+"at the roundabout, take the third exit": [
+"0024.flac",
+2.203,
+"at ðə ɹˈWndəbWt, tˈAk ðə θˈɜːd ˈɛksɪt."
+],
+"at the roundabout, take the fourth exit": [
+"0025.flac",
+2.158,
+"at ðə ɹˈWndəbWt, tˈAk ðə fˈɔːθ ˈɛksɪt."
+],
+"at the roundabout, take the fifth exit": [
+"0026.flac",
+2.128,
+"at ðə ɹˈWndəbWt, tˈAk ðə fˈɪfθ ˈɛksɪt."
+],
+"at the roundabout, take the sixth exit": [
+"0027.flac",
+2.178,
+"at ðə ɹˈWndəbWt, tˈAk ðə sˈɪksθ ˈɛksɪt."
+],
+"at the roundabout, take the seventh exit": [
+"0028.flac",
+2.225,
+"at ðə ɹˈWndəbWt, tˈAk ðə sˈɛvnθ ˈɛksɪt."
+],
+"at the roundabout, take the eighth exit": [
+"0029.flac",
+2.133,
+"at ðə ɹˈWndəbWt, tˈAk ði ˈAtθ ˈɛksɪt."
+],
+"at the roundabout, take the ninth exit": [
+"0030.flac",
+2.158,
+"at ðə ɹˈWndəbWt, tˈAk ðə nˈInθ ˈɛksɪt."
+],
+"at the roundabout, take the tenth exit": [
+"0031.flac",
+2.128,
+"at ðə ɹˈWndəbWt, tˈAk ðə tˈɛnθ ˈɛksɪt."
+],
+"go round the roundabout": [
+"0032.flac",
+1.388,
+"ɡˌQ ɹˈWnd ðə ɹˈWndəbWt."
+],
+"onto": [
+"0033.flac",
+0.488,
+"ˈɒntʊ,"
+],
+"along": [
+"0034.flac",
+0.474,
+"əlˈɒŋ,"
+],
+"then": [
+"0035.flac",
+0.425,
+"ðˈɛn,"
+],
+"you will reach your destination": [
+"0036.flac",
+1.778,
+"juː wɪl ɹˈiːʧ jɔː dˌɛstɪnˈAʃᵊn."
+],
+"you have arrived": [
+"0037.flac",
+0.885,
+"juː hav əɹˈIvd."
+],
+"your destination is on the left": [
+"0038.flac",
+1.982,
+"jɔː dˌɛstɪnˈAʃᵊn ɪz ˌɒn ðə lˈɛft."
+],
+"your destination is on the right": [
+"0039.flac",
+1.953,
+"jɔː dˌɛstɪnˈAʃᵊn ɪz ˌɒn ðə ɹˈIt."
+],
+"Abbey Close": [
+"0040.flac",
+0.775,
+"ˈabi klˈQs."
+],
+"Abbey Place": [
+"0041.flac",
+0.8,
+"ˈabi plˈAs."
+],
+"Abbotsbury": [
+"0042.flac",
+0.74,
+"ˈabətsbɹi."
+],
+"Abingdon Close": [
+"0043.flac",
+1.0,
+"ˈabɪŋdən klˈQs."
+],
+"Acacia Court": [
+"0044.flac",
+1.113,
+"əkˈAʃə kˈɔːt."
+],
+"Acer Close": [
+"0045.flac",
+0.85,
+"ˈAsə klˈQs."
+],
+"Addiscombe Road": [
+"0046.flac",
+0.92,
+"ˈadɪskəm ɹˈQd."
+],
+"Agar Crescent": [
+"0047.flac",
+1.075,
+"ˈAɡɑː kɹˈɛznt."
+],
+"Alben Road": [
+"0048.flac",
+0.771,
+"ˈalbən ɹˈQd."
+],
+"Albert Road": [
+"0049.flac",
+0.771,
+"ˈalbət ɹˈQd."
+],
+"Albert Walk": [
+"0050.flac",
+0.9,
+"ˈalbət wˈɔːk."
+],
+"Alcot Close": [
+"0051.flac",
+0.975,
+"ˈɔːlkɒt klˈQs."
+],
+"Aldenham Terrace": [
+"0052.flac",
+1.1,
+"ˈɔːldənəm tˈɛɹɪs."
+],
+"Alderbrook Close": [
+"0053.flac",
+1.025,
+"ˈɔːldəbɹˌʊk klˈQs."
+],
+"Aldridge Park": [
+"0054.flac",
+1.025,
+"ˈɔːldɹɪʤ pˈɑːk."
+],
+"Aldworth Close": [
+"0055.flac",
+1.025,
+"ˈɔːldwɜːθ klˈQs."
+],
+"Aldworth Gardens": [
+"0056.flac",
+1.135,
+"ˈɔːldwɜːθ ɡˈɑːdᵊnz."
+],
+"All Saints Rise": [
+"0057.flac",
+1.12,
+"ˈɔːl sˈAnts ɹˈIz."
+],
+"Allsmoor Lane": [
+"0058.flac",
+0.95,
+"ˈɔːlzmɔː lˈAn."
+],
+"Ambassador": [
+"0059.flac",
+0.826,
+"ambˈasədə."
+],
+"Ambleside": [
+"0060.flac",
+0.795,
+"ˈambᵊlsˌId."
+],
+"Anders Corner": [
+"0061.flac",
+0.903,
+"ˈandəz kˈɔːnə."
+],
+"Angel Place": [
+"0062.flac",
+0.85,
+"ˈAnʤᵊl plˈAs."
+],
+"Anneforde Place": [
+"0063.flac",
+1.05,
+"ˈanɪfˌɔːd plˈAs."
+],
+"Anthony Wall": [
+"0064.flac",
+0.811,
+"ˈantəni wˈɔːl."
+],
+"Appledore": [
+"0065.flac",
+0.684,
+"ˈapᵊldˌɔː."
+],
+"Appletree Place": [
+"0066.flac",
+1.075,
+"ˈapᵊltɹˌiː plˈAs."
+],
+"Apsey Court": [
+"0067.flac",
+0.9,
+"ˈapsi kˈɔːt."
+],
+"Arden Close": [
+"0068.flac",
+0.85,
+"ˈɑːdən klˈQs."
+],
+"Ardingly": [
+"0069.flac",
+0.655,
+"ˌɑːdɪŋlˈI."
+],
+"Ardwell Close": [
+"0070.flac",
+0.925,
+"ˈɑːdwɛl klˈQs."
+],
+"Arenal Drive": [
+"0071.flac",
+0.979,
+"ˌaɹənˈɑːl dɹˈIv."
+],
+"Arkwright Drive": [
+"0072.flac",
+0.907,
+"ˈɑːkɹIt dɹˈIv."
+],
+"Arlington Close": [
+"0073.flac",
+1.05,
+"ˈɑːlɪŋtᵊn klˈQs."
+],
+"Arlington Square": [
+"0074.flac",
+1.011,
+"ˈɑːlɪŋtᵊn skwˈɛː."
+],
+"Arlott Green": [
+"0075.flac",
+0.8,
+"ˈɑːlɒt ɡɹˈiːn."
+],
+"Arncliffe": [
+"0076.flac",
+0.619,
+"ˈɑːnklɪf."
+],
+"Arthurstone Birches": [
+"0077.flac",
+1.37,
+"ˈɑːθəstˌQn bˈɜːʧɪz."
+],
+"Ashbourne": [
+"0078.flac",
+0.575,
+"ˈaʃbɔːn."
+],
+"Ashdown Close": [
+"0079.flac",
+0.975,
+"ˈaʃdWn klˈQs."
+],
+"Ashridge Green": [
+"0080.flac",
+0.9,
+"ˈaʃɹɪʤ ɡɹˈiːn."
+],
+"Aston Grange": [
+"0081.flac",
+0.92,
+"ˈastən ɡɹˈAnʤ."
+],
+"Astra Mead": [
+"0082.flac",
+0.796,
+"ˈastɹə mˈiːd."
+],
+"Atte Lane": [
+"0083.flac",
+0.725,
+"ˈatə lˈAn."
+],
+"Augustine Walk": [
+"0084.flac",
+1.2,
+"ɔːɡˈʌstɪn wˈɔːk."
+],
+"Austin Way": [
+"0085.flac",
+0.792,
+"ˈɒstɪn wˈA."
+],
+"Avebury": [
+"0086.flac",
+0.534,
+"ˈAvbəɹi."
+],
+"Avery Lane": [
+"0087.flac",
+0.825,
+"ˈAvəɹi lˈAn."
+],
+"Avocet Walk": [
+"0088.flac",
+1.075,
+"ˈavəsɛt wˈɔːk."
+],
+"Avon Grove": [
+"0089.flac",
+0.806,
+"ˈAvɒn ɡɹˈQv."
+],
+"Avro Square": [
+"0090.flac",
+0.799,
+"ˈavɹQ skwˈɛː."
+],
+"Axbridge": [
+"0091.flac",
+0.572,
+"ˈaksbɹɪʤ."
+],
+"Aysgarth": [
+"0092.flac",
+0.665,
+"ˈAzɡɑːθ."
+],
+"Babbage Way": [
+"0093.flac",
+0.834,
+"bˈabɪʤ wˈA."
+],
+"Badgers Sett": [
+"0094.flac",
+0.918,
+"bˈaʤəz sˈɛt."
+],
+"Badgers Way": [
+"0095.flac",
+0.846,
+"bˈaʤəz wˈA."
+],
+"Bagshot Road": [
+"0096.flac",
+0.845,
+"bˈaɡʃɒt ɹˈQd."
+],
+"Balfour Crescent": [
+"0097.flac",
+1.203,
+"bˈalfɔː kɹˈɛznt."
+],
+"Banbury": [
+"0098.flac",
+0.595,
+"bˈanbɹi."
+],
+"Bardeen Place": [
+"0099.flac",
+1.033,
+"bˈɑːdiːn plˈAs."
+],
+"Barker Green": [
+"0100.flac",
+0.888,
+"bˈɑːkə ɡɹˈiːn."
+],
+"Barley Mead": [
+"0101.flac",
+0.795,
+"bˈɑːli mˈiːd."
+],
+"Barn Close": [
+"0102.flac",
+0.868,
+"bˈɑːn klˈQs."
+],
+"Barn Owl Drive": [
+"0103.flac",
+1.042,
+"bˈɑːn ˈWl dɹˈIv."
+],
+"Barnett Green": [
+"0104.flac",
+0.893,
+"bˈɑːnɪt ɡɹˈiːn."
+],
+"Barracane Drive": [
+"0105.flac",
+1.061,
+"bˈaɹəkˌAn dɹˈIv."
+],
+"Barry Square": [
+"0106.flac",
+0.84,
+"bˈaɹi skwˈɛː."
+],
+"Bartholomew Place": [
+"0107.flac",
+1.233,
+"bɑːθˈɒləmjˌuː plˈAs."
+],
+"Barwell Close": [
+"0108.flac",
+0.988,
+"bˈɑːwɛl klˈQs."
+],
+"Basemoors": [
+"0109.flac",
+0.731,
+"bˈAsmɔːz."
+],
+"Batcombe Mead": [
+"0110.flac",
+0.883,
+"bˈatkəm mˈiːd."
+],
+"Bay Road": [
+"0111.flac",
+0.742,
+"bˈA ɹˈQd."
+],
+"Bay Road Garages": [
+"0112.flac",
+1.428,
+"bˈA ɹˈQd ɡˈaɹɑːʤɪz."
+],
+"Bayden Square": [
+"0113.flac",
+0.924,
+"bˈAdən skwˈɛː."
+],
+"Beaufort Park": [
+"0114.flac",
+1.043,
+"bˈQfɔːt pˈɑːk."
+],
+"Beaulieu Close": [
+"0115.flac",
+0.933,
+"bjˈuːli klˈQs."
+],
+"Beaumont Gardens": [
+"0116.flac",
+1.009,
+"bˈQmɒnt ɡˈɑːdᵊnz."
+],
+"Becketts Mews": [
+"0117.flac",
+0.907,
+"bˈɛkɪts mjˈuːz."
+],
+"Beckford Avenue": [
+"0118.flac",
+1.011,
+"bˈɛkfəd ˈavɪnjuː."
+],
+"Bedfordshire Down": [
+"0119.flac",
+1.033,
+"bˈɛdfədʃə dˈWn."
+],
+"Beech Glen": [
+"0120.flac",
+0.768,
+"bˈiːʧ ɡlˈɛn."
+],
+"Beedon Drive": [
+"0121.flac",
+0.89,
+"bˈiːdən dɹˈIv."
+],
+"Beehive Lane": [
+"0122.flac",
+0.908,
+"bˈiːhIv lˈAn."
+],
+"Beehive Road": [
+"0123.flac",
+0.902,
+"bˈiːhIv ɹˈQd."
+],
+"Belmont Road": [
+"0124.flac",
+0.902,
+"bˈɛlmɒnt ɹˈQd."
+],
+"Bembridge Court": [
+"0125.flac",
+1.083,
+"bˈɛmbɹɪʤ kˈɔːt."
+],
+"Benbricke Green": [
+"0126.flac",
+0.963,
+"bˈɛnbɹɪk ɡɹˈiːn."
+],
+"Benedict Green": [
+"0127.flac",
+1.083,
+"bˈɛnɪdˌɪkt ɡɹˈiːn."
+],
+"Benetfeld Road": [
+"0128.flac",
+1.054,
+"bˈɛnɪtfˌɛld ɹˈQd."
+],
+"Benetfield Road": [
+"0129.flac",
+1.102,
+"bˈɛnɪtfˌiːld ɹˈQd."
+],
+"Bennings Close": [
+"0130.flac",
+1.001,
+"bˈɛnɪŋz klˈQs."
+],
+"Benson Road": [
+"0131.flac",
+0.799,
+"bˈɛnsən ɹˈQd."
+],
+"Bere Road": [
+"0132.flac",
+0.673,
+"bˈɪə ɹˈQd."
+],
+"Berkshire Court": [
+"0133.flac",
+0.993,
+"bˈɑːkʃə kˈɔːt."
+],
+"Berkshire Way": [
+"0134.flac",
+0.883,
+"bˈɑːkʃə wˈA."
+],
+"Bernadine Close": [
+"0135.flac",
+1.133,
+"bˈɜːnədˌiːn klˈQs."
+],
+"Berrycroft": [
+"0136.flac",
+0.875,
+"bˈɛɹɪkɹˌɒft."
+],
+"Berwick Close": [
+"0137.flac",
+0.918,
+"bˈɛɹɪk klˈQs."
+],
+"Beswick Gardens": [
+"0138.flac",
+0.955,
+"bˈɛzɪk ɡˈɑːdᵊnz."
+],
+"Betony Rise": [
+"0139.flac",
+0.878,
+"bˈɛtəni ɹˈIz."
+],
+"Bevan Gate": [
+"0140.flac",
+0.831,
+"bˈɛvən ɡˈAt."
+],
+"Beverley Road": [
+"0141.flac",
+0.878,
+"bˈɛvəli ɹˈQd."
+],
+"Big Barn Grove": [
+"0142.flac",
+1.096,
+"bˈɪɡ bˈɑːn ɡɹˈQv."
+],
+"Binfield Road": [
+"0143.flac",
+0.916,
+"bˈɪnfiːld ɹˈQd."
+],
+"Birch Hill Road": [
+"0144.flac",
+0.978,
+"bˈɜːʧ hˈɪl ɹˈQd."
+],
+"Birch Lane": [
+"0145.flac",
+0.838,
+"bˈɜːʧ lˈAn."
+],
+"Birch Ride": [
+"0146.flac",
+0.807,
+"bˈɜːʧ ɹˈId."
+],
+"Birchetts Close": [
+"0147.flac",
+0.988,
+"bˈɜːʧɪts klˈQs."
+],
+"Birchside": [
+"0148.flac",
+0.715,
+"bˈɜːʧsId."
+],
+"Birkdale": [
+"0149.flac",
+0.625,
+"bˈɜːkdAl."
+],
+"Bishopdale": [
+"0150.flac",
+0.793,
+"bˈɪʃəpdˌAl."
+],
+"Black Meadows": [
+"0151.flac",
+0.853,
+"blˈak mˈɛdQz."
+],
+"Blackbird Place": [
+"0152.flac",
+1.038,
+"blˈakbəːd plˈAs."
+],
+"Blackcap Lane": [
+"0153.flac",
+0.931,
+"blˈakkap lˈAn."
+],
+"Blake Close": [
+"0154.flac",
+0.789,
+"blˈAk klˈQs."
+],
+"Blamire Drive": [
+"0155.flac",
+0.966,
+"blˈamIə dɹˈIv."
+],
+"Blane's Lane": [
+"0156.flac",
+0.851,
+"blˈAnz lˈAn."
+],
+"Blenheim Avenue": [
+"0157.flac",
+1.029,
+"blˈɛnɪm ˈavɪnjuː."
+],
+"Blewburton Walk": [
+"0158.flac",
+1.108,
+"blˈuːbɜːtən wˈɔːk."
+],
+"Blomfield Dale": [
+"0159.flac",
+1.083,
+"blˈɒmfiːld dˈAl."
+],
+"Bloomfield Drive": [
+"0160.flac",
+1.109,
+"blˈuːmfiːld dɹˈIv."
+],
+"Blount Crescent": [
+"0161.flac",
+1.063,
+"blˈʌnt kɹˈɛznt."
+],
+"Bloxworth Close": [
+"0162.flac",
+1.044,
+"blˈɒkswɜːθ klˈQs."
+],
+"Blue Coat Walk": [
+"0163.flac",
+1.113,
+"blˈuː kˈQt wˈɔːk."
+],
+"Bluebell Hill": [
+"0164.flac",
+0.858,
+"blˈuːbɛl hˈɪl."
+],
+"Bluebell Way": [
+"0165.flac",
+0.85,
+"blˈuːbɛl wˈA."
+],
+"Bog Lane": [
+"0166.flac",
+0.656,
+"bˈɒɡ lˈAn."
+],
+"Boltons Lane": [
+"0167.flac",
+1.003,
+"bˈQltᵊnz lˈAn."
+],
+"Bond Way": [
+"0168.flac",
+0.751,
+"bˈɒnd wˈA."
+],
+"Bonsley Lane": [
+"0169.flac",
+0.878,
+"bˈɒnsli lˈAn."
+],
+"Boole Heights": [
+"0170.flac",
+0.868,
+"bˈuːl hˈIts."
+],
+"Bottle Lane": [
+"0171.flac",
+0.831,
+"bˈɒtᵊl lˈAn."
+],
+"Bowes Court": [
+"0172.flac",
+0.918,
+"bˈQz kˈɔːt."
+],
+"Bowland Drive": [
+"0173.flac",
+0.919,
+"bˈQlənd dɹˈIv."
+],
+"Bowman Court": [
+"0174.flac",
+0.918,
+"bˈQmən kˈɔːt."
+],
+"Bowyer's Lane": [
+"0175.flac",
+0.883,
+"bˈQjəz lˈAn."
+],
+"Boxford Ridge": [
+"0176.flac",
+0.867,
+"bˈɒksfəd ɹˈɪʤ."
+],
+"Boyd Court": [
+"0177.flac",
+0.898,
+"bˈYd kˈɔːt."
+],
+"Bracknell Beeches": [
+"0178.flac",
+1.098,
+"bɹˈaknəl bˈiːʧɪz."
+],
+"Bracknell Road": [
+"0179.flac",
+0.797,
+"bɹˈaknəl ɹˈQd."
+],
+"Bradfields": [
+"0180.flac",
+0.724,
+"bɹˈadfiːldz."
+],
+"Braeside": [
+"0181.flac",
+0.633,
+"bɹˈAsId."
+],
+"Bramblegate": [
+"0182.flac",
+0.938,
+"bɹˈambᵊlɡˌAt."
+],
+"Bramley Grove": [
+"0183.flac",
+0.84,
+"bɹˈamli ɡɹˈQv."
+],
+"Brants Bridge": [
+"0184.flac",
+0.807,
+"bɹˈants bɹˈɪʤ."
+],
+"Brants Bridge Apartments": [
+"0185.flac",
+1.408,
+"bɹˈants bɹˈɪʤ əpˈɑːtmᵊnts."
+],
+"Brattain Court": [
+"0186.flac",
+1.013,
+"bɹˈatən kˈɔːt."
+],
+"Braybrooke Road": [
+"0187.flac",
+0.828,
+"bɹˈAbɹʊk ɹˈQd."
+],
+"Bream Way": [
+"0188.flac",
+0.728,
+"bɹˈiːm wˈA."
+],
+"Broad Lane": [
+"0189.flac",
+0.826,
+"bɹˈɔːd lˈAn."
+],
+"Broadhaven": [
+"0190.flac",
+0.833,
+"bɹˈɔːdhAvən."
+],
+"Broadlands Court": [
+"0191.flac",
+1.158,
+"bɹˈɔːdləndz kˈɔːt."
+],
+"Broadrick Heath": [
+"0192.flac",
+1.018,
+"bɹˈɔːdɹɪk hˈiːθ."
+],
+"Brockenhurst Road": [
+"0193.flac",
+1.075,
+"bɹˈɒkənhˌɜːst ɹˈQd."
+],
+"Brook Drive": [
+"0194.flac",
+0.75,
+"bɹˈʊk dɹˈIv."
+],
+"Brook Green": [
+"0195.flac",
+0.748,
+"bɹˈʊk ɡɹˈiːn."
+],
+"Brooke Place": [
+"0196.flac",
+0.777,
+"bɹˈʊk plˈAs."
+],
+"Brookers Corner": [
+"0197.flac",
+1.007,
+"bɹˈʊkəz kˈɔːnə."
+],
+"Brookers Row": [
+"0198.flac",
+0.851,
+"bɹˈʊkəz ɹˈQ."
+],
+"Broome Court": [
+"0199.flac",
+0.893,
+"bɹˈuːm kˈɔːt."
+],
+"Broomfield": [
+"0200.flac",
+0.735,
+"bɹˈuːmfiːld."
+],
+"Brown Close": [
+"0201.flac",
+0.831,
+"bɹˈWn klˈQs."
+],
+"Browning Copse": [
+"0202.flac",
+0.864,
+"bɹˈWnɪŋ kˈɒps."
+],
+"Brownlow Drive": [
+"0203.flac",
+1.021,
+"bɹˈWnlQ dɹˈIv."
+],
+"Brownrigg Crescent": [
+"0204.flac",
+1.158,
+"bɹˈWnɹɪɡ kɹˈɛznt."
+],
+"Brunswick": [
+"0205.flac",
+0.761,
+"bɹˈʌnzwɪk."
+],
+"Bruton Way": [
+"0206.flac",
+0.855,
+"bɹˈuːtən wˈA."
+],
+"Bryan Gardens": [
+"0207.flac",
+0.978,
+"bɹˈIən ɡˈɑːdᵊnz."
+],
+"Buccaneer Road": [
+"0208.flac",
+0.942,
+"bˌʌkənˈɪə ɹˈQd."
+],
+"Buchannan Way": [
+"0209.flac",
+0.891,
+"bjuːkˈanən wˈA."
+],
+"Buckhurst Hill": [
+"0210.flac",
+0.963,
+"bˈʌkhɜːst hˈɪl."
+],
+"Buckle Lane": [
+"0211.flac",
+0.831,
+"bˈʌkᵊl lˈAn."
+],
+"Bucklebury": [
+"0212.flac",
+0.673,
+"bˈʌkᵊlbɹi."
+],
+"Buckler Ride": [
+"0213.flac",
+0.764,
+"bˈʌklə ɹˈId."
+],
+"Buddery Close": [
+"0214.flac",
+0.938,
+"bˈʌdəɹi klˈQs."
+],
+"Budham Way": [
+"0215.flac",
+0.712,
+"bˈʌdəm wˈA."
+],
+"Bull Lane": [
+"0216.flac",
+0.706,
+"bˈʊl lˈAn."
+],
+"Bullbrook Drive": [
+"0217.flac",
+0.912,
+"bˈʊlbɹʊk dɹˈIv."
+],
+"Bullfinch Rise": [
+"0218.flac",
+0.993,
+"bˈʊlfɪnʧ ɹˈIz."
+],
+"Bunce View": [
+"0219.flac",
+0.765,
+"bˈʌns vjˈuː."
+],
+"Bunting Lane": [
+"0220.flac",
+0.78,
+"bˈʌntɪŋ lˈAn."
+],
+"Burbage Green": [
+"0221.flac",
+0.983,
+"bˈɜːbɪʤ ɡɹˈiːn."
+],
+"Burge Place": [
+"0222.flac",
+0.893,
+"bˈɜːʤ plˈAs."
+],
+"Burlsdon Way": [
+"0223.flac",
+0.974,
+"bˈɜːlsdən wˈA."
+],
+"Burn Moor Chase": [
+"0224.flac",
+1.058,
+"bˈɜːn mˈʊə ʧˈAs."
+],
+"Burnham Grove": [
+"0225.flac",
+0.89,
+"bˈɜːnəm ɡɹˈQv."
+],
+"Burnthouse Gardens": [
+"0226.flac",
+1.209,
+"bˈɜːnthWs ɡˈɑːdᵊnz."
+],
+"Butler Drive": [
+"0227.flac",
+0.84,
+"bˈʌtlə dɹˈIv."
+],
+"Butler Road": [
+"0228.flac",
+0.721,
+"bˈʌtlə ɹˈQd."
+],
+"Buttermere Gardens": [
+"0229.flac",
+1.081,
+"bˈʌtəmˌɪə ɡˈɑːdᵊnz."
+],
+"Byron Drive": [
+"0230.flac",
+0.914,
+"bˈIɹən dɹˈIv."
+],
+"Bywood": [
+"0231.flac",
+0.588,
+"bˈIwʊd."
+],
+"Cabbage Hill Lane": [
+"0232.flac",
+1.123,
+"kˈabɪʤ hˈɪl lˈAn."
+],
+"Cabin Moss": [
+"0233.flac",
+0.837,
+"kˈabɪn mˈɒs."
+],
+"Caesars Gate": [
+"0234.flac",
+0.926,
+"sˈiːzəz ɡˈAt."
+],
+"Cain Road": [
+"0235.flac",
+0.717,
+"kˈAn ɹˈQd."
+],
+"Calcot Close": [
+"0236.flac",
+1.003,
+"kˈalkɒt klˈQs."
+],
+"Calfridus Way": [
+"0237.flac",
+1.223,
+"kalfɹˈiːdəs wˈA."
+],
+"Cambridge Road": [
+"0238.flac",
+0.917,
+"kˈAmbɹɪʤ ɹˈQd."
+],
+"Cambridgeshire Close": [
+"0239.flac",
+1.141,
+"kˈAmbɹɪʤʃə klˈQs."
+],
+"Campion Grange": [
+"0240.flac",
+1.166,
+"kˈampɪən ɡɹˈAnʤ."
+],
+"Candleford Close": [
+"0241.flac",
+1.173,
+"kˈandᵊlfəd klˈQs."
+],
+"Cannon Hill": [
+"0242.flac",
+0.768,
+"kˈanən hˈɪl."
+],
+"Cannon Mews": [
+"0243.flac",
+0.843,
+"kˈanən mjˈuːz."
+],
+"Capercaillie Close": [
+"0244.flac",
+1.193,
+"kˌapəkˈAli klˈQs."
+],
+"Carnation Close": [
+"0245.flac",
+1.128,
+"kɑːnˈAʃᵊn klˈQs."
+],
+"Carnation Drive": [
+"0246.flac",
+1.065,
+"kɑːnˈAʃᵊn dɹˈIv."
+],
+"Carnoustie": [
+"0247.flac",
+0.798,
+"kɑːnˈuːsti."
+],
+"Carpenter Mews": [
+"0248.flac",
+1.023,
+"kˈɑːpɪntə mjˈuːz."
+],
+"Castle Royle": [
+"0249.flac",
+0.923,
+"kˈɑːsᵊl ɹˈYl."
+],
+"Caswall Close": [
+"0250.flac",
+0.996,
+"kˈazwəl klˈQs."
+],
+"Cedar Drive": [
+"0251.flac",
+0.81,
+"sˈiːdə dɹˈIv."
+],
+"Celandine Close": [
+"0252.flac",
+1.0,
+"sˈɛləndIn klˈQs."
+],
+"Chadwick Mews": [
+"0253.flac",
+0.918,
+"ʧˈadwɪk mjˈuːz."
+],
+"Chaffinch Gardens": [
+"0254.flac",
+1.049,
+"ʧˈafɪnʧ ɡˈɑːdᵊnz."
+],
+"Challis Place": [
+"0255.flac",
+0.843,
+"ʧˈalɪs plˈAs."
+],
+"Chancel Mansions": [
+"0256.flac",
+1.117,
+"ʧˈɑːnsᵊl mˈanʃᵊnz."
+],
+"Chapel Lane": [
+"0257.flac",
+0.798,
+"ʧˈapᵊl lˈAn."
+],
+"Chaplain's Hill": [
+"0258.flac",
+0.888,
+"ʧˈaplɪnz hˈɪl."
+],
+"Chapman Drive": [
+"0259.flac",
+0.923,
+"ʧˈapmən dɹˈIv."
+],
+"Charity Way": [
+"0260.flac",
+0.909,
+"ʧˈaɹɪti wˈA."
+],
+"Charlbury Close": [
+"0261.flac",
+0.988,
+"ʧˈɑːlbɹi klˈQs."
+],
+"Charlock Place": [
+"0262.flac",
+0.963,
+"ʧˈɑːlɒk plˈAs."
+],
+"Charterhouse Close": [
+"0263.flac",
+1.108,
+"ʧˈɑːtəhWs klˈQs."
+],
+"Chase Gardens": [
+"0264.flac",
+0.87,
+"ʧˈAs ɡˈɑːdᵊnz."
+],
+"Chaucer Road": [
+"0265.flac",
+0.777,
+"ʧˈɔːsə ɹˈQd."
+],
+"Chavey Down Road": [
+"0266.flac",
+1.134,
+"ʧˈAvi dˈWn ɹˈQd."
+],
+"Cheam Close": [
+"0267.flac",
+0.789,
+"ʧˈiːm klˈQs."
+],
+"Cheney Close": [
+"0268.flac",
+0.881,
+"ʧˈAni klˈQs."
+],
+"Cherbury Close": [
+"0269.flac",
+0.938,
+"ʧˈɜːbəɹi klˈQs."
+],
+"Cherry Tree Drive": [
+"0270.flac",
+1.098,
+"ʧˈɛɹi tɹˈiː dɹˈIv."
+],
+"Cheshire Park": [
+"0271.flac",
+0.888,
+"ʧˈɛʃə pˈɑːk."
+],
+"Chesnut Chase": [
+"0272.flac",
+0.976,
+"ʧˈɛsnʌt ʧˈAs."
+],
+"Chesterblade Lane": [
+"0273.flac",
+1.138,
+"ʧˈɛstəblˌAd lˈAn."
+],
+"Chiffchaff Corner": [
+"0274.flac",
+1.052,
+"ʧˈɪfʧɑːf kˈɔːnə."
+],
+"Chiltern View": [
+"0275.flac",
+0.839,
+"ʧˈɪltən vjˈuː."
+],
+"Chisbury Close": [
+"0276.flac",
+0.981,
+"ʧˈɪzbəɹi klˈQs."
+],
+"Chives Place": [
+"0277.flac",
+0.859,
+"ʧˈIvz plˈAs."
+],
+"Christine Ingram Gardens": [
+"0278.flac",
+1.427,
+"kɹˈɪstiːn ˈɪŋɡɹəm ɡˈɑːdᵊnz."
+],
+"Chuff Corner": [
+"0279.flac",
+0.925,
+"ʧˈʌf kˈɔːnə."
+],
+"Church Lane": [
+"0280.flac",
+0.788,
+"ʧˈɜːʧ lˈAn."
+],
+"Church Road": [
+"0281.flac",
+0.822,
+"ʧˈɜːʧ ɹˈQd."
+],
+"Church Road East": [
+"0282.flac",
+1.338,
+"ʧˈɜːʧ ɹˈQd ˈiːst."
+],
+"Church Road West": [
+"0283.flac",
+1.313,
+"ʧˈɜːʧ ɹˈQd wˈɛst."
+],
+"Church Street": [
+"0284.flac",
+0.783,
+"ʧˈɜːʧ stɹˈiːt."
+],
+"Circle Hill Road": [
+"0285.flac",
+1.022,
+"sˈɜːkᵊl hˈɪl ɹˈQd."
+],
+"Clacy Green": [
+"0286.flac",
+0.911,
+"klˈAsi ɡɹˈiːn."
+],
+"Clark Close": [
+"0287.flac",
+0.908,
+"klˈɑːk klˈQs."
+],
+"Claverdon": [
+"0288.flac",
+0.611,
+"klˈavədən."
+],
+"Clayhill Close": [
+"0289.flac",
+0.978,
+"klˈAhɪl klˈQs."
+],
+"Clayton Grove": [
+"0290.flac",
+1.006,
+"klˈAtən ɡɹˈQv."
+],
+"Clematis Court": [
+"0291.flac",
+1.128,
+"klˈɛmətɪs kˈɔːt."
+],
+"Cleopatra Place": [
+"0292.flac",
+1.278,
+"klˌiːəpˈatɹə plˈAs."
+],
+"Clintons Green": [
+"0293.flac",
+0.981,
+"klˈɪntənz ɡɹˈiːn."
+],
+"Clive Green": [
+"0294.flac",
+0.903,
+"klˈIv ɡɹˈiːn."
+],
+"Club Lane": [
+"0295.flac",
+0.728,
+"klˈʌb lˈAn."
+],
+"Cock's Lane": [
+"0296.flac",
+0.793,
+"kˈɒks lˈAn."
+],
+"Coleridge Close": [
+"0297.flac",
+1.003,
+"kˈQlɹɪʤ klˈQs."
+],
+"Comfrey Heights": [
+"0298.flac",
+0.983,
+"kˈʌmfɹi hˈIts."
+],
+"Compton Close": [
+"0299.flac",
+0.978,
+"kˈɒmptən klˈQs."
+],
+"Compton Mead": [
+"0300.flac",
+0.838,
+"kˈɒmptən mˈiːd."
+],
+"Comsaye Walk": [
+"0301.flac",
+1.043,
+"kˈɒmsA wˈɔːk."
+],
+"Coney Grange": [
+"0302.flac",
+0.899,
+"kˈQni ɡɹˈAnʤ."
+],
+"Coningsby": [
+"0303.flac",
+0.742,
+"kˈɒnɪŋzbi."
+],
+"Cooke Rise": [
+"0304.flac",
+0.738,
+"kˈʊk ɹˈIz."
+],
+"Cookham Road": [
+"0305.flac",
+0.721,
+"kˈʊkəm ɹˈQd."
+],
+"Coombe Pine": [
+"0306.flac",
+0.773,
+"kˈuːm pˈIn."
+],
+"Coote Close": [
+"0307.flac",
+0.782,
+"kˈuːt klˈQs."
+],
+"Copper Beech": [
+"0308.flac",
+0.834,
+"kˈɒpə bˈiːʧ."
+],
+"Coppice Gardens": [
+"0309.flac",
+0.927,
+"kˈɒpɪs ɡˈɑːdᵊnz."
+],
+"Coppice Green": [
+"0310.flac",
+0.883,
+"kˈɒpɪs ɡɹˈiːn."
+],
+"Cordelia Croft": [
+"0311.flac",
+1.303,
+"kɔːdˈiːlɪə kɹˈɒft."
+],
+"Corn Croft": [
+"0312.flac",
+0.838,
+"kˈɔːn kɹˈɒft."
+],
+"Cornflower Lane": [
+"0313.flac",
+1.063,
+"kˈɔːnflˌWə lˈAn."
+],
+"Cornwall Close": [
+"0314.flac",
+1.048,
+"kˈɔːnwɔːl klˈQs."
+],
+"Corsham Way": [
+"0315.flac",
+0.833,
+"kˈɔːʃəm wˈA."
+],
+"Cotterell Close": [
+"0316.flac",
+0.978,
+"kˈɒtəɹᵊl klˈQs."
+],
+"Cottesmore": [
+"0317.flac",
+0.743,
+"kˈɒtsmɔː."
+],
+"County Lane": [
+"0318.flac",
+0.853,
+"kˈWnti lˈAn."
+],
+"County Lane Roundabout": [
+"0319.flac",
+1.528,
+"kˈWnti lˈAn ɹˈWndəbWt."
+],
+"Courage Way": [
+"0320.flac",
+0.808,
+"kˈʌɹɪʤ wˈA."
+],
+"Coves Farm Wood": [
+"0321.flac",
+1.095,
+"kˈQvz fˈɑːm wˈʊd."
+],
+"Crane Road": [
+"0322.flac",
+0.753,
+"kɹˈAn ɹˈQd."
+],
+"Crawley Chase": [
+"0323.flac",
+0.928,
+"kɹˈɔːli ʧˈAs."
+],
+"Crayford Mead": [
+"0324.flac",
+0.853,
+"kɹˈAfəd mˈiːd."
+],
+"Cressex Close": [
+"0325.flac",
+0.93,
+"kɹˈɛsɪks klˈQs."
+],
+"Cressida Chase": [
+"0326.flac",
+1.128,
+"kɹˈɛsɪdə ʧˈAs."
+],
+"Cricket Field Grove": [
+"0327.flac",
+1.213,
+"kɹˈɪkɪt fˈiːld ɡɹˈQv."
+],
+"Cricketers Lane": [
+"0328.flac",
+0.986,
+"kɹˈɪkɪtəz lˈAn."
+],
+"Crisp Gardens": [
+"0329.flac",
+0.885,
+"kɹˈɪsp ɡˈɑːdᵊnz."
+],
+"Critcher Close": [
+"0330.flac",
+0.886,
+"kɹˈɪʧə klˈQs."
+],
+"Crockford Place": [
+"0331.flac",
+1.008,
+"kɹˈɒkfəd plˈAs."
+],
+"Crofton Close": [
+"0332.flac",
+1.003,
+"kɹˈɒftən klˈQs."
+],
+"Cross Fell": [
+"0333.flac",
+0.758,
+"kɹˈɒs fˈɛl."
+],
+"Cross Gates Close": [
+"0334.flac",
+1.197,
+"kɹˈɒs ɡˈAts klˈQs."
+],
+"Crossways": [
+"0335.flac",
+0.71,
+"kɹˈɒswAz."
+],
+"Crown Row": [
+"0336.flac",
+0.745,
+"kɹˈWn ɹˈQ."
+],
+"Crowthorne Road": [
+"0337.flac",
+0.972,
+"kɹˈQθɔːn ɹˈQd."
+],
+"Crowthorne Road North": [
+"0338.flac",
+1.412,
+"kɹˈQθɔːn ɹˈQd nˈɔːθ."
+],
+"Crozier Lane": [
+"0339.flac",
+0.953,
+"kɹˈQzɪə lˈAn."
+],
+"Crutchley Wood": [
+"0340.flac",
+0.849,
+"kɹˈʌʧli wˈʊd."
+],
+"Cuckoo Lane": [
+"0341.flac",
+0.783,
+"kˈʊkuː lˈAn."
+],
+"Culver Croft": [
+"0342.flac",
+0.87,
+"kˈʌlvə kɹˈɒft."
+],
+"Cumberland Drive": [
+"0343.flac",
+0.977,
+"kˈʌmbələnd dɹˈIv."
+],
+"Cumnor Way": [
+"0344.flac",
+0.729,
+"kˈʌmnə wˈA."
+],
+"Dalcross": [
+"0345.flac",
+0.75,
+"dˈalkɹɒs."
+],
+"Dalton Mews": [
+"0346.flac",
+0.933,
+"dˈɔːltᵊn mjˈuːz."
+],
+"Darby Vale": [
+"0347.flac",
+0.838,
+"dˈɑːbi vˈAl."
+],
+"Dartmouth Close": [
+"0348.flac",
+1.008,
+"dˈɑːtməθ klˈQs."
+],
+"Darwin Place": [
+"0349.flac",
+0.983,
+"dˈɑːwɪn plˈAs."
+],
+"Dashers Close": [
+"0350.flac",
+1.003,
+"dˈaʃəz klˈQs."
+],
+"Dashwood Close": [
+"0351.flac",
+1.013,
+"dˈaʃwʊd klˈQs."
+],
+"Davenport Road": [
+"0352.flac",
+1.049,
+"dˈavnpɔːt ɹˈQd."
+],
+"Daventry Court": [
+"0353.flac",
+1.108,
+"dˈavəntɹi kˈɔːt."
+],
+"Deacon Grove": [
+"0354.flac",
+0.862,
+"dˈiːkᵊn ɡɹˈQv."
+],
+"Deansgate": [
+"0355.flac",
+0.818,
+"dˈiːnzɡAt."
+],
+"Deepdale": [
+"0356.flac",
+0.625,
+"dˈiːpdAl."
+],
+"Deepfield Road": [
+"0357.flac",
+0.978,
+"dˈiːpfiːld ɹˈQd."
+],
+"Deer Rock Hill": [
+"0358.flac",
+0.958,
+"dˈɪə ɹˈɒk hˈɪl."
+],
+"Deller Street": [
+"0359.flac",
+0.873,
+"dˈɛlə stɹˈiːt."
+],
+"Dene Close": [
+"0360.flac",
+0.833,
+"dˈiːn klˈQs."
+],
+"Denham Grove": [
+"0361.flac",
+0.908,
+"dˈɛnəm ɡɹˈQv."
+],
+"Denmead Court": [
+"0362.flac",
+1.046,
+"dˈɛnmiːd kˈɔːt."
+],
+"Dentons Walk": [
+"0363.flac",
+1.078,
+"dˈɛntənz wˈɔːk."
+],
+"Derbyshire Green": [
+"0364.flac",
+1.028,
+"dˈɑːbɪʃə ɡɹˈiːn."
+],
+"Devil's Highway": [
+"0365.flac",
+0.986,
+"dˈɛvᵊlz hˈIwA."
+],
+"Devon Chase": [
+"0366.flac",
+0.933,
+"dˈɛvᵊn ʧˈAs."
+],
+"Dianthus Place": [
+"0367.flac",
+1.108,
+"dIˈanθəs plˈAs."
+],
+"Dipper Lea": [
+"0368.flac",
+0.79,
+"dˈɪpə lˈiː."
+],
+"Ditchling": [
+"0369.flac",
+0.598,
+"dˈɪʧlɪŋ."
+],
+"Donald Campbell Way": [
+"0370.flac",
+1.181,
+"dˈɒnᵊld kˈambəl wˈA."
+],
+"Doncastle Road": [
+"0371.flac",
+1.068,
+"dˈɒnkɑːsᵊl ɹˈQd."
+],
+"Doncastle Roundabout": [
+"0372.flac",
+1.453,
+"dˈɒnkɑːsᵊl ɹˈWndəbWt."
+],
+"Donnington Grove": [
+"0373.flac",
+1.098,
+"dˈɒnɪŋtən ɡɹˈQv."
+],
+"Donnybrook": [
+"0374.flac",
+0.775,
+"dˈɒnɪbɹʊk."
+],
+"Dormer Close": [
+"0375.flac",
+0.908,
+"dˈɔːmə klˈQs."
+],
+"Dorset Vale": [
+"0376.flac",
+0.908,
+"dˈɔːsɪt vˈAl."
+],
+"Dove Close": [
+"0377.flac",
+0.776,
+"dˈʌv klˈQs."
+],
+"Dowding Court": [
+"0378.flac",
+0.996,
+"dˈWdɪŋ kˈɔːt."
+],
+"Downmill Road": [
+"0379.flac",
+0.818,
+"dˈWnmɪl ɹˈQd."
+],
+"Downshire Way": [
+"0380.flac",
+0.874,
+"dˈWnʃə wˈA."
+],
+"Draycott": [
+"0381.flac",
+0.768,
+"dɹˈAkɒt."
+],
+"Drayton Close": [
+"0382.flac",
+1.008,
+"dɹˈAtən klˈQs."
+],
+"Droitwich Close": [
+"0383.flac",
+0.943,
+"dɹˈYtwɪʧ klˈQs."
+],
+"Drovers Way": [
+"0384.flac",
+0.94,
+"dɹˈQvəz wˈA."
+],
+"Drummond Close": [
+"0385.flac",
+1.001,
+"dɹˈʌmənd klˈQs."
+],
+"Dryden": [
+"0386.flac",
+0.593,
+"dɹˈIdən."
+],
+"Duchess Close": [
+"0387.flac",
+0.916,
+"dˈʌʧɪs klˈQs."
+],
+"Dugdale Drive": [
+"0388.flac",
+0.966,
+"dˈʌɡdAl dɹˈIv."
+],
+"Duke's Ride": [
+"0389.flac",
+0.802,
+"djˈuːks ɹˈId."
+],
+"Dukes Wood": [
+"0390.flac",
+0.74,
+"djˈuːks wˈʊd."
+],
+"Dukeshill Road": [
+"0391.flac",
+0.93,
+"djˈuːkshˌɪl ɹˈQd."
+],
+"Dundas Close": [
+"0392.flac",
+1.103,
+"dʌndˈas klˈQs."
+],
+"Dunford Place": [
+"0393.flac",
+1.013,
+"dˈʌnfəd plˈAs."
+],
+"Dunlin Road": [
+"0394.flac",
+0.83,
+"dˈʌnlɪn ɹˈQd."
+],
+"Dunlop Row": [
+"0395.flac",
+0.871,
+"dˈʌnlɒp ɹˈQ."
+],
+"Durley Mead": [
+"0396.flac",
+0.802,
+"dˈɜːli mˈiːd."
+],
+"Eagle Close": [
+"0397.flac",
+0.85,
+"ˈiːɡᵊl klˈQs."
+],
+"Eagle Way": [
+"0398.flac",
+0.687,
+"ˈiːɡᵊl wˈA."
+],
+"Earle Croft": [
+"0399.flac",
+0.85,
+"ˈɜːl kɹˈɒft."
+],
+"Earlswood": [
+"0400.flac",
+0.571,
+"ˈɜːlswʊd."
+],
+"East Stratton Close": [
+"0401.flac",
+1.25,
+"ˈiːst stɹˈatən klˈQs."
+],
+"Eastern Lane": [
+"0402.flac",
+0.85,
+"ˈiːstᵊn lˈAn."
+],
+"Eastern Road": [
+"0403.flac",
+0.82,
+"ˈiːstᵊn ɹˈQd."
+],
+"Eastern Road Roundabout": [
+"0404.flac",
+1.55,
+"ˈiːstᵊn ɹˈQd ɹˈWndəbWt."
+],
+"Easthampstead Park": [
+"0405.flac",
+1.4,
+"ˌiːsthˈampstɛd pˈɑːk."
+],
+"Easthampstead Road": [
+"0406.flac",
+1.221,
+"ˌiːsthˈampstɛd ɹˈQd."
+],
+"Eddington Road": [
+"0407.flac",
+0.897,
+"ˈɛdɪŋtən ɹˈQd."
+],
+"Edgcumbe Park Drive": [
+"0408.flac",
+1.18,
+"ˈɛʤkəm pˈɑːk dɹˈIv."
+],
+"Edgedale Close": [
+"0409.flac",
+0.925,
+"ˈɛʤdAl klˈQs."
+],
+"Edgewood Close": [
+"0410.flac",
+0.9,
+"ˈɛʤwʊd klˈQs."
+],
+"Edmund's Green": [
+"0411.flac",
+0.975,
+"ˈɛdməndz ɡɹˈiːn."
+],
+"Elen Place": [
+"0412.flac",
+0.85,
+"ˈɛlən plˈAs."
+],
+"Elford Court": [
+"0413.flac",
+0.925,
+"ˈɛlfəd kˈɔːt."
+],
+"Elgar Avenue": [
+"0414.flac",
+0.943,
+"ˈɛlɡə ˈavɪnjuː."
+],
+"Elizabeth Close": [
+"0415.flac",
+1.063,
+"ɪlˈɪzəbəθ klˈQs."
+],
+"Ellenborough Close": [
+"0416.flac",
+1.075,
+"ˈɛlənbˌʌɹə klˈQs."
+],
+"Ellesfield Avenue": [
+"0417.flac",
+1.196,
+"ˈɛlzfiːld ˈavɪnjuː."
+],
+"Ellis Road": [
+"0418.flac",
+0.797,
+"ˈɛlɪs ɹˈQd."
+],
+"Ellison Road": [
+"0419.flac",
+0.819,
+"ˈɛlɪsən ɹˈQd."
+],
+"Emery Down Close": [
+"0420.flac",
+1.225,
+"ˈɛməɹi dˈWn klˈQs."
+],
+"Emmets Nest": [
+"0421.flac",
+0.84,
+"ˈɛmɪts nˈɛst."
+],
+"Emmets Park": [
+"0422.flac",
+0.875,
+"ˈɛmɪts pˈɑːk."
+],
+"Enborne Gardens": [
+"0423.flac",
+1.056,
+"ˈɛnbɔːn ɡˈɑːdᵊnz."
+],
+"Englemere Road": [
+"0424.flac",
+0.952,
+"ˈɛŋɡᵊlmɪə ɹˈQd."
+],
+"Ennerdale": [
+"0425.flac",
+0.625,
+"ˈɛnədˌAl."
+],
+"Enterprise Court": [
+"0426.flac",
+1.175,
+"ˈɛntəpɹIz kˈɔːt."
+],
+"Epping Way": [
+"0427.flac",
+0.737,
+"ˈɛpɪŋ wˈA."
+],
+"Essex Rise": [
+"0428.flac",
+0.872,
+"ˈɛsɪks ɹˈIz."
+],
+"Evedon": [
+"0429.flac",
+0.5,
+"ˈiːvdən."
+],
+"Everest Road": [
+"0430.flac",
+0.872,
+"ˈɛvəɹɪst ɹˈQd."
+],
+"Faircross": [
+"0431.flac",
+0.743,
+"fˈɛːkɹɒs."
+],
+"Fairfax": [
+"0432.flac",
+0.684,
+"fˈɛːfaks."
+],
+"Faithfull Close": [
+"0433.flac",
+1.013,
+"fˈAθfʊl klˈQs."
+],
+"Falcon Way": [
+"0434.flac",
+0.918,
+"fˈɔːlkᵊn wˈA."
+],
+"Fanes Close": [
+"0435.flac",
+0.903,
+"fˈAnz klˈQs."
+],
+"Faraday Place": [
+"0436.flac",
+1.013,
+"fˈaɹədA plˈAs."
+],
+"Faringdon Drive": [
+"0437.flac",
+1.0,
+"fˈaɹɪŋdən dɹˈIv."
+],
+"Farley Copse": [
+"0438.flac",
+0.865,
+"fˈɑːli kˈɒps."
+],
+"Farleywood Roundabout": [
+"0439.flac",
+1.418,
+"fˈɑːliwˌʊd ɹˈWndəbWt."
+],
+"Farm Close": [
+"0440.flac",
+0.868,
+"fˈɑːm klˈQs."
+],
+"Farnham Close": [
+"0441.flac",
+0.968,
+"fˈɑːnəm klˈQs."
+],
+"Farningham": [
+"0442.flac",
+0.65,
+"fˈɑːnɪŋəm."
+],
+"Fawler Mead": [
+"0443.flac",
+0.793,
+"fˈɔːlə mˈiːd."
+],
+"Fencote": [
+"0444.flac",
+0.75,
+"fˈɛŋkQt."
+],
+"Ferard Corner": [
+"0445.flac",
+0.985,
+"fˈɛɹɑːd kˈɔːnə."
+],
+"Fern Close": [
+"0446.flac",
+0.833,
+"fˈɜːn klˈQs."
+],
+"Fern Gardens": [
+"0447.flac",
+0.902,
+"fˈɜːn ɡˈɑːdᵊnz."
+],
+"Fernhill Close": [
+"0448.flac",
+0.991,
+"fˈɜːnhɪl klˈQs."
+],
+"Field Park": [
+"0449.flac",
+0.891,
+"fˈiːld pˈɑːk."
+],
+"Fielden Place": [
+"0450.flac",
+1.013,
+"fˈiːldən plˈAs."
+],
+"Fieldfare Drive": [
+"0451.flac",
+1.054,
+"fˈiːldfɛː dɹˈIv."
+],
+"Fielding Gardens": [
+"0452.flac",
+1.066,
+"fˈiːldɪŋ ɡˈɑːdᵊnz."
+],
+"Fincham End Drive": [
+"0453.flac",
+1.371,
+"fˈɪnʧəm ˈɛnd dɹˈIv."
+],
+"Finmere": [
+"0454.flac",
+0.611,
+"fˈɪnmɪə."
+],
+"Finstock Green": [
+"0455.flac",
+1.043,
+"fˈɪnstɒk ɡɹˈiːn."
+],
+"Firlands": [
+"0456.flac",
+0.594,
+"fˈɜːləndz."
+],
+"Fisher Green": [
+"0457.flac",
+0.843,
+"fˈɪʃə ɡɹˈiːn."
+],
+"Fitzgerald Park": [
+"0458.flac",
+1.188,
+"fɪtsʤˈɛɹᵊld pˈɑːk."
+],
+"Fitzroy Close": [
+"0459.flac",
+0.931,
+"fˈɪtsɹY klˈQs."
+],
+"Fleming Place": [
+"0460.flac",
+0.929,
+"flˈɛmɪŋ plˈAs."
+],
+"Flemish Place": [
+"0461.flac",
+0.947,
+"flˈɛmɪʃ plˈAs."
+],
+"Fletcher Gardens": [
+"0462.flac",
+0.96,
+"flˈɛʧə ɡˈɑːdᵊnz."
+],
+"Flexford Green": [
+"0463.flac",
+1.018,
+"flˈɛksfəd ɡɹˈiːn."
+],
+"Flintgrove": [
+"0464.flac",
+0.684,
+"flˈɪntɡɹQv."
+],
+"Flycatcher Keep": [
+"0465.flac",
+1.114,
+"flˈIkˌaʧə kˈiːp."
+],
+"Folder's Lane": [
+"0466.flac",
+0.998,
+"fˈQldəz lˈAn."
+],
+"Fordwater Mews": [
+"0467.flac",
+1.145,
+"fˈɔːdwɔːtə mjˈuːz."
+],
+"Fordwells Drive": [
+"0468.flac",
+1.124,
+"fˈɔːdwɛlz dɹˈIv."
+],
+"Forest Green": [
+"0469.flac",
+0.923,
+"fˈɒɹɪst ɡɹˈiːn."
+],
+"Forest Road": [
+"0470.flac",
+0.869,
+"fˈɒɹɪst ɹˈQd."
+],
+"Forest Road West End": [
+"0471.flac",
+1.483,
+"fˈɒɹɪst ɹˈQd wˈɛst ˈɛnd."
+],
+"Foresters Square": [
+"0472.flac",
+1.055,
+"fˈɒɹɪstəz skwˈɛː."
+],
+"Foresters Way": [
+"0473.flac",
+1.016,
+"fˈɒɹɪstəz wˈA."
+],
+"Fosseway": [
+"0474.flac",
+0.713,
+"fˈɒswA."
+],
+"Fosters Lane": [
+"0475.flac",
+0.963,
+"fˈɒstəz lˈAn."
+],
+"Fountains Garth": [
+"0476.flac",
+1.127,
+"fˈWntɪnz ɡˈɑːθ."
+],
+"Fowlers Lane": [
+"0477.flac",
+0.943,
+"fˈWləz lˈAn."
+],
+"Foxglove Close": [
+"0478.flac",
+1.059,
+"fˈɒksɡlʌv klˈQs."
+],
+"Foxley Lane": [
+"0479.flac",
+0.943,
+"fˈɒksli lˈAn."
+],
+"Frampton Bridge Roundabout": [
+"0480.flac",
+1.703,
+"fɹˈamptən bɹˈɪʤ ɹˈWndəbWt."
+],
+"Francis Gardens": [
+"0481.flac",
+1.095,
+"fɹˈɑːnsɪs ɡˈɑːdᵊnz."
+],
+"Fraser Road": [
+"0482.flac",
+0.859,
+"fɹˈAzə ɹˈQd."
+],
+"Freeborn Way": [
+"0483.flac",
+0.942,
+"fɹˈiːbɔːn wˈA."
+],
+"Frensham": [
+"0484.flac",
+0.688,
+"fɹˈɛnʃəm."
+],
+"Frensham Road": [
+"0485.flac",
+0.922,
+"fɹˈɛnʃəm ɹˈQd."
+],
+"Friars Keep": [
+"0486.flac",
+0.931,
+"fɹˈIəz kˈiːp."
+],
+"Friendship Way": [
+"0487.flac",
+1.012,
+"fɹˈɛndʃɪp wˈA."
+],
+"Frobisher": [
+"0488.flac",
+0.696,
+"fɹˈɒbɪʃə."
+],
+"Frog Lane": [
+"0489.flac",
+0.743,
+"fɹˈɒɡ lˈAn."
+],
+"Froxfield Down": [
+"0490.flac",
+1.063,
+"fɹˈɒksfiːld dˈWn."
+],
+"Fulmar Crescent": [
+"0491.flac",
+1.118,
+"fˈʊlmə kɹˈɛznt."
+],
+"Furze Hill Crescent": [
+"0492.flac",
+1.35,
+"fˈɜːz hˈɪl kɹˈɛznt."
+],
+"Furzemoors": [
+"0493.flac",
+0.72,
+"fˈɜːzmɔːz."
+],
+"Gainsborough": [
+"0494.flac",
+0.755,
+"ɡˈAnzbəɹə."
+],
+"Galton Way": [
+"0495.flac",
+0.85,
+"ɡˈɒltən wˈA."
+],
+"Gardeners Road": [
+"0496.flac",
+0.973,
+"ɡˈɑːdnəz ɹˈQd."
+],
+"Garsons Lane": [
+"0497.flac",
+1.006,
+"ɡˈɑːsənz lˈAn."
+],
+"Garston Mews": [
+"0498.flac",
+1.009,
+"ɡˈɑːstən mjˈuːz."
+],
+"Garswood": [
+"0499.flac",
+0.607,
+"ɡˈɑːswʊd."
+],
+"Garth Square": [
+"0500.flac",
+0.836,
+"ɡˈɑːθ skwˈɛː."
+],
+"Geranium Close": [
+"0501.flac",
+1.168,
+"ʤɪɹˈAnɪəm klˈQs."
+],
+"Gethin Grove": [
+"0502.flac",
+0.906,
+"ɡˈɛθɪn ɡɹˈQv."
+],
+"Gibbins Lane": [
+"0503.flac",
+0.928,
+"ɡˈɪbɪnz lˈAn."
+],
+"Gibson Drive": [
+"0504.flac",
+0.966,
+"ɡˈɪbsən dɹˈIv."
+],
+"Gill Rise": [
+"0505.flac",
+0.816,
+"ɡˈɪl ɹˈIz."
+],
+"Gipsy Lane": [
+"0506.flac",
+0.858,
+"ʤˈɪpsi lˈAn."
+],
+"Glebewood": [
+"0507.flac",
+0.63,
+"ɡlˈiːbwʊd."
+],
+"Glenwood": [
+"0508.flac",
+0.602,
+"ɡlˈɛnwʊd."
+],
+"Gloucestershire Lea": [
+"0509.flac",
+1.037,
+"ɡlˈɒstəʃə lˈiː."
+],
+"Goddard Way": [
+"0510.flac",
+0.854,
+"ɡˈɒdɑːd wˈA."
+],
+"Gold Place": [
+"0511.flac",
+0.888,
+"ɡˈQld plˈAs."
+],
+"Goldcrest Road": [
+"0512.flac",
+1.097,
+"ɡˈQldkɹɛst ɹˈQd."
+],
+"Golden Orb Wood": [
+"0513.flac",
+1.18,
+"ɡˈQldᵊn ˈɔːb wˈʊd."
+],
+"Goldfinch Crescent": [
+"0514.flac",
+1.303,
+"ɡˈQldfɪnʧ kɹˈɛznt."
+],
+"Goldsmith Way": [
+"0515.flac",
+1.073,
+"ɡˈQldsmɪθ wˈA."
+],
+"Goodways Drive": [
+"0516.flac",
+1.085,
+"ɡˈʊdwAz dɹˈIv."
+],
+"Goodwood Crescent": [
+"0517.flac",
+1.108,
+"ɡˈʊdwʊd kɹˈɛznt."
+],
+"Gordon Road": [
+"0518.flac",
+0.83,
+"ɡˈɔːdən ɹˈQd."
+],
+"Goughs Lane": [
+"0519.flac",
+0.833,
+"ɡˈɒfs lˈAn."
+],
+"Grange Avenue": [
+"0520.flac",
+1.012,
+"ɡɹˈAnʤ ˈavɪnjuː."
+],
+"Grange Road": [
+"0521.flac",
+0.825,
+"ɡɹˈAnʤ ɹˈQd."
+],
+"Grant Road": [
+"0522.flac",
+0.802,
+"ɡɹˈɑːnt ɹˈQd."
+],
+"Gray Place": [
+"0523.flac",
+0.858,
+"ɡɹˈA plˈAs."
+],
+"Great Hollands Road": [
+"0524.flac",
+1.173,
+"ɡɹˈAt hˈɒləndz ɹˈQd."
+],
+"Great Hollands Square": [
+"0525.flac",
+1.237,
+"ɡɹˈAt hˈɒləndz skwˈɛː."
+],
+"Green Finch Close": [
+"0526.flac",
+1.253,
+"ɡɹˈiːn fˈɪnʧ klˈQs."
+],
+"Green Walk": [
+"0527.flac",
+0.858,
+"ɡɹˈiːn wˈɔːk."
+],
+"Greenfield Way": [
+"0528.flac",
+1.012,
+"ɡɹˈiːnfiːld wˈA."
+],
+"Greenham Wood": [
+"0529.flac",
+0.778,
+"ɡɹˈiːnəm wˈʊd."
+],
+"Greenhow": [
+"0530.flac",
+0.662,
+"ɡɹˈiːnhW."
+],
+"Greenside": [
+"0531.flac",
+0.73,
+"ɡɹˈiːnsId."
+],
+"Greenwood Road": [
+"0532.flac",
+0.897,
+"ɡɹˈiːnwʊd ɹˈQd."
+],
+"Greystock Road": [
+"0533.flac",
+0.997,
+"ɡɹˈAstɒk ɹˈQd."
+],
+"Greystoke Court": [
+"0534.flac",
+1.133,
+"ɡɹˈAstQk kˈɔːt."
+],
+"Grouse Meadows": [
+"0535.flac",
+0.933,
+"ɡɹˈWs mˈɛdQz."
+],
+"Grove Lane": [
+"0536.flac",
+0.853,
+"ɡɹˈQv lˈAn."
+],
+"Guerdon Place": [
+"0537.flac",
+0.958,
+"ɡˈɜːdᵊn plˈAs."
+],
+"Guillemot Street": [
+"0538.flac",
+1.058,
+"ɡˈɪlɪmɒt stɹˈiːt."
+],
+"Guinea Walk": [
+"0539.flac",
+0.888,
+"ɡˈɪni wˈɔːk."
+],
+"Gull Lane": [
+"0540.flac",
+0.733,
+"ɡˈʌl lˈAn."
+],
+"Hailwood Avenue": [
+"0541.flac",
+1.038,
+"hˈAlwʊd ˈavɪnjuː."
+],
+"Hale End": [
+"0542.flac",
+0.683,
+"hˈAl ˈɛnd."
+],
+"Halewood": [
+"0543.flac",
+0.547,
+"hˈAlwʊd."
+],
+"Halifax Road": [
+"0544.flac",
+1.002,
+"hˈalɪfaks ɹˈQd."
+],
+"Hall Garden": [
+"0545.flac",
+0.838,
+"hˈɔːl ɡˈɑːdᵊn."
+],
+"Hallbrook Gardens": [
+"0546.flac",
+1.083,
+"hˈɔːlbɹʊk ɡˈɑːdᵊnz."
+],
+"Hallbrooke Gardens": [
+"0547.flac",
+1.083,
+"hˈɔːlbɹʊk ɡˈɑːdᵊnz."
+],
+"Hamlet Street": [
+"0548.flac",
+0.958,
+"hˈamlɪt stɹˈiːt."
+],
+"Hampden Crescent": [
+"0549.flac",
+1.158,
+"hˈamdən kɹˈɛznt."
+],
+"Hampshire Rise": [
+"0550.flac",
+0.957,
+"hˈampʃə ɹˈIz."
+],
+"Hanover Gardens": [
+"0551.flac",
+1.128,
+"hˈanQvə ɡˈɑːdᵊnz."
+],
+"Hanworth Close": [
+"0552.flac",
+0.983,
+"hˈanwəθ klˈQs."
+],
+"Hanworth Road": [
+"0553.flac",
+0.878,
+"hˈanwəθ ɹˈQd."
+],
+"Hanworth Roundabout": [
+"0554.flac",
+1.283,
+"hˈanwəθ ɹˈWndəbWt."
+],
+"Harcourt Road": [
+"0555.flac",
+0.983,
+"hˈɑːkɔːt ɹˈQd."
+],
+"Hardwell Way": [
+"0556.flac",
+0.923,
+"hˈɑːdwɛl wˈA."
+],
+"Hardy Green": [
+"0557.flac",
+0.888,
+"hˈɑːdi ɡɹˈiːn."
+],
+"Harmans Water Road": [
+"0558.flac",
+1.302,
+"hˈɑːmənz wˈɔːtə ɹˈQd."
+],
+"Harmanswater Road": [
+"0559.flac",
+1.202,
+"hˈɑːmənzwˌɔːtə ɹˈQd."
+],
+"Harrier Way": [
+"0560.flac",
+0.794,
+"hˈaɹɪə wˈA."
+],
+"Hart Close": [
+"0561.flac",
+0.822,
+"hˈɑːt klˈQs."
+],
+"Harvest Lea": [
+"0562.flac",
+0.954,
+"hˈɑːvɪst lˈiː."
+],
+"Harvest Ride": [
+"0563.flac",
+0.954,
+"hˈɑːvɪst ɹˈId."
+],
+"Hastings View": [
+"0564.flac",
+1.002,
+"hˈAstɪŋz vjˈuː."
+],
+"Hatch Ride": [
+"0565.flac",
+0.754,
+"hˈaʧ ɹˈId."
+],
+"Hatchgate Copse": [
+"0566.flac",
+0.998,
+"hˈaʧɡAt kˈɒps."
+],
+"Haversham Drive": [
+"0567.flac",
+1.037,
+"hˈavəʃəm dɹˈIv."
+],
+"Hawk Lane": [
+"0568.flac",
+0.763,
+"hˈɔːk lˈAn."
+],
+"Hawkins Close": [
+"0569.flac",
+1.053,
+"hˈɔːkɪnz klˈQs."
+],
+"Hawthorn Close": [
+"0570.flac",
+1.053,
+"hˈɔːθɔːn klˈQs."
+],
+"Hawthorn Drive": [
+"0571.flac",
+1.037,
+"hˈɔːθɔːn dɹˈIv."
+],
+"Hayley Green": [
+"0572.flac",
+0.888,
+"hˈAli ɡɹˈiːn."
+],
+"Haywood": [
+"0573.flac",
+0.547,
+"hˈAwʊd."
+],
+"Hazell Hill": [
+"0574.flac",
+0.833,
+"hˈAzᵊl hˈɪl."
+],
+"Hazelwood Lane": [
+"0575.flac",
+1.133,
+"hˈAzᵊlwˌʊd lˈAn."
+],
+"Hearn Walk": [
+"0576.flac",
+0.873,
+"hˈɜːn wˈɔːk."
+],
+"Heath Hill Road North": [
+"0577.flac",
+1.442,
+"hˈiːθ hˈɪl ɹˈQd nˈɔːθ."
+],
+"Heath Hill Road South": [
+"0578.flac",
+1.419,
+"hˈiːθ hˈɪl ɹˈQd sˈWθ."
+],
+"Heather Green": [
+"0579.flac",
+0.788,
+"hˈɛðə ɡɹˈiːn."
+],
+"Heatherdene Avenue": [
+"0580.flac",
+1.162,
+"hˈɛðədˌiːn ˈavɪnjuː."
+],
+"Heathermount": [
+"0581.flac",
+0.685,
+"hˈɛðəmˌWnt."
+],
+"Heathermount Drive": [
+"0582.flac",
+1.042,
+"hˈɛðəmˌWnt dɹˈIv."
+],
+"Heatherway": [
+"0583.flac",
+0.615,
+"hˈɛðəwˌA."
+],
+"Heathlands Place": [
+"0584.flac",
+1.133,
+"hˈiːθləndz plˈAs."
+],
+"Heathmoors": [
+"0585.flac",
+0.742,
+"hˈiːθmɔːz."
+],
+"Hebbecastle Down": [
+"0586.flac",
+1.208,
+"hˈɛbɪkˌɑːsᵊl dˈWn."
+],
+"Helmsdale": [
+"0587.flac",
+0.713,
+"hˈɛlmzdAl."
+],
+"Hemmyng Corner": [
+"0588.flac",
+0.902,
+"hˈɛmɪŋ kˈɔːnə."
+],
+"Herbert Close": [
+"0589.flac",
+0.963,
+"hˈɜːbət klˈQs."
+],
+"Hermes Place": [
+"0590.flac",
+1.033,
+"hˈɜːmiːz plˈAs."
+],
+"Heron Grove": [
+"0591.flac",
+0.928,
+"hˈɛɹən ɡɹˈQv."
+],
+"Herondale": [
+"0592.flac",
+0.713,
+"hˈɛɹəndˌAl."
+],
+"Herschel Grange": [
+"0593.flac",
+0.973,
+"hˈɜːʃᵊl ɡɹˈAnʤ."
+],
+"Hewett Lea": [
+"0594.flac",
+0.747,
+"hjˈuːɪt lˈiː."
+],
+"High Beech": [
+"0595.flac",
+0.751,
+"hˈI bˈiːʧ."
+],
+"High Street": [
+"0596.flac",
+0.888,
+"hˈI stɹˈiːt."
+],
+"Higher Alham": [
+"0597.flac",
+0.743,
+"hˈIə ˈaləm."
+],
+"Highfield": [
+"0598.flac",
+0.659,
+"hˈIfiːld."
+],
+"Highway": [
+"0599.flac",
+0.651,
+"hˈIwA."
+],
+"Hill Copse View": [
+"0600.flac",
+1.046,
+"hˈɪl kˈɒps vjˈuː."
+],
+"Hill Lane": [
+"0601.flac",
+0.733,
+"hˈɪl lˈAn."
+],
+"Hillary Drive": [
+"0602.flac",
+0.89,
+"hˈɪləɹi dɹˈIv."
+],
+"Hillberry": [
+"0603.flac",
+0.639,
+"hˈɪlbəɹi."
+],
+"Hillside Drive": [
+"0604.flac",
+1.057,
+"hˈɪlsId dɹˈIv."
+],
+"Hinton Close": [
+"0605.flac",
+1.008,
+"hˈɪntən klˈQs."
+],
+"Hinton Drive": [
+"0606.flac",
+0.962,
+"hˈɪntən dɹˈIv."
+],
+"Hitherhooks Hill": [
+"0607.flac",
+0.933,
+"hˈɪðəhˌʊks hˈɪl."
+],
+"Hoffman Close": [
+"0608.flac",
+1.003,
+"hˈɒfmən klˈQs."
+],
+"Holbeck": [
+"0609.flac",
+0.65,
+"hˈɒlbɛk."
+],
+"Holland Pines": [
+"0610.flac",
+0.945,
+"hˈɒlənd pˈInz."
+],
+"Hollerith Rise": [
+"0611.flac",
+1.003,
+"hˈɒləɹˌɪθ ɹˈIz."
+],
+"Holly Spring Lane": [
+"0612.flac",
+1.125,
+"hˈɒli spɹˈɪŋ lˈAn."
+],
+"Hollywood Place": [
+"0613.flac",
+1.033,
+"hˈɒlɪwʊd plˈAs."
+],
+"Holmbury Avenue": [
+"0614.flac",
+1.058,
+"hˈQmbɹi ˈavɪnjuː."
+],
+"Holme Close": [
+"0615.flac",
+0.833,
+"hˈQm klˈQs."
+],
+"Holton Heath": [
+"0616.flac",
+0.865,
+"hˈɒltən hˈiːθ."
+],
+"Hollyhook Close": [
+"0617.flac",
+1.053,
+"hˈɒlɪhˌʊk klˈQs."
+],
+"Hombrook Drive": [
+"0618.flac",
+0.942,
+"hˈɒmbɹʊk dɹˈIv."
+],
+"Honey Hill": [
+"0619.flac",
+0.733,
+"hˈʌni hˈɪl."
+],
+"Honeyhill Road": [
+"0620.flac",
+0.954,
+"hˈʌnɪhˌɪl ɹˈQd."
+],
+"Honeysuckle Close": [
+"0621.flac",
+1.128,
+"hˈʌnɪsʌkᵊl klˈQs."
+],
+"Honeysuckle Copse": [
+"0622.flac",
+1.133,
+"hˈʌnɪsʌkᵊl kˈɒps."
+],
+"Hope Avenue": [
+"0623.flac",
+0.931,
+"hˈQp ˈavɪnjuː."
+],
+"Hopper Vale": [
+"0624.flac",
+0.833,
+"hˈɒpə vˈAl."
+],
+"Horatio Avenue": [
+"0625.flac",
+1.289,
+"həɹˈAʃɪQ ˈavɪnjuː."
+],
+"Horewood Road": [
+"0626.flac",
+0.807,
+"hˈɔːwʊd ɹˈQd."
+],
+"Hornbeam Copse": [
+"0627.flac",
+1.007,
+"hˈɔːnbiːm kˈɒps."
+],
+"Hornby Avenue": [
+"0628.flac",
+1.058,
+"hˈɔːnbi ˈavɪnjuː."
+],
+"Horndean Road": [
+"0629.flac",
+0.907,
+"hˈɔːndiːn ɹˈQd."
+],
+"Horse and Groom Roundabout": [
+"0630.flac",
+1.718,
+"hˈɔːs and ɡɹˈuːm ɹˈWndəbWt."
+],
+"Horsnape Gardens": [
+"0631.flac",
+1.121,
+"hˈɔːsnAp ɡˈɑːdᵊnz."
+],
+"Horsneile Lane": [
+"0632.flac",
+1.014,
+"hˈɔːsniːl lˈAn."
+],
+"Hougoumont Gate": [
+"0633.flac",
+1.083,
+"hˈuːɡəmˌɒnt ɡˈAt."
+],
+"Howard Close": [
+"0634.flac",
+0.908,
+"hˈWəd klˈQs."
+],
+"Howell Close": [
+"0635.flac",
+0.883,
+"hˈWəl klˈQs."
+],
+"Hubbard Road": [
+"0636.flac",
+0.783,
+"hˈʌbəd ɹˈQd."
+],
+"Hubberholme": [
+"0637.flac",
+0.663,
+"hˈʌbəhˌQm."
+],
+"Hunstanton Drive": [
+"0638.flac",
+1.259,
+"hʌnstˈantən dɹˈIv."
+],
+"Hunt Way": [
+"0639.flac",
+0.743,
+"hˈʌnt wˈA."
+],
+"Hunter Way": [
+"0640.flac",
+0.826,
+"hˈʌntə wˈA."
+],
+"Hurley Drive": [
+"0641.flac",
+1.028,
+"hˈɜːli dɹˈIv."
+],
+"Hurricane Gate": [
+"0642.flac",
+1.008,
+"hˈʌɹɪkᵊn ɡˈAt."
+],
+"Huson Road": [
+"0643.flac",
+0.83,
+"hjˈuːsən ɹˈQd."
+],
+"Hyacinth Grove": [
+"0644.flac",
+1.128,
+"hˈIəsɪnθ ɡɹˈQv."
+],
+"Hythe Close": [
+"0645.flac",
+0.883,
+"hˈIð klˈQs."
+],
+"Illingworth Grove": [
+"0646.flac",
+1.128,
+"ɪlˈɪŋwɜːθ ɡɹˈQv."
+],
+"Inchwood": [
+"0647.flac",
+0.545,
+"ˈɪnʧwʊd."
+],
+"Ingleton": [
+"0648.flac",
+0.675,
+"ˈɪŋɡᵊltən."
+],
+"Innings Lane": [
+"0649.flac",
+0.805,
+"ˈɪnɪŋz lˈAn."
+],
+"Ireland Road": [
+"0650.flac",
+0.794,
+"ˈIələnd ɹˈQd."
+],
+"Iron Duke Close": [
+"0651.flac",
+1.125,
+"ˈIən djˈuːk klˈQs."
+],
+"Iveagh Court": [
+"0652.flac",
+0.8,
+"ˈIvə kˈɔːt."
+],
+"Jackson Close": [
+"0653.flac",
+1.008,
+"ʤˈaksᵊn klˈQs."
+],
+"Jacob Close": [
+"0654.flac",
+0.963,
+"ʤˈAkəb klˈQs."
+],
+"Jaguar Lane": [
+"0655.flac",
+0.925,
+"ʤˈaɡjʊə lˈAn."
+],
+"Jameston": [
+"0656.flac",
+0.663,
+"ʤˈAmstən."
+],
+"Jardine Place": [
+"0657.flac",
+1.05,
+"ʤˈɑːdiːn plˈAs."
+],
+"Javelin Row": [
+"0658.flac",
+0.906,
+"ʤˈavᵊlɪn ɹˈQ."
+],
+"Jennett's Park Roundabout": [
+"0659.flac",
+1.528,
+"ʤˈɛnɪts pˈɑːk ɹˈWndəbWt."
+],
+"Jerome Corner": [
+"0660.flac",
+0.992,
+"ʤəɹˈQm kˈɔːnə."
+],
+"Jevington": [
+"0661.flac",
+0.75,
+"ʤˈɛvɪŋtən."
+],
+"Jig's Lane North": [
+"0662.flac",
+1.259,
+"ʤˈɪɡz lˈAn nˈɔːθ."
+],
+"Jigs Lane South": [
+"0663.flac",
+1.212,
+"ʤˈɪɡz lˈAn sˈWθ."
+],
+"Jocks Lane": [
+"0664.flac",
+0.833,
+"ʤˈɒks lˈAn."
+],
+"John Nike Way": [
+"0665.flac",
+0.984,
+"ʤˈɒn nˈIk wˈA."
+],
+"John Place": [
+"0666.flac",
+0.826,
+"ʤˈɒn plˈAs."
+],
+"Johnstone Close": [
+"0667.flac",
+1.053,
+"ʤˈɒnstən klˈQs."
+],
+"Joseph Court": [
+"0668.flac",
+1.1,
+"ʤˈQzɪf kˈɔːt."
+],
+"Joshua Jebb Way": [
+"0669.flac",
+1.287,
+"ʤˈɒʃjʊə ʤˈɛb wˈA."
+],
+"Juliet Gardens": [
+"0670.flac",
+1.13,
+"ʤˈuːlɪˌɛt ɡˈɑːdᵊnz."
+],
+"Julius Hill": [
+"0671.flac",
+0.923,
+"ʤˈuːlɪəs hˈɪl."
+],
+"Juniper": [
+"0672.flac",
+0.622,
+"ʤˈuːnɪpə."
+],
+"Keates Green": [
+"0673.flac",
+0.796,
+"kˈiːts ɡɹˈiːn."
+],
+"Keats Way": [
+"0674.flac",
+0.797,
+"kˈiːts wˈA."
+],
+"Keepers Coombe": [
+"0675.flac",
+0.908,
+"kˈiːpəz kˈuːm."
+],
+"Keldholme": [
+"0676.flac",
+0.621,
+"kˈɛldhQm."
+],
+"Kelvin Gate": [
+"0677.flac",
+0.921,
+"kˈɛlvɪn ɡˈAt."
+],
+"Kenilworth Avenue": [
+"0678.flac",
+1.136,
+"kˈɛnɪlwˌɜːθ ˈavɪnjuː."
+],
+"Kennel Lane": [
+"0679.flac",
+0.793,
+"kˈɛnᵊl lˈAn."
+],
+"Kent Folly": [
+"0680.flac",
+0.867,
+"kˈɛnt fˈɒli."
+],
+"Kentigern Drive": [
+"0681.flac",
+1.008,
+"kˈɛntɪɡən dɹˈIv."
+],
+"Kenton Close": [
+"0682.flac",
+0.941,
+"kˈɛntən klˈQs."
+],
+"Ketcher Green": [
+"0683.flac",
+0.901,
+"kˈɛʧə ɡɹˈiːn."
+],
+"Kibble Green": [
+"0684.flac",
+0.786,
+"kˈɪbᵊl ɡɹˈiːn."
+],
+"Kilmington Close": [
+"0685.flac",
+1.118,
+"kˈɪlmɪŋtən klˈQs."
+],
+"Kiln Lane": [
+"0686.flac",
+0.743,
+"kˈɪln lˈAn."
+],
+"Kilnside": [
+"0687.flac",
+0.73,
+"kˈɪlnsId."
+],
+"Kimberley": [
+"0688.flac",
+0.598,
+"kˈɪmbəli."
+],
+"Kimmeridge": [
+"0689.flac",
+0.554,
+"kˈɪməɹˌɪʤ."
+],
+"King's Road": [
+"0690.flac",
+0.767,
+"kˈɪŋz ɹˈQd."
+],
+"Kingfisher Chase": [
+"0691.flac",
+1.191,
+"kˈɪŋfˌɪʃə ʧˈAs."
+],
+"Kings Quarter Queens Quarter": [
+"0692.flac",
+1.707,
+"kˈɪŋz kwˈɔːtə kwˈiːnz kwˈɔːtə."
+],
+"Kingscroft Lane": [
+"0693.flac",
+1.023,
+"kˈɪŋzkɹɒft lˈAn."
+],
+"Kingsley Close": [
+"0694.flac",
+0.961,
+"kˈɪŋzli klˈQs."
+],
+"Kingsmere Road": [
+"0695.flac",
+0.938,
+"kˈɪŋzmɪə ɹˈQd."
+],
+"Kinnersley Walk": [
+"0696.flac",
+1.038,
+"kˈɪnəsli wˈɔːk."
+],
+"Kittiwake Chase": [
+"0697.flac",
+1.103,
+"kˈɪtɪwAk ʧˈAs."
+],
+"Knightswood": [
+"0698.flac",
+0.646,
+"nˈItswʊd."
+],
+"Knowles Avenue": [
+"0699.flac",
+0.979,
+"nˈQlz ˈavɪnjuː."
+],
+"Knox Green": [
+"0700.flac",
+0.85,
+"nˈɒks ɡɹˈiːn."
+],
+"Kyle Close": [
+"0701.flac",
+0.801,
+"kˈIl klˈQs."
+],
+"Ladybank": [
+"0702.flac",
+0.875,
+"lˈAdɪbˌaŋk."
+],
+"Lake End Way": [
+"0703.flac",
+0.897,
+"lˈAk ˈɛnd wˈA."
+],
+"Lakeside": [
+"0704.flac",
+0.694,
+"lˈAksId."
+],
+"Lambourn Grove": [
+"0705.flac",
+0.99,
+"lˈambɔːn ɡɹˈQv."
+],
+"Lammas Mead": [
+"0706.flac",
+0.894,
+"lˈaməs mˈiːd."
+],
+"Lancashire Hill": [
+"0707.flac",
+1.0,
+"lˈaŋkəʃə hˈɪl."
+],
+"Larches": [
+"0708.flac",
+0.658,
+"lˈɑːʧɪz."
+],
+"Larges Bridge Drive": [
+"0709.flac",
+1.358,
+"lˈɑːʤɪz bɹˈɪʤ dɹˈIv."
+],
+"Larges Lane": [
+"0710.flac",
+0.95,
+"lˈɑːʤɪz lˈAn."
+],
+"Larkswood Drive": [
+"0711.flac",
+1.058,
+"lˈɑːkswʊd dɹˈIv."
+],
+"Latimer": [
+"0712.flac",
+0.69,
+"lˈatɪmə."
+],
+"Lauradale": [
+"0713.flac",
+0.725,
+"lˈɔːɹədˌAl."
+],
+"Laureates Place": [
+"0714.flac",
+1.05,
+"lˈɔːɹɪəts plˈAs."
+],
+"Lavant Way": [
+"0715.flac",
+0.81,
+"lˈavənt wˈA."
+],
+"Lawrence Grove": [
+"0716.flac",
+0.93,
+"lˈɒɹəns ɡɹˈQv."
+],
+"Lea Croft": [
+"0717.flac",
+0.766,
+"lˈiː kɹˈɒft."
+],
+"Leafield Copse": [
+"0718.flac",
+0.99,
+"lˈiːfiːld kˈɒps."
+],
+"Leaves Green": [
+"0719.flac",
+0.9,
+"lˈiːvz ɡɹˈiːn."
+],
+"Leicester": [
+"0720.flac",
+0.666,
+"lˈɛstə."
+],
+"Leith Close": [
+"0721.flac",
+0.762,
+"lˈiːθ klˈQs."
+],
+"Lemington Grove": [
+"0722.flac",
+1.03,
+"lˈɛmɪŋtən ɡɹˈQv."
+],
+"Leppington": [
+"0723.flac",
+0.75,
+"lˈɛpɪŋtən."
+],
+"Letcombe Square": [
+"0724.flac",
+0.99,
+"lˈɛtkəm skwˈɛː."
+],
+"Leverkusen Road": [
+"0725.flac",
+1.194,
+"lˈAvəkˌuːzᵊn ɹˈQd."
+],
+"Leyside": [
+"0726.flac",
+0.646,
+"lˈAsId."
+],
+"Lichfields": [
+"0727.flac",
+0.73,
+"lˈɪʧfiːldz."
+],
+"Lightning Grove": [
+"0728.flac",
+0.954,
+"lˈItᵊnɪŋ ɡɹˈQv."
+],
+"Lightwood": [
+"0729.flac",
+0.594,
+"lˈItwʊd."
+],
+"Lily Hill Drive": [
+"0730.flac",
+1.156,
+"lˈɪli hˈɪl dɹˈIv."
+],
+"Lily Hill Park": [
+"0731.flac",
+1.151,
+"lˈɪli hˈɪl pˈɑːk."
+],
+"Lily Hill Road": [
+"0732.flac",
+0.99,
+"lˈɪli hˈɪl ɹˈQd."
+],
+"Lime Tree Copse": [
+"0733.flac",
+1.125,
+"lˈIm tɹˈiː kˈɒps."
+],
+"Lime Walk": [
+"0734.flac",
+0.805,
+"lˈIm wˈɔːk."
+],
+"Limerick Close": [
+"0735.flac",
+1.0,
+"lˈɪməɹɪk klˈQs."
+],
+"Lincolnshire Gardens": [
+"0736.flac",
+1.216,
+"lˈɪŋkᵊnʃə ɡˈɑːdᵊnz."
+],
+"Lindenhill Road": [
+"0737.flac",
+1.034,
+"lˈɪndənhˌɪl ɹˈQd."
+],
+"Lingwood": [
+"0738.flac",
+0.506,
+"lˈɪŋwʊd."
+],
+"Linkway": [
+"0739.flac",
+0.638,
+"lˈɪŋkwA."
+],
+"Linnet Close": [
+"0740.flac",
+0.9,
+"lˈɪnɪt klˈQs."
+],
+"Liscombe": [
+"0741.flac",
+0.625,
+"lˈɪskəm."
+],
+"Little Ringdale": [
+"0742.flac",
+0.829,
+"lˈɪtᵊl ɹˈɪŋdAl."
+],
+"Littledale Close": [
+"0743.flac",
+1.175,
+"lˈɪtᵊldˌAl klˈQs."
+],
+"Littlewood Place": [
+"0744.flac",
+1.1,
+"lˈɪtᵊlwˌʊd plˈAs."
+],
+"Llangar Grove": [
+"0745.flac",
+1.046,
+"lˈaŋɡɑː ɡɹˈQv."
+],
+"Lochinver": [
+"0746.flac",
+0.838,
+"lˌɒkɪnvˈɜː."
+],
+"Locks Ride": [
+"0747.flac",
+0.77,
+"lˈɒks ɹˈId."
+],
+"London Road": [
+"0748.flac",
+0.806,
+"lˈʌndən ɹˈQd."
+],
+"Long Hill Road": [
+"0749.flac",
+0.986,
+"lˈɒŋ hˈɪl ɹˈQd."
+],
+"Long Hill Roundabout": [
+"0750.flac",
+1.438,
+"lˈɒŋ hˈɪl ɹˈWndəbWt."
+],
+"Longhill Park": [
+"0751.flac",
+1.025,
+"lˈɒŋhɪl pˈɑːk."
+],
+"Longmoors": [
+"0752.flac",
+0.658,
+"lˈɒŋmɔːz."
+],
+"Longshot Lane": [
+"0753.flac",
+1.025,
+"lˈɒŋʃɒt lˈAn."
+],
+"Longwater Road": [
+"0754.flac",
+1.022,
+"lˈɒŋwɔːtə ɹˈQd."
+],
+"Loughborough": [
+"0755.flac",
+0.638,
+"lˈʌfbəɹə."
+],
+"Lovedean Court": [
+"0756.flac",
+1.075,
+"lˈʌvdiːn kˈɔːt."
+],
+"Lovelace Road": [
+"0757.flac",
+0.97,
+"lˈʌvlAs ɹˈQd."
+],
+"Lowbury": [
+"0758.flac",
+0.59,
+"lˈQbɹi."
+],
+"Lower Broadmoor Road": [
+"0759.flac",
+1.282,
+"lˈQə bɹˈɔːdmɔː ɹˈQd."
+],
+"Lower Wokingham Road": [
+"0760.flac",
+1.329,
+"lˈQə wˈQkɪŋəm ɹˈQd."
+],
+"Lucas Place": [
+"0761.flac",
+1.0,
+"lˈuːkəz plˈAs."
+],
+"Ludlow": [
+"0762.flac",
+0.57,
+"lˈʌdlQ."
+],
+"Lupin Ride": [
+"0763.flac",
+0.846,
+"lˈuːpɪn ɹˈId."
+],
+"Lutterworth Close": [
+"0764.flac",
+1.15,
+"lˈʌtəwˌɜːθ klˈQs."
+],
+"Lydbury": [
+"0765.flac",
+0.626,
+"lˈɪdbɹi."
+],
+"Lydney": [
+"0766.flac",
+0.558,
+"lˈɪdni."
+],
+"Lyndhurst Close": [
+"0767.flac",
+1.175,
+"lˈɪndhɜːst klˈQs."
+],
+"Lyneham Road": [
+"0768.flac",
+0.758,
+"lˈInəm ɹˈQd."
+],
+"Lynwood Chase": [
+"0769.flac",
+0.975,
+"lˈɪnwʊd ʧˈAs."
+],
+"Lyon Oaks": [
+"0770.flac",
+0.875,
+"lˈIən ˈQks."
+],
+"Lyon Road": [
+"0771.flac",
+0.73,
+"lˈIən ɹˈQd."
+],
+"Lysander Drive": [
+"0772.flac",
+1.074,
+"lIsˈandə dɹˈIv."
+],
+"Lytchett Minster Close": [
+"0773.flac",
+1.375,
+"lˈɪʧɪt mˈɪnstə klˈQs."
+],
+"Lytham": [
+"0774.flac",
+0.509,
+"lˈɪðəm."
+],
+"Macbeth Court": [
+"0775.flac",
+1.008,
+"məkbˈɛθ kˈɔːt."
+],
+"Maclaren Drive": [
+"0776.flac",
+1.037,
+"məklˈaɹən dɹˈIv."
+],
+"Madingley": [
+"0777.flac",
+0.662,
+"mˈadɪŋli."
+],
+"Magnolia Close": [
+"0778.flac",
+1.193,
+"maɡnˈQlɪə klˈQs."
+],
+"Maiden's Green": [
+"0779.flac",
+0.975,
+"mˈAdᵊnz ɡɹˈiːn."
+],
+"Maidenhead Road": [
+"0780.flac",
+1.022,
+"mˈAdnhɛd ɹˈQd."
+],
+"Main Drive": [
+"0781.flac",
+0.83,
+"mˈAn dɹˈIv."
+],
+"Mainprize Road": [
+"0782.flac",
+1.044,
+"mˈAnpɹIz ɹˈQd."
+],
+"Maize Lane": [
+"0783.flac",
+0.85,
+"mˈAz lˈAn."
+],
+"Makepiece Road": [
+"0784.flac",
+0.97,
+"mˈAkpiːs ɹˈQd."
+],
+"Malham Fell": [
+"0785.flac",
+0.85,
+"mˈaləm fˈɛl."
+],
+"Mallow Grove": [
+"0786.flac",
+0.882,
+"mˈalQ ɡɹˈQv."
+],
+"Mallowdale Road": [
+"0787.flac",
+1.087,
+"mˈalQdˌAl ɹˈQd."
+],
+"Malt Hill": [
+"0788.flac",
+0.75,
+"mˈɔːlt hˈɪl."
+],
+"Manor Close": [
+"0789.flac",
+0.9,
+"mˈanə klˈQs."
+],
+"Mansfield Crescent": [
+"0790.flac",
+1.343,
+"mˈansfiːld kɹˈɛznt."
+],
+"Manston Drive": [
+"0791.flac",
+1.004,
+"mˈanstən dɹˈIv."
+],
+"Maple Drive": [
+"0792.flac",
+0.906,
+"mˈApᵊl dɹˈIv."
+],
+"Marbull Way": [
+"0793.flac",
+0.806,
+"mˈɑːbʊl wˈA."
+],
+"Marcheria Close": [
+"0794.flac",
+1.173,
+"mɑːʧˈɪəɹɪə klˈQs."
+],
+"Mareshall Avenue": [
+"0795.flac",
+1.026,
+"mˈɑːʃᵊl ˈavɪnjuː."
+],
+"Marigold Close": [
+"0796.flac",
+1.075,
+"mˈaɹɪɡQld klˈQs."
+],
+"Market Street": [
+"0797.flac",
+1.025,
+"mˈɑːkɪt stɹˈiːt."
+],
+"Martins Lane": [
+"0798.flac",
+0.961,
+"mˈɑːtɪnz lˈAn."
+],
+"Mary Mead": [
+"0799.flac",
+0.794,
+"mˈɛːɹi mˈiːd."
+],
+"Masefield Gardens": [
+"0800.flac",
+1.192,
+"mˈAsfiːld ɡˈɑːdᵊnz."
+],
+"Matthews Chase": [
+"0801.flac",
+1.075,
+"mˈaθjuːz ʧˈAs."
+],
+"Maxwell Walk": [
+"0802.flac",
+1.033,
+"mˈakswɛl wˈɔːk."
+],
+"Meadow Way": [
+"0803.flac",
+0.786,
+"mˈɛdQ wˈA."
+],
+"Meadowsweet Lane": [
+"0804.flac",
+1.107,
+"mˈɛdQswiːt lˈAn."
+],
+"Melrose": [
+"0805.flac",
+0.695,
+"mˈɛlɹQz."
+],
+"Membury Walk": [
+"0806.flac",
+0.943,
+"mˈɛmbɹi wˈɔːk."
+],
+"Mendip Road": [
+"0807.flac",
+0.894,
+"mˈɛndɪp ɹˈQd."
+],
+"Merlewood": [
+"0808.flac",
+0.57,
+"mˈɜːlwʊd."
+],
+"Merlin Clove": [
+"0809.flac",
+0.91,
+"mˈɜːlɪn klˈQv."
+],
+"Merlin Way": [
+"0810.flac",
+0.806,
+"mˈɜːlɪn wˈA."
+],
+"Merryhill Road": [
+"0811.flac",
+0.97,
+"mˈɛɹɪhˌɪl ɹˈQd."
+],
+"Merryman Drive": [
+"0812.flac",
+0.954,
+"mˈɛɹɪmən dɹˈIv."
+],
+"Merydene Court": [
+"0813.flac",
+1.1,
+"mˈɛɹɪdˌiːn kˈɔːt."
+],
+"Met Office Roundabout": [
+"0814.flac",
+1.538,
+"mˈɛt ˈɒfɪs ɹˈWndəbWt."
+],
+"Meteor Place": [
+"0815.flac",
+1.025,
+"mˈiːtɪə plˈAs."
+],
+"Micheldever Way": [
+"0816.flac",
+1.159,
+"mˈɪʧᵊldˌɛvə wˈA."
+],
+"Milbank Court": [
+"0817.flac",
+1.1,
+"mˈɪlbaŋk kˈɔːt."
+],
+"Milbanke Way": [
+"0818.flac",
+0.954,
+"mˈɪlbaŋk wˈA."
+],
+"Mill Green": [
+"0819.flac",
+0.825,
+"mˈɪl ɡɹˈiːn."
+],
+"Mill Lane": [
+"0820.flac",
+0.714,
+"mˈɪl lˈAn."
+],
+"Mill Park": [
+"0821.flac",
+0.925,
+"mˈɪl pˈɑːk."
+],
+"Millennium Way": [
+"0822.flac",
+0.949,
+"mɪlˈɛnɪəm wˈA."
+],
+"Mills Chase": [
+"0823.flac",
+0.875,
+"mˈɪlz ʧˈAs."
+],
+"Milman Close": [
+"0824.flac",
+0.975,
+"mˈɪlmən klˈQs."
+],
+"Milton Close": [
+"0825.flac",
+1.025,
+"mˈɪltən klˈQs."
+],
+"Milward Gardens": [
+"0826.flac",
+0.994,
+"mˈɪlwəd ɡˈɑːdᵊnz."
+],
+"Minchin Green": [
+"0827.flac",
+0.922,
+"mˈɪnʧɪn ɡɹˈiːn."
+],
+"Minoru Place": [
+"0828.flac",
+0.978,
+"mɪnˈɔːɹuː plˈAs."
+],
+"Minstead Close": [
+"0829.flac",
+1.1,
+"mˈɪnstɛd klˈQs."
+],
+"Moor Lane": [
+"0830.flac",
+0.753,
+"mˈʊə lˈAn."
+],
+"Moordale Avenue": [
+"0831.flac",
+1.004,
+"mˈɔːdAl ˈavɪnjuː."
+],
+"Mordaunt Drive": [
+"0832.flac",
+1.034,
+"mˈɔːdɔːnt dɹˈIv."
+],
+"Morden Close": [
+"0833.flac",
+0.95,
+"mˈɔːdən klˈQs."
+],
+"Morshead Drive": [
+"0834.flac",
+0.985,
+"mˈɔːshɛd dɹˈIv."
+],
+"Mount Lane": [
+"0835.flac",
+0.728,
+"mˈWnt lˈAn."
+],
+"Mount Pleasant": [
+"0836.flac",
+0.898,
+"mˈWnt plˈɛzᵊnt."
+],
+"Muir Gate": [
+"0837.flac",
+0.808,
+"mjˈʊə ɡˈAt."
+],
+"Mulberry Close": [
+"0838.flac",
+1.05,
+"mˈʌlbəɹi klˈQs."
+],
+"Munday Court": [
+"0839.flac",
+0.975,
+"mˈʌndi kˈɔːt."
+],
+"Murrell Hill Lane": [
+"0840.flac",
+1.046,
+"mˈʌɹᵊl hˈɪl lˈAn."
+],
+"Mushroom Castle": [
+"0841.flac",
+1.143,
+"mˈʌʃɹuːm kˈɑːsᵊl."
+],
+"Mutton Oaks": [
+"0842.flac",
+0.802,
+"mˈʌtᵊn ˈQks."
+],
+"Napier Close": [
+"0843.flac",
+1.0,
+"nˈApɪə klˈQs."
+],
+"Napier Road": [
+"0844.flac",
+0.87,
+"nˈApɪə ɹˈQd."
+],
+"Naseby": [
+"0845.flac",
+0.654,
+"nˈAzbi."
+],
+"Nelson Close": [
+"0846.flac",
+1.0,
+"nˈɛlsᵊn klˈQs."
+],
+"Netherton": [
+"0847.flac",
+0.725,
+"nˈɛðətən."
+],
+"Nettlecombe": [
+"0848.flac",
+0.75,
+"nˈɛtᵊlkəm."
+],
+"Neuman Crescent": [
+"0849.flac",
+1.15,
+"njˈuːmən kɹˈɛznt."
+],
+"Nevelle Close": [
+"0850.flac",
+0.978,
+"nəvˈɛl klˈQs."
+],
+"New Forest Ride": [
+"0851.flac",
+1.094,
+"njˈuː fˈɒɹɪst ɹˈId."
+],
+"New Road": [
+"0852.flac",
+0.722,
+"njˈuː ɹˈQd."
+],
+"New Wokingham Road": [
+"0853.flac",
+1.229,
+"njˈuː wˈQkɪŋəm ɹˈQd."
+],
+"Newell Green": [
+"0854.flac",
+0.825,
+"njˈuːəl ɡɹˈiːn."
+],
+"Newhurst Gardens": [
+"0855.flac",
+1.118,
+"njˈuːhɜːst ɡˈɑːdᵊnz."
+],
+"Newport Drive": [
+"0856.flac",
+1.006,
+"njˈuːpɔːt dɹˈIv."
+],
+"Nicholson Park": [
+"0857.flac",
+1.15,
+"nˈɪkᵊlsən pˈɑːk."
+],
+"Nightingale Crescent": [
+"0858.flac",
+1.275,
+"nˈItɪŋɡAl kɹˈɛznt."
+],
+"Nightjar Close": [
+"0859.flac",
+1.05,
+"nˈItʤɑː klˈQs."
+],
+"Nine Mile Ride": [
+"0860.flac",
+1.045,
+"nˈIn mˈIl ɹˈId."
+],
+"Norfolk Chase": [
+"0861.flac",
+1.0,
+"nˈɔːfək ʧˈAs."
+],
+"Norman Keep": [
+"0862.flac",
+0.925,
+"nˈɔːmən kˈiːp."
+],
+"North Green": [
+"0863.flac",
+0.825,
+"nˈɔːθ ɡɹˈiːn."
+],
+"North Road": [
+"0864.flac",
+0.794,
+"nˈɔːθ ɹˈQd."
+],
+"North View": [
+"0865.flac",
+0.726,
+"nˈɔːθ vjˈuː."
+],
+"Northampton Close": [
+"0866.flac",
+1.268,
+"nɔːθˈamptᵊn klˈQs."
+],
+"Northbrook Close": [
+"0867.flac",
+1.05,
+"nˈɔːθbɹʊk klˈQs."
+],
+"Northcott": [
+"0868.flac",
+0.775,
+"nˈɔːθkɒt."
+],
+"Northington Close": [
+"0869.flac",
+1.193,
+"nˈɔːðɪŋtən klˈQs."
+],
+"Northumberland Close": [
+"0870.flac",
+1.338,
+"nɔːθˈʌmbələnd klˈQs."
+],
+"Nugee Court": [
+"0871.flac",
+0.95,
+"njˈuːʤiː kˈɔːt."
+],
+"Nuneaton": [
+"0872.flac",
+0.7,
+"nʌnˈiːtᵊn."
+],
+"Nuthurst": [
+"0873.flac",
+0.738,
+"nˈʌthɜːst."
+],
+"Nutley": [
+"0874.flac",
+0.638,
+"nˈʌtli."
+],
+"Oak Apples Drive": [
+"0875.flac",
+1.206,
+"ˈQk ˈapᵊlz dɹˈIv."
+],
+"Oakdale": [
+"0876.flac",
+0.5,
+"ˈQkdAl."
+],
+"Oakengates": [
+"0877.flac",
+0.8,
+"ˈQkənɡˌAts."
+],
+"Oaklands Lane": [
+"0878.flac",
+0.95,
+"ˈQkləndz lˈAn."
+],
+"Oakwood Road": [
+"0879.flac",
+0.772,
+"ˈQkwʊd ɹˈQd."
+],
+"Oareborough": [
+"0880.flac",
+0.479,
+"ˈɔːbəɹə."
+],
+"Octavia": [
+"0881.flac",
+0.824,
+"ɒktˈAvɪə."
+],
+"Ogden Park": [
+"0882.flac",
+1.0,
+"ˈɒɡdən pˈɑːk."
+],
+"Old Bracknell Close": [
+"0883.flac",
+1.3,
+"ˈQld bɹˈaknəl klˈQs."
+],
+"Old Bracknell Lane East": [
+"0884.flac",
+1.625,
+"ˈQld bɹˈaknəl lˈAn ˈiːst."
+],
+"Old Bracknell Lane West": [
+"0885.flac",
+1.625,
+"ˈQld bɹˈaknəl lˈAn wˈɛst."
+],
+"Old Farm Drive": [
+"0886.flac",
+1.055,
+"ˈQld fˈɑːm dɹˈIv."
+],
+"Old Farmhouse Row": [
+"0887.flac",
+1.292,
+"ˈQld fˈɑːmhWs ɹˈQ."
+],
+"Old Lands Hill": [
+"0888.flac",
+1.05,
+"ˈQld lˈandz hˈɪl."
+],
+"Old Oak Court": [
+"0889.flac",
+1.075,
+"ˈQld ˈQk kˈɔːt."
+],
+"Old Pharmacy Court": [
+"0890.flac",
+1.375,
+"ˈQld fˈɑːməsi kˈɔːt."
+],
+"Old Priory Lane": [
+"0891.flac",
+1.15,
+"ˈQld pɹˈIəɹi lˈAn."
+],
+"Old Sawmill Lane": [
+"0892.flac",
+1.111,
+"ˈQld sˈɔːmɪl lˈAn."
+],
+"Old Tollgate Close": [
+"0893.flac",
+1.35,
+"ˈQld tˈQlɡAt klˈQs."
+],
+"Old Wokingham Road": [
+"0894.flac",
+1.222,
+"ˈQld wˈQkɪŋəm ɹˈQd."
+],
+"Oldbury": [
+"0895.flac",
+0.566,
+"ˈQldbɹi."
+],
+"Oldstead": [
+"0896.flac",
+0.646,
+"ˈQldstɛd."
+],
+"Oleander Close": [
+"0897.flac",
+1.1,
+"ˌQlɪˈandə klˈQs."
+],
+"Ollerton": [
+"0898.flac",
+0.55,
+"ˈɒlətən."
+],
+"Opladen Way": [
+"0899.flac",
+0.921,
+"ˈɒplɑːdən wˈA."
+],
+"Orion": [
+"0900.flac",
+0.63,
+"əɹˈIən."
+],
+"Ormathwaites Corner": [
+"0901.flac",
+1.096,
+"ˈɔːməθwˌAts kˈɔːnə."
+],
+"Osborne Lane": [
+"0902.flac",
+0.95,
+"ˈɒsbɔːn lˈAn."
+],
+"Osman's Close": [
+"0903.flac",
+1.025,
+"ˈɒzmənz klˈQs."
+],
+"Osprey Avenue": [
+"0904.flac",
+1.04,
+"ˈɒspɹA ˈavɪnjuː."
+],
+"Oswald Close": [
+"0905.flac",
+0.95,
+"ˈɒzwəld klˈQs."
+],
+"Othello Grove": [
+"0906.flac",
+0.994,
+"ɒθˈɛlQ ɡɹˈQv."
+],
+"Otter Close": [
+"0907.flac",
+0.8,
+"ˈɒtə klˈQs."
+],
+"Ouzel Chase": [
+"0908.flac",
+0.9,
+"ˈuːzᵊl ʧˈAs."
+],
+"Oxenhope": [
+"0909.flac",
+0.8,
+"ˈɒksənhˌQp."
+],
+"Oxfordshire Place": [
+"0910.flac",
+1.1,
+"ˈɒksfədʃə plˈAs."
+],
+"Pakenham Road": [
+"0911.flac",
+0.877,
+"pˈAkənəm ɹˈQd."
+],
+"Palmer Close": [
+"0912.flac",
+0.858,
+"pˈɑːmə klˈQs."
+],
+"Pankhurst Drive": [
+"0913.flac",
+1.008,
+"pˈaŋkhəːst dɹˈIv."
+],
+"Parfit Keep": [
+"0914.flac",
+0.938,
+"pˈɑːfɪt kˈiːp."
+],
+"Park Lane": [
+"0915.flac",
+0.713,
+"pˈɑːk lˈAn."
+],
+"Park Road": [
+"0916.flac",
+0.682,
+"pˈɑːk ɹˈQd."
+],
+"Parker's Lane": [
+"0917.flac",
+0.903,
+"pˈɑːkəz lˈAn."
+],
+"Parkland Drive": [
+"0918.flac",
+0.995,
+"pˈɑːklənd dɹˈIv."
+],
+"Parkway": [
+"0919.flac",
+0.606,
+"pˈɑːkwA."
+],
+"Partridge Close": [
+"0920.flac",
+0.941,
+"pˈɑːtɹɪʤ klˈQs."
+],
+"Patrick Gardens": [
+"0921.flac",
+0.961,
+"pˈatɹɪk ɡˈɑːdᵊnz."
+],
+"Peacock Lane": [
+"0922.flac",
+0.898,
+"pˈiːkɒk lˈAn."
+],
+"Peacock Roundabout": [
+"0923.flac",
+1.253,
+"pˈiːkɒk ɹˈWndəbWt."
+],
+"Pembroke": [
+"0924.flac",
+0.591,
+"pˈɛmbɹʊk."
+],
+"Pendine Place": [
+"0925.flac",
+1.053,
+"pɛndˈIn plˈAs."
+],
+"Pendlebury": [
+"0926.flac",
+0.673,
+"pˈɛndᵊlbɹi."
+],
+"Pensford Close": [
+"0927.flac",
+0.973,
+"pˈɛnzfəd klˈQs."
+],
+"Penwood Gardens": [
+"0928.flac",
+0.937,
+"pˈɛnwʊd ɡˈɑːdᵊnz."
+],
+"Peregrine Close": [
+"0929.flac",
+0.991,
+"pˈɛɹɪɡɹɪn klˈQs."
+],
+"Perry Oaks": [
+"0930.flac",
+0.755,
+"pˈɛɹi ˈQks."
+],
+"Perry Way": [
+"0931.flac",
+0.697,
+"pˈɛɹi wˈA."
+],
+"Pewsey Vale": [
+"0932.flac",
+0.878,
+"pjˈuːzi vˈAl."
+],
+"Pheasant View": [
+"0933.flac",
+0.865,
+"fˈɛzᵊnt vjˈuː."
+],
+"Phillip Copse": [
+"0934.flac",
+0.815,
+"fˈɪlɪp kˈɒps."
+],
+"Phoenix Rise": [
+"0935.flac",
+0.888,
+"fˈiːnɪks ɹˈIz."
+],
+"Pickering": [
+"0936.flac",
+0.573,
+"pˈɪkəɹɪŋ."
+],
+"Picket Post Close": [
+"0937.flac",
+1.191,
+"pˈɪkɪt pˈQst klˈQs."
+],
+"Pigeon Grove": [
+"0938.flac",
+0.893,
+"pˈɪʤɪn ɡɹˈQv."
+],
+"Pinefields Close": [
+"0939.flac",
+1.133,
+"pˈInfiːldz klˈQs."
+],
+"Pinehill Road": [
+"0940.flac",
+0.824,
+"pˈInhɪl ɹˈQd."
+],
+"Pinewood": [
+"0941.flac",
+0.529,
+"pˈInwʊd."
+],
+"Pinewood Avenue": [
+"0942.flac",
+1.018,
+"pˈInwʊd ˈavɪnjuː."
+],
+"Pipit Green": [
+"0943.flac",
+0.798,
+"pˈɪpɪt ɡɹˈiːn."
+],
+"Pitch Place": [
+"0944.flac",
+0.713,
+"pˈɪʧ plˈAs."
+],
+"Pitts Close": [
+"0945.flac",
+0.711,
+"pˈɪts klˈQs."
+],
+"Plantagenet Park": [
+"0946.flac",
+1.348,
+"plantˈaʤɪnɪt pˈɑːk."
+],
+"Ploughlands": [
+"0947.flac",
+0.575,
+"plˈWlandz."
+],
+"Pocket Close": [
+"0948.flac",
+0.824,
+"pˈɒkɪt klˈQs."
+],
+"Pollardrow Avenue": [
+"0949.flac",
+1.083,
+"pˈɒlədɹˌQ ˈavɪnjuː."
+],
+"Polyanthus Way": [
+"0950.flac",
+1.195,
+"pˌɒlɪˈanθəs wˈA."
+],
+"Pond Moor Road": [
+"0951.flac",
+0.99,
+"pˈɒnd mˈʊə ɹˈQd."
+],
+"Popeswood Road": [
+"0952.flac",
+0.877,
+"pˈQpswʊd ɹˈQd."
+],
+"Popeswood Roundabout": [
+"0953.flac",
+1.283,
+"pˈQpswʊd ɹˈWndəbWt."
+],
+"Popham Close": [
+"0954.flac",
+0.848,
+"pˈɒpəm klˈQs."
+],
+"Poplar Close": [
+"0955.flac",
+0.815,
+"pˈɒplə klˈQs."
+],
+"Poppy Corner": [
+"0956.flac",
+0.811,
+"pˈɒpi kˈɔːnə."
+],
+"Porthcawl Drive": [
+"0957.flac",
+1.123,
+"pɔːθkˈɔːl dɹˈIv."
+],
+"Portia Grove": [
+"0958.flac",
+0.841,
+"pˈɔːʃə ɡɹˈQv."
+],
+"Portman Close": [
+"0959.flac",
+0.928,
+"pˈɔːtmən klˈQs."
+],
+"Pound Place": [
+"0960.flac",
+0.933,
+"pˈWnd plˈAs."
+],
+"Poyle Gardens": [
+"0961.flac",
+0.876,
+"pˈYl ɡˈɑːdᵊnz."
+],
+"Prescott": [
+"0962.flac",
+0.668,
+"pɹˈɛskət."
+],
+"Prestwick Green": [
+"0963.flac",
+0.953,
+"pɹˈɛstwɪk ɡɹˈiːn."
+],
+"Price Gardens": [
+"0964.flac",
+0.863,
+"pɹˈIs ɡˈɑːdᵊnz."
+],
+"Priestwood Avenue": [
+"0965.flac",
+1.16,
+"pɹˈiːstwʊd ˈavɪnjuː."
+],
+"Priestwood Court Road": [
+"0966.flac",
+1.195,
+"pɹˈiːstwʊd kˈɔːt ɹˈQd."
+],
+"Primrose Walk": [
+"0967.flac",
+1.023,
+"pɹˈɪmɹQz wˈɔːk."
+],
+"Priors Wood": [
+"0968.flac",
+0.767,
+"pɹˈIəz wˈʊd."
+],
+"Priory Lane": [
+"0969.flac",
+0.878,
+"pɹˈIəɹi lˈAn."
+],
+"Priory Road": [
+"0970.flac",
+0.772,
+"pɹˈIəɹi ɹˈQd."
+],
+"Priory Walk": [
+"0971.flac",
+0.883,
+"pɹˈIəɹi wˈɔːk."
+],
+"Provost Lea": [
+"0972.flac",
+0.891,
+"pɹˈɒvəst lˈiː."
+],
+"Ptarmigan Heights": [
+"0973.flac",
+1.041,
+"tˈɑːmɪɡᵊn hˈIts."
+],
+"Purbrook Court": [
+"0974.flac",
+0.878,
+"pˈɜːbɹʊk kˈɔːt."
+],
+"Purcell Road": [
+"0975.flac",
+0.877,
+"pɜːsˈɛl ɹˈQd."
+],
+"Pyegrove Chase": [
+"0976.flac",
+1.008,
+"pˈIɡɹQv ʧˈAs."
+],
+"Quadrant Close": [
+"0977.flac",
+0.933,
+"kwˈɒdɹᵊnt klˈQs."
+],
+"Quail Corner": [
+"0978.flac",
+0.801,
+"kwˈAl kˈɔːnə."
+],
+"Qualitas": [
+"0979.flac",
+0.783,
+"kwˈɒlɪtˌas."
+],
+"Queens Pine": [
+"0980.flac",
+0.926,
+"kwˈiːnz pˈIn."
+],
+"Queens Ride": [
+"0981.flac",
+0.836,
+"kwˈiːnz ɹˈId."
+],
+"Quelm Park Roundabout": [
+"0982.flac",
+1.458,
+"kwˈɛlm pˈɑːk ɹˈWndəbWt."
+],
+"Quintilis": [
+"0983.flac",
+0.796,
+"kwɪntˈIlɪs."
+],
+"Rachaels Lake View": [
+"0984.flac",
+1.219,
+"ɹˈAʧᵊlz lˈAk vjˈuː."
+],
+"Rackstraw Road": [
+"0985.flac",
+0.925,
+"ɹˈakstɹɔː ɹˈQd."
+],
+"Radcliffe Way": [
+"0986.flac",
+0.962,
+"ɹˈadklɪf wˈA."
+],
+"Radnor Road": [
+"0987.flac",
+0.87,
+"ɹˈadnə ɹˈQd."
+],
+"Rainforest Walk": [
+"0988.flac",
+1.238,
+"ɹˈAnfˌɒɹɪst wˈɔːk."
+],
+"Ralphs Ride": [
+"0989.flac",
+0.892,
+"ɹˈalfs ɹˈId."
+],
+"Ramsbury Close": [
+"0990.flac",
+1.075,
+"ɹˈamsbɹi klˈQs."
+],
+"Randall Mead": [
+"0991.flac",
+0.846,
+"ɹˈandᵊl mˈiːd."
+],
+"Ranelagh Drive": [
+"0992.flac",
+0.93,
+"ɹˈanᵊlə dɹˈIv."
+],
+"Rapley Green": [
+"0993.flac",
+0.903,
+"ɹˈapli ɡɹˈiːn."
+],
+"Ravenswood Avenue": [
+"0994.flac",
+1.297,
+"ɹˈAvənzwˌʊd ˈavɪnjuː."
+],
+"Rectory Close": [
+"0995.flac",
+1.05,
+"ɹˈɛktəɹi klˈQs."
+],
+"Rectory Lane": [
+"0996.flac",
+0.975,
+"ɹˈɛktəɹi lˈAn."
+],
+"Red Rose": [
+"0997.flac",
+0.82,
+"ɹˈɛd ɹˈQz."
+],
+"Redditch": [
+"0998.flac",
+0.562,
+"ɹˈɛdɪʧ."
+],
+"Redgate Lane": [
+"0999.flac",
+0.975,
+"ɹˈɛdɡAt lˈAn."
+],
+"Redstart Croft": [
+"1000.flac",
+1.114,
+"ɹˈɛdstɑːt kɹˈɒft."
+],
+"Redvers Road": [
+"1001.flac",
+0.968,
+"ɹˈɛdvəz ɹˈQd."
+],
+"Redwing Place": [
+"1002.flac",
+1.025,
+"ɹˈɛdwɪŋ plˈAs."
+],
+"Reed's Hill": [
+"1003.flac",
+0.8,
+"ɹˈiːdz hˈɪl."
+],
+"Rickman Close": [
+"1004.flac",
+0.973,
+"ɹˈɪkmən klˈQs."
+],
+"Ringmead": [
+"1005.flac",
+0.622,
+"ɹˈɪŋmiːd."
+],
+"Ringwood": [
+"1006.flac",
+0.522,
+"ɹˈɪŋwʊd."
+],
+"Ripplesmere": [
+"1007.flac",
+0.801,
+"ɹˈɪpᵊlsmˌɪə."
+],
+"Roby Drive": [
+"1008.flac",
+0.906,
+"ɹˈQbi dɹˈIv."
+],
+"Roebuck Estate": [
+"1009.flac",
+1.143,
+"ɹˈQbʌk ɪstˈAt."
+],
+"Rokeby Close": [
+"1010.flac",
+0.95,
+"ɹˈQkbi klˈQs."
+],
+"Roman Ride": [
+"1011.flac",
+0.844,
+"ɹˈQmən ɹˈId."
+],
+"Roman Way": [
+"1012.flac",
+0.782,
+"ɹˈQmən wˈA."
+],
+"Romeo Hill": [
+"1013.flac",
+0.848,
+"ɹˈQmɪQ hˈɪl."
+],
+"Rookswood": [
+"1014.flac",
+0.583,
+"ɹˈʊkswʊd."
+],
+"Rose Hill": [
+"1015.flac",
+0.8,
+"ɹˈQz hˈɪl."
+],
+"Rosebay Crescent": [
+"1016.flac",
+1.313,
+"ɹˈQzbA kɹˈɛznt."
+],
+"Rosedale": [
+"1017.flac",
+0.725,
+"ɹˈQzdAl."
+],
+"Rosedale Gardens": [
+"1018.flac",
+1.165,
+"ɹˈQzdAl ɡˈɑːdᵊnz."
+],
+"Rosset Close": [
+"1019.flac",
+0.975,
+"ɹˈɒsɪt klˈQs."
+],
+"Rounds Hill Roundabout": [
+"1020.flac",
+1.478,
+"ɹˈWndz hˈɪl ɹˈWndəbWt."
+],
+"Roundshead Drive": [
+"1021.flac",
+1.122,
+"ɹˈWndzhɛd dɹˈIv."
+],
+"Rowan Drive": [
+"1022.flac",
+0.882,
+"ɹˈQən dɹˈIv."
+],
+"Rowley Close": [
+"1023.flac",
+0.925,
+"ɹˈQli klˈQs."
+],
+"Royal Oak Drive": [
+"1024.flac",
+1.13,
+"ɹˈYəl ˈQk dɹˈIv."
+],
+"Rufford Gate": [
+"1025.flac",
+0.925,
+"ɹˈʌfəd ɡˈAt."
+],
+"Running Horse Roundabout": [
+"1026.flac",
+1.653,
+"ɹˈʌnɪŋ hˈɔːs ɹˈWndəbWt."
+],
+"Ruskin Court": [
+"1027.flac",
+1.05,
+"ɹˈʌskɪn kˈɔːt."
+],
+"Russell Chase": [
+"1028.flac",
+0.928,
+"ɹˈʌsᵊl ʧˈAs."
+],
+"Russell Close": [
+"1029.flac",
+0.975,
+"ɹˈʌsᵊl klˈQs."
+],
+"Rye Close": [
+"1030.flac",
+0.825,
+"ɹˈI klˈQs."
+],
+"Ryehurst Lane": [
+"1031.flac",
+1.055,
+"ɹˈIhɜːst lˈAn."
+],
+"Saffron Road": [
+"1032.flac",
+0.922,
+"sˈafɹən ɹˈQd."
+],
+"Sage Walk": [
+"1033.flac",
+0.933,
+"sˈAʤ wˈɔːk."
+],
+"Salamanca": [
+"1034.flac",
+0.902,
+"sˌaləmˈaŋkə."
+],
+"Saltire Gardens": [
+"1035.flac",
+1.142,
+"sˈɔːltIə ɡˈɑːdᵊnz."
+],
+"Salwey Close": [
+"1036.flac",
+0.834,
+"sˈalwi klˈQs."
+],
+"Samian Place": [
+"1037.flac",
+0.95,
+"sˈAmɪən plˈAs."
+],
+"Sampson Park": [
+"1038.flac",
+1.025,
+"sˈampsən pˈɑːk."
+],
+"Sand Martins": [
+"1039.flac",
+1.006,
+"sˈand mˈɑːtɪnz."
+],
+"Sandford Down": [
+"1040.flac",
+1.0,
+"sˈandfəd dˈWn."
+],
+"Sandhurst Road": [
+"1041.flac",
+0.994,
+"sˈandhəːst ɹˈQd."
+],
+"Sandpiper Nest": [
+"1042.flac",
+1.108,
+"sˈandpˌIpə nˈɛst."
+],
+"Sandy Hills": [
+"1043.flac",
+0.902,
+"sˈandi hˈɪlz."
+],
+"Sandy Lane": [
+"1044.flac",
+0.85,
+"sˈandi lˈAn."
+],
+"Sarum": [
+"1045.flac",
+0.575,
+"sˈɛːɹəm."
+],
+"Saturn Croft": [
+"1046.flac",
+0.836,
+"sˈatᵊn kɹˈɒft."
+],
+"Savernake Way": [
+"1047.flac",
+0.994,
+"sˈavənˌak wˈA."
+],
+"Savory Walk": [
+"1048.flac",
+0.925,
+"sˈAvəɹi wˈɔːk."
+],
+"Saxon Drive": [
+"1049.flac",
+0.986,
+"sˈaksᵊn dɹˈIv."
+],
+"Scania Walk": [
+"1050.flac",
+1.018,
+"skˈAnɪə wˈɔːk."
+],
+"School Hill": [
+"1051.flac",
+0.788,
+"skˈuːl hˈɪl."
+],
+"Scott Terrace": [
+"1052.flac",
+0.724,
+"skˈɒt tˈɛɹɪs."
+],
+"Scotts Mews": [
+"1053.flac",
+0.78,
+"skˈɒts mjˈuːz."
+],
+"Seddon Hill": [
+"1054.flac",
+0.75,
+"sˈɛdən hˈɪl."
+],
+"Segsbury Grove": [
+"1055.flac",
+1.03,
+"sˈɛɡsbɹi ɡɹˈQv."
+],
+"Sen Close": [
+"1056.flac",
+0.696,
+"sˈɛn klˈQs."
+],
+"Setley Way": [
+"1057.flac",
+0.814,
+"sˈɛtli wˈA."
+],
+"Setter Combe": [
+"1058.flac",
+0.775,
+"sˈɛtə kˈuːm."
+],
+"Seymour Court": [
+"1059.flac",
+0.9,
+"sˈiːmɔː kˈɔːt."
+],
+"Seymour Drive": [
+"1060.flac",
+0.91,
+"sˈiːmɔː dɹˈIv."
+],
+"Shaftesbury Close": [
+"1061.flac",
+1.096,
+"ʃˈɑːftsbəɹi klˈQs."
+],
+"Shaftesbury Place": [
+"1062.flac",
+1.129,
+"ʃˈɑːftsbəɹi plˈAs."
+],
+"Shakespeare Way": [
+"1063.flac",
+1.018,
+"ʃˈAkspɪə wˈA."
+],
+"Shaw Park": [
+"1064.flac",
+0.79,
+"ʃˈɔː pˈɑːk."
+],
+"Shearwater Drive": [
+"1065.flac",
+1.03,
+"ʃˈɪəwˌɔːtə dɹˈIv."
+],
+"Shelley Avenue": [
+"1066.flac",
+0.942,
+"ʃˈɛli ˈavɪnjuː."
+],
+"Shepherds Hill": [
+"1067.flac",
+0.825,
+"ʃˈɛpədz hˈɪl."
+],
+"Shepherds Lane": [
+"1068.flac",
+0.9,
+"ʃˈɛpədz lˈAn."
+],
+"Shepherds Way": [
+"1069.flac",
+0.914,
+"ʃˈɛpədz wˈA."
+],
+"Sheppee Roundabout": [
+"1070.flac",
+1.2,
+"ʃˈɛpiː ɹˈWndəbWt."
+],
+"Sherring Close": [
+"1071.flac",
+0.9,
+"ʃˈɛɹɪŋ klˈQs."
+],
+"Sherwood Close": [
+"1072.flac",
+0.95,
+"ʃˈɜːwʊd klˈQs."
+],
+"Shorland Oaks": [
+"1073.flac",
+0.958,
+"ʃˈɔːlənd ˈQks."
+],
+"Shropshire Gardens": [
+"1074.flac",
+0.994,
+"ʃɹˈɒpʃə ɡˈɑːdᵊnz."
+],
+"Silwood": [
+"1075.flac",
+0.494,
+"sˈɪlwʊd."
+],
+"Simkins Close": [
+"1076.flac",
+1.017,
+"sˈɪmkɪnz klˈQs."
+],
+"Simmonds Close": [
+"1077.flac",
+0.86,
+"sˈɪməndz klˈQs."
+],
+"Siskin Gate": [
+"1078.flac",
+0.938,
+"sˈɪskɪn ɡˈAt."
+],
+"Skelton Fields": [
+"1079.flac",
+1.043,
+"skˈɛltən fˈiːldz."
+],
+"Skimped Hill Lane": [
+"1080.flac",
+1.071,
+"skˈɪmpt hˈɪl lˈAn."
+],
+"Skimped Hill Roundabout": [
+"1081.flac",
+1.488,
+"skˈɪmpt hˈɪl ɹˈWndəbWt."
+],
+"Slaidburn Green": [
+"1082.flac",
+1.15,
+"slˈAdbɜːn ɡɹˈiːn."
+],
+"Smith Square": [
+"1083.flac",
+0.788,
+"smˈɪθ skwˈɛː."
+],
+"Somerset Grove": [
+"1084.flac",
+1.034,
+"sˈʌməsɛt ɡɹˈQv."
+],
+"Somerville Rise": [
+"1085.flac",
+1.045,
+"sˈʌməvˌɪl ɹˈIz."
+],
+"Sonning Place": [
+"1086.flac",
+0.864,
+"sˈʌnɪŋ plˈAs."
+],
+"Sopwith Road": [
+"1087.flac",
+0.822,
+"sˈɒpwɪθ ɹˈQd."
+],
+"Sorrel Drive": [
+"1088.flac",
+0.882,
+"sˈɒɹəl dɹˈIv."
+],
+"South Hill Road": [
+"1089.flac",
+0.96,
+"sˈWθ hˈɪl ɹˈQd."
+],
+"South Lynn Crescent": [
+"1090.flac",
+1.35,
+"sˈWθ lˈɪn kɹˈɛznt."
+],
+"South Meadow": [
+"1091.flac",
+0.894,
+"sˈWθ mˈɛdQ."
+],
+"South Road": [
+"1092.flac",
+0.78,
+"sˈWθ ɹˈQd."
+],
+"South View": [
+"1093.flac",
+0.736,
+"sˈWθ vjˈuː."
+],
+"Southwick Court": [
+"1094.flac",
+0.942,
+"sˈWθwɪk kˈɔːt."
+],
+"Southwold": [
+"1095.flac",
+0.592,
+"sˈWθwQld."
+],
+"Sparrowhawk Way": [
+"1096.flac",
+1.064,
+"spˈaɹQhɔːk wˈA."
+],
+"Spencer Road": [
+"1097.flac",
+0.907,
+"spˈɛnsə ɹˈQd."
+],
+"Sperry's Roundabout": [
+"1098.flac",
+1.263,
+"spˈɛɹiz ɹˈWndəbWt."
+],
+"Spinis": [
+"1099.flac",
+0.472,
+"spˈɪnɪs."
+],
+"Spinner Green": [
+"1100.flac",
+0.868,
+"spˈɪnə ɡɹˈiːn."
+],
+"Spoonbill Rise": [
+"1101.flac",
+0.991,
+"spˈuːnbɪl ɹˈIz."
+],
+"Sports Centre Roundabout": [
+"1102.flac",
+1.613,
+"spˈɔːts sˈɛntə ɹˈWndəbWt."
+],
+"Spring Meadow": [
+"1103.flac",
+0.864,
+"spɹˈɪŋ mˈɛdQ."
+],
+"Springfield Road": [
+"1104.flac",
+1.064,
+"spɹˈɪŋfiːld ɹˈQd."
+],
+"Squirrels Drey": [
+"1105.flac",
+0.988,
+"skwˈɪɹəlz dɹˈA."
+],
+"St Andrews": [
+"1106.flac",
+0.843,
+"sənt ˈandɹuːz."
+],
+"St Andrews Close": [
+"1107.flac",
+1.228,
+"sənt ˈandɹuːz klˈQs."
+],
+"St Anthonys Close": [
+"1108.flac",
+1.328,
+"sənt ˈantəniz klˈQs."
+],
+"St Francis Close": [
+"1109.flac",
+1.253,
+"sənt fɹˈɑːnsɪs klˈQs."
+],
+"St George's Park": [
+"1110.flac",
+1.338,
+"sənt ʤˈɔːʤɪz pˈɑːk."
+],
+"St Johns Street": [
+"1111.flac",
+1.163,
+"sənt ʤˈɒnz stɹˈiːt."
+],
+"St Mark's Road": [
+"1112.flac",
+1.059,
+"sənt mˈɑːks ɹˈQd."
+],
+"St Marys Row": [
+"1113.flac",
+1.159,
+"sənt mˈɛːɹiz ɹˈQ."
+],
+"Staffordshire Croft": [
+"1114.flac",
+1.088,
+"stˈafədʃə kɹˈɒft."
+],
+"Staplehurst": [
+"1115.flac",
+0.844,
+"stˈApᵊlhɜːst."
+],
+"Starlings Roost": [
+"1116.flac",
+1.109,
+"stˈɑːlɪŋz ɹˈuːst."
+],
+"Statham Court": [
+"1117.flac",
+1.063,
+"stˈAθəm kˈɔːt."
+],
+"Station Road": [
+"1118.flac",
+0.935,
+"stˈAʃᵊn ɹˈQd."
+],
+"Station Roundabout": [
+"1119.flac",
+1.308,
+"stˈAʃᵊn ɹˈWndəbWt."
+],
+"Station Square": [
+"1120.flac",
+0.968,
+"stˈAʃᵊn skwˈɛː."
+],
+"Station Way": [
+"1121.flac",
+0.955,
+"stˈAʃᵊn wˈA."
+],
+"Staverton Close": [
+"1122.flac",
+1.042,
+"stˈavətən klˈQs."
+],
+"Stevenson Drive": [
+"1123.flac",
+1.209,
+"stˈiːvɛnsən dɹˈIv."
+],
+"Stirling Close": [
+"1124.flac",
+0.979,
+"stˈɜːlɪŋ klˈQs."
+],
+"Stokeford Close": [
+"1125.flac",
+1.002,
+"stˈQkfəd klˈQs."
+],
+"Stonechat Croft": [
+"1126.flac",
+1.103,
+"stˈQnʧat kɹˈɒft."
+],
+"Stoney Road": [
+"1127.flac",
+0.835,
+"stˈQni ɹˈQd."
+],
+"Stowe Place": [
+"1128.flac",
+0.776,
+"stˈQ plˈAs."
+],
+"Stratfield": [
+"1129.flac",
+0.759,
+"stɹˈatfiːld."
+],
+"Strawberry Hill": [
+"1130.flac",
+0.943,
+"stɹˈɔːbəɹi hˈɪl."
+],
+"Stubbs Hill": [
+"1131.flac",
+0.743,
+"stˈʌbz hˈɪl."
+],
+"Suffolk Combe": [
+"1132.flac",
+0.825,
+"sˈʌfək kˈuːm."
+],
+"Surrey Court": [
+"1133.flac",
+0.9,
+"sˈʌɹi kˈɔːt."
+],
+"Surtees Place": [
+"1134.flac",
+0.988,
+"sˈɜːtiːz plˈAs."
+],
+"Sutton Road": [
+"1135.flac",
+0.77,
+"sˈʌtən ɹˈQd."
+],
+"Swaledale": [
+"1136.flac",
+0.675,
+"swˈAldAl."
+],
+"Swancote Green": [
+"1137.flac",
+1.113,
+"swˈɒnkQt ɡɹˈiːn."
+],
+"Sweetbriar": [
+"1138.flac",
+0.743,
+"swˈiːtbɹIə."
+],
+"Swift Fields": [
+"1139.flac",
+0.895,
+"swˈɪft fˈiːldz."
+],
+"Swinley Road": [
+"1140.flac",
+0.94,
+"swˈɪnli ɹˈQd."
+],
+"Swithin Chase": [
+"1141.flac",
+1.058,
+"swˈɪðɪn ʧˈAs."
+],
+"Swords Drive": [
+"1142.flac",
+0.906,
+"sˈɔːdz dɹˈIv."
+],
+"Sycamore Rise": [
+"1143.flac",
+0.974,
+"sˈɪkəmɔː ɹˈIz."
+],
+"Sydney Close": [
+"1144.flac",
+0.851,
+"sˈɪdni klˈQs."
+],
+"Sylvanus": [
+"1145.flac",
+0.74,
+"sɪlvˈAnəs."
+],
+"Sylverns Court": [
+"1146.flac",
+1.037,
+"sˈɪlvənz kˈɔːt."
+],
+"Symondson Passage": [
+"1147.flac",
+1.122,
+"sˈɪmᵊndsən pˈasɪʤ."
+],
+"Tadmarton Close": [
+"1148.flac",
+1.166,
+"tˈadmɑːtən klˈQs."
+],
+"Tadnarton Close": [
+"1149.flac",
+1.166,
+"tˈadnɑːtən klˈQs."
+],
+"Talavera Close": [
+"1150.flac",
+1.148,
+"tˌaləvˈɛɹə klˈQs."
+],
+"Talisman Close": [
+"1151.flac",
+1.036,
+"tˈalɪzmən klˈQs."
+],
+"Tamworth": [
+"1152.flac",
+0.583,
+"tˈamwəθ."
+],
+"Target Hill": [
+"1153.flac",
+0.818,
+"tˈɑːɡɪt hˈɪl."
+],
+"Tarnbrook Way": [
+"1154.flac",
+0.921,
+"tˈɑːnbɹʊk wˈA."
+],
+"Tarragon Close": [
+"1155.flac",
+0.966,
+"tˈaɹəɡᵊn klˈQs."
+],
+"Tarrant Green": [
+"1156.flac",
+0.846,
+"tˈaɹənt ɡɹˈiːn."
+],
+"Tawfield": [
+"1157.flac",
+0.612,
+"tˈɔːfiːld."
+],
+"Tawny Owl Square": [
+"1158.flac",
+1.106,
+"tˈɔːni ˈWl skwˈɛː."
+],
+"Tebbit Close": [
+"1159.flac",
+0.908,
+"tˈɛbɪt klˈQs."
+],
+"Tempest Mews": [
+"1160.flac",
+0.902,
+"tˈɛmpɪst mjˈuːz."
+],
+"Temple Park Roundabout": [
+"1161.flac",
+1.546,
+"tˈɛmpᵊl pˈɑːk ɹˈWndəbWt."
+],
+"Temple Way": [
+"1162.flac",
+0.79,
+"tˈɛmpᵊl wˈA."
+],
+"Teresa Vale": [
+"1163.flac",
+0.953,
+"təɹˈiːzə vˈAl."
+],
+"Tern Hill": [
+"1164.flac",
+0.628,
+"tˈɜːn hˈɪl."
+],
+"Terrace Road North": [
+"1165.flac",
+1.287,
+"tˈɛɹɪs ɹˈQd nˈɔːθ."
+],
+"Terrace Road South": [
+"1166.flac",
+1.235,
+"tˈɛɹɪs ɹˈQd sˈWθ."
+],
+"Thackeray Drive": [
+"1167.flac",
+0.976,
+"θˈakəɹi dɹˈIv."
+],
+"The Arena": [
+"1168.flac",
+0.705,
+"ði əɹˈiːnə."
+],
+"The Avenue": [
+"1169.flac",
+0.794,
+"ði ˈavɪnjuː."
+],
+"The Brackens": [
+"1170.flac",
+0.774,
+"ðə bɹˈakᵊnz."
+],
+"The Bracknell Business Centre": [
+"1171.flac",
+1.563,
+"ðə bɹˈaknəl bˈɪznɪs sˈɛntə."
+],
+"The Chase": [
+"1172.flac",
+0.692,
+"ðə ʧˈAs."
+],
+"The Conifers": [
+"1173.flac",
+0.754,
+"ðə kˈɒnɪfəz."
+],
+"The Crescent": [
+"1174.flac",
+0.838,
+"ðə kɹˈɛznt."
+],
+"The Croft": [
+"1175.flac",
+0.694,
+"ðə kɹˈɒft."
+],
+"The Devil's Highway": [
+"1176.flac",
+1.153,
+"ðə dˈɛvᵊlz hˈIwA."
+],
+"The Docks": [
+"1177.flac",
+0.597,
+"ðə dˈɒks."
+],
+"The Green": [
+"1178.flac",
+0.633,
+"ðə ɡɹˈiːn."
+],
+"The Kilometre": [
+"1179.flac",
+0.874,
+"ðə kˈɪləmˌiːtə."
+],
+"The Limes": [
+"1180.flac",
+0.631,
+"ðə lˈImz."
+],
+"The Oaks": [
+"1181.flac",
+0.705,
+"ði ˈQks."
+],
+"The Paddock": [
+"1182.flac",
+0.778,
+"ðə pˈadək."
+],
+"The Pavillions": [
+"1183.flac",
+0.79,
+"ðə pəvˈɪlɪənz."
+],
+"The Pines School": [
+"1184.flac",
+0.958,
+"ðə pˈInz skˈuːl."
+],
+"The Ridgeway": [
+"1185.flac",
+0.777,
+"ðə ɹˈɪʤwA."
+],
+"The Ring": [
+"1186.flac",
+0.538,
+"ðə ɹˈɪŋ."
+],
+"The Rise": [
+"1187.flac",
+0.678,
+"ðə ɹˈIz."
+],
+"The Robins": [
+"1188.flac",
+0.645,
+"ðə ɹˈɒbɪnz."
+],
+"The Splash": [
+"1189.flac",
+0.718,
+"ðə splˈaʃ."
+],
+"The Terrace": [
+"1190.flac",
+0.68,
+"ðə tˈɛɹɪs."
+],
+"The Western Centre": [
+"1191.flac",
+1.267,
+"ðə wˈɛstᵊn sˈɛntə."
+],
+"Thomas Drive": [
+"1192.flac",
+0.874,
+"tˈɒməs dɹˈIv."
+],
+"Thornbury Close": [
+"1193.flac",
+1.018,
+"θˈɔːnbɹi klˈQs."
+],
+"Thorne Close": [
+"1194.flac",
+0.829,
+"θˈɔːn klˈQs."
+],
+"Thornhill": [
+"1195.flac",
+0.65,
+"θˈɔːnhɪl."
+],
+"Thornley Place": [
+"1196.flac",
+0.968,
+"θˈɔːnli plˈAs."
+],
+"Thorp Close": [
+"1197.flac",
+0.795,
+"θˈɔːp klˈQs."
+],
+"Threshfield": [
+"1198.flac",
+0.735,
+"θɹˈɛʃfiːld."
+],
+"Tickleback Row": [
+"1199.flac",
+0.999,
+"tˈɪkᵊlbˌak ɹˈQ."
+],
+"Tidwells Lea": [
+"1200.flac",
+0.913,
+"tˈɪdwɛlz lˈiː."
+],
+"Tilehurst Lane": [
+"1201.flac",
+1.043,
+"tˈIlhɜːst lˈAn."
+],
+"Timberley Place": [
+"1202.flac",
+0.961,
+"tˈɪmbəli plˈAs."
+],
+"Timline Green": [
+"1203.flac",
+0.868,
+"tˈɪmlIn ɡɹˈiːn."
+],
+"Tippits Mead": [
+"1204.flac",
+0.814,
+"tˈɪpɪts mˈiːd."
+],
+"Tocker Gardens": [
+"1205.flac",
+0.884,
+"tˈɒkə ɡˈɑːdᵊnz."
+],
+"Toll Gardens": [
+"1206.flac",
+0.91,
+"tˈQl ɡˈɑːdᵊnz."
+],
+"Toogood Place": [
+"1207.flac",
+0.916,
+"tˈuːɡʊd plˈAs."
+],
+"Top Common": [
+"1208.flac",
+0.713,
+"tˈɒp kˈɒmən."
+],
+"Tornado Chase": [
+"1209.flac",
+1.193,
+"tɔːnˈAdQ ʧˈAs."
+],
+"Totale Rise": [
+"1210.flac",
+0.913,
+"tˈQtAl ɹˈIz."
+],
+"Towers Drive": [
+"1211.flac",
+0.858,
+"tˈWəz dɹˈIv."
+],
+"Townsend Close": [
+"1212.flac",
+1.098,
+"tˈWnsɛnd klˈQs."
+],
+"Trevelyan": [
+"1213.flac",
+0.676,
+"tɹɪvˈɛlɪən."
+],
+"Trindledown": [
+"1214.flac",
+0.851,
+"tɹˈɪndᵊldˌWn."
+],
+"Trumbull Road": [
+"1215.flac",
+0.841,
+"tɹˈʌmbʊl ɹˈQd."
+],
+"Trussell Road": [
+"1216.flac",
+0.868,
+"tɹˈʌsᵊl ɹˈQd."
+],
+"Turing Drive": [
+"1217.flac",
+0.888,
+"tjˈʊəɹɪŋ dɹˈIv."
+],
+"Turnberry": [
+"1218.flac",
+0.642,
+"tˈɜːnbəɹi."
+],
+"Turnpike Road": [
+"1219.flac",
+0.927,
+"tˈɜːnpIk ɹˈQd."
+],
+"Twin Bridges Roundabout": [
+"1220.flac",
+1.591,
+"twˈɪn bɹˈɪʤɪz ɹˈWndəbWt."
+],
+"Typhoon Close": [
+"1221.flac",
+1.016,
+"tIfˈuːn klˈQs."
+],
+"Tytherton": [
+"1222.flac",
+0.681,
+"tˈɪðətən."
+],
+"Uffington Drive": [
+"1223.flac",
+1.031,
+"ˈʌfɪŋtən dɹˈIv."
+],
+"Ullswater": [
+"1224.flac",
+0.759,
+"ˈʌlzwɔːtə."
+],
+"Underwood": [
+"1225.flac",
+0.544,
+"ˈʌndəwʊd."
+],
+"Upavon Gardens": [
+"1226.flac",
+1.109,
+"ˈʌpˌAvᵊn ɡˈɑːdᵊnz."
+],
+"Upper Broadmoor Road": [
+"1227.flac",
+1.241,
+"ˈʌpə bɹˈɔːdmɔː ɹˈQd."
+],
+"Upshire Gardens": [
+"1228.flac",
+1.033,
+"ˈʌpʃIə ɡˈɑːdᵊnz."
+],
+"Valiant Drive": [
+"1229.flac",
+0.956,
+"vˈalɪənt dɹˈIv."
+],
+"Vandyke": [
+"1230.flac",
+0.725,
+"vandˈIk."
+],
+"Vernon Grove": [
+"1231.flac",
+0.97,
+"vˈɜːnən ɡɹˈQv."
+],
+"Vickers Row": [
+"1232.flac",
+0.873,
+"vˈɪkəz ɹˈQ."
+],
+"Victor Walk": [
+"1233.flac",
+0.908,
+"vˈɪktə wˈɔːk."
+],
+"Victoria Place": [
+"1234.flac",
+1.103,
+"vɪktˈɔːɹɪə plˈAs."
+],
+"Vigar Way": [
+"1235.flac",
+0.705,
+"vˈɪɡə wˈA."
+],
+"Viking": [
+"1236.flac",
+0.613,
+"vˈIkɪŋ."
+],
+"Vincent Rise": [
+"1237.flac",
+1.018,
+"vˈɪnsənt ɹˈIz."
+],
+"Viola Croft": [
+"1238.flac",
+1.025,
+"vˈIələ kɹˈɒft."
+],
+"Vulcan Drive": [
+"1239.flac",
+0.961,
+"vˈʌlkən dɹˈIv."
+],
+"Wagbullock Rise": [
+"1240.flac",
+1.068,
+"wˈaɡbʊlək ɹˈIz."
+],
+"Wagtail Walk": [
+"1241.flac",
+1.048,
+"wˈaɡtAl wˈɔːk."
+],
+"Walbury": [
+"1242.flac",
+0.657,
+"wˈɔːlbəɹi."
+],
+"Waldron Hill": [
+"1243.flac",
+0.853,
+"wˈɒldɹən hˈɪl."
+],
+"Wallcroft Close": [
+"1244.flac",
+1.103,
+"wˈɔːlkɹɒft klˈQs."
+],
+"Wallingford Close": [
+"1245.flac",
+1.098,
+"wˈɒlɪŋfəd klˈQs."
+],
+"Walmer Close": [
+"1246.flac",
+0.903,
+"wˈɒlmə klˈQs."
+],
+"Walsh Avenue": [
+"1247.flac",
+0.884,
+"wˈɒlʃ ˈavɪnjuː."
+],
+"Wanstraw Grove": [
+"1248.flac",
+1.023,
+"wˈɒnstɹɔː ɡɹˈQv."
+],
+"Wantage Close": [
+"1249.flac",
+1.003,
+"wˈɒntɪʤ klˈQs."
+],
+"Wards Stone Park": [
+"1250.flac",
+1.243,
+"wˈɔːdz stˈQn pˈɑːk."
+],
+"Wareham Road": [
+"1251.flac",
+0.825,
+"wˈɛːɹəm ɹˈQd."
+],
+"Warfield Park": [
+"1252.flac",
+1.128,
+"wˈɔːfiːld pˈɑːk."
+],
+"Warfield Park Farm": [
+"1253.flac",
+1.343,
+"wˈɔːfiːld pˈɑːk fˈɑːm."
+],
+"Warfield Road": [
+"1254.flac",
+0.963,
+"wˈɔːfiːld ɹˈQd."
+],
+"Warfield Roundabout": [
+"1255.flac",
+1.338,
+"wˈɔːfiːld ɹˈWndəbWt."
+],
+"Warfield Street": [
+"1256.flac",
+1.128,
+"wˈɔːfiːld stɹˈiːt."
+],
+"Warren Down": [
+"1257.flac",
+0.778,
+"wˈɒɹən dˈWn."
+],
+"Warwick": [
+"1258.flac",
+0.575,
+"wˈɒɹɪk."
+],
+"Waterham Road": [
+"1259.flac",
+0.873,
+"wˈɔːtəɹəm ɹˈQd."
+],
+"Waterloo Road": [
+"1260.flac",
+0.873,
+"wˈɔːtəlˌuː ɹˈQd."
+],
+"Watersplash Lane": [
+"1261.flac",
+1.243,
+"wˈɔːtəsplˌaʃ lˈAn."
+],
+"Waterville Mead": [
+"1262.flac",
+0.942,
+"wˈɔːtəvˌɪl mˈiːd."
+],
+"Waverley": [
+"1263.flac",
+0.594,
+"wˈAvəli."
+],
+"Waxwing Park": [
+"1264.flac",
+1.028,
+"wˈakswɪŋ pˈɑːk."
+],
+"Wayland Close": [
+"1265.flac",
+0.998,
+"wˈAland klˈQs."
+],
+"Weather Way": [
+"1266.flac",
+0.741,
+"wˈɛðə wˈA."
+],
+"Webb Close": [
+"1267.flac",
+0.746,
+"wˈɛb klˈQs."
+],
+"Webster Close": [
+"1268.flac",
+0.937,
+"wˈɛbstə klˈQs."
+],
+"Welbeck": [
+"1269.flac",
+0.675,
+"wˈɛlbɛk."
+],
+"Weller's Lane": [
+"1270.flac",
+0.848,
+"wˈɛləz lˈAn."
+],
+"Wellesley Drive": [
+"1271.flac",
+1.023,
+"wˈɛlzli dɹˈIv."
+],
+"Wellington Business Park": [
+"1272.flac",
+1.488,
+"wˈɛlɪŋtᵊn bˈɪznɪs pˈɑːk."
+],
+"Wellington Drive": [
+"1273.flac",
+1.027,
+"wˈɛlɪŋtᵊn dɹˈIv."
+],
+"Wellington Road": [
+"1274.flac",
+0.987,
+"wˈɛlɪŋtᵊn ɹˈQd."
+],
+"Wellingtonia Avenue": [
+"1275.flac",
+1.324,
+"wˌɛlɪŋtˈQnɪə ˈavɪnjuː."
+],
+"Wellingtonia Roundabout": [
+"1276.flac",
+1.573,
+"wˌɛlɪŋtˈQnɪə ɹˈWndəbWt."
+],
+"Wentworth Close": [
+"1277.flac",
+1.078,
+"wˈɛntwɜːθ klˈQs."
+],
+"West End Lane": [
+"1278.flac",
+1.068,
+"wˈɛst ˈɛnd lˈAn."
+],
+"West Road": [
+"1279.flac",
+0.773,
+"wˈɛst ɹˈQd."
+],
+"Westbrook Gardens": [
+"1280.flac",
+1.121,
+"wˈɛstbɹʊk ɡˈɑːdᵊnz."
+],
+"Westbury Close": [
+"1281.flac",
+1.003,
+"wˈɛstbɹi klˈQs."
+],
+"Westcombe Close": [
+"1282.flac",
+1.028,
+"wˈɛstkəm klˈQs."
+],
+"Westcotts Green": [
+"1283.flac",
+1.078,
+"wˈɛstkɒts ɡɹˈiːn."
+],
+"Western Road": [
+"1284.flac",
+0.863,
+"wˈɛstᵊn ɹˈQd."
+],
+"Western Roundabout": [
+"1285.flac",
+1.218,
+"wˈɛstᵊn ɹˈWndəbWt."
+],
+"Westfield Place": [
+"1286.flac",
+1.153,
+"wˈɛstfiːld plˈAs."
+],
+"Westhatch Lane": [
+"1287.flac",
+0.993,
+"wˈɛsthaʧ lˈAn."
+],
+"Westmorland Drive": [
+"1288.flac",
+1.175,
+"wˈɛstmələnd dɹˈIv."
+],
+"Westmorland Roundabout": [
+"1289.flac",
+1.463,
+"wˈɛstmələnd ɹˈWndəbWt."
+],
+"Westwates Close": [
+"1290.flac",
+1.009,
+"wˈɛstwAts klˈQs."
+],
+"Weycrofts": [
+"1291.flac",
+0.776,
+"wˈAkɹɒfts."
+],
+"Whatley Green": [
+"1292.flac",
+0.823,
+"wˈɒtli ɡɹˈiːn."
+],
+"Wheatley": [
+"1293.flac",
+0.618,
+"wˈiːtli."
+],
+"Whistley Close": [
+"1294.flac",
+0.953,
+"wˈɪsli klˈQs."
+],
+"White City": [
+"1295.flac",
+0.873,
+"wˈIt sˈɪti."
+],
+"Whitegrove Roundabout": [
+"1296.flac",
+1.416,
+"wˈItɡɹQv ɹˈWndəbWt."
+],
+"Whitton Road": [
+"1297.flac",
+0.79,
+"wˈɪtən ɹˈQd."
+],
+"Wick's Green": [
+"1298.flac",
+0.778,
+"wˈɪks ɡɹˈiːn."
+],
+"Wickham Vale": [
+"1299.flac",
+0.853,
+"wˈɪkəm vˈAl."
+],
+"Wiggett Grove": [
+"1300.flac",
+0.833,
+"wˈɪɡɪt ɡɹˈQv."
+],
+"Wilberforce Way": [
+"1301.flac",
+1.107,
+"wˈɪlbəfˌɔːs wˈA."
+],
+"Wilders Close": [
+"1302.flac",
+1.003,
+"wˈɪldəz klˈQs."
+],
+"Wildmoor Heath": [
+"1303.flac",
+1.068,
+"wˈIldmɔː hˈiːθ."
+],
+"Wildridings Road": [
+"1304.flac",
+1.253,
+"wˈIldɹIdɪŋz ɹˈQd."
+],
+"Wilks Road": [
+"1305.flac",
+0.797,
+"wˈɪlks ɹˈQd."
+],
+"William Sim Wood": [
+"1306.flac",
+1.082,
+"wˈɪljəm sˈɪm wˈʊd."
+],
+"Willoughby Road": [
+"1307.flac",
+0.839,
+"wˈɪləbi ɹˈQd."
+],
+"Willow Drive": [
+"1308.flac",
+0.904,
+"wˈɪlQ dɹˈIv."
+],
+"Wilmot Close": [
+"1309.flac",
+0.978,
+"wˈɪlmɒt klˈQs."
+],
+"Wilson Row": [
+"1310.flac",
+0.844,
+"wˈɪlsən ɹˈQ."
+],
+"Wilstrode Avenue": [
+"1311.flac",
+1.207,
+"wˈɪlstɹQd ˈavɪnjuː."
+],
+"Wiltshire Avenue": [
+"1312.flac",
+1.083,
+"wˈɪlʧə ˈavɪnjuː."
+],
+"Wiltshire Grove": [
+"1313.flac",
+0.885,
+"wˈɪlʧə ɡɹˈQv."
+],
+"Wilwood Road": [
+"1314.flac",
+0.844,
+"wˈɪlwʊd ɹˈQd."
+],
+"Winch Close": [
+"1315.flac",
+0.821,
+"wˈɪnʧ klˈQs."
+],
+"Winchgrove Road": [
+"1316.flac",
+1.039,
+"wˈɪnʧɡɹQv ɹˈQd."
+],
+"Windermere Gate": [
+"1317.flac",
+1.068,
+"wˈɪndəmɪə ɡˈAt."
+],
+"Windlebrook Green": [
+"1318.flac",
+1.15,
+"wˈɪndᵊlbɹˌʊk ɡɹˈiːn."
+],
+"Windlesham Road": [
+"1319.flac",
+1.058,
+"wˈɪndᵊlʃəm ɹˈQd."
+],
+"Windmill Road": [
+"1320.flac",
+0.915,
+"wˈɪndmɪl ɹˈQd."
+],
+"Winkfield Lane": [
+"1321.flac",
+1.043,
+"wˈɪŋkfiːld lˈAn."
+],
+"Winkfield Road": [
+"1322.flac",
+0.987,
+"wˈɪŋkfiːld ɹˈQd."
+],
+"Winkfield Row": [
+"1323.flac",
+0.983,
+"wˈɪŋkfiːld ɹˈQ."
+],
+"Winkfield Street": [
+"1324.flac",
+1.128,
+"wˈɪŋkfiːld stɹˈiːt."
+],
+"Winscombe": [
+"1325.flac",
+0.7,
+"wˈɪnzkəm."
+],
+"Wittenham Road": [
+"1326.flac",
+0.844,
+"wˈɪtᵊnəm ɹˈQd."
+],
+"Wokingham Road": [
+"1327.flac",
+0.939,
+"wˈQkɪŋəm ɹˈQd."
+],
+"Wondesford Dale": [
+"1328.flac",
+1.003,
+"wˈʌndzfəd dˈAl."
+],
+"Wood End": [
+"1329.flac",
+0.649,
+"wˈʊd ˈɛnd."
+],
+"Wood Lane": [
+"1330.flac",
+0.703,
+"wˈʊd lˈAn."
+],
+"Wood Mere": [
+"1331.flac",
+0.649,
+"wˈʊd mˈɪə."
+],
+"Woodcock Chase": [
+"1332.flac",
+1.028,
+"wˈʊdkɒk ʧˈAs."
+],
+"Woodcote Green": [
+"1333.flac",
+1.028,
+"wˈʊdkQt ɡɹˈiːn."
+],
+"Woodenhill": [
+"1334.flac",
+0.678,
+"wˈʊdənhˌɪl."
+],
+"Woodford Green": [
+"1335.flac",
+0.953,
+"wˈʊdfəd ɡɹˈiːn."
+],
+"Woodhouse Street": [
+"1336.flac",
+1.028,
+"wˈʊdhWs stɹˈiːt."
+],
+"Woodies Close": [
+"1337.flac",
+0.928,
+"wˈʊdiz klˈQs."
+],
+"Woodland Crescent": [
+"1338.flac",
+1.173,
+"wˈʊdlənd kɹˈɛznt."
+],
+"Woodmancott Close": [
+"1339.flac",
+1.198,
+"wˈʊdmənkˌɒt klˈQs."
+],
+"Woodpecker Place": [
+"1340.flac",
+1.078,
+"wˈʊdpˌɛkə plˈAs."
+],
+"Woodridge Close": [
+"1341.flac",
+0.978,
+"wˈʊdɹɪʤ klˈQs."
+],
+"Woolford Close": [
+"1342.flac",
+1.003,
+"wˈʊlfəd klˈQs."
+],
+"Woolhampton Way": [
+"1343.flac",
+1.042,
+"wʊlhˈamptən wˈA."
+],
+"Worcestershire Lea": [
+"1344.flac",
+0.977,
+"wˈʊstəʃə lˈiː."
+],
+"Wordsworth": [
+"1345.flac",
+0.778,
+"wˈɜːdswɜːθ."
+],
+"Worlds End Hill": [
+"1346.flac",
+1.063,
+"wˈɜːldz ˈɛnd hˈɪl."
+],
+"Wren Gardens": [
+"1347.flac",
+0.854,
+"ɹˈɛn ɡˈɑːdᵊnz."
+],
+"Wroxham": [
+"1348.flac",
+0.633,
+"ɹˈɒksəm."
+],
+"Wychwood Avenue": [
+"1349.flac",
+1.076,
+"wˈɪʧwʊd ˈavɪnjuː."
+],
+"Wylam": [
+"1350.flac",
+0.575,
+"wˈIləm."
+],
+"Wyresdale": [
+"1351.flac",
+0.75,
+"wˈIəzdAl."
+],
+"Wythemede": [
+"1352.flac",
+0.673,
+"wˈɪðmiːd."
+],
+"Wyvern Close": [
+"1353.flac",
+0.948,
+"wˈIvᵊn klˈQs."
+],
+"Yardley": [
+"1354.flac",
+0.578,
+"jˈɑːdli."
+],
+"Yarrow Hill": [
+"1355.flac",
+0.762,
+"jˈaɹQ hˈɪl."
+],
+"Yew Close": [
+"1356.flac",
+0.775,
+"jˈuː klˈQs."
+],
+"Yew Corner": [
+"1357.flac",
+0.733,
+"jˈuː kˈɔːnə."
+],
+"York Road": [
+"1358.flac",
+0.722,
+"jˈɔːk ɹˈQd."
+],
+"Yorkshire Place": [
+"1359.flac",
+0.975,
+"jˈɔːkʃə plˈAs."
+],
+"the A3095": [
+"1360.flac",
+1.674,
+"ði ˈA θɹˈiː ˈQ nˈIn fˈIv."
+],
+"the A322": [
+"1361.flac",
+1.459,
+"ði ˈA θɹˈiː tˈuː tˈuː."
+],
+"the B3034": [
+"1362.flac",
+1.716,
+"ðə bˈiː θɹˈiː ˈQ θɹˈiː fˈɔː."
+],
+"the B3348": [
+"1363.flac",
+1.758,
+"ðə bˈiː θɹˈiː θɹˈiː fˈɔː ˈAt."
+],
+"the B3408": [
+"1364.flac",
+1.688,
+"ðə bˈiː θɹˈiː fˈɔː ˈQ ˈAt."
+],
+"the B3430": [
+"1365.flac",
+1.613,
+"ðə bˈiː θɹˈiː fˈɔː θɹˈiː ˈQ."
+]
+}
+}

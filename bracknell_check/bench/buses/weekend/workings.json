@@ -1,0 +1,1160 @@
+{
+"what": "the \"vehicle\" of times_*.csv.gz: no real numbers, nobody knows them beforehand; journeys chained by weekend.py so that each bus goes on from where it has arrived. \"bus\": a bus of the recorded Monday on the same routes, so that it has a body",
+"monday": {
+"171-1": {
+"routes": [
+"171",
+"172"
+],
+"begins": "05:40",
+"ends": "23:25",
+"journeys": 21,
+"bus": "686"
+},
+"171-2": {
+"routes": [
+"171",
+"172"
+],
+"begins": "05:40",
+"ends": "22:57",
+"journeys": 22,
+"bus": "685"
+},
+"171-3": {
+"routes": [
+"171",
+"172"
+],
+"begins": "06:40",
+"ends": "22:25",
+"journeys": 18,
+"bus": "684"
+},
+"194-1": {
+"routes": [
+"194"
+],
+"begins": "05:30",
+"ends": "22:46",
+"journeys": 14,
+"bus": "656"
+},
+"194-2": {
+"routes": [
+"194"
+],
+"begins": "05:35",
+"ends": "19:29",
+"journeys": 13,
+"bus": "790"
+},
+"194-3": {
+"routes": [
+"194"
+],
+"begins": "05:55",
+"ends": "23:35",
+"journeys": 13,
+"bus": "683"
+},
+"194-4": {
+"routes": [
+"194"
+],
+"begins": "06:00",
+"ends": "20:52",
+"journeys": 13,
+"bus": "797"
+},
+"194-5": {
+"routes": [
+"194"
+],
+"begins": "07:00",
+"ends": "19:58",
+"journeys": 12,
+"bus": "796"
+},
+"194-6": {
+"routes": [
+"194"
+],
+"begins": "07:05",
+"ends": "19:24",
+"journeys": 11,
+"bus": "681"
+},
+"4-1": {
+"routes": [
+"4",
+"4a"
+],
+"begins": "05:00",
+"ends": "20:38",
+"journeys": 12,
+"bus": "245"
+},
+"4-2": {
+"routes": [
+"4",
+"4a"
+],
+"begins": "05:30",
+"ends": "20:24",
+"journeys": 11,
+"bus": "241"
+},
+"4-3": {
+"routes": [
+"4",
+"4a"
+],
+"begins": "05:35",
+"ends": "23:49",
+"journeys": 12,
+"bus": "248"
+},
+"4-4": {
+"routes": [
+"4",
+"4a"
+],
+"begins": "05:40",
+"ends": "22:56",
+"journeys": 12,
+"bus": "247"
+},
+"4-5": {
+"routes": [
+"4",
+"4a"
+],
+"begins": "05:55",
+"ends": "20:07",
+"journeys": 9,
+"bus": "259"
+},
+"4-6": {
+"routes": [
+"4",
+"4a"
+],
+"begins": "05:55",
+"ends": "19:56",
+"journeys": 11,
+"bus": "250"
+},
+"4-7": {
+"routes": [
+"4",
+"4a"
+],
+"begins": "06:20",
+"ends": "19:47",
+"journeys": 10,
+"bus": "246"
+},
+"4-8": {
+"routes": [
+"4",
+"4a"
+],
+"begins": "06:45",
+"ends": "20:16",
+"journeys": 10,
+"bus": "243"
+},
+"4-9": {
+"routes": [
+"4",
+"4a"
+],
+"begins": "06:55",
+"ends": "24:01",
+"journeys": 13,
+"bus": "251"
+},
+"4-10": {
+"routes": [
+"4",
+"4a"
+],
+"begins": "07:05",
+"ends": "21:14",
+"journeys": 10,
+"bus": "249"
+},
+"4-11": {
+"routes": [
+"4",
+"4a"
+],
+"begins": "07:30",
+"ends": "20:58",
+"journeys": 10,
+"bus": "244"
+},
+"53-1": {
+"routes": [
+"53"
+],
+"begins": "05:40",
+"ends": "20:41",
+"journeys": 10,
+"bus": "673"
+},
+"53-2": {
+"routes": [
+"53"
+],
+"begins": "06:20",
+"ends": "18:55",
+"journeys": 8,
+"bus": "646"
+},
+"53-3": {
+"routes": [
+"53"
+],
+"begins": "06:34",
+"ends": "19:46",
+"journeys": 9,
+"bus": "667"
+},
+"701-1": {
+"routes": [
+"701"
+],
+"begins": "05:00",
+"ends": "20:34",
+"journeys": 2,
+"bus": "746"
+},
+"701-2": {
+"routes": [
+"701"
+],
+"begins": "05:15",
+"ends": "21:31",
+"journeys": 2,
+"bus": "261"
+},
+"701-3": {
+"routes": [
+"701"
+],
+"begins": "05:30",
+"ends": "06:11",
+"journeys": 1,
+"bus": null
+},
+"701-4": {
+"routes": [
+"701"
+],
+"begins": "06:25",
+"ends": "19:45",
+"journeys": 2,
+"bus": "732"
+},
+"701-5": {
+"routes": [
+"701"
+],
+"begins": "07:00",
+"ends": "22:24",
+"journeys": 2,
+"bus": "733"
+},
+"701-6": {
+"routes": [
+"701"
+],
+"begins": "08:45",
+"ends": "14:54",
+"journeys": 5,
+"bus": "745"
+},
+"701-7": {
+"routes": [
+"701"
+],
+"begins": "11:05",
+"ends": "13:24",
+"journeys": 2,
+"bus": null
+},
+"703-1": {
+"routes": [
+"703"
+],
+"begins": "02:50",
+"ends": "20:04",
+"journeys": 10,
+"bus": "737"
+},
+"703-2": {
+"routes": [
+"703"
+],
+"begins": "03:50",
+"ends": "23:45",
+"journeys": 10,
+"bus": "743"
+},
+"703-3": {
+"routes": [
+"703"
+],
+"begins": "04:20",
+"ends": "22:45",
+"journeys": 10,
+"bus": "740"
+},
+"703-4": {
+"routes": [
+"703"
+],
+"begins": "04:50",
+"ends": "19:36",
+"journeys": 8,
+"bus": "736"
+},
+"703-5": {
+"routes": [
+"703"
+],
+"begins": "06:05",
+"ends": "20:59",
+"journeys": 8,
+"bus": "738"
+},
+"703-6": {
+"routes": [
+"703"
+],
+"begins": "06:28",
+"ends": "24:40",
+"journeys": 10,
+"bus": "795"
+},
+"703-7": {
+"routes": [
+"703"
+],
+"begins": "07:24",
+"ends": "22:13",
+"journeys": 8,
+"bus": "687"
+},
+"703-8": {
+"routes": [
+"703"
+],
+"begins": "09:55",
+"ends": "21:22",
+"journeys": 6,
+"bus": "794"
+},
+"X94-1": {
+"routes": [
+"X94"
+],
+"begins": "06:10",
+"ends": "19:55",
+"journeys": 6,
+"bus": "55"
+},
+"X94-2": {
+"routes": [
+"X94"
+],
+"begins": "07:00",
+"ends": "17:15",
+"journeys": 5,
+"bus": "76"
+},
+"X94-3": {
+"routes": [
+"X94"
+],
+"begins": "08:35",
+"ends": "18:35",
+"journeys": 5,
+"bus": "58"
+},
+"X94-4": {
+"routes": [
+"X94"
+],
+"begins": "08:45",
+"ends": "20:44",
+"journeys": 5,
+"bus": null
+},
+"local-1": {
+"routes": [
+"108",
+"150",
+"156",
+"157",
+"158"
+],
+"begins": "05:55",
+"ends": "20:39",
+"journeys": 25,
+"bus": "647"
+},
+"local-2": {
+"routes": [
+"108",
+"150",
+"156",
+"157",
+"158"
+],
+"begins": "06:25",
+"ends": "20:54",
+"journeys": 25,
+"bus": "669"
+},
+"local-3": {
+"routes": [
+"108",
+"150",
+"156",
+"157",
+"158"
+],
+"begins": "06:30",
+"ends": "21:19",
+"journeys": 23,
+"bus": "649"
+},
+"local-4": {
+"routes": [
+"108",
+"150",
+"156",
+"157",
+"158"
+],
+"begins": "06:55",
+"ends": "20:57",
+"journeys": 24,
+"bus": "648"
+},
+"wokingham-1": {
+"routes": [
+"121",
+"125A",
+"125B"
+],
+"begins": "06:30",
+"ends": "18:53",
+"journeys": 7,
+"bus": null
+},
+"wokingham-2": {
+"routes": [
+"121"
+],
+"begins": "07:02",
+"ends": "17:54",
+"journeys": 4,
+"bus": null
+},
+"wokingham-3": {
+"routes": [
+"121"
+],
+"begins": "07:32",
+"ends": "16:55",
+"journeys": 3,
+"bus": null
+},
+"wokingham-4": {
+"routes": [
+"121",
+"125A"
+],
+"begins": "08:34",
+"ends": "17:44",
+"journeys": 2,
+"bus": null
+},
+"wokingham-5": {
+"routes": [
+"151"
+],
+"begins": "09:20",
+"ends": "14:52",
+"journeys": 12,
+"bus": null
+},
+"wokingham-6": {
+"routes": [
+"121"
+],
+"begins": "09:22",
+"ends": "15:54",
+"journeys": 13,
+"bus": null
+},
+"wokingham-7": {
+"routes": [
+"121",
+"124",
+"125",
+"125A",
+"125B"
+],
+"begins": "09:47",
+"ends": "19:30",
+"journeys": 11,
+"bus": null
+}
+},
+"saturday": {
+"171-1": {
+"routes": [
+"171",
+"172"
+],
+"begins": "06:40",
+"ends": "23:25",
+"journeys": 19,
+"bus": "686"
+},
+"171-2": {
+"routes": [
+"171",
+"172"
+],
+"begins": "06:55",
+"ends": "22:57",
+"journeys": 20,
+"bus": "685"
+},
+"171-3": {
+"routes": [
+"171",
+"172"
+],
+"begins": "08:30",
+"ends": "22:25",
+"journeys": 17,
+"bus": "684"
+},
+"194-1": {
+"routes": [
+"194"
+],
+"begins": "05:45",
+"ends": "23:35",
+"journeys": 9,
+"bus": "796"
+},
+"194-2": {
+"routes": [
+"194"
+],
+"begins": "06:12",
+"ends": "20:49",
+"journeys": 15,
+"bus": "656"
+},
+"194-3": {
+"routes": [
+"194"
+],
+"begins": "06:15",
+"ends": "19:23",
+"journeys": 13,
+"bus": "683"
+},
+"194-4": {
+"routes": [
+"194"
+],
+"begins": "06:45",
+"ends": "22:46",
+"journeys": 8,
+"bus": "681"
+},
+"194-5": {
+"routes": [
+"194"
+],
+"begins": "09:10",
+"ends": "19:59",
+"journeys": 11,
+"bus": "790"
+},
+"194-6": {
+"routes": [
+"194"
+],
+"begins": "09:20",
+"ends": "19:30",
+"journeys": 10,
+"bus": "797"
+},
+"4-1": {
+"routes": [
+"4",
+"4a"
+],
+"begins": "06:30",
+"ends": "24:01",
+"journeys": 14,
+"bus": "251"
+},
+"4-2": {
+"routes": [
+"4",
+"4a"
+],
+"begins": "06:50",
+"ends": "20:16",
+"journeys": 10,
+"bus": "250"
+},
+"4-3": {
+"routes": [
+"4",
+"4a"
+],
+"begins": "06:50",
+"ends": "23:49",
+"journeys": 12,
+"bus": "248"
+},
+"4-4": {
+"routes": [
+"4",
+"4a"
+],
+"begins": "07:10",
+"ends": "22:56",
+"journeys": 12,
+"bus": "245"
+},
+"4-5": {
+"routes": [
+"4",
+"4a"
+],
+"begins": "07:20",
+"ends": "20:38",
+"journeys": 11,
+"bus": "247"
+},
+"4-6": {
+"routes": [
+"4",
+"4a"
+],
+"begins": "07:50",
+"ends": "19:56",
+"journeys": 10,
+"bus": "241"
+},
+"4-7": {
+"routes": [
+"4",
+"4a"
+],
+"begins": "08:20",
+"ends": "19:30",
+"journeys": 9,
+"bus": "244"
+},
+"4-8": {
+"routes": [
+"4",
+"4a"
+],
+"begins": "08:50",
+"ends": "21:14",
+"journeys": 10,
+"bus": "249"
+},
+"4-9": {
+"routes": [
+"4",
+"4a"
+],
+"begins": "09:34",
+"ends": "20:24",
+"journeys": 8,
+"bus": "246"
+},
+"4-10": {
+"routes": [
+"4",
+"4a"
+],
+"begins": "09:50",
+"ends": "19:36",
+"journeys": 8,
+"bus": "243"
+},
+"53-1": {
+"routes": [
+"53"
+],
+"begins": "05:40",
+"ends": "19:01",
+"journeys": 10,
+"bus": "673"
+},
+"53-2": {
+"routes": [
+"53"
+],
+"begins": "06:40",
+"ends": "18:36",
+"journeys": 8,
+"bus": "667"
+},
+"53-3": {
+"routes": [
+"53"
+],
+"begins": "07:40",
+"ends": "19:28",
+"journeys": 8,
+"bus": "646"
+},
+"701-1": {
+"routes": [
+"701"
+],
+"begins": "06:10",
+"ends": "21:31",
+"journeys": 2,
+"bus": "261"
+},
+"701-2": {
+"routes": [
+"701"
+],
+"begins": "07:10",
+"ends": "21:57",
+"journeys": 2,
+"bus": "732"
+},
+"701-3": {
+"routes": [
+"701"
+],
+"begins": "09:35",
+"ends": "16:24",
+"journeys": 5,
+"bus": "745"
+},
+"701-4": {
+"routes": [
+"701"
+],
+"begins": "10:35",
+"ends": "18:08",
+"journeys": 5,
+"bus": "746"
+},
+"703-1": {
+"routes": [
+"703"
+],
+"begins": "02:50",
+"ends": "20:08",
+"journeys": 10,
+"bus": "743"
+},
+"703-2": {
+"routes": [
+"703"
+],
+"begins": "03:50",
+"ends": "23:45",
+"journeys": 10,
+"bus": "740"
+},
+"703-3": {
+"routes": [
+"703"
+],
+"begins": "04:20",
+"ends": "24:40",
+"journeys": 12,
+"bus": "737"
+},
+"703-4": {
+"routes": [
+"703"
+],
+"begins": "04:50",
+"ends": "19:31",
+"journeys": 8,
+"bus": "795"
+},
+"703-5": {
+"routes": [
+"703"
+],
+"begins": "06:08",
+"ends": "20:59",
+"journeys": 8,
+"bus": "736"
+},
+"703-6": {
+"routes": [
+"703"
+],
+"begins": "06:33",
+"ends": "21:22",
+"journeys": 8,
+"bus": "738"
+},
+"703-7": {
+"routes": [
+"703"
+],
+"begins": "07:32",
+"ends": "22:13",
+"journeys": 8,
+"bus": "687"
+},
+"703-8": {
+"routes": [
+"703"
+],
+"begins": "10:52",
+"ends": "22:45",
+"journeys": 6,
+"bus": "794"
+},
+"local-1": {
+"routes": [
+"108",
+"150",
+"156",
+"157",
+"158"
+],
+"begins": "06:20",
+"ends": "19:50",
+"journeys": 23,
+"bus": "647"
+},
+"local-2": {
+"routes": [
+"108",
+"150",
+"156",
+"157",
+"158"
+],
+"begins": "06:55",
+"ends": "20:47",
+"journeys": 23,
+"bus": "669"
+},
+"local-3": {
+"routes": [
+"108",
+"150",
+"156",
+"157",
+"158"
+],
+"begins": "06:55",
+"ends": "20:39",
+"journeys": 23,
+"bus": "648"
+},
+"local-4": {
+"routes": [
+"108",
+"150",
+"156",
+"157",
+"158"
+],
+"begins": "07:15",
+"ends": "20:49",
+"journeys": 22,
+"bus": "649"
+},
+"wokingham-1": {
+"routes": [
+"151",
+"151A"
+],
+"begins": "09:20",
+"ends": "13:08",
+"journeys": 9,
+"bus": null
+},
+"wokingham-2": {
+"routes": [
+"125",
+"151",
+"151A"
+],
+"begins": "09:50",
+"ends": "15:08",
+"journeys": 8,
+"bus": null
+},
+"wokingham-3": {
+"routes": [
+"121"
+],
+"begins": "10:37",
+"ends": "14:59",
+"journeys": 3,
+"bus": null
+},
+"wokingham-4": {
+"routes": [
+"121"
+],
+"begins": "16:37",
+"ends": "16:59",
+"journeys": 1,
+"bus": null
+}
+},
+"sunday": {
+"171-1": {
+"routes": [
+"172"
+],
+"begins": "08:40",
+"ends": "19:14",
+"journeys": 11,
+"bus": "686"
+},
+"171-2": {
+"routes": [
+"171"
+],
+"begins": "09:05",
+"ends": "19:37",
+"journeys": 11,
+"bus": "685"
+},
+"194-1": {
+"routes": [
+"194"
+],
+"begins": "07:55",
+"ends": "19:44",
+"journeys": 12,
+"bus": "656"
+},
+"194-2": {
+"routes": [
+"194"
+],
+"begins": "08:07",
+"ends": "19:41",
+"journeys": 12,
+"bus": "790"
+},
+"194-3": {
+"routes": [
+"194"
+],
+"begins": "08:25",
+"ends": "20:14",
+"journeys": 12,
+"bus": "683"
+},
+"194-4": {
+"routes": [
+"194"
+],
+"begins": "08:37",
+"ends": "19:14",
+"journeys": 11,
+"bus": "797"
+},
+"4-1": {
+"routes": [
+"4",
+"4a"
+],
+"begins": "07:40",
+"ends": "19:43",
+"journeys": 10,
+"bus": "245"
+},
+"4-2": {
+"routes": [
+"4",
+"4a"
+],
+"begins": "07:56",
+"ends": "21:15",
+"journeys": 11,
+"bus": "251"
+},
+"4-3": {
+"routes": [
+"4",
+"4a"
+],
+"begins": "08:05",
+"ends": "20:13",
+"journeys": 10,
+"bus": "247"
+},
+"4-4": {
+"routes": [
+"4",
+"4a"
+],
+"begins": "08:35",
+"ends": "20:58",
+"journeys": 10,
+"bus": "248"
+},
+"4-5": {
+"routes": [
+"4",
+"4a"
+],
+"begins": "09:35",
+"ends": "19:15",
+"journeys": 8,
+"bus": "250"
+},
+"701-1": {
+"routes": [
+"701"
+],
+"begins": "07:10",
+"ends": "21:31",
+"journeys": 2,
+"bus": "745"
+},
+"701-2": {
+"routes": [
+"701"
+],
+"begins": "09:35",
+"ends": "10:22",
+"journeys": 1,
+"bus": "746"
+},
+"701-3": {
+"routes": [
+"701"
+],
+"begins": "21:16",
+"ends": "21:57",
+"journeys": 1,
+"bus": "261"
+},
+"703-1": {
+"routes": [
+"703"
+],
+"begins": "02:50",
+"ends": "19:31",
+"journeys": 10,
+"bus": "743"
+},
+"703-2": {
+"routes": [
+"703"
+],
+"begins": "03:50",
+"ends": "20:08",
+"journeys": 8,
+"bus": "795"
+},
+"703-3": {
+"routes": [
+"703"
+],
+"begins": "04:20",
+"ends": "24:40",
+"journeys": 12,
+"bus": "737"
+},
+"703-4": {
+"routes": [
+"703"
+],
+"begins": "04:50",
+"ends": "22:13",
+"journeys": 10,
+"bus": "740"
+},
+"703-5": {
+"routes": [
+"703"
+],
+"begins": "06:08",
+"ends": "20:59",
+"journeys": 8,
+"bus": "736"
+},
+"703-6": {
+"routes": [
+"703"
+],
+"begins": "06:33",
+"ends": "21:22",
+"journeys": 8,
+"bus": "738"
+},
+"703-7": {
+"routes": [
+"703"
+],
+"begins": "08:57",
+"ends": "23:45",
+"journeys": 8,
+"bus": "687"
+},
+"703-8": {
+"routes": [
+"703"
+],
+"begins": "10:56",
+"ends": "22:45",
+"journeys": 6,
+"bus": "794"
+},
+"local-1": {
+"routes": [
+"108",
+"150",
+"156",
+"158"
+],
+"begins": "09:00",
+"ends": "18:56",
+"journeys": 20,
+"bus": "669"
+},
+"local-2": {
+"routes": [
+"108",
+"150",
+"156",
+"158"
+],
+"begins": "09:00",
+"ends": "18:57",
+"journeys": 20,
+"bus": "647"
+}
+}
+}

@@ -1,0 +1,392 @@
+[
+ {
+  "name": "ro_red",
+  "colour": [
+   164,
+   28,
+   34
+  ],
+  "roughness": 0.92,
+  "what": "seat cloth, red with a check of dark plum and orange lines",
+  "picture": "cloth_red.png",
+  "size": 0.256
+ },
+ {
+  "name": "ro_blue",
+  "colour": [
+   34,
+   42,
+   92
+  ],
+  "roughness": 0.92,
+  "what": "seat cloth of the first class",
+  "picture": "cloth_blue.png",
+  "size": 0.256
+ },
+ {
+  "name": "ro_head",
+  "colour": [
+   176,
+   200,
+   220
+  ],
+  "roughness": 0.92,
+  "what": "cloths over the heads in the first class, pale blue"
+ },
+ {
+  "name": "ro_shell",
+  "colour": [
+   166,
+   168,
+   170
+  ],
+  "roughness": 0.55,
+  "what": "back shells and sides of the seats, grey plastic"
+ },
+ {
+  "name": "ri_under",
+  "colour": [
+   58,
+   60,
+   64
+  ],
+  "roughness": 0.6,
+  "what": "under the seats, dark grey steel"
+ },
+ {
+  "name": "ri_metalgrey",
+  "colour": [
+   128,
+   128,
+   125
+  ],
+  "roughness": 0.42,
+  "what": "grey metal: seat legs, kick plates, grilles",
+  "metal": 0.5
+ },
+ {
+  "name": "ri_alu",
+  "colour": [
+   176,
+   176,
+   172
+  ],
+  "roughness": 0.32,
+  "what": "bright metal: thresholds, racks, frames",
+  "metal": 0.8
+ },
+ {
+  "name": "ro_pole",
+  "colour": [
+   236,
+   168,
+   24
+  ],
+  "roughness": 0.35,
+  "what": "poles and rails, orange-yellow"
+ },
+ {
+  "name": "ro_cream",
+  "colour": [
+   212,
+   208,
+   198
+  ],
+  "roughness": 0.55,
+  "what": "side walls, cream"
+ },
+ {
+  "name": "ro_dado",
+  "colour": [
+   38,
+   44,
+   104
+  ],
+  "roughness": 0.6,
+  "what": "wall below the windows, dark blue"
+ },
+ {
+  "name": "ro_floor",
+  "colour": [
+   70,
+   78,
+   92
+  ],
+  "roughness": 0.62,
+  "what": "floor, blue-grey with flecks",
+  "picture": "floor.png",
+  "size": 1.0
+ },
+ {
+  "name": "ro_mat",
+  "colour": [
+   92,
+   94,
+   98
+  ],
+  "roughness": 0.75,
+  "what": "floor between the doors, a coarser grey"
+ },
+ {
+  "name": "ri_ceil",
+  "colour": [
+   214,
+   215,
+   212
+  ],
+  "roughness": 0.6,
+  "what": "ceiling, nearly white"
+ },
+ {
+  "name": "ri_slot",
+  "colour": [
+   66,
+   68,
+   70
+  ],
+  "roughness": 0.7,
+  "what": "dark slots of the air grilles"
+ },
+ {
+  "name": "ri_light",
+  "colour": [
+   255,
+   247,
+   232
+  ],
+  "roughness": 0.4,
+  "what": "lamps: they glow",
+  "glows": true
+ },
+ {
+  "name": "ri_black",
+  "colour": [
+   22,
+   22,
+   24
+  ],
+  "roughness": 0.55,
+  "what": "black rubber seals"
+ },
+ {
+  "name": "ri_gloss",
+  "colour": [
+   16,
+   17,
+   19
+  ],
+  "roughness": 0.12,
+  "what": "black glass and shiny black plastic"
+ },
+ {
+  "name": "ro_frame",
+  "colour": [
+   168,
+   192,
+   208
+  ],
+  "roughness": 0.45,
+  "what": "door surrounds, pale blue"
+ },
+ {
+  "name": "ro_table",
+  "colour": [
+   196,
+   198,
+   198
+  ],
+  "roughness": 0.4,
+  "what": "table tops"
+ },
+ {
+  "name": "ri_edge",
+  "colour": [
+   104,
+   102,
+   98
+  ],
+  "roughness": 0.5,
+  "what": "edges of the tables, joints"
+ },
+ {
+  "name": "ri_yellow",
+  "colour": [
+   244,
+   200,
+   20
+  ],
+  "roughness": 0.55,
+  "what": "yellow strips at the doors"
+ },
+ {
+  "name": "ri_ring",
+  "colour": [
+   52,
+   170,
+   96
+  ],
+  "roughness": 0.4,
+  "what": "the lit ring round a door button",
+  "glows": 0.15
+ },
+ {
+  "name": "ro_redbox",
+  "colour": [
+   186,
+   30,
+   30
+  ],
+  "roughness": 0.45,
+  "what": "red: fire extinguisher"
+ },
+ {
+  "name": "ro_gold",
+  "colour": [
+   196,
+   164,
+   96
+  ],
+  "roughness": 0.6,
+  "what": "end wall of the first class, plain gold"
+ },
+ {
+  "name": "ri_glass",
+  "colour": [
+   225,
+   236,
+   236
+  ],
+  "roughness": 0.04,
+  "what": "glass screens",
+  "glass": true
+ },
+ {
+  "name": "tr_led",
+  "colour": [
+   255,
+   150,
+   30
+  ],
+  "roughness": 0.5,
+  "what": "the display over the end doors; the game puts its own picture here",
+  "picture": "display.png",
+  "size": 1.0,
+  "glows": 0.6
+ },
+ {
+  "name": "ri_signs_line",
+  "colour": [
+   244,
+   246,
+   247
+  ],
+  "roughness": 0.4,
+  "what": "line map over the doors",
+  "picture": "line_map.png",
+  "size": 1.0
+ },
+ {
+  "name": "ri_signs_board",
+  "colour": [
+   246,
+   247,
+   248
+  ],
+  "roughness": 0.35,
+  "what": "framed board",
+  "picture": "board.png",
+  "size": 1.0
+ },
+ {
+  "name": "ri_signs_notice",
+  "colour": [
+   28,
+   128,
+   74
+  ],
+  "roughness": 0.4,
+  "what": "notice beside the hammer",
+  "picture": "notice.png",
+  "size": 1.0
+ },
+ {
+  "name": "ro_bin",
+  "colour": [
+   112,
+   116,
+   120
+  ],
+  "roughness": 0.5,
+  "what": "litter bins"
+ },
+ {
+  "name": "old_ri_black",
+  "colour": [
+   20,
+   20,
+   22
+  ],
+  "roughness": 0.5,
+  "what": "as today: ri_black"
+ },
+ {
+  "name": "old_ri_cream",
+  "colour": [
+   222,
+   219,
+   210
+  ],
+  "roughness": 0.5,
+  "what": "as today: ri_cream"
+ },
+ {
+  "name": "old_tr_dark",
+  "colour": [
+   26,
+   27,
+   30
+  ],
+  "roughness": 0.5,
+  "what": "as today: tr_dark"
+ },
+ {
+  "name": "old_tr_metal",
+  "colour": [
+   158,
+   158,
+   154
+  ],
+  "roughness": 0.5,
+  "what": "as today: tr_metal"
+ },
+ {
+  "name": "old_tr_ring",
+  "colour": [
+   196,
+   60,
+   40
+  ],
+  "roughness": 0.5,
+  "what": "as today: tr_ring"
+ },
+ {
+  "name": "old_tr_rubber",
+  "colour": [
+   24,
+   24,
+   26
+  ],
+  "roughness": 0.5,
+  "what": "as today: tr_rubber"
+ },
+ {
+  "name": "old_tz_door",
+  "colour": [
+   198,
+   30,
+   42
+  ],
+  "roughness": 0.5,
+  "what": "as today: tz_door"
+ }
+]

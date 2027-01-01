@@ -1,0 +1,437 @@
+[
+ {
+  "name": "deck",
+  "colour": [
+   118,
+   116,
+   111
+  ],
+  "roughness": 0.86,
+  "what": "concrete floor of the decks, dull, darker where cars drive and stand"
+ },
+ {
+  "name": "top_deck",
+  "colour": [
+   84,
+   84,
+   86
+  ],
+  "roughness": 0.92,
+  "what": "asphalt on the open top deck"
+ },
+ {
+  "name": "frame",
+  "colour": [
+   156,
+   152,
+   143
+  ],
+  "roughness": 0.82,
+  "what": "concrete of columns, beams, walls and ramps, with the marks of its boards"
+ },
+ {
+  "name": "ceiling",
+  "colour": [
+   168,
+   164,
+   154
+  ],
+  "roughness": 0.84,
+  "what": "underside of the decks, concrete once painted white"
+ },
+ {
+  "name": "kerb",
+  "colour": [
+   139,
+   137,
+   131
+  ],
+  "roughness": 0.85,
+  "what": "kerbs and low walls, concrete"
+ },
+ {
+  "name": "line",
+  "colour": [
+   214,
+   213,
+   205
+  ],
+  "roughness": 0.6,
+  "what": "white paint on the floor, worn"
+ },
+ {
+  "name": "line_blue",
+  "colour": [
+   44,
+   88,
+   150
+  ],
+  "roughness": 0.6,
+  "what": "blue paint on the floor, blue-badge bays"
+ },
+ {
+  "name": "galvanised",
+  "colour": [
+   158,
+   161,
+   163
+  ],
+  "roughness": 0.42,
+  "what": "galvanised steel: crash rails, posts, handrails"
+ },
+ {
+  "name": "dark_steel",
+  "colour": [
+   52,
+   54,
+   57
+  ],
+  "roughness": 0.5,
+  "what": "dark painted steel"
+ },
+ {
+  "name": "green",
+  "colour": [
+   38,
+   98,
+   66
+  ],
+  "roughness": 0.48,
+  "what": "green paint on doors and door frames"
+ },
+ {
+  "name": "red",
+  "colour": [
+   176,
+   34,
+   32
+  ],
+  "roughness": 0.45,
+  "what": "red paint"
+ },
+ {
+  "name": "white",
+  "colour": [
+   226,
+   226,
+   221
+  ],
+  "roughness": 0.45,
+  "what": "white paint on steel"
+ },
+ {
+  "name": "yellow",
+  "colour": [
+   226,
+   178,
+   34
+  ],
+  "roughness": 0.5,
+  "what": "yellow paint on posts and the height bar"
+ },
+ {
+  "name": "black",
+  "colour": [
+   26,
+   26,
+   27
+  ],
+  "roughness": 0.6,
+  "what": "black rubber and plastic"
+ },
+ {
+  "name": "lift_steel",
+  "colour": [
+   172,
+   174,
+   176
+  ],
+  "roughness": 0.28,
+  "what": "brushed steel of the lift doors"
+ },
+ {
+  "name": "step",
+  "colour": [
+   132,
+   130,
+   126
+  ],
+  "roughness": 0.8,
+  "what": "stairs, terrazzo-like concrete"
+ },
+ {
+  "name": "nosing",
+  "colour": [
+   224,
+   206,
+   74
+  ],
+  "roughness": 0.6,
+  "what": "yellow strip at the edge of a step"
+ },
+ {
+  "name": "lamp",
+  "colour": [
+   255,
+   247,
+   226
+  ],
+  "roughness": 0.4,
+  "what": "the shining part of a strip lamp: it should glow, 4000 K"
+ },
+ {
+  "name": "lamp_body",
+  "colour": [
+   208,
+   208,
+   202
+  ],
+  "roughness": 0.5,
+  "what": "body of a strip lamp, white steel gone grey"
+ },
+ {
+  "name": "sign_blue",
+  "colour": [
+   22,
+   72,
+   142
+  ],
+  "roughness": 0.45,
+  "what": "blue of the signs"
+ },
+ {
+  "name": "sign_green",
+  "colour": [
+   18,
+   112,
+   72
+  ],
+  "roughness": 0.45,
+  "what": "green of the signs for people on foot"
+ },
+ {
+  "name": "fence",
+  "colour": [
+   166,
+   169,
+   170
+  ],
+  "roughness": 0.45,
+  "what": "mesh fences of the closed car park, galvanised"
+ },
+ {
+  "name": "board",
+  "colour": [
+   176,
+   146,
+   104
+  ],
+  "roughness": 0.8,
+  "what": "chipboard over doors of the closed car park"
+ },
+ {
+  "name": "brick",
+  "colour": [
+   116,
+   80,
+   62
+  ],
+  "roughness": 0.88,
+  "what": "brown brick of the bands round the decks, the ground floor and the stair towers"
+ },
+ {
+  "name": "white_edge",
+  "colour": [
+   206,
+   204,
+   196
+  ],
+  "roughness": 0.7,
+  "what": "the thin white edge below each band, painted concrete"
+ },
+ {
+  "name": "coping",
+  "colour": [
+   150,
+   148,
+   142
+  ],
+  "roughness": 0.8,
+  "what": "concrete copings"
+ },
+ {
+  "name": "arch",
+  "colour": [
+   34,
+   104,
+   66
+  ],
+  "roughness": 0.45,
+  "what": "the green of the arch over the way in"
+ },
+ {
+  "name": "grille",
+  "colour": [
+   58,
+   60,
+   62
+  ],
+  "roughness": 0.5,
+  "what": "upright metal bars before the gaps.  The pieces are thin closed sheets: make them see-through with a mask, solid where (u modulo 0.10 m) is below 0.018 m; u and v are in metres, u runs along the front"
+ },
+ {
+  "name": "shutter",
+  "colour": [
+   140,
+   142,
+   142
+  ],
+  "roughness": 0.55,
+  "what": "roller shutters of the units on the ground floor, grey"
+ },
+ {
+  "name": "roof",
+  "colour": [
+   116,
+   116,
+   114
+  ],
+  "roughness": 0.9,
+  "what": "flat roofs, grey felt"
+ },
+ {
+  "name": "dark",
+  "colour": [
+   34,
+   34,
+   36
+  ],
+  "roughness": 0.7,
+  "what": "dark openings in the ground floor"
+ },
+ {
+  "name": "tower_metal",
+  "colour": [
+   40,
+   103,
+   105
+  ],
+  "roughness": 0.4,
+  "what": "smooth teal-green metal sheets on the two eastern stair towers, above the brick"
+ },
+ {
+  "name": "tower_strip",
+  "colour": [
+   22,
+   60,
+   64
+  ],
+  "roughness": 0.42,
+  "what": "the darker strips in it, and the upright joints every 1.5 m"
+ },
+ {
+  "name": "tower_window",
+  "colour": [
+   20,
+   26,
+   30
+  ],
+  "roughness": 0.15,
+  "what": "small dark windows of these towers"
+ },
+ {
+  "name": "pale_glass",
+  "colour": [
+   194,
+   204,
+   203
+  ],
+  "roughness": 0.22,
+  "what": "the glazed motor rooms on top of these towers: pale glass one cannot see through"
+ },
+ {
+  "name": "white_bar",
+  "colour": [
+   231,
+   231,
+   226
+  ],
+  "roughness": 0.5,
+  "what": "white bars between its panes"
+ },
+ {
+  "name": "fin",
+  "colour": [
+   63,
+   155,
+   91
+  ],
+  "roughness": 0.45,
+  "what": "tall see-through sheets of green metal before the east front.  Thin closed bodies: make them see-through with a mask, round holes of 0.036 m every 0.05 m, each row half a step on (pictures/fin_mask.png, a tile of 0.10 x 0.10 m; white is metal); u and v are in metres",
+  "mask": "pictures/fin_mask.png",
+  "tile_m": 0.1
+ },
+ {
+  "name": "coping_green",
+  "colour": [
+   48,
+   108,
+   93
+  ],
+  "roughness": 0.45,
+  "what": "teal-green copings on the brick panels to The Ring"
+ },
+ {
+  "name": "white_tray",
+  "colour": [
+   221,
+   219,
+   211
+  ],
+  "roughness": 0.72,
+  "what": "white concrete trays between the brick panels to The Ring"
+ },
+ {
+  "name": "bars",
+  "colour": [
+   21,
+   21,
+   23
+  ],
+  "roughness": 0.5,
+  "what": "upright black bars over the white trays.  The same mask as grille: solid where (u modulo 0.10 m) is below 0.018 m"
+ },
+ {
+  "name": "board_black",
+  "colour": [
+   19,
+   19,
+   20
+  ],
+  "roughness": 0.75,
+  "what": "black boards before the street floor to The Ring"
+ },
+ {
+  "name": "brick_dark",
+  "colour": [
+   66,
+   50,
+   43
+  ],
+  "roughness": 0.88,
+  "what": "dark brick of the plinth to The Ring"
+ },
+ {
+  "name": "waffle",
+  "colour": [
+   160,
+   158,
+   152
+  ],
+  "roughness": 0.88,
+  "what": "the undersides of the decks: bare concrete with deep square hollows, one every 0.90 m.  Flat here: the picture makes the hollows (pictures/waffle_colour.jpg and waffle_normal.jpg, a tile of 0.90 x 0.90 m); u and v are in metres, along the building",
+  "picture": "pictures/waffle_colour.jpg",
+  "normal": "pictures/waffle_normal.jpg",
+  "tile_m": 0.9
+ }
+]

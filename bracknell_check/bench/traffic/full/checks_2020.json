@@ -1,0 +1,896 @@
+{
+"counts": {
+"job 46": {
+"all": 0.949,
+"A roads": 0.941,
+"other roads": 0.97
+}
+},
+"places": [
+[
+"job 46",
+6910,
+"A322",
+"Bagshot Road",
+"N",
+572,
+554
+],
+[
+"job 46",
+6910,
+"A322",
+"Bagshot Road",
+"S",
+524,
+542
+],
+[
+"job 46",
+93014,
+"A322",
+"Downshire Way",
+"W",
+436,
+404
+],
+[
+"job 46",
+93014,
+"A322",
+"Downshire Way",
+"E",
+416,
+413
+],
+[
+"job 46",
+17564,
+"A3095",
+"Mill Lane",
+"N",
+293,
+273
+],
+[
+"job 46",
+17564,
+"A3095",
+"Mill Lane",
+"S",
+290,
+240
+],
+[
+"job 46",
+27652,
+"A3095",
+"Foresters Way",
+"S",
+384,
+371
+],
+[
+"job 46",
+27652,
+"A3095",
+"Foresters Way",
+"N",
+406,
+356
+],
+[
+"job 46",
+28099,
+"A329",
+"Skimped Hill Lane",
+"S",
+328,
+313
+],
+[
+"job 46",
+28099,
+"A329",
+"Skimped Hill Lane",
+"N",
+274,
+237
+],
+[
+"job 46",
+36977,
+"A329",
+"Millennium Way",
+"E",
+347,
+334
+],
+[
+"job 46",
+36977,
+"A329",
+"Millennium Way",
+"W",
+299,
+283
+],
+[
+"job 46",
+94160,
+"A3095",
+"Warfield Road",
+"N",
+144,
+125
+],
+[
+"job 46",
+94160,
+"A3095",
+"Warfield Road",
+"S",
+127,
+124
+],
+[
+"job 46",
+46940,
+"A3095",
+"Church Road",
+"N",
+206,
+197
+],
+[
+"job 46",
+46940,
+"A3095",
+"Church Road",
+"S",
+217,
+212
+],
+[
+"job 46",
+56922,
+"A329",
+"London Road",
+"W",
+270,
+236
+],
+[
+"job 46",
+56922,
+"A329",
+"London Road",
+"E",
+260,
+237
+],
+[
+"job 46",
+57172,
+"A3095",
+"Forest Road",
+"W",
+173,
+170
+],
+[
+"job 46",
+57172,
+"A3095",
+"Forest Road",
+"E",
+154,
+144
+],
+[
+"job 46",
+78287,
+"A322",
+"",
+"W",
+656,
+638
+],
+[
+"job 46",
+78287,
+"A322",
+"",
+"E",
+595,
+601
+],
+[
+"job 46",
+78288,
+"A3095",
+"Crowthorne Road",
+"N",
+281,
+245
+],
+[
+"job 46",
+78288,
+"A3095",
+"Crowthorne Road",
+"S",
+321,
+274
+],
+[
+"job 46",
+78289,
+"A329",
+"Berkshire Way",
+"E",
+490,
+479
+],
+[
+"job 46",
+78289,
+"A329",
+"Berkshire Way",
+"W",
+508,
+444
+],
+[
+"job 46",
+800189,
+"B3408",
+"Wokingham Road",
+"W",
+271,
+253
+],
+[
+"job 46",
+800189,
+"B3408",
+"Wokingham Road",
+"E",
+274,
+268
+],
+[
+"job 46",
+801236,
+"C",
+"Park Road",
+"E",
+125,
+124
+],
+[
+"job 46",
+801236,
+"C",
+"Park Road",
+"W",
+123,
+125
+],
+[
+"job 46",
+803031,
+"U",
+"Lily Hill Road",
+"W",
+24,
+27
+],
+[
+"job 46",
+803031,
+"U",
+"Lily Hill Road",
+"E",
+21,
+19
+],
+[
+"job 46",
+803032,
+"U",
+"Winkfield Row",
+"E",
+9,
+6
+],
+[
+"job 46",
+803034,
+"U",
+"Savernake Way",
+"W",
+58,
+50
+],
+[
+"job 46",
+803034,
+"U",
+"Savernake Way",
+"E",
+68,
+72
+],
+[
+"job 46",
+807389,
+"U",
+"Mendip Road",
+"W",
+25,
+19
+],
+[
+"job 46",
+807389,
+"U",
+"Mendip Road",
+"E",
+26,
+25
+],
+[
+"job 46",
+810358,
+"U",
+"Shepherds Lane",
+"W",
+34,
+30
+],
+[
+"job 46",
+810358,
+"U",
+"Shepherds Lane",
+"E",
+36,
+34
+],
+[
+"job 46",
+810749,
+"U",
+"Ringmead",
+"S",
+58,
+58
+],
+[
+"job 46",
+810749,
+"U",
+"Ringmead",
+"N",
+29,
+27
+],
+[
+"job 46",
+919554,
+"U",
+"Downmill Road",
+"E",
+20,
+1
+],
+[
+"job 46",
+919554,
+"U",
+"Downmill Road",
+"W",
+21,
+8
+],
+[
+"job 46",
+919560,
+"C",
+"Haywood",
+"S",
+3,
+0
+],
+[
+"job 46",
+919560,
+"C",
+"Haywood",
+"N",
+3,
+0
+],
+[
+"job 46",
+930524,
+"C",
+"Ralphs Ride",
+"S",
+112,
+115
+],
+[
+"job 46",
+930524,
+"C",
+"Ralphs Ride",
+"N",
+127,
+127
+],
+[
+"job 46",
+930525,
+"U",
+"Harvest Ride",
+"E",
+86,
+79
+],
+[
+"job 46",
+930525,
+"U",
+"Harvest Ride",
+"W",
+93,
+92
+],
+[
+"job 46",
+930526,
+"U",
+"Ringmead",
+"S",
+74,
+74
+],
+[
+"job 46",
+930526,
+"U",
+"Ringmead",
+"N",
+77,
+83
+],
+[
+"job 46",
+944770,
+"B3034",
+"Forest Road",
+"W",
+78,
+78
+],
+[
+"job 46",
+944770,
+"B3034",
+"Forest Road",
+"E",
+83,
+80
+],
+[
+"job 46",
+944775,
+"C",
+"Hanworth Road",
+"N",
+113,
+102
+],
+[
+"job 46",
+944775,
+"C",
+"Hanworth Road",
+"S",
+79,
+79
+],
+[
+"job 46",
+944776,
+"C",
+"Ringmead",
+"W",
+91,
+99
+],
+[
+"job 46",
+944776,
+"C",
+"Ringmead",
+"E",
+86,
+84
+],
+[
+"job 46",
+944777,
+"C",
+"Opladen Way",
+"E",
+87,
+93
+],
+[
+"job 46",
+944777,
+"C",
+"Opladen Way",
+"W",
+99,
+89
+],
+[
+"job 46",
+944779,
+"U",
+"Mendip Road",
+"W",
+12,
+15
+],
+[
+"job 46",
+944779,
+"U",
+"Mendip Road",
+"E",
+13,
+12
+],
+[
+"job 46",
+944780,
+"U",
+"Crowthorne Road North",
+"S",
+2,
+4
+],
+[
+"job 46",
+944780,
+"U",
+"Crowthorne Road North",
+"N",
+1,
+1
+],
+[
+"job 46",
+944781,
+"U",
+"Saffron Road",
+"E",
+10,
+14
+],
+[
+"job 46",
+944781,
+"U",
+"Saffron Road",
+"W",
+14,
+24
+],
+[
+"job 46",
+944785,
+"U",
+"Honeyhill Road",
+"E",
+6,
+4
+],
+[
+"job 46",
+944785,
+"U",
+"Honeyhill Road",
+"W",
+6,
+2
+],
+[
+"job 46",
+944786,
+"U",
+"Shakespeare Way",
+"E",
+21,
+17
+],
+[
+"job 46",
+944786,
+"U",
+"Shakespeare Way",
+"W",
+21,
+18
+],
+[
+"job 46",
+944787,
+"U",
+"Redvers Road",
+"N",
+20,
+21
+],
+[
+"job 46",
+944787,
+"U",
+"Redvers Road",
+"S",
+19,
+28
+],
+[
+"job 46",
+944788,
+"U",
+"Underwood",
+"W",
+11,
+12
+],
+[
+"job 46",
+944788,
+"U",
+"Underwood",
+"E",
+12,
+11
+],
+[
+"job 46",
+951820,
+"B3430",
+"New Forest Ride",
+"N",
+188,
+185
+],
+[
+"job 46",
+951820,
+"B3430",
+"New Forest Ride",
+"S",
+185,
+178
+],
+[
+"job 46",
+951821,
+"U",
+"Woodenhill",
+"N",
+15,
+18
+],
+[
+"job 46",
+951821,
+"U",
+"Woodenhill",
+"S",
+15,
+16
+],
+[
+"job 46",
+990080,
+"B3408",
+"Wokingham Road",
+"E",
+167,
+150
+],
+[
+"job 46",
+990080,
+"B3408",
+"Wokingham Road",
+"W",
+205,
+203
+]
+],
+"job 46": {
+"bytes": 13196196,
+"megabytes": 13.2,
+"lights": [
+{
+"file": "traffic_2020.bin",
+"cars": {
+"passed": 40330,
+"green": 39820,
+"amber": 510,
+"red": 0,
+"red_after_half": 0
+},
+"minutes": 60.00833333333333,
+"buses": {
+"passed": 212,
+"green": 212,
+"amber": 0,
+"red": 0,
+"red_after_half": 0
+},
+"wait": {
+"mean": 34.17585185185188,
+"per_hour": 269.15352455031626,
+"over_90": 42
+},
+"at_green": {
+"times": 103,
+"seconds": 743.1000000000003,
+"over_20": 1
+},
+"queue": [
+[
+"twin_bridges/s0.0",
+123,
+17,
+2477
+],
+[
+"twin_bridges/s1.0",
+80,
+7,
+3102
+],
+[
+"twin_bridges/s8.0",
+69,
+12,
+2116
+],
+[
+"twin_bridges/s13.0",
+67,
+9,
+1743
+],
+[
+"twin_bridges/s9.0",
+63,
+13,
+1787
+],
+[
+"twin_bridges/s5.0",
+62,
+6,
+1658
+],
+[
+"sports_centre/s2.0",
+62,
+13,
+1936
+],
+[
+"coral_reef/s6.0",
+56,
+10,
+757
+]
+],
+"given_up": 0
+},
+[
+"\ntraffic_2020.bin with lights_2020.bin: 7425 cars, 60 min",
+"  the lights: colours out of order 0 times; amber 3 to 3 s, half 3 and 3 to 3 s, half 3; red with amber 2 to 2 s, half 2; two sides that cross both open for 0 tenths of a second; from red here to red with amber there at least 0.0 s",
+"     junctions: a round takes 22 to 791 s, half 60 (1 in 10 under 60, 1 in 10 over 71); green 5 to 765 s, half 24; crossings: red for 20 to 22 s, half 20, every 121 to 255 s, half 182",
+"  cars passed a line 40330 times: 39820 at green, 510 at amber, 0 at red (0 of them more than half a second after it had come)",
+"  buses passed a line 212 times: 212 at green, 0 at amber, 0 at red (0 of them more than half a second after it had come)",
+"  waiting: 34 s a car on average, 269 s of every hour of driving; 2.3 stops a car; 42 stops of more than 90 s, longest 130 s",
+"  the first at a line stood for more than 4 s although it was green: 102 times an hour (743 s in all, 1 of them over 20 s); most at birch_hill_rab/s8.0 40, twin_bridges/s3.0 16, twin_bridges/s0.0 7, downshire_high/s1.0 6",
+"  longest queues: twin_bridges/s0.0 123 m (17 cars, second 2477), twin_bridges/s1.0 80 m (7 cars, second 3102), twin_bridges/s8.0 69 m (12 cars, second 2116), twin_bridges/s13.0 67 m (9 cars, second 1743), twin_bridges/s9.0 63 m (13 cars, second 1787), twin_bridges/s5.0 62 m (6 cars, second 1658)",
+"  given up in the simulation, because they stood for three minutes and could not go on: 0 cars"
+]
+],
+"odd": {
+"cars": 7425,
+"minutes": 60.00833333333333,
+"vehicle_hours": 944.0,
+"km": 34126,
+"counts": {
+"one_place": 794,
+"in_bus": 0,
+"close": 175,
+"crossing": 399,
+"brake": 723,
+"pull": 442,
+"sideways": 15,
+"spin": 54433,
+"crab": 79,
+"idle": 19,
+"waits": 196,
+"wrong_way": 0,
+"pop": 0,
+"bump": 493
+},
+"one_place_s": 465.0,
+"per_1000": {
+"one_place": 106.94,
+"in_bus": 0.0,
+"close": 23.57,
+"crossing": 53.74,
+"brake": 97.37,
+"pull": 59.53,
+"sideways": 2.02,
+"spin": 7331.04,
+"crab": 10.64,
+"idle": 2.56,
+"waits": 26.4,
+"wrong_way": 0.0,
+"pop": 0.0,
+"bump": 66.4
+}
+},
+"odd_smooth": {
+"cars": 7425,
+"minutes": 60.00833333333333,
+"vehicle_hours": 944.0,
+"km": 34126,
+"counts": {
+"one_place": 229,
+"in_bus": 0,
+"close": 178,
+"crossing": 257,
+"brake": 656,
+"pull": 435,
+"sideways": 0,
+"spin": 8284,
+"crab": 11,
+"idle": 19,
+"waits": 196,
+"wrong_way": 0,
+"pop": 0,
+"bump": 0
+},
+"one_place_s": 158.5,
+"per_1000": {
+"one_place": 30.84,
+"in_bus": 0.0,
+"close": 23.97,
+"crossing": 34.61,
+"brake": 88.35,
+"pull": 58.59,
+"sideways": 0.0,
+"spin": 1115.69,
+"crab": 1.48,
+"idle": 2.56,
+"waits": 26.4,
+"wrong_way": 0.0,
+"pop": 0.0,
+"bump": 0.0
+}
+}
+}
+}

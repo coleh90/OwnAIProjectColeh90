@@ -1,0 +1,85 @@
+{
+ "rb_woman_40": {
+  "stride": 1.597,
+  "seconds": 1.233,
+  "stand": 47.5,
+  "tall": 1.74,
+  "materials": [
+   "person_rb_woman_40",
+   "person_rb_woman_40_head",
+   "person_rb_woman_40_hair"
+  ],
+  "moves": {
+   "stop": {
+    "from": 0.664,
+    "seconds": 0.8,
+    "pace": 1.295
+   },
+   "halt": {
+    "from": 0.174,
+    "seconds": 0.8,
+    "pace": 1.295
+   },
+   "go": {
+    "to": 0.823,
+    "seconds": 0.8,
+    "pace": 1.295
+   }
+  }
+ },
+ "rb_man_60": {
+  "stride": 1.214,
+  "seconds": 1.2,
+  "stand": 47.0,
+  "tall": 1.81,
+  "materials": [
+   "person_rb_man_60",
+   "person_rb_man_60_head",
+   "person_rb_man_60_hair"
+  ],
+  "moves": {
+   "stop": {
+    "from": 0.111,
+    "seconds": 0.8,
+    "pace": 1.012
+   },
+   "halt": {
+    "from": 0.639,
+    "seconds": 0.8,
+    "pace": 1.012
+   },
+   "go": {
+    "to": 0.306,
+    "seconds": 0.8,
+    "pace": 1.012
+   }
+  }
+ },
+ "rb_man_35": {
+  "stride": 1.595,
+  "seconds": 1.067,
+  "stand": 47.0,
+  "tall": 1.81,
+  "materials": [
+   "person_rb_man_35",
+   "person_rb_man_35_head"
+  ],
+  "moves": {
+   "stop": {
+    "from": 0.617,
+    "seconds": 0.8,
+    "pace": 1.495
+   },
+   "halt": {
+    "from": 0.029,
+    "seconds": 0.8,
+    "pace": 1.495
+   },
+   "go": {
+    "to": 0.779,
+    "seconds": 0.8,
+    "pace": 1.495
+   }
+  }
+ }
+}

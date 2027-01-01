@@ -1,0 +1,312 @@
+[
+ {
+  "name": "deck",
+  "colour": [
+   118,
+   116,
+   111
+  ],
+  "roughness": 0.86,
+  "what": "concrete floor of the decks, dull, darker where cars drive and stand"
+ },
+ {
+  "name": "top_deck",
+  "colour": [
+   92,
+   92,
+   92
+  ],
+  "roughness": 0.92,
+  "what": "asphalt on the open top deck"
+ },
+ {
+  "name": "frame",
+  "colour": [
+   156,
+   152,
+   143
+  ],
+  "roughness": 0.82,
+  "what": "concrete of columns, beams, walls and ramps, with the marks of its boards"
+ },
+ {
+  "name": "ceiling",
+  "colour": [
+   168,
+   164,
+   154
+  ],
+  "roughness": 0.84,
+  "what": "underside of the decks, concrete once painted white"
+ },
+ {
+  "name": "line",
+  "colour": [
+   214,
+   213,
+   205
+  ],
+  "roughness": 0.6,
+  "what": "white paint on the floor, worn"
+ },
+ {
+  "name": "line_yellow",
+  "colour": [
+   212,
+   172,
+   46
+  ],
+  "roughness": 0.6,
+  "what": "yellow paint on the floor"
+ },
+ {
+  "name": "galvanised",
+  "colour": [
+   158,
+   161,
+   163
+  ],
+  "roughness": 0.42,
+  "what": "galvanised steel: crash rails, posts, handrails"
+ },
+ {
+  "name": "dark_steel",
+  "colour": [
+   52,
+   54,
+   57
+  ],
+  "roughness": 0.5,
+  "what": "dark painted steel"
+ },
+ {
+  "name": "green",
+  "colour": [
+   38,
+   98,
+   66
+  ],
+  "roughness": 0.48,
+  "what": "green paint on doors and door frames"
+ },
+ {
+  "name": "white",
+  "colour": [
+   226,
+   226,
+   221
+  ],
+  "roughness": 0.45,
+  "what": "white paint on steel"
+ },
+ {
+  "name": "yellow",
+  "colour": [
+   226,
+   178,
+   34
+  ],
+  "roughness": 0.5,
+  "what": "yellow paint on posts and the height bar"
+ },
+ {
+  "name": "black",
+  "colour": [
+   26,
+   26,
+   27
+  ],
+  "roughness": 0.6,
+  "what": "black rubber and plastic"
+ },
+ {
+  "name": "lift_steel",
+  "colour": [
+   172,
+   174,
+   176
+  ],
+  "roughness": 0.28,
+  "what": "brushed steel of the lift doors"
+ },
+ {
+  "name": "step",
+  "colour": [
+   132,
+   130,
+   126
+  ],
+  "roughness": 0.8,
+  "what": "stairs, terrazzo-like concrete"
+ },
+ {
+  "name": "nosing",
+  "colour": [
+   224,
+   206,
+   74
+  ],
+  "roughness": 0.6,
+  "what": "yellow strip at the edge of a step"
+ },
+ {
+  "name": "lamp",
+  "colour": [
+   255,
+   247,
+   226
+  ],
+  "roughness": 0.4,
+  "what": "the shining part of a strip lamp: it should glow, 4000 K"
+ },
+ {
+  "name": "lamp_body",
+  "colour": [
+   208,
+   208,
+   202
+  ],
+  "roughness": 0.5,
+  "what": "body of a strip lamp, white steel gone grey"
+ },
+ {
+  "name": "sign_blue",
+  "colour": [
+   22,
+   72,
+   142
+  ],
+  "roughness": 0.45,
+  "what": "blue of the signs"
+ },
+ {
+  "name": "sign_green",
+  "colour": [
+   18,
+   112,
+   72
+  ],
+  "roughness": 0.45,
+  "what": "green of the signs for people on foot"
+ },
+ {
+  "name": "slat",
+  "colour": [
+   150,
+   112,
+   76
+  ],
+  "roughness": 0.62,
+  "what": "upright timber slats round the upper floors, most of them: a warm brown"
+ },
+ {
+  "name": "slat_dark",
+  "colour": [
+   104,
+   75,
+   51
+  ],
+  "roughness": 0.66,
+  "what": "some of the slats, a darker brown"
+ },
+ {
+  "name": "slat_tan",
+  "colour": [
+   184,
+   152,
+   110
+  ],
+  "roughness": 0.6,
+  "what": "some of the slats, a light tan"
+ },
+ {
+  "name": "hedge",
+  "colour": [
+   45,
+   62,
+   34
+  ],
+  "roughness": 0.95,
+  "what": "a clipped evergreen hedge at the foot of the north-east stair tower: dense, dark green"
+ },
+ {
+  "name": "louvre",
+  "colour": [
+   176,
+   150,
+   114
+  ],
+  "roughness": 0.55,
+  "what": "tall sheet-metal blinds, a warm light brown"
+ },
+ {
+  "name": "louvre_dark",
+  "colour": [
+   150,
+   126,
+   94
+  ],
+  "roughness": 0.55,
+  "what": "the same, those that stand edge on"
+ },
+ {
+  "name": "brick",
+  "colour": [
+   112,
+   64,
+   48
+  ],
+  "roughness": 0.85,
+  "what": "warm red-brown brick of the ground floor, the foot of the round tower and the stair towers"
+ },
+ {
+  "name": "glass_dark",
+  "colour": [
+   38,
+   44,
+   48
+  ],
+  "roughness": 0.12,
+  "what": "dark glass in the ground floor"
+ },
+ {
+  "name": "spiral",
+  "colour": [
+   132,
+   131,
+   126
+  ],
+  "roughness": 0.88,
+  "what": "concrete of the spiral, stained dark by rain"
+ },
+ {
+  "name": "road",
+  "colour": [
+   78,
+   78,
+   80
+  ],
+  "roughness": 0.9,
+  "what": "asphalt of the way in"
+ },
+ {
+  "name": "coping",
+  "colour": [
+   150,
+   148,
+   142
+  ],
+  "roughness": 0.8,
+  "what": "concrete edges, low walls and copings"
+ },
+ {
+  "name": "roof",
+  "colour": [
+   118,
+   118,
+   116
+  ],
+  "roughness": 0.9,
+  "what": "flat roofs, grey felt"
+ }
+]

@@ -1,0 +1,144 @@
+{
+ "what": "How it stands on the ground.  The made-up house that stands here now goes.  E, N; z in metres",
+ "credit": "Environment Agency LIDAR, Open Government Licence v3.0. (c) Environment Agency copyright and/or database right 2020. All rights reserved. Outline and roads: OpenStreetMap contributors, ODbL.",
+ "ground": [
+  {
+   "what": "the ground has to lie at 63.9 m or lower inside this outline: the lowest floor lies on it, 64.12 m at its west end",
+   "outline": [
+    [
+     486679.21,
+     169456.93
+    ],
+    [
+     486737.53,
+     169453.9
+    ],
+    [
+     486735.83,
+     169421.09
+    ],
+    [
+     486677.51,
+     169424.12
+    ]
+   ],
+   "z": 63.9
+  },
+  {
+   "what": "the same inside the round tower",
+   "middle": [
+    486687.53,
+    169466.68
+   ],
+   "radius": 10.4,
+   "z": 61.0
+  }
+ ],
+ "openings": [
+  {
+   "what": "end of the way in: the road joins the yard here, both ways",
+   "from": [
+    486710.09,
+    169467.5
+   ],
+   "to": [
+    486711.54,
+    169462.1
+   ],
+   "z": [
+    66.14,
+    66.3
+   ]
+  },
+  {
+   "what": "door of the south stair tower",
+   "from": [
+    486698.6,
+    169417.62
+   ],
+   "to": [
+    486697.5,
+    169417.68
+   ],
+   "z": [
+    64.4,
+    66.6
+   ]
+  },
+  {
+   "what": "door by the north-east stair tower, to the yard",
+   "from": [
+    486727.95,
+    169456.4
+   ],
+   "to": [
+    486727.89,
+    169455.2
+   ],
+   "z": [
+    65.56,
+    67.7
+   ]
+  },
+  {
+   "what": "no rail here: one step up from the yard to the lowest floor",
+   "from": [
+    486719.97,
+    169455.11
+   ],
+   "to": [
+    486725.06,
+    169454.85
+   ],
+   "z": [
+    65.5,
+    65.83
+   ]
+  },
+  {
+   "what": "open at the south-west corner: floor and ground at one height",
+   "from": [
+    486677.89,
+    169423.8
+   ],
+   "to": [
+    486697.06,
+    169422.81
+   ],
+   "z": [
+    64.1,
+    64.5
+   ]
+  }
+ ],
+ "heights": {
+  "west_end": [
+   64.12,
+   67.17,
+   70.22,
+   73.27,
+   76.32,
+   79.42,
+   82.46
+  ],
+  "east_end": [
+   65.67,
+   68.72,
+   71.77,
+   74.82,
+   77.87,
+   80.97
+  ],
+  "top_of_rails": [
+   83.52,
+   80.48,
+   82.12
+  ],
+  "stair_towers": [
+   82.98,
+   84.02
+  ],
+  "motor_room": 87.42,
+  "roof_in_the_round_tower": 69.42
+ }
+}

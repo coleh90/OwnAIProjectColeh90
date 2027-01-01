@@ -1,0 +1,286 @@
+{
+ "SM_In_train458": {
+  "triangles": 139892,
+  "slots": [
+   "ri_alu",
+   "ri_gloss",
+   "ri_light",
+   "ri_metalgrey",
+   "ri_signs",
+   "rl_plain",
+   "ro_blue",
+   "ro_floor",
+   "ro_pole",
+   "ro_red",
+   "tr_led"
+  ],
+  "MB": 5.36,
+  "box_cm": [
+   -940.0,
+   -136.0,
+   114.0,
+   940.0,
+   136.0,
+   334.7
+  ],
+  "file": "fbx/SM_In_train458.fbx",
+  "nanite": true,
+  "lods": [],
+  "what": "inside",
+  "paint": "white2008"
+ },
+ "SM_In_train458_glass": {
+  "triangles": 16,
+  "slots": [
+   "ri_glass"
+  ],
+  "MB": 0.02,
+  "box_cm": [
+   -559.0,
+   -121.2,
+   210.0,
+   559.0,
+   119.2,
+   295.0
+  ],
+  "file": "fbx/SM_In_train458_glass.fbx",
+  "nanite": false,
+  "lods": [],
+  "what": "glass",
+  "paint": "white2008"
+ },
+ "SM_Train458_M": {
+  "triangles": 54450,
+  "slots": [
+   "ri_glass",
+   "ri_light",
+   "rl_plain",
+   "to_matt",
+   "to_paint",
+   "tr_glass",
+   "tr_metals",
+   "tr_plain",
+   "tr_shine"
+  ],
+  "MB": 2.22,
+  "box_cm": [
+   -971.0,
+   -144.1,
+   8.0,
+   971.0,
+   144.1,
+   381.0
+  ],
+  "file": "fbx/SM_Train458_M.fbx",
+  "nanite": false,
+  "lods": [
+   [
+    0.4,
+    0.3
+   ],
+   [
+    0.14,
+    0.09
+   ],
+   [
+    0.045,
+    0.025
+   ]
+  ],
+  "what": "outside",
+  "paint": "white2008"
+ },
+ "SM_Train458_DM": {
+  "triangles": 71092,
+  "slots": [
+   "ri_glass",
+   "ri_light",
+   "rl_plain",
+   "to_matt",
+   "to_paint",
+   "tr_glass",
+   "tr_glass_cab",
+   "tr_metals",
+   "tr_plain",
+   "tr_shine"
+  ],
+  "MB": 2.91,
+  "box_cm": [
+   -971.0,
+   -144.1,
+   8.0,
+   1119.0,
+   144.1,
+   381.0
+  ],
+  "file": "fbx/SM_Train458_DM.fbx",
+  "nanite": false,
+  "lods": [
+   [
+    0.4,
+    0.3
+   ],
+   [
+    0.14,
+    0.09
+   ],
+   [
+    0.045,
+    0.025
+   ]
+  ],
+  "what": "outside",
+  "paint": "white2008"
+ },
+ "SM_Train458_DoorsA": {
+  "triangles": 2768,
+  "slots": [
+   "ri_glass",
+   "rl_plain",
+   "to_paint",
+   "tr_glass",
+   "tr_metals",
+   "tr_plain",
+   "tr_shine"
+  ],
+  "MB": 0.13,
+  "box_cm": [
+   -472.0,
+   -141.5,
+   98.3,
+   550.5,
+   -128.5,
+   322.4
+  ],
+  "file": "fbx/SM_Train458_DoorsA.fbx",
+  "nanite": false,
+  "lods": [
+   [
+    0.25,
+    0.35
+   ],
+   [
+    0.08,
+    0.1
+   ]
+  ],
+  "what": "outside",
+  "paint": "white2008"
+ },
+ "SM_Train458_DoorsB": {
+  "triangles": 2496,
+  "slots": [
+   "ri_glass",
+   "rl_plain",
+   "to_paint",
+   "tr_glass",
+   "tr_plain"
+  ],
+  "MB": 0.12,
+  "box_cm": [
+   -550.5,
+   -141.4,
+   98.3,
+   472.0,
+   -128.5,
+   322.4
+  ],
+  "file": "fbx/SM_Train458_DoorsB.fbx",
+  "nanite": false,
+  "lods": [
+   [
+    0.25,
+    0.35
+   ],
+   [
+    0.08,
+    0.1
+   ]
+  ],
+  "what": "outside",
+  "paint": "white2008"
+ },
+ "SM_Train458_Wheelset": {
+  "triangles": 3524,
+  "slots": [
+   "tr_metals",
+   "tr_plain"
+  ],
+  "MB": 0.13,
+  "box_cm": [
+   -46.2,
+   -90.5,
+   -46.2,
+   46.2,
+   90.5,
+   46.2
+  ],
+  "file": "fbx/SM_Train458_Wheelset.fbx",
+  "nanite": true,
+  "lods": [],
+  "what": "outside",
+  "paint": "white2008"
+ },
+ "SM_Train458_Gangway": {
+  "triangles": 4244,
+  "slots": [
+   "rl_plain",
+   "tr_plain"
+  ],
+  "MB": 0.16,
+  "box_cm": [
+   -72.5,
+   -95.8,
+   55.7,
+   72.5,
+   96.8,
+   311.5
+  ],
+  "file": "fbx/SM_Train458_Gangway.fbx",
+  "nanite": true,
+  "lods": [],
+  "what": "outside",
+  "paint": "white2008"
+ },
+ "SM_Train458_LampsW": {
+  "triangles": 320,
+  "slots": [
+   "tr_lamp_w",
+   "tr_led"
+  ],
+  "MB": 0.03,
+  "box_cm": [
+   1034.5,
+   -99.8,
+   134.3,
+   1072.8,
+   99.8,
+   366.0
+  ],
+  "file": "fbx/SM_Train458_LampsW.fbx",
+  "nanite": false,
+  "lods": [],
+  "what": "outside",
+  "paint": "white2008"
+ },
+ "SM_Train458_LampsR": {
+  "triangles": 120,
+  "slots": [
+   "tr_lamp_r"
+  ],
+  "MB": 0.02,
+  "box_cm": [
+   1064.1,
+   -112.6,
+   172.8,
+   1066.5,
+   112.6,
+   185.5
+  ],
+  "file": "fbx/SM_Train458_LampsR.fbx",
+  "nanite": false,
+  "lods": [],
+  "what": "outside",
+  "paint": "white2008"
+ }
+}
