@@ -5,7 +5,7 @@ Everybody is somebody with a way of his own through the whole hour: he goes to t
 He walks at the pace of his figure (people/*/walk.json) times 0.9 to 1.1.  Before a road he goes a little faster or slower, so that he comes to it when it is free; if that doesn't do, he waits at the kerb.
 At a bus stop he waits for the next bus of the recorded Monday and gets on at its door; others get off there.  Nobody comes nearer than NEAR to anybody else: who would, goes round him.
 How many: PEOPLE below, with where the numbers come from in RESULTS.md.  Needs numpy, scipy, shapely."""
-import collections, json, math, os, random, struct, sys, time, zlib
+import collections, json, math, os, pickle, random, struct, sys, time, zlib
 import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import dijkstra
@@ -21,11 +21,12 @@ BUS = .45          # m, the least distance between the middle of somebody and a 
 STEP = .25          # m between the points of a way
 STOP = .8; GO = .8          # s to come to a stand, s to be at full pace again: the movements 'stop' and 'go' of the figures take as long
 PATIENCE = 100.0          # s that somebody waits at a kerb at most
+GREEN = 170.0             # s that he waits for a green man at most: some of the recorded ones come only every four minutes
 SEED = 47
 # the figures: pace m/s, how often (among those who walk), and for how long one of their steps lasts
 def figures():
     P = os.path.join(B, 'people'); R = json.load(open(os.path.join(P, 'rocketbox', 'out', 'fbx', 'walk.json'))); O = json.load(open(os.path.join(P, 'r2', 'out', 'fbx', 'walk.json')))
-    return [dict(name=n, stride=v['stride'], seconds=v['seconds'], tall=v['tall'], often=3.0 if n.startswith('rb_') else 1.0, slow=.86 if n.endswith('71') else .95 if n.endswith('62') else 1.0) for D in (R, O) for n, v in D.items()]
+    return [dict(name=n, stride=v['stride'], seconds=v['seconds'], tall=v['tall'], often=3.0 if n.startswith('rb_') else 1.0, slow=.86 if n.endswith('71') else .95 if n.endswith('62') else 1.0, stop_from=v['moves']['stop']['from'], halt_from=v['moves']['halt']['from'], go_to=v['moves']['go']['to']) for D in (R, O) for n, v in D.items()]          # stop_from, halt_from, go_to: at which moment of a step he begins to stop (the one foot first, the other one first) and has set off (people/stops.py)
 # people on foot in the drawn part of the town, all that the file holds (the game shows half of them: walkers_r1.SHARE).  town: under way all the hour; centre: in the shopping streets; talk: pairs that stand there together; board, alight: for each bus at each stop; train: who leaves and who comes with each train
 PEOPLE = {'0800': dict(town=480, centre=45, talk=4, board=.50, alight=.45, train=(18, 12)),
           '1400': dict(town=380, centre=130, talk=11, board=.45, alight=.45, train=(7, 7)),
@@ -115,7 +116,7 @@ def walk(W, X, p, R, until=HOUR):
         if p.t >= HOUR - 1: return False
         if J: p.shift(min(J, key=lambda j: abs(j * DT - p.t)) * DT)
         else:
-            j0 = int((p.t + STOP / 2 + .5 + GO / 2) / DT) + 1; j1 = j0 + int(PATIENCE / DT); J = np.flatnonzero(ok[j0:j1])
+            j0 = int((p.t + STOP / 2 + .5 + GO / 2) / DT) + 1; j1 = j0 + int((GREEN if e.men else PATIENCE) / DT); J = np.flatnonzero(ok[j0:j1])
             if not len(J):
                 if j1 >= n: p.wait(HOUR + 2); return False          # the hour ends while he waits
                 raise Nobody('the road is never free')
@@ -257,7 +258,10 @@ class Crowd:
                 except Nobody as e: s.rest[str(e)] += 1
         s.say('   %-34s %4d of %4d   (%.0f s)' % (what, got, n, time.time() - t), flush=True)
     def someone(s):
-        q = s.q; a, b = BEGIN[s.label]; r = q.random(); at = s.home() if r < a else q.choice(s.T.centre) if r < a + b else q.choice(s.T.round); p = s.person(what='town'); s.roam(p, at); s.put(p)
+        q = s.q; a, b = BEGIN[s.label]; r = q.random(); at = s.home() if r < a else q.choice(s.T.centre) if r < a + b else q.choice(s.T.round); p = s.person(what='town'); first = None
+        if q.random() < .85:          # when the hour begins he is on his way already, somewhere between there and where he wants to go
+            first = s.goal(p, at); R = s.T.route(at, first[0], p.g) or []; C = [n for i, back in R for n in [s.W.edges[i].b if back else s.W.edges[i].a] if s.T.calm[n] and n != first[0]]; at = q.choice(C or [at])
+        s.roam(p, at, first=first); s.put(p)
         if q.random() < .22: s.with_him(p)
     def with_him(s, p):
         """a second one beside him, step by step with him"""
@@ -327,7 +331,9 @@ class Crowd:
                 if at is None or not np.isfinite(far[at]): raise Nobody('no way to the stop')
             R = s.T.route(at, a, p.g)
             if R and s.W.edges[R[-1][0]] is e: raise Nobody('comes from the other side')
+            mark = p.mark()
             if R is None or not walk(s.W, s.X, p, R): raise Nobody('no way to the stop')
+            if p.P: s.settle(p, mark)
             L = e.line if a == e.a else None; from shapely.ops import substring as sub
             P = np.array(sub(e.line, 0.0 if a == e.a else e.L, m).coords)
             if len(P) > 1 and math.dist(P[0], P[-1]) > .05: p.go(p.add(P, e.kind))
@@ -349,28 +355,27 @@ class Crowd:
         s.roam(p, a); s.put(p); c['off_n'] = n + 1
     def trains(s):
         J = json.load(open(os.path.join(B, 'next', 'next_times.json'), encoding='utf-8'))['platforms']; out, in_ = PEOPLE[s.label]['train']; L = [(t[0] - s.X.start, t[1] - s.X.start) for p in J if p['station'] == 'bracknell' for t in p['trains']]
+        far0 = s.T.to(s.T.station, 0)[0]; ok = s.T.main & np.asarray(s.T.calm, bool); around = np.flatnonzero((far0 > 250) & (far0 < 1700) & ok)          # from where and to where: anywhere on the town's paths within 1.7 km
         def come():
-            a, b = s.q.choice([t for t in L if 0 < t[0] < HOUR - 200]); p = s.person(a + s.q.uniform(50, 130), 0, 'train'); g = s.q.choice(s.T.centre + (s.T.busstation or [])) if s.q.random() < .55 else s.home(); d = s.T.to(g, p.g)[0][s.T.station]
+            a, b = s.q.choice([t for t in L if 0 < t[0] < HOUR - 200]); p = s.person(a + s.q.uniform(40, 200), 0, 'train'); g = s.q.choice(s.T.centre + (s.T.busstation or [])) if s.q.random() < .6 else int(s.q.choice(around)); d = s.T.to(g, p.g)[0][s.T.station]
             if not 40 < d < 1800: raise Nobody('no way there')
             s.roam(p, s.T.station, first=(g, 0.0, 'from the train')); s.put(p)
         def leave():
-            a, b = s.q.choice([t for t in L if 200 < t[1] < HOUR + 200]); p = s.person(what='train'); t = b - s.q.uniform(60, 300); g = s.T.station; far = s.T.to(g, p.g)[0]; near = [i for i in s.T.home if 30 < far[i] < 1800 and far[i] < p.v * t]
-            if not near: raise Nobody('lives too far from the station')
-            at = int(s.q.choice(near)); at = s.roam(p, at, t - far[at] / p.v * 1.05) if t - far[at] / p.v > 30 else at
-            R = at is not None and s.T.route(at, g, p.g)
-            if not R or not walk(s.W, s.X, p, R): raise Nobody('no way there')
-            s.put(p)
+            a, b = s.q.choice([t for t in L if 200 < t[1] < HOUR + 200]); p = s.person(what='train'); t = b - s.q.uniform(60, 300); g = s.T.station; far = s.T.to(g, p.g)[0]; d = p.v * t; near = np.flatnonzero((np.abs(far - d) < 30 + .1 * d) & ok) if d < 1900 and s.q.random() < .7 else []; first = not len(near)          # when the hour begins he is on his way there already, or he is out and about before
+            if first: near = np.flatnonzero((far > 30) & (far < min(1800, .8 * d)) & ok)
+            if not len(near): raise Nobody('too far from the station')
+            at = int(s.q.choice(near)); at = s.roam(p, at, t - far[at] / p.v * 1.05) if first else at
+            if at is None or far[at] > 1900 or s.leg(p, at, g, 0.0, HOUR) != 'on' or p.t > min(b, HOUR) - 20: raise Nobody('no way to the train')
+            p.wait(min(p.t + s.q.uniform(15, 60), HOUR - 2), None); s.put(p)          # stands there a while; the game lets him go when nobody looks
         n = sum(0 < t[0] < HOUR - 200 for t in L); k = sum(200 < t[1] < HOUR + 200 for t in L); s.try_(in_ * n, come, 'come by train'); s.try_(out * k, leave, 'leave by train')
     def make(s):
         N = PEOPLE[s.label]; s.stops(); calls = sum(len(z['calls']) for z in s.stop.values()); s.try_(N['talk'], s.talkers, 'pairs who stand and talk'); s.try_(round(calls * N['alight']), s.off, 'get off a bus'); s.try_(round(calls * N['board']), s.rider, 'wait for a bus and get on'); s.trains(); s.try_(N['centre'], s.shopper, 'in the shopping streets'); s.try_(N['town'], s.someone, 'about in the town'); s.say('   %d people; tries that led to nothing: %s' % (len(s.who), dict(s.rest.most_common(12)))); return s
 # ------------------------------------------------ the file
 """walkers_<time>.bin:  'BRKTWLK1', length of the head (I), head (json), then everything packed with zlib, one array after the other (names, kinds and lengths in the head).
   for everybody   fig: which figure; k0: his first key (one more at the end); x0, y0: where that is, cm; rank: who is left out first; door: 1 comes out of one at the beginning, 2 goes into one at the end, 3 both; tall: per cent of his figure's height; tint: a number by chance
-  for every key   t: sixteenths of a second; dx, dy: cm from the key before; yaw: 256 to a full turn; ph: how many of his steps he has made, in 256ths (goes round at 65536); st: what he does from here on: 0 walks, 1 stands, 2 comes to a stand, 3 sets off"""
-TT = 16.0; WALK, STAND, STOPS, SETS_OFF = 0, 1, 2, 3
-def moves():
-    f = os.path.join(HERE, 'moves.json'); J = json.load(open(f)) if os.path.exists(f) else {}; return lambda n: J.get(n, dict(stop_from=.79, go_to=.29))
-def keys(p, fig, mv):
+  for every key   t: sixteenths of a second; dx, dy: cm from the key before; yaw: 256 to a full turn; ph: how many of his steps he has made, in 256ths (goes round at 65536); st: what he does from here on: 0 walks, 1 stands, 2 comes to a stand, 3 sets off, 4 comes to a stand with the other foot first"""
+TT = 16.0; WALK, STAND, STOPS, SETS_OFF, HALTS = 0, 1, 2, 3, 4
+def keys(p, fig):
     """(seconds, x, y, yaw, steps made, what he does) at as few moments as will do"""
     n = len(p.x); t = (p.k0 + np.arange(n)) * DT; x = p.x.astype(float); y = p.y.astype(float); st = np.zeros(n, np.int8); vx, vy = np.gradient(x, DT), np.gradient(y, DT); v = np.hypot(vx, vy); go = v > .25; a = np.arctan2(vy, vx); T = [t[0], t[-1]]
     if go.any(): i = np.where(go, np.arange(n), 0); i = np.maximum.accumulate(i); first = int(np.argmax(go)); i[:first] = first; a = np.unwrap(a[i]); k = np.ones(5) / 5; a = np.convolve(np.pad(a, 2, mode='edge'), k, 'valid')
@@ -386,11 +391,13 @@ def keys(p, fig, mv):
         st[(t >= t0) & (t < t1)] = STAND; st[(t >= t0 - STOP) & (t < t0) & (st == 0)] = STOPS; st[(t >= t1) & (t < t1 + GO)] = SETS_OFF; T += [u for u in (t0 - STOP, t0, t0 + 1.4, t1 - 1.0, t1, t1 + GO) if t[0] < u < t[-1]]
     a = np.unwrap(a); s = np.r_[0, np.cumsum(np.hypot(np.diff(x), np.diff(y)))]
     # his steps: where he comes to a stand or sets off, the movements begin and end at a certain moment of a step; in between the steps get a little longer or shorter
-    m = mv(fig['name']); ph = np.zeros(n); z = np.flatnonzero(np.diff(np.r_[-1, (st == WALK).astype(int), -1])); w0 = None
+    m = fig; ph = np.zeros(n); z = np.flatnonzero(np.diff(np.r_[-1, (st == WALK).astype(int), -1])); w0 = None
     for i, j in zip(z, np.r_[z[1:], n]):
         if i >= n or st[i] != WALK: continue
         j = min(j, n - 1); D = s[j] - s[i]; k = D / fig['stride']; f0 = m['go_to'] if i > 0 and st[i - 1] == SETS_OFF else p.at0
-        if st[j] == STOPS: k2 = m['stop_from'] - f0; k1 = max(k2 % 1.0, k2 % 1.0 + round(k - k2 % 1.0)); k = k1 if abs(k1 - k) < .12 * k else k          # (on a short way he can't be at that moment of a step)
+        if st[j] == STOPS:          # with the foot that suits better; his steps get up to 15 % longer or shorter for it (on a very short way that doesn't do)
+            e, k1, how = min((abs(q - k), q, c) for a_, c in ((m['stop_from'], STOPS), (m['halt_from'], HALTS)) for q in [max((a_ - f0) % 1.0, (a_ - f0) % 1.0 + round(k - (a_ - f0) % 1.0))]); k = k1 if e < .15 * k else k; q = j
+            while q < n and st[q] == STOPS: st[q] = how; q += 1
         ph[i:j + 1] = f0 + k * (s[i:j + 1] - s[i]) / max(D, 1e-6)
     # as few keys as possible: nowhere more than 3 cm or 4 degrees beside the truth, and one every 8 m at least
     keep = np.zeros(n, bool); keep[[0, n - 1]] = True; keep[np.clip(np.round((np.array(T) - t[0]) / DT).astype(int), 0, n - 1)] = True; keep[1:] |= st[1:] != st[:-1]; todo = list(zip(np.flatnonzero(keep)[:-1], np.flatnonzero(keep)[1:]))
@@ -404,16 +411,27 @@ def keys(p, fig, mv):
         keep[q] = True; todo += [(i, q), (q, j)]
     k = np.flatnonzero(keep); return t[k], x[k], y[k], a[k], ph[k], st[k]
 def save(C, path):
-    q = random.Random(C.label); mv = moves(); N = len(C.who); out = collections.defaultdict(list); k0 = [0]; rank = (np.argsort(np.argsort([q.random() for _ in range(N)])) * 256 // max(N, 1)).tolist()
+    q = random.Random(C.label); N = len(C.who); out = collections.defaultdict(list); k0 = [0]; rank = (np.argsort(np.argsort([q.random() for _ in range(N)])) * 256 // max(N, 1)).tolist()
     for i, p in enumerate(C.who):
-        p.at0 = q.random(); t, x, y, a, ph, st = keys(p, C.F[p.fig], mv); X, Y = np.round(x * 100).astype(int), np.round(y * 100).astype(int); ti = np.round(t * TT).astype(int); ok = np.r_[True, np.diff(ti) > 0]; X, Y, ti, a, ph, st = X[ok], Y[ok], ti[ok], a[ok], ph[ok], st[ok]
+        p.at0 = q.random(); t, x, y, a, ph, st = keys(p, C.F[p.fig]); X, Y = np.round(x * 100).astype(int), np.round(y * 100).astype(int); ti = np.round(t * TT).astype(int); ok = np.r_[True, np.diff(ti) > 0]; X, Y, ti, a, ph, st = X[ok], Y[ok], ti[ok], a[ok], ph[ok], st[ok]
         if getattr(p, 'two', False): rank[i] = rank[i - 1]          # two who go together are left out together
         for n, v in (('t', ti), ('dx', np.r_[0, np.diff(X)]), ('dy', np.r_[0, np.diff(Y)]), ('yaw', np.round(a * 128 / math.pi).astype(int) % 256), ('ph', np.round(ph * 256).astype(int) % 65536), ('st', st)): out[n].append(v)
         k0.append(k0[-1] + len(ti)); [out[n].append(v) for n, v in (('fig', p.fig), ('x0', X[0]), ('y0', Y[0]), ('door', p.begin + 2 * p.end), ('tall', q.randint(96, 104)), ('tint', q.randrange(256)))]
     A = [('fig', 'B', out['fig']), ('k0', 'I', k0), ('x0', 'i', out['x0']), ('y0', 'i', out['y0']), ('rank', 'B', rank), ('door', 'B', out['door']), ('tall', 'B', out['tall']), ('tint', 'B', out['tint'])] + [(n, c, np.concatenate(out[n])) for n, c in (('t', 'H'), ('dx', 'h'), ('dy', 'h'), ('yaw', 'B'), ('ph', 'H'), ('st', 'B'))]
     code = dict(B='u1', I='<u4', i='<i4', H='<u2', h='<i2'); blob = b''.join(np.asarray(v).astype(code[c]).tobytes() for _, c, v in A); what = collections.Counter(p.what for p in C.who); h = json.dumps(dict(what='people on foot in Bracknell, one hour, in step with traffic_%s.bin (job 47); ways (c) OpenStreetMap contributors, ODbL 1.0' % C.label, label=C.label, clock=C.X.start, seconds=HOUR, people=N, kinds=dict(what), figures=[f['name'] for f in C.F], stride=[f['stride'] for f in C.F], step_s=[f['seconds'] for f in C.F], stop_s=STOP, go_s=GO, arrays=[[n, c, int(np.size(v))] for n, c, v in A])).encode()
     open(path, 'wb').write(b'BRKTWLK1' + struct.pack('<I', len(h)) + h + zlib.compress(blob, 9)); print('   %s: %d people, %d keys, %.2f MB' % (os.path.basename(path), N, k0[-1], os.path.getsize(path) / 1e6), flush=True)
-def main(labels, folder=None):
-    T = Town()
-    for l in labels: t = time.time(); print('%s:%s' % (l[:2], l[2:])); save(Crowd(T, l, folder).make(), os.path.join(HERE, 'walkers_%s.bin' % l)); print('   %.0f s' % (time.time() - t), flush=True)
-if __name__ == '__main__': main([a for a in sys.argv[1:] if a.isdigit()] or ['0800', '1400', '1730', '2135'], os.environ.get('TRAFFIC_FILES'))
+class Kept: pass
+def keep(C, f):
+    with open(f, 'wb') as h: pickle.dump((C.label, C.X.start, [(p.fig, p.k0, p.x, p.y, p.stands, p.begin, p.end, p.what, getattr(p, 'two', False)) for p in C.who]), h)
+def kept(f):
+    C = Kept(); C.X = Kept(); C.F = figures(); C.who = []
+    with open(f, 'rb') as h: C.label, C.X.start, L = pickle.load(h)
+    for q in L: p = Kept(); p.fig, p.k0, p.x, p.y, p.stands, p.begin, p.end, p.what, p.two = q; C.who.append(p)
+    return C
+def main(labels, folder=None, again=False, where=os.environ.get('KEEP')):
+    """KEEP names a folder for what was planned, so that 'again' writes the files anew in seconds when only the movements have changed"""
+    T = None if again else Town()
+    for l in labels:
+        t = time.time(); print('%s:%s' % (l[:2], l[2:])); C = kept(os.path.join(where, l + '.kept')) if again else Crowd(T, l, folder).make(); save(C, os.path.join(HERE, 'walkers_%s.bin' % l)); print('   %.0f s' % (time.time() - t), flush=True)
+        if where and not again: os.makedirs(where, exist_ok=True); keep(C, os.path.join(where, l + '.kept'))
+if __name__ == '__main__': main([a for a in sys.argv[1:] if a.isdigit()] or ['0800', '1400', '1730', '2135'], os.environ.get('TRAFFIC_FILES'), 'again' in sys.argv)

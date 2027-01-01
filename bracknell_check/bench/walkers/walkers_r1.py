@@ -39,7 +39,7 @@ TWO = ((250.0, -20.0, -14.0), (345.0, 45.0, 10.0), (420.0, -30.0, 0.0), (180.0, 
 TWO_FIGURES = ('rb_woman_40', 'rb_man_60')
 FIGURES = dict(rb_woman_40=12, rb_man_60=12, rb_man_35=12, woman_30=4, man_36=4, man_55=4, woman_62=4, man_28=4, woman_42=4, man_71=4, woman_25=4)          # how many actors of each
 LABEL = 'Live walker'; TAG = 'T5_walkers'; FOLDER = 'Town v4/People'; OWN = '/Game/Bracknell_v3/Town_v4_3/Walkers_20270101'
-WALK, STAND, STOPS, SETS_OFF = 0, 1, 2, 3; NAMES = ('walk', 'stand', 'stop', 'go')
+WALK, STAND, STOPS, SETS_OFF, HALTS = 0, 1, 2, 3, 4; NAMES = ('walk', 'stand', 'stop', 'go', 'halt')
 HERE = os.path.dirname(os.path.abspath(__file__)); R2D = 57.29577951308232; YAW = 360.0 / 256.0
 VERSION = 'walkers_r1, 1 January 2027'
 S = globals().get('S') or dict(show=SHOW, share=SHARE, world=None, pool=None, rec={}, now=None, shown={}, t=0.0, own=0.0, label=None, fail=0, at=None, open=0.0, i=0, wait=[], frame=0, ms=[0.0, 0], two=None, rays=0, told=set(), g=None, stats={})
@@ -83,7 +83,7 @@ def _place(R, i, t):
 
 # ------------------------------------------------------------------ one person who is shown
 class Man:
-    __slots__ = ('i', 'a', 'c', 'fig', 'an', 'k', 'last', 't0', 't1', 'x', 'y', 'vx', 'vy', 'yaw', 'va', 'st', 'rate', 'z', 'vz', 'tz', 'next', 'd2', 'every', 'n', 'px', 'py', 'pz', 'side', 'done', 'own', 'sc', 'ra', 'rb', 'r0', 'r1')
+    __slots__ = ('i', 'a', 'c', 'fig', 'an', 'k', 'last', 't0', 't1', 'x', 'y', 'vx', 'vy', 'yaw', 'va', 'st', 'rate', 'z', 'vz', 'tz', 'next', 'd2', 'every', 'n', 'px', 'py', 'pz', 'side', 'done', 'own', 'sc', 'ra', 'rb', 'r0', 'r1', 'back', 'ends')
 def _film(m, st, pos, rate):
     """another movement"""
     an = m.an.get(NAMES[st]); loop = st in (WALK, STAND)
@@ -93,7 +93,7 @@ def _piece(m, R, k, t):
     """his way from key k to the next"""
     T = R['t']; X = R['X']; Y = R['Y']; A = R['yaw']; m.k = k; m.t0 = t0 = T[k] / 16.0; m.t1 = T[k + 1] / 16.0; d = m.t1 - t0; x = X[k]; y = Y[k]; m.x = x; m.y = y; m.vx = (X[k + 1] - x) / d; m.vy = (Y[k + 1] - y) / d; a = A[k] * YAW; m.yaw = a; m.va = ((A[k + 1] * YAW - a + 180.0) % 360.0 - 180.0) / d; st = R['st'][k]; w = m.an['walk']
     if st == STAND:
-        if m.st != STAND: L = m.an['stand'][1]; _film(m, STAND, t - t0 if t0 > 0.1 else t + m.i * 7.31 % L, 1.0)
+        if m.st != STAND: _wait(m, R, k, t)
         return
     if st == WALK and m.own: rate = min(2.5, ((R['ph'][k + 1] - R['ph'][k]) & 65535) / 256.0 / d * w[1])
     else: rate = math.sqrt(m.vx * m.vx + m.vy * m.vy) / w[2] * w[1]
@@ -107,6 +107,17 @@ def _piece(m, R, k, t):
         return
     elif m.st != st: _film(m, st, (R['ph'][k] / 256.0) % 1.0 * w[1] if m.st == STAND or m.st is None else m.c.get_position(), rate)
     if abs(rate - m.rate) > .03 * max(m.rate, .1): m.c.set_play_rate(rate); m.rate = rate
+def _wait(m, R, k, t):
+    """he stands.  'stop' ends and 'go' begins with the first picture of 'stand', so that is where he has to be again when he sets off: halfway through the last round of his waiting the film turns back (one breathes and looks round the same way backwards)"""
+    T = R['t']; W = R['st']; a = k; e = k + 1; L = m.an['stand'][1]; first = R['k0'][m.i if m.i >= 0 else -1 - m.i]
+    while a > first and W[a - 1] == STAND: a -= 1
+    while e < m.last and W[e] == STAND: e += 1
+    a_ = T[a] / 16.0; m.ends = T[e] / 16.0 if e < m.last else 1e9; m.back = 1e9
+    if m.ends > 1e8: _film(m, STAND, t - a_ if a_ > 0.1 else t + m.i * 7.31 % L, 1.0); return          # to the end of his hour
+    if a_ <= 0.1: _film(m, STAND, (t - m.ends) % L, 1.0); return          # since the beginning of the hour
+    u = t - a_; d = m.ends - a_; n = d // L * L; half = n + (d - n) / 2.0
+    if u < half: m.back = a_ + half; _film(m, STAND, u, 1.0)
+    else: _film(m, STAND, max(0.0, m.ends - t), -1.0)
 def _ground(w, p, x, y, z, up=60.0, down=250.0):
     """how high the ground is under x, y, near z; None: nothing there"""
     S['rays'] += 1; h = unreal.SystemLibrary.line_trace_single(w, unreal.Vector(x, y, z + up), unreal.Vector(x, y, z - down), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [p] if p else [], unreal.DrawDebugTrace.NONE, True); return h.to_tuple()[5].z if h else None
@@ -178,7 +189,7 @@ def _hide(m):
 def _new(i, fig, sc):
     q = _take(fig)
     if q is None: return None
-    m = Man(); m.i = i; m.fig, m.a, m.c = q; m.an = S['pool']['moves'][m.fig]; m.own = m.fig == fig; m.st = None; m.rate = 1.0; m.side = 0.0; m.done = False; m.n = S['frame'] + i; m.every = 1; m.d2 = 0.0; m.vz = 0.0; m.sc = sc; m.last = 0; m.ra = m.rb = 1e9; m.a.set_actor_scale3d(unreal.Vector(sc, sc, sc)); return m
+    m = Man(); m.i = i; m.fig, m.a, m.c = q; m.an = S['pool']['moves'][m.fig]; m.own = m.fig == fig; m.st = None; m.rate = 1.0; m.side = 0.0; m.done = False; m.n = S['frame'] + i; m.every = 1; m.d2 = 0.0; m.vz = 0.0; m.sc = sc; m.last = 0; m.ra = m.rb = m.back = m.ends = 1e9; m.a.set_actor_scale3d(unreal.Vector(sc, sc, sc)); return m
 def _show(R, i, t, w, p):
     """person i is in the picture from now on"""
     k = R['ki'][i]; m = _new(i, R['head']['figures'][R['fig'][i]], R['tall'][i] / 100.0)
@@ -248,6 +259,7 @@ def _tick(w, p, t, label, dt, in_step):
             else: R['ki'][i] = k; z = m.z + m.vz * (t - m.tz); m.z = z; m.tz = t; _piece(m, R, k, t)
         m.n += 1
         if m.n % m.every: continue
+        if t > m.back: m.back = 1e9; m.c.set_position(min(max(0.0, m.ends - t), m.an['stand'][1]), False); m.c.set_play_rate(-1.0); m.rate = -1.0          # he stands: the film turns back
         if t >= m.next and free > 0: free -= 1; _look_ahead(m, w, p, t)
         elif t > m.next + .5 and m.vz: m.z += m.vz * (t - m.tz); m.tz = t; m.vz = 0.0
         _move(m, t); d = m.d2; m.every = next(e for r, e in EVERY if d < r * r)
@@ -361,20 +373,20 @@ Every place (25 cm) is looked at only once, however many come by.  Whoever would
 All such places stand in walkers_blocked.json (push it to GitHub: the ways can then be made anew round them)."""
 CELL = 25.0; BODY = 26.0          # cm
 ROUND = (30.0, -30.0, 45.0, -45.0, 60.0, -60.0, 75.0, -75.0, 90.0, -90.0, 105.0, -105.0)          # cm to the right or the left that are tried
-def _first_ground(w, x, y, roads):
-    """the ground where somebody begins: of everything under that place the one nearest to the height of the next road"""
-    i, j = int(x // 5000), int(y // 5000); near = [q for a in (-1, 0, 1) for b in (-1, 0, 1) for q in roads.get((i + a, j + b), ())]; z0 = min(near, key=lambda q: (q[0] - x) ** 2 + (q[1] - y) ** 2)[2] if near else 7600.0; best = None
-    for up in (120.0, 250.0, 600.0, 2500.0):
-        g = _ground(w, None, x, y, z0, up, 1500.0)
-        if g is not None and (best is None or abs(g - z0) < abs(best - z0)): best = g
-    return best
-def _spot(w, x, y, z, done, roads=None):
+def _first_grounds(w, x, y, roads):
+    """the ground where somebody begins: everything one could stand on at that place (a bridge and what lies under it), the one nearest to the height of the next road first"""
+    i, j = int(x // 5000), int(y // 5000); near = [q for a in (-1, 0, 1) for b in (-1, 0, 1) for q in roads.get((i + a, j + b), ())]; z0 = min(near, key=lambda q: (q[0] - x) ** 2 + (q[1] - y) ** 2)[2] if near else 7600.0; L = []; top = z0 + 2500.0
+    for _ in range(12):
+        h = unreal.SystemLibrary.line_trace_single(w, unreal.Vector(x, y, top), unreal.Vector(x, y, z0 - 4000.0), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [], unreal.DrawDebugTrace.NONE, True)
+        if not h: break
+        q = h.to_tuple(); g = q[5].z; top = g - 45.0
+        if q[7].z > .5 and all(abs(g - p) > 50.0 for p in L): L.append(g)
+    return sorted(L, key=lambda g: abs(g - z0))
+def _spot(w, x, y, z, done):
     """(height of the ground, what stands there or '') at a place whose neighbour lies at z"""
-    c = (int(x // CELL), int(y // CELL)); cells = done['cells']
-    if z is not None:
-        q = z / 200.0; e = cells.get((*c, int(q))) or cells.get((*c, int(q + .5))) or cells.get((*c, int(q - .5)))
-        if e is not None: return e
-    g = _first_ground(w, x, y, roads) if z is None else _ground(w, None, x, y, z, 110.0, 250.0); done['n'] += 1
+    c = (int(x // CELL), int(y // CELL)); cells = done['cells']; q = z / 200.0; e = cells.get((*c, int(q))) or cells.get((*c, int(q + .5))) or cells.get((*c, int(q - .5)))
+    if e is not None: return e
+    g = _ground(w, None, x, y, z, 110.0, 250.0); done['n'] += 1
     if g is None: return None
     x2, y2 = (c[0] + .5) * CELL, (c[1] + .5) * CELL; q = unreal.SystemLibrary.sphere_trace_single(w, unreal.Vector(x2, y2, g + 65.0), unreal.Vector(x2, y2, g + 150.0), BODY, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [], unreal.DrawDebugTrace.NONE, True)          # a ball as wide as he is, from his knees up to his head
     e = cells[(*c, int(g / 200.0))] = (g, _name(q.to_tuple()[10]) if q else ''); return e
@@ -386,22 +398,27 @@ def _over(w, label, done, out):
         for q in range(0, len(P) - 2, 3 * 9): roads.setdefault((int(P[q] // 5000), int(P[q + 1] // 5000)), []).append((P[q], P[q + 1], P[q + 2]))
     def note(x, y, what): q = out.setdefault('%d %d' % (x // 50, y // 50), [round(x), round(y), what, 0]); q[3] += 1
     for i in range(n):
-        a, b = K[i], K[i + 1]; z = None; x, y = X[a], Y[a]; L = []; seen = done['n']; c = s = 0.0          # L: what is in his way: [first sample, last one]; W_: samples (16ths of a second, x, y, cos, sin, ground)
-        W_ = []
-        for k in range(a, b):
-            x1, y1 = X[k], Y[k]; d = math.hypot(x1 - x, y1 - y); m = max(1, int(d / CELL + .99)); t0 = T[k - 1] if k > a else T[a]; dt = T[k] - t0
-            if d > 1.0: c, s = (x1 - x) / d, (y1 - y) / d
-            for q in range(1, m + 1):
-                u = x + (x1 - x) * q / m; v = y + (y1 - y) * q / m; e = _spot(w, u, v, z, done, roads)
-                if e is None: bad[i] = 1; note(u, v, 'no ground'); continue
-                if z is not None and abs(e[0] - z) > 60.0: bad[i] = 1; note(u, v, 'a step of %d cm' % (e[0] - z))
-                z = e[0]; W_.append((t0 + dt * q / m, u, v, c, s, z))
-                if e[1]:
-                    note(u, v, e[1]); j = len(W_) - 1
-                    if L and j - L[-1][1] < 10: L[-1][1] = j
-                    else: L.append([j, j])
-                if done['n'] - seen > 60: seen = done['n']; yield
-            Z[k] = z if z is not None else 0.0; x, y = x1, y1
+        a, b = K[i], K[i + 1]; seen = done['n']; first = None
+        for z in _first_grounds(w, X[a], Y[a], roads) or [None]:          # who begins under a bridge: if he would fall off it, he was under it
+            x, y = X[a], Y[a]; L = []; W_ = []; notes = []; c = s = 0.0; fell = z is None          # L: what is in his way: [first sample, last one]; W_: samples (16ths of a second, x, y, cos, sin, ground)
+            if fell: notes.append((x, y, 'no ground'))
+            for k in range(a, b):
+                if fell: break
+                x1, y1 = X[k], Y[k]; d = math.hypot(x1 - x, y1 - y); m = max(1, int(d / CELL + .99)); t0 = T[k - 1] if k > a else T[a]; dt = T[k] - t0
+                if d > 1.0: c, s = (x1 - x) / d, (y1 - y) / d
+                for q in range(1, m + 1):
+                    u = x + (x1 - x) * q / m; v = y + (y1 - y) * q / m; e = _spot(w, u, v, z, done)
+                    if e is None or abs(e[0] - z) > 60.0: fell = True; notes.append((u, v, 'no ground' if e is None else 'a step of %d cm' % (e[0] - z))); break
+                    z = e[0]; W_.append((t0 + dt * q / m, u, v, c, s, z))
+                    if e[1]:
+                        notes.append((u, v, e[1])); j = len(W_) - 1
+                        if L and j - L[-1][1] < 10: L[-1][1] = j
+                        else: L.append([j, j])
+                    if done['n'] - seen > 60: seen = done['n']; yield
+                Z[k] = z; x, y = x1, y1
+            first = first or notes
+            if not fell: first = notes; break
+        bad[i] = fell; [note(*q) for q in first]
         for j0, j1 in L if not bad[i] else ():          # round it: to the side that is free all along
             P = W_[max(0, j0 - 5):j1 + 6]; h = None
             for o in ROUND:

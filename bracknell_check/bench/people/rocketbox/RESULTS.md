@@ -6,7 +6,7 @@ The owner asked for a trial: three of the library's 115 people next to our own e
 
 | | |
 |---|---|
-| `out/fbx/SK_Walker_rb_woman_40.fbx`, `..._rb_man_60.fbx`, `..._rb_man_35.fbx` | each with a skeleton of 80 bones and a root, and two movements: `walk` (one whole step, on the spot) and `stand` (47 seconds of waiting, begins again without a jump) |
+| `out/fbx/SK_Walker_rb_woman_40.fbx`, `..._rb_man_60.fbx`, `..._rb_man_35.fbx` | each with a skeleton of 80 bones and a root, and five movements: `walk` (one whole step, on the spot), `stand` (47 seconds of waiting, begins again without a jump), and since 1 January 2027 `stop`, `halt` and `go` (`../stops.py`: made out of the other two, so that nobody jumps from walking into standing; `look/stop_and_go.jpg`) |
 | `out/fbx/walk.json` | `stride` and `seconds` of one whole step, as for our eight |
 | `out/drivers.json.gz` | the three at the wheel, as `../r2/out/drivers.json.gz`: 0 is the middle of the steering wheel |
 | `pictures/`, `materials.json` | three materials a person (clothes and hands; head; hair), in the same form as `../r2/materials.json` |
@@ -41,24 +41,27 @@ rb_woman_40: 8768 triangles, 1.74 m tall, 81 bones, at most 4 bones a corner (we
    read back against what was meant: at most 0.06 mm all right
    walk: 1.30 m/s, soles between -16 and 2 mm over the ground, the last picture is 0.0 mm from the first (one picture moves up to 92), a planted foot slides 5 and 7 mm in a second all right
    stand: 47.5 s, soles -7 to 1 mm, last from first 0.0 mm, no corner leaves a circle of 0.53 m all right
+   stop: 25 pictures; begins 4 mm from walking, ends 0 mm from standing; soles -3 to 16 mm all right
+   halt: 25 pictures; begins 2 mm from walking, ends 0 mm from standing; soles -2 to 6 mm all right
+   go:   25 pictures; begins 0 mm from standing, ends 1 mm from walking; soles -14 to 8 mm all right
    hair: 264 triangles, 0 of them twice on the same spot all right
 rb_man_60: 7097 triangles, 1.81 m tall, 81 bones, at most 4 bones a corner (weights 1.000 to 1.000), walk 37 and stand 1411 pictures at 30 a second
    looks along +x: all right | at most four bones a corner, weights make one: all right | pictures there for ['person_rb_man_60', 'person_rb_man_60_head', 'person_rb_man_60_hair'] all right
    read back against what was meant: at most 0.45 mm all right
    walk: 1.01 m/s, soles between -4 and 3 mm over the ground, the last picture is 0.0 mm from the first (one picture moves up to 102), a planted foot slides 6 and 4 mm in a second all right
    stand: 47.0 s, soles -2 to 4 mm, last from first 0.0 mm, no corner leaves a circle of 0.46 m all right
+   stop: 25 pictures; begins 1 mm from walking, ends 0 mm from standing; soles 0 to 5 mm all right
+   halt: 25 pictures; begins 1 mm from walking, ends 0 mm from standing; soles -3 to 2 mm all right
+   go:   25 pictures; begins 0 mm from standing, ends 0 mm from walking; soles -3 to 4 mm all right
    hair: 103 triangles, 0 of them twice on the same spot all right
 rb_man_35: 6722 triangles, 1.81 m tall, 81 bones, at most 4 bones a corner (weights 1.000 to 1.000), walk 33 and stand 1411 pictures at 30 a second
    looks along +x: all right | at most four bones a corner, weights make one: all right | pictures there for ['person_rb_man_35', 'person_rb_man_35_head'] all right
    read back against what was meant: at most 0.45 mm all right
    walk: 1.49 m/s, soles between -16 and 4 mm over the ground, the last picture is 0.0 mm from the first (one picture moves up to 94), a planted foot slides 5 and 2 mm in a second all right
    stand: 47.0 s, soles -2 to 4 mm, last from first 0.0 mm, no corner leaves a circle of 0.47 m all right
-ALL RIGHT
-
-at the wheel
-   SM_Driver_rb_woman_40     8768 triangles; hands 0.7 and 0.7 mm off the rim, the deepest 0.6; everything else at least 63 mm from it; to the door 7 cm, to the lowest roof (saloon) 11; behind the wheel 72 cm, under it 70
-   SM_Driver_rb_man_60       7097 triangles; hands 0.8 and 0.8 mm off the rim, the deepest 0.6; everything else at least 75 mm from it; to the door 8 cm, to the lowest roof (saloon) 9; behind the wheel 70 cm, under it 72
-   SM_Driver_rb_man_35       6722 triangles; hands 0.7 and 0.8 mm off the rim, the deepest 0.6; everything else at least 65 mm from it; to the door 4 cm, to the lowest roof (saloon) 9; behind the wheel 71 cm, under it 72
+   stop: 25 pictures; begins 3 mm from walking, ends 0 mm from standing; soles -9 to 11 mm all right
+   halt: 25 pictures; begins 1 mm from walking, ends 0 mm from standing; soles -15 to 9 mm all right
+   go:   25 pictures; begins 0 mm from standing, ends 1 mm from walking; soles -9 to 11 mm all right
 ALL RIGHT
 ```
 "Soles 16 mm under the ground" is the tip of a shoe while it pushes off.

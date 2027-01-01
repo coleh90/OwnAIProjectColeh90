@@ -77,13 +77,22 @@ def sees(p, x, y, z):
         q = U.SCENE.ray((p.loc.x, p.loc.y, p.loc.z), (x, y, z + h))
         if q is None or 'glass' in q[3].mesh: return True
     return False
+FIT = collections.defaultdict(list); AT = {}
+def fits(was, m):
+    """how far the pose in which one movement ends is from the one in which the next begins, in seconds of film"""
+    if not AT: [AT.update(json.load(open(os.path.join(WY.B, 'people', f, 'out', 'fbx', 'walk.json')))) for f in ('r2', 'rocketbox')]
+    st, pos, an = was; q = AT[m.fig]['moves']; L = an['walk'][1]; near = lambda u, l: min(u % l, l - u % l)
+    if st == W.WALK and m.st in (W.STOPS, W.HALTS): FIT['walk to stop'].append(near(pos - q[W.NAMES[m.st]]['from'] * L, L))
+    if st in (W.STOPS, W.HALTS) and m.st == W.STAND: FIT['stop to stand'].append(abs(an[W.NAMES[st]][1] - pos) + near(m.c._now(), an['stand'][1]))
+    if (st, m.st) == (W.STAND, W.SETS_OFF): FIT['stand to go'].append(near(pos, an['stand'][1]))
+    if (st, m.st) == (W.SETS_OFF, W.WALK): FIT['go to walk'].append(abs(an['go'][1] - pos) + near(m.c._now() - q['go']['to'] * L, L))
 def film(R, what, secs, way, t0, label=None, buses=True, still=None, quiet=False):
     """way(t) -> x, y (m), yaw"""
     w = U.World(); p = U.Actor('player'); label = label or LAB; was = {}; res = collections.Counter(); off = []; foot = []; rates = []; most = 0; close = 1e9; ms = []; jump = []; step = R.T[1] - R.T[0]; seen = set(); t = t0; lag = 0
     for k in range(int(secs * FPS)):
         U.NOW[0] += 1 / FPS; x, y, yaw = way(k / FPS); p.loc = U.Vector(x * 100, y * 100, U.SCENE.ground(x * 100, y * 100) + 165.0); p.rot = U.Rotator(0.0, 0.0, yaw); t += 1 / FPS
         if t >= 3600.0: t -= 3600.0; res['the hour began again'] += 1
-        o0 = W.S['open']; a = time.perf_counter(); n = W.tick(w, p, t, label, 1 / FPS, buses); ms.append((time.perf_counter() - a) * 1000); most = max(most, n); now = {id(m): m for m in W.S['shown'].values()}; opened = W.S['open'] > 0 or o0 > 0
+        o0 = W.S['open']; old = {id(m): (m.st, m.c._now(), m.an) for m in W.S['shown'].values() if m.own and m.i >= 0 and not m.done}; a = time.perf_counter(); n = W.tick(w, p, t, label, 1 / FPS, buses); ms.append((time.perf_counter() - a) * 1000); most = max(most, n); now = {id(m): m for m in W.S['shown'].values()}; opened = W.S['open'] > 0 or o0 > 0; [fits(old[j], m) for j, m in now.items() if j in old and old[j][0] != m.st and not m.done and m.i >= 0]
         for j, m in now.items():
             q = (m.c.loc.x, m.c.loc.y, m.c.loc.z)
             if j not in was:
@@ -110,6 +119,7 @@ def game(R):
     print('4. the game', flush=True); W.show(None); W.reset(); W.show('all'); W.share(1.0); far = np.nanmedian(R.x, axis=0), np.nanmedian(R.y, axis=0); circle = lambda cx, cy, r, v: lambda t: (cx + r * math.cos(v * t / r), cy + r * math.sin(v * t / r), math.degrees(v * t / r) + 90 + 50 * math.sin(t / 3)); line = lambda x0, y0, x1, y1, v: (lambda d, L: lambda t: (x0 + d[0] * min(v * t, L), y0 + d[1] * min(v * t, L), math.degrees(math.atan2(d[1], d[0])) + 25 * math.sin(t / 2)))(((x1 - x0) / math.hypot(x1 - x0, y1 - y0), (y1 - y0) / math.hypot(x1 - x0, y1 - y0)), math.hypot(x1 - x0, y1 - y0)); stand = lambda x, y, v=0.0: lambda t: (x, y, v * t)
     film(R, 'standing in Union Square, looking round slowly', 90, stand(-931.5, -1352.0, 12.0), 600.0, still=True); film(R, 'standing there, always looking the same way', 90, stand(-931.5, -1352.0), 900.0, still=True); film(R, 'along The Avenue on foot', 100, line(-1080, -1500, -870, -1470, 1.7), 1500.0); film(R, 'down to Princess Square, running', 40, line(-931, -1354, -966, -1180, 6.2), 2000.0); film(R, 'round the bus station', 90, circle(-1040, -1030, 38, 1.7), 1000.0); film(R, 'by car through the town at 30 mph', 60, line(-1100, -1380, -1060, -600, 13.4), 2500.0)
     spots = [(-931, -1354), (88, 833), (-1078, -985), (-2200, 950), (-490, 640), (1600, -1400)]; film(R, 'jumps across the town', 60, lambda t: (*spots[int(t // 10) % 6], 40 * (t % 10)), 300.0); film(R, 'the hour ends and begins again', 50, stand(-931.5, -1352.0, 5.0), 3575.0); film(R, 'the buses are out of step: nobody gets on', 60, circle(-1040, -1030, 38, 1.7), 1200.0, buses=False)
+    print('   from one movement to the next, seconds of film between the two poses: ' + '; '.join('%s %d times, half under %.2f, 9 in 10 under %.2f' % (k, len(v), statistics.median(v), sorted(v)[int(len(v) * .9)]) for k, v in FIT.items())); [must(sorted(v)[int(len(v) * .9)] < .09, k + ': the pose jumps') for k, v in FIT.items()]
     W.share(.5); film(R, 'half of them', 30, stand(-931.5, -1352.0, 12.0), 700.0); W.share(1.0); w, p = U.World(), U.Actor('player'); p.loc = U.Vector(-93150.0, -135200.0, 7765.0)
     for l in ('2345', None): n = W.tick(w, p, 100.0, l, 1 / FPS); must(n == 0 and not W.S['shown'], 'people at a time without a file'); U.TOLD.clear()
     W.show(None); n = W.tick(w, p, 100.0, LAB, 1 / FPS); must(n == 0 and all(a.hidden for a in U.ACTORS if W.TAG in a.tags), 'show(None) leaves somebody'); print("   a time without a file, show(None): nobody; free actors %d of %d" % (sum(map(len, W.S['pool']['free'].values())) if W.S['pool'] else -1, sum(W.FIGURES.values())))

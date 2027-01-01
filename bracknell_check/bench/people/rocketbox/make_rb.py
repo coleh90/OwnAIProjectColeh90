@@ -1,4 +1,4 @@
-"""Three people of Microsoft's Rocketbox library (MIT licence, LICENSE_rocketbox.txt), brought into the form of our own walkers (../r2/out/fbx): one FBX each with a skeleton and four movements (walk, stand, and since 1 January 2027 stop and go: ../stops.py), pictures, materials.json, walk.json.
+"""Three people of Microsoft's Rocketbox library (MIT licence, LICENSE_rocketbox.txt), brought into the form of our own walkers (../r2/out/fbx): one FBX each with a skeleton and five movements (walk, stand, and since 1 January 2027 stop, halt and go: ../stops.py), pictures, materials.json, walk.json.
     python make_rb.py <folder of the library> [names]          needs Blender as a Python module (bpy), numpy, Pillow
 What it changes: centimetres, z up, he looks along +x; the walk on the spot; hair strips once instead of twice; relief with green down, as Unreal wants it; the old shine picture turned into roughness; a sign on the back pockets painted over.
 More of the library: one line in WHO.  More movements: one more entry in `moves`."""
@@ -95,7 +95,7 @@ def write(lib, w):
     for k, (f_, rest, L) in M.items(): P, go, t = follow(B, up, order, f_, rest, L, k == 'walk'); act, slot = curves(A, k, B, up, order, P); A.animation_data.action = act; A.animation_data.action_slot = slot; info[k] = (go, t, len(P)); want[k] = P
     # coming to a stand, setting off (../stops.py): made out of his own walk and the first picture of his waiting
     arr = lambda P: {b: np.array(P[b]) for b in order}; go, t_ = info['walk'][:2]; st = stops.Steps(order, up, {s: tuple('Bip01 %s %s' % (s, q) for q in ('Thigh', 'Calf', 'Foot', 'Toe0')) for s in 'LR'}, [arr(P) for P in want['walk']], arr(want['stand'][0]), go, t_); short = round(stops.SECONDS * fps); moves = {}
-    for k in ('stop', 'go'):
+    for k in ('stop', 'halt', 'go'):
         L, t, told = getattr(st, k)(short); c = st.check(L, t, k, told); print('   %s %-4s %s' % (n, k, '; '.join('%s %.1f' % q for q in c.items())), flush=True); P = [{b: Matrix(M[b].tolist()) for b in order} for M in L]; act, slot = curves(A, k, B, up, order, P); A.animation_data.action = act; A.animation_data.action_slot = slot; info[k] = (0, short / fps, len(P)); want[k] = P; moves[k] = stops.told(t, told, k, st.v, short, fps)
     A.animation_data.action = None
     for p in A.pose.bones: p.matrix_basis = Matrix.Identity(4)          # written in the made pose, so that the file's rest is that pose

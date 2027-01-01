@@ -80,7 +80,7 @@ class SkeletalMeshComponent:
     def play_animation(s, new_anim_to_play, looping): assert isinstance(new_anim_to_play, AnimSequence) and isinstance(looping, bool); _m._c('play'); s.anim = new_anim_to_play; s.loop = looping; s.at = 0.0; s.since = NOW[0]; s.rate = 1.0
     def set_position(s, pos, fire_notifies=True): assert isinstance(pos, float) and -1e-6 <= pos <= s.anim.seconds + 1e-6, pos; s.at = pos; s.since = NOW[0]
     def get_position(s): return s._now()
-    def set_play_rate(s, rate): assert isinstance(rate, float) and rate >= 0.0 and rate < 5.0, rate; s.at = s._now(); s.since = NOW[0]; s.rate = rate; _m._c('rate')
+    def set_play_rate(s, rate): assert isinstance(rate, float) and -1.0 <= rate < 5.0, rate; s.at = s._now(); s.since = NOW[0]; s.rate = rate; _m._c('rate')
     def set_world_location_and_rotation(s, new_location, new_rotation, sweep, teleport): assert isinstance(new_location, Vector) and isinstance(new_rotation, Rotator); s.loc = new_location; s.rot = new_rotation; s.moves += 1; _m._c('move')
     def set_component_tick_enabled(s, b): assert isinstance(b, bool); s.ticks = b
     def set_mobility(s, m): assert m == 2

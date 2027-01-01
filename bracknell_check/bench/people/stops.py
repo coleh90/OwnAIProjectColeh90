@@ -1,8 +1,9 @@
 """Coming to a stand and setting off (job 47): two short movements for a figure that can walk and stand, made out of those two.   Used by r2/make_fbx2.py and rocketbox/make_rb.py.
 
   stop   he walks at his usual pace v and comes to a stand in SECONDS, evenly (v * SECONDS / 2 metres of way).  One foot lands where it will stand, the other one closes up to it.
+  halt   the same with the other foot first, half a step earlier or later: so he can stop after a short way, too, without changing the length of his steps much.
   go     he stands and is at his usual pace after SECONDS.  One foot goes ahead, the other one stays where it is until its heel has come up.
-Both begin and end exactly in a pose of `walk` and the first pose of `stand`, so nothing jumps: 'stop' takes over at the moment stop_from of a whole step (0 to 1, as `walk` counts), 'go' hands over at go_to.
+Both begin and end exactly in a pose of `walk` and the first pose of `stand`, so nothing jumps: 'stop' and 'halt' take over at a certain moment of a whole step (0 to 1, as `walk` counts), 'go' hands over at another one: told().
 The game moves him along; here he walks on the spot, as in `walk`.  A foot that stands keeps its ball on one spot of the ground; hip and knee follow from that.
 
 A pose is a dict: bone -> 4 x 4 (metres, z up, he looks along +x, the spot where the game has him is 0, 0, 0)."""
@@ -19,7 +20,7 @@ def run(u, a, b):
     u = min(1., max(0., u)); return a * (u ** 3 - 2 * u * u + u) + (3 * u * u - 2 * u ** 3) + b * (u ** 3 - u * u)
 def told(t, info, kind, v, n, fps):
     """what walk.json says of it"""
-    return {'from' if kind == 'stop' else 'to': round(t, 3), 'seconds': round(n / fps, 3), 'pace': round(v, 3)}
+    return {'to' if kind == 'go' else 'from': round(t, 3), 'seconds': round(n / fps, 3), 'pace': round(v, 3)}
 class Steps:
     """order: bones, parents first; up: bone -> parent or None; legs: {'L': (thigh, shin, foot, toes), 'R': ...}; walk: N + 1 poses on the spot, the last one the first again; stand: the first pose of `stand`; stride m and seconds of a whole step; pace m/s"""
     def __init__(s, order, up, legs, walk, stand, stride, seconds, pace=None):
@@ -46,21 +47,23 @@ class Steps:
                 if s.up[n] is None: M[:3, 3] += [0, sway, dz]
                 P[n] = M
             return P
-        P = body(0.); dz = 0.
+        P = body(0.); dz = 0.; straight = lambda q, l, k: np.linalg.norm(q[l[0]][:3, 3] - q[l[2]][:3, 3]) / sum(s.long[k]); lim = {k: min(.9999999, max(.9985, straight(A, l, k)) * (1 - w) + max(.9985, straight(B, l, k)) * w) for k, l in s.legs.items()}          # a leg is hardly ever quite straight, unless it is so in one of the two poses
         for k, l in s.legs.items():          # no higher than both legs reach
-            H = P[l[0]][:3, 3]; d = H - ground[k]; far = sum(s.long[k]) * .9985; dz = min(dz, ground[k][2] + np.sqrt(max(far * far - d[0] ** 2 - d[1] ** 2, .01)) - H[2])
+            H = P[l[0]][:3, 3]; d = H - ground[k]; far = sum(s.long[k]) * lim[k]; dz = min(dz, ground[k][2] + np.sqrt(max(far * far - d[0] ** 2 - d[1] ** 2, .01)) - H[2])
         if dz < 0: P = body(dz)
         miss = 0.
         for k, (hip, knee, foot, toes) in s.legs.items():
-            H, K, A_ = (P[n][:3, 3].copy() for n in (hip, knee, foot)); a, b = s.long[k]; c = ground[k] - H; L = min(np.linalg.norm(c), (a + b) * .9999); miss = max(miss, np.linalg.norm(c) - L); c = c / np.linalg.norm(c); A1 = H + c * L; q = (a * a - b * b + L * L) / (2 * L); y = np.sqrt(max(a * a - q * q, 0)); e = (K - H) - c * ((K - H) @ c); e = e / max(np.linalg.norm(e), 1e-9) if np.linalg.norm(e) > .004 else None
+            H, K, A_ = (P[n][:3, 3].copy() for n in (hip, knee, foot)); a, b = s.long[k]; c = ground[k] - H; L = min(np.linalg.norm(c), (a + b) * max(.9999, lim[k])); miss = max(miss, np.linalg.norm(c) - L); c = c / np.linalg.norm(c); A1 = H + c * L; q = (a * a - b * b + L * L) / (2 * L); y = np.sqrt(max(a * a - q * q, 0)); e = (K - H) - c * ((K - H) @ c); e = e / max(np.linalg.norm(e), 1e-9) if np.linalg.norm(e) > .004 else None
             if e is None: f = P[foot][:3, :3] @ np.linalg.inv(s.stand[foot][:3, :3]) @ EX; e = f - c * (f @ c); e /= np.linalg.norm(e)          # a straight leg: the knee bends the way the foot points
             K1 = H + c * q + e * y; r1 = Q.align_vectors([K1 - H], [K - H])[0] if np.linalg.norm(K1 - K) > 1e-9 else Q.identity(); r2 = Q.align_vectors([A1 - K1], [A_ - K])[0]; P[hip] = mat(r1 * rot(P[hip]), H); P[knee] = mat(r2 * rot(P[knee]), K1); P[foot] = mat(feet[k][1], A1); P[toes] = P[foot] @ mat(feet[k][2], (np.linalg.inv(s.stand[foot]) @ s.stand[toes])[:3, 3])
         return P, dz, miss
     # ------------------------------------------------
-    def stop(s, n=24):
-        """-> n + 1 poses, stop_from, what the check wants to know"""
+    def halt(s, n=24): return s.stop(n, 'R' if s.stop(1)[2]['first'] == 'L' else 'L')
+    def stop(s, n=24, first=None):
+        """-> n + 1 poses, the moment of a step where it begins, what the check wants to know"""
         best = None
         for a, b in (('L', 'R'), ('R', 'L')):          # a lands first, b closes up
+            if first not in (None, a): continue
             t0 = (s.flat[a][0] - s.D - s.still(a)[0][0]) / s.S; t1 = s.down[a][0]
             while t0 > t1: t1 += 1
             while t1 - t0 > 1: t1 -= 1
@@ -79,7 +82,7 @@ class Steps:
             else: fa = (A0, AR, AT)
             if u <= u_off: q = t0 + (off - t0) * (go(u) - t0) / max(go(u_off) - t0, 1e-9); m = 0.
             else: m = (u - u_off) / (1 - u_off); q = off + (land - off) * run(m, min(1.6, (1 - u_off) * SECONDS / s.T / (land - off)), .5)
-            p, r, z = s.at(b, q); d = p - g - b0; near = ease(m); low = 1 - .35 * ease(u / max(u_off, .01)); p = b0 + [d[0] * k, d[1] * (1 - near), d[2] * (low if d[2] > 0 else 1)]; p = p + (B0 - b0 - (b1 - b0) * [k, 0, low]) * near * [1, 1, 1]; r = turn(r, BR, max(near, .25 * ease(u / max(u_off, .01)))); fb = (p, r, turn(z, BT, near))
+            p, r, z = s.at(b, q); d = p - g - b0; near = ease(m); low = 1 - .35 * ease(u / max(u_off, .01)); p = b0 + [d[0] * k, d[1] * (1 - near), d[2] * (low if d[2] > 0 else 1)]; p = p + (B0 - b0 - (b1 - b0) * [k, 0, low if b1[2] > b0[2] else 1]) * near; r = turn(r, BR, max(near, .25 * ease(u / max(u_off, .01)))); fb = (p, r, turn(z, BT, near))
             P, dz, miss = s.build(x, s.pose(go(u)), s.stand, w, {a: fa, b: fb}, (1 if a == 'L' else -1) * .012 * np.sin(np.pi * ease((u - .15) / .85))); info['dip'] = min(info['dip'], dz); info['miss'] = max(info['miss'], miss); out.append(P); feet_.append({a: fa[0], b: fb[0]})
         info['feet'] = feet_; info['lands'], info['lifts'] = ua, u_off; return out, t0 % 1., info
     def go(s, n=24):
@@ -102,5 +105,5 @@ class Steps:
         info['feet'] = feet_; info['lifts'] = 0.; return out, t1 % 1., info
     def check(s, P, t, kind, info):
         """-> how far the two ends are from the poses they have to meet (mm), how far a standing ball slides (mm), how quickly knees and hips turn against the walk (times)"""
-        e = lambda A, B: max(np.linalg.norm(A[n][:3, 3] - B[n][:3, 3]) for n in s.order) * 1e3; n = len(P) - 1; W = s.pose(t); gaps = (e(P[0], W), e(P[-1], s.stand)) if kind == 'stop' else (e(P[0], s.stand), e(P[-1], W)); ang = lambda A, B: max((rot(A[l[i]]).inv() * rot(B[l[i]])).magnitude() for l in s.legs.values() for i in (0, 1)); fast = max(ang(P[i], P[i + 1]) for i in range(n)) / (SECONDS / n); usual = max(ang(s.walk[i], s.walk[i + 1]) for i in range(s.N)) / (s.T / s.N); F = info['feet']; a = info['first']; b = 'R' if a == 'L' else 'L'; slide = lambda k, i, j: max([np.linalg.norm((F[q][k] - F[i][k])[:2]) for q in range(i, j + 1)] or [0.]) * 1e3
-        return dict(begin=gaps[0], end=gaps[1], slide=max(slide(a, int(np.ceil(info['lands'] * n)), n), slide(b, 0, int(info['lifts'] * n))) if kind == 'stop' else slide(b, 0, int(.74 * n)), moves=0. if kind == 'stop' else slide(b, 0, n), quick=fast / usual, dip=-info['dip'] * 1e3, miss=info['miss'] * 1e3, lowest=min(f[k][2] for f in F for k in f) * 1e3)
+        e = lambda A, B: max(np.linalg.norm(A[n][:3, 3] - B[n][:3, 3]) for n in s.order) * 1e3; n = len(P) - 1; W = s.pose(t); gaps = (e(P[0], W), e(P[-1], s.stand)) if kind != 'go' else (e(P[0], s.stand), e(P[-1], W)); ang = lambda A, B: max((rot(A[l[i]]).inv() * rot(B[l[i]])).magnitude() for l in s.legs.values() for i in (0, 1)); fast = max(ang(P[i], P[i + 1]) for i in range(n)) / (SECONDS / n); usual = max(ang(s.walk[i], s.walk[i + 1]) for i in range(s.N)) / (s.T / s.N); F = info['feet']; a = info['first']; b = 'R' if a == 'L' else 'L'; slide = lambda k, i, j: max([np.linalg.norm((F[q][k] - F[i][k])[:2]) for q in range(i, j + 1)] or [0.]) * 1e3
+        return dict(begin=gaps[0], end=gaps[1], slide=max(slide(a, int(np.ceil(info['lands'] * n)), n), slide(b, 0, int(info['lifts'] * n))) if kind != 'go' else slide(b, 0, int(.74 * n)), moves=0. if kind != 'go' else slide(b, 0, n), quick=fast / usual, dip=-info['dip'] * 1e3, miss=info['miss'] * 1e3, lowest=min(f[k][2] for f in F for k in f) * 1e3)

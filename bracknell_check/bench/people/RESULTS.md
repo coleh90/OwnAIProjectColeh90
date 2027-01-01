@@ -18,7 +18,7 @@ Eight grown-ups, nobody real. Bodies, hands, clothes and shoes are new, from Mak
 |---|---|
 | `r2/out/drivers.json.gz` | the eight at the wheel, 5,897 to 6,980 triangles each |
 | `r2/out/walkers.json.gz` | the eight standing at ease, and as 24 poses of one whole step |
-| `r2/out/fbx/SK_Walker_*.fbx`, `walk.json` | all eight with a skeleton of 15 bones and two movements: `walk`, and `stand` (8 seconds of waiting: he breathes, looks about) |
+| `r2/out/fbx/SK_Walker_*.fbx`, `walk.json` | all eight with a skeleton of 15 bones and five movements: `walk`, `stand` (8 seconds of waiting: he breathes, looks about), and **since 1 January 2027 `stop`, `halt` and `go`**, see below |
 | `r2/pictures/`, `r2/materials.json` | 2048 x 2048 for each: colour, relief, one more (below), and the hair; who has which |
 | `r2/look/` | `faces`, `drivers`, `through_a_car`, `standing`, `walk_side`, `walk_front`, `walk_behind`, `one_step` |
 
@@ -30,7 +30,8 @@ Eight grown-ups, nobody real. Bodies, hands, clothes and shoes are new, from Mak
 - **At the wheel** woman_30 has a relief picture of her own (`person_woman_30_sit`), because her jumper falls in other folds there. The others keep theirs.
 - **What I couldn't test:** the seats. Their shape isn't on this branch. The last line of the drivers' test says how far the bodies reach back and down. Where the game's seat stands further forward, move the driver forward, at most 3 cm, or the hands come off the wheel.
 - **Which of them drives:** the number of the car, divided by eight, the rest. Then the same car always has the same driver.
-- **Walkers:** import the FBX as a skeletal mesh with both animations. One whole step of `walk` takes `seconds` and goes `stride` metres (`walk.json`), and the game moves them by that; then no foot slides. `stand` is for bus stops. Without a skeleton: 24 sets of corners in `poses` (tenths of a millimetre).
+- **Walkers:** import the FBX as a skeletal mesh with all its animations. One whole step of `walk` takes `seconds` and goes `stride` metres (`walk.json`), and the game moves them by that; then no foot slides. `stand` is for bus stops. Without a skeleton: 24 sets of corners in `poses` (tenths of a millimetre).
+- **Coming to a stand, setting off** (`stops.py`, made for job 47): without them somebody who stops jumps from the middle of a step into standing. `stop` and `halt` (the other foot first) lead from a certain moment of a step to the first picture of `stand`, `go` leads back. The moments (`from`, `to`) stand in `walk.json`. Each is played in 0.8 s, while the game slows him down or sets him going evenly. Measured for all eleven figures: the pose they take over from is at most 7 mm off, a foot that stands slides at most 6 mm, knees and hips turn no faster than 1.3 times as in walking. Pictures: `r2/look/stop_and_go.jpg`, `rocketbox/look/stop_and_go.jpg`.
 - **Many at once** (from a look round the web, not tried): plain skeletal mesh components with one looped walk and a start by chance, moved by a script, no Character class. Lighter copies at 8, 20 and 50 m: about 3,000, 1,200 and 400 triangles. Unreal makes those itself.
 - **Never in Unreal yet:** neither the shapes nor the FBX files.
 

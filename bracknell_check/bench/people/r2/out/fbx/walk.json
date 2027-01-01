@@ -13,6 +13,11 @@
     "seconds": 0.792,
     "pace": 1.32
    },
+   "halt": {
+    "from": 0.795,
+    "seconds": 0.792,
+    "pace": 1.32
+   },
    "go": {
     "to": 0.162,
     "seconds": 0.792,
@@ -31,6 +36,11 @@
   "moves": {
    "stop": {
     "from": 0.878,
+    "seconds": 0.792,
+    "pace": 1.32
+   },
+   "halt": {
+    "from": 0.327,
     "seconds": 0.792,
     "pace": 1.32
    },
@@ -55,6 +65,11 @@
     "seconds": 0.792,
     "pace": 1.32
    },
+   "halt": {
+    "from": 0.818,
+    "seconds": 0.792,
+    "pace": 1.32
+   },
    "go": {
     "to": 0.144,
     "seconds": 0.792,
@@ -76,6 +91,11 @@
     "seconds": 0.792,
     "pace": 1.254
    },
+   "halt": {
+    "from": 0.299,
+    "seconds": 0.792,
+    "pace": 1.254
+   },
    "go": {
     "to": 0.656,
     "seconds": 0.792,
@@ -93,6 +113,11 @@
   "moves": {
    "stop": {
     "from": 0.386,
+    "seconds": 0.792,
+    "pace": 1.32
+   },
+   "halt": {
+    "from": 0.837,
     "seconds": 0.792,
     "pace": 1.32
    },
@@ -117,6 +142,11 @@
     "seconds": 0.792,
     "pace": 1.32
    },
+   "halt": {
+    "from": 0.284,
+    "seconds": 0.792,
+    "pace": 1.32
+   },
    "go": {
     "to": 0.115,
     "seconds": 0.792,
@@ -134,6 +164,11 @@
   "moves": {
    "stop": {
     "from": 0.861,
+    "seconds": 0.792,
+    "pace": 1.135
+   },
+   "halt": {
+    "from": 0.415,
     "seconds": 0.792,
     "pace": 1.135
    },
@@ -155,6 +190,11 @@
   "moves": {
    "stop": {
     "from": 0.831,
+    "seconds": 0.792,
+    "pace": 1.32
+   },
+   "halt": {
+    "from": 0.272,
     "seconds": 0.792,
     "pace": 1.32
    },
