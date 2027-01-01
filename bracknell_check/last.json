@@ -3,182 +3,182 @@
   "name": "3 cars fuzz (part: 300)",
   "ok": true,
   "code": 0,
-  "secs": 191.6,
+  "secs": 101.3,
   "last": "  moves by itself                               0 drives"
  },
  {
   "name": "3 cars dt",
   "ok": true,
   "code": 0,
-  "secs": 5.1,
-  "last": "   per tick: 0.23 ms of Python here, calls {'get_time_seconds': 1, 'is_input_key_down': 11"
+  "secs": 1.9,
+  "last": "   per tick: 0.22 ms of Python here, calls {'get_time_seconds': 1, 'is_input_key_down': 11"
  },
  {
   "name": "3 cars crash",
   "ok": true,
   "code": 0,
-  "secs": 94.3,
+  "secs": 61.9,
   "last": "mini at 110 pictures a second: 0.4 km in ten minutes, most 20 mph, touching 38 % of the ti"
  },
  {
   "name": "3 cars misc",
   "ok": true,
   "code": 0,
-  "secs": 5.3,
+  "secs": 3.0,
   "last": "     pulls away to 11 mph in 3 s"
  },
  {
   "name": "1 route (part: 5 starts)",
   "ok": true,
   "code": 0,
-  "secs": 44.7,
-  "last": "start 4 done"
+  "secs": 17.0,
+  "last": "where, ms: average 0.004, 95 in 100 0.007, worst 1.425; over 0.05 ms: 0.07 %"
  },
  {
   "name": "2 traffic compare",
   "ok": true,
   "code": 0,
-  "secs": 8.8,
+  "secs": 6.6,
   "last": "OK"
  },
  {
   "name": "2 traffic bench",
   "ok": true,
   "code": 0,
-  "secs": 14.9,
+  "secs": 6.8,
   "last": "done"
  },
  {
   "name": "5 voice (part: 100)",
   "ok": true,
   "code": 0,
-  "secs": 17.5,
+  "secs": 5.6,
   "last": "seconds of warning: 1st 0.2, middle 19.4"
  },
  {
   "name": "6 walk (part: 10 starts)",
   "ok": true,
   "code": 0,
-  "secs": 64.9,
+  "secs": 25.6,
   "last": "OK"
  },
  {
   "name": "7 buses",
   "ok": true,
   "code": 0,
-  "secs": 3.0,
+  "secs": 1.7,
   "last": "OK"
  },
  {
   "name": "8 place facts",
   "ok": true,
   "code": 0,
-  "secs": 9.6,
+  "secs": 5.6,
   "last": "Waitrose, inside                              car 2.7 min slower than walking 1.7 min to T"
  },
  {
   "name": "9 aboard fuzz (part: 1000)",
   "ok": true,
   "code": 0,
-  "secs": 55.2,
+  "secs": 21.0,
   "last": "aboard_fixed: 1000 scenes, 0 faults"
  },
  {
   "name": "9 walk t701",
   "ok": true,
   "code": 0,
-  "secs": 1.2,
+  "secs": 0.6,
   "last": "ten minutes: got out 3 times, biggest step 25 cm in one picture, faults [] False"
  },
  {
   "name": "9 walk t458",
   "ok": true,
   "code": 0,
-  "secs": 1.2,
+  "secs": 0.5,
   "last": "ten minutes: got out 0 times, biggest step 25 cm in one picture, faults [] False"
  },
  {
   "name": "9 walk t165B",
   "ok": true,
   "code": 0,
-  "secs": 1.3,
+  "secs": 0.6,
   "last": "ten minutes: got out 1 times, biggest step 21 cm in one picture, faults [] False"
  },
  {
   "name": "10 bus lion",
   "ok": true,
   "code": 0,
-  "secs": 0.4,
+  "secs": 0.2,
   "last": "FINE lion"
  },
  {
   "name": "10 bus south",
   "ok": true,
   "code": 0,
-  "secs": 0.2,
+  "secs": 0.1,
   "last": "FINE south"
  },
  {
   "name": "10 bus brack",
   "ok": true,
   "code": 0,
-  "secs": 0.2,
+  "secs": 0.1,
   "last": "FINE brack"
  },
  {
   "name": "11 seam",
   "ok": true,
   "code": 0,
-  "secs": 0.6,
-  "last": "big one: 200000 vertices in 0.16 s (goal under 2)"
+  "secs": 0.3,
+  "last": "big one: 200000 vertices in 0.08 s (goal under 2)"
  },
  {
   "name": "12 grass compare",
   "ok": true,
   "code": 0,
-  "secs": 105.0,
+  "secs": 34.4,
   "last": "jumps 3         3000 frames: 0 near cells missing, 0 frames where anything differs"
  },
  {
   "name": "14 signals",
   "ok": true,
   "code": 0,
-  "secs": 40.8,
+  "secs": 13.6,
   "last": "clock_goes             pictures wrong       0, longest     0.00 s, lamps right at the end "
  },
  {
   "name": "16 check names",
   "ok": true,
   "code": 0,
-  "secs": 1.8,
+  "secs": 0.7,
   "last": "8 files, 10 to look at"
  },
  {
   "name": "19 nav (part: 12 drives)",
   "ok": true,
   "code": 0,
-  "secs": 133.7,
+  "secs": 50.6,
   "last": "OK"
  },
  {
   "name": "22 aboard, ten buses",
   "ok": true,
   "code": 0,
-  "secs": 102.2,
+  "secs": 67.6,
   "last": "   nearest to anything solid, body: 3.0 cm from: seat (brack, at x -184 y -14 z 226 deck 0"
  },
  {
   "name": "23 where to? (part: 60)",
   "ok": true,
   "code": 0,
-  "secs": 13.7,
+  "secs": 11.7,
   "last": "all right"
  },
  {
   "name": "24 Q and the waits",
   "ok": true,
   "code": 0,
-  "secs": 266.1,
+  "secs": 204.3,
   "last": "all right"
  },
  {
@@ -192,119 +192,119 @@
   "name": "27 opening times",
   "ok": true,
   "code": 0,
-  "secs": 6.8,
+  "secs": 7.5,
   "last": "OK"
  },
  {
   "name": "29 smooth cars",
   "ok": true,
   "code": 0,
-  "secs": 112.3,
+  "secs": 88.0,
   "last": "all right"
  },
  {
   "name": "30 lights, three hours",
   "ok": true,
   "code": 0,
-  "secs": 7.9,
+  "secs": 4.9,
   "last": "all right"
  },
  {
   "name": "31 cars and buses",
   "ok": true,
   "code": 0,
-  "secs": 242.8,
+  "secs": 162.7,
   "last": "all right"
  },
  {
   "name": "32 leaving cars out",
   "ok": true,
   "code": 0,
-  "secs": 653.7,
+  "secs": 514.8,
   "last": "all right"
  },
  {
   "name": "33 sat-nav in the west",
   "ok": true,
   "code": 0,
-  "secs": 41.5,
+  "secs": 27.0,
   "last": "all right"
  },
  {
   "name": "34 voice of the sat-nav",
   "ok": true,
   "code": 0,
-  "secs": 4.6,
+  "secs": 3.1,
   "last": "OK"
  },
  {
   "name": "35 voice of the buses",
   "ok": true,
   "code": 0,
-  "secs": 22.9,
+  "secs": 17.4,
   "last": "OK"
  },
  {
   "name": "36 eight street names",
   "ok": true,
   "code": 0,
-  "secs": 35.4,
+  "secs": 24.6,
   "last": "all right"
  },
  {
   "name": "37 installer (part: quick)",
   "ok": true,
   "code": 0,
-  "secs": 133.4,
-  "last": "all right   (133 s)"
+  "secs": 128.3,
+  "last": "all right   (128 s)"
  },
  {
   "name": "41 the old 458 *",
   "ok": true,
   "code": 0,
-  "secs": 67.3,
-  "last": "all right   (66 s)"
+  "secs": 52.5,
+  "last": "all right   (52 s)"
  },
  {
   "name": "42 three walkers read back *",
   "ok": true,
   "code": 0,
-  "secs": 4.7,
+  "secs": 4.1,
   "last": "ALL RIGHT"
  },
  {
   "name": "43 drum",
   "ok": true,
   "code": 0,
-  "secs": 5.9,
+  "secs": 5.3,
   "last": "all right   (5 s)"
  },
  {
   "name": "43 drum by the laser",
   "ok": true,
   "code": 0,
-  "secs": 1.5,
+  "secs": 1.1,
   "last": "all right"
  },
  {
   "name": "44 High Street",
   "ok": true,
   "code": 0,
-  "secs": 7.7,
+  "secs": 7.5,
   "last": "all right   (7 s)"
  },
  {
   "name": "44 High Street by the laser",
   "ok": true,
   "code": 0,
-  "secs": 1.4,
+  "secs": 1.3,
   "last": "all right"
  },
  {
   "name": "45 The Avenue",
   "ok": true,
   "code": 0,
-  "secs": 13.1,
+  "secs": 12.9,
   "last": "all right   (12 s)"
  },
  {
@@ -318,14 +318,14 @@
   "name": "47 people, the files",
   "ok": true,
   "code": 0,
-  "secs": 33.2,
-  "last": "all right   (31 s)"
+  "secs": 22.8,
+  "last": "all right   (20 s)"
  },
  {
   "name": "47 people, in the game",
   "ok": true,
   "code": 0,
-  "secs": 31.8,
+  "secs": 31.2,
   "last": "all right   (31 s)"
  },
  {
@@ -339,21 +339,21 @@
   "name": "50 The Avenue, both together",
   "ok": true,
   "code": 0,
-  "secs": 17.7,
-  "last": "all right   (16 s)"
+  "secs": 16.8,
+  "last": "all right   (15 s)"
  },
  {
   "name": "50 The Avenue, ways left free",
   "ok": true,
   "code": 0,
-  "secs": 5.0,
+  "secs": 4.5,
   "last": "all right"
  },
  {
   "name": "50 The Avenue by the laser",
   "ok": true,
   "code": 0,
-  "secs": 3.1,
+  "secs": 2.8,
   "last": "all right"
  }
 ]

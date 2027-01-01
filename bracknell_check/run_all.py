@@ -1,5 +1,5 @@
 """python3 run_all.py [-j 4] [name ...]   every bench and test of the jobs as one table; last.json keeps the run before.
-name: only the rows with this in their name.  "first": jobs 1 to 19 alone, as they were; "later": the others.  All of them: 23 minutes on two cores with -j 2.
+name: only the rows with this in their name.  "first": jobs 1 to 19 alone, as they were; "later": the others.  All of them: 16 to 23 minutes on two cores with -j 2.
 Some tests have a limit in milliseconds, which a busy machine misses: what fails is run once more at the end, alone.
 A row passes when its command ends with exit code 0 and (where given) its last lines contain the word it should.
 Long tests run on a part of their trips here (marked 'part'); RESULTS.md of each job has the full run."""
@@ -70,15 +70,20 @@ def run(job):
     secs = time.perf_counter() - t; tail = [l for l in out.strip().splitlines() if l.strip()][-15:]
     ok = code == 0 and (word is None or any(word in l for l in tail))
     return dict(name=name, ok=ok, code=code, secs=round(secs, 1), last=(tail[-1] if tail else '')[:90])
+TRACES = ['satnav/walk.bin', 'satnav/route.bin', 'satnav/long_ways_back.txt', 'cars/work/drive_flat_hatch.json', 'nav/look_5_nodest.png'] + ['nav/look_%s.png' % q for q in ('1_0', '2_off', '3_3', '4_5')]          # what some tests write beside their scripts: put back at the end as it was
 def main():
     a = sys.argv[1:]; j = 4
     if '-j' in a: i = a.index('-j'); j = int(a[i + 1]); del a[i:i + 2]
     jobs = [x for L, n in ((JOBS, 'first'), (LATER, 'later')) for x in L if not a or n in a or any(s in x[0] for s in a if s not in ('first', 'later'))]
+    was = {f: open(f, 'rb').read() if os.path.exists(f) else None for f in (os.path.normpath(os.path.join(B, q)) for q in TRACES)}
     if os.path.exists(os.path.join(B, 'satnav')) and not os.path.exists(os.path.join(B, 'satnav', 'walk.bin')): subprocess.run('python3 walk_route_r1.py', shell=True, cwd=os.path.join(B, 'satnav'))
     t0 = time.perf_counter()
     with ThreadPoolExecutor(j) as ex: res = list(ex.map(run, jobs))
     for i, r in enumerate(res):
         if not r['ok']: res[i] = dict(run(jobs[i]), again=True)
+    for f, b in was.items():
+        if b is not None: open(f, 'wb').write(b)
+        elif os.path.exists(f): os.remove(f)
     path = os.path.join(HERE, 'last.json'); old = {r['name']: r for r in json.load(open(path))} if os.path.exists(path) else {}
     print('%-28s %-8s %7s  %-30s %s' % ('name', 'passed', 'seconds', 'since the last run', 'last line'))
     for r in res:
