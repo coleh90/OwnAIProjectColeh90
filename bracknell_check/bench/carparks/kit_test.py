@@ -1,5 +1,6 @@
 """Tests for the insides of the car parks (jobs 38 to 40).  They read only the files in out/ and what one drives and walks (routes.json), not the script that made the shapes.
-    python kit_test.py <folder> <most triangles> <bays wanted, 0 = not known> [car] [walk] [solid] [bays]          Python 3.11, pip install bpy numpy shapely
+    python kit_test.py <folder> <most triangles> <bays wanted, 0 = not known> [car] [walk] [solid] [bays] [file=<name>] [also=<name>]          Python 3.11, pip install bpy numpy shapely
+file: another file in out/ than the first one that is no 'outside'; also: a second file that is laid over it, for instance the outside over the inside
 
 solid   every body is closed and the right way out; what is flat (paint, letters, the shining side of a lamp) lies 3 to 12 mm before a body; no two materials look the same way in one plane less than 5 mm apart
 bays    2.4 x 4.8 m, on the floor, none in another, and a car of 1.85 x 4.4 m stands in each without touching anything; how many
@@ -10,11 +11,13 @@ import bpy, numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from shapely import STRtree, area, intersection, polygons
-D = os.path.abspath(sys.argv[1]); MOST, WANT = int(sys.argv[2]), int(sys.argv[3]); WHAT = sys.argv[4:] or ['solid', 'bays', 'car', 'walk']; bad = []
+OPT = dict(a.split('=', 1) for a in sys.argv[4:] if '=' in a); D = os.path.abspath(sys.argv[1]); MOST, WANT = int(sys.argv[2]), int(sys.argv[3]); WHAT = [a for a in sys.argv[4:] if '=' not in a] or ['solid', 'bays', 'car', 'walk']; bad = []
 def must(ok, s):
     if not ok: bad.append(s); print('   WRONG: ' + s)
     return ok
-J = json.load(gzip.open(os.path.join(D, 'out', next(f for f in sorted(os.listdir(os.path.join(D, 'out'))) if f.endswith('.json.gz'))), 'rt')); O = np.array(J['origin'], float); V, F, MAT, PC = [], [], [], []; n = 0; MN = []; PN = list(J['pieces'])
+J = json.load(gzip.open(os.path.join(D, 'out', OPT.get('file') or next(f for f in sorted(os.listdir(os.path.join(D, 'out'))) if f.endswith('.json.gz') and 'outside' not in f)), 'rt'))
+if 'also' in OPT: J2 = json.load(gzip.open(os.path.join(D, 'out', OPT['also']), 'rt')); assert J2['origin'] == J['origin'] and not set(J2['pieces']) & set(J['pieces']), 'not the same origin, or a piece that is in both'; J['pieces'].update(J2['pieces'])
+O = np.array(J['origin'], float); V, F, MAT, PC = [], [], [], []; n = 0; MN = []; PN = list(J['pieces'])
 for p, q in J['pieces'].items():
     for m, d in q.items():
         v = np.array(d['v'], float); f = np.array(d['f'], int); assert len(d['uv']) == len(v) and f.max() < len(v); V.append(v); F.append(f + n); n += len(v); m in MN or MN.append(m); MAT += [MN.index(m)] * len(f); PC += [PN.index(p)] * len(f)

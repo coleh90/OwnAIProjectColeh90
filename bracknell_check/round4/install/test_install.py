@@ -18,7 +18,7 @@ def must(ok, what):
 def pc(to, crlf=False, net=True):
     """the two folders as they will be on the PC"""
     G, C = os.path.join(to, 'unreal_scripts_r16'), os.path.join(to, 'traffic_c1'); os.makedirs(G + '/drive_new'); os.makedirs(G + '/sound'); os.makedirs(C + '/traffic')
-    for f in os.listdir(R('all_scripts', 'game')): shutil.copy(R('all_scripts', 'game', f), G)
+    for f in os.listdir(R('all_scripts', 'game')): os.path.isfile(R('all_scripts', 'game', f)) and shutil.copy(R('all_scripts', 'game', f), G)
     for f in ('nav/places_r1.py', 'aboard/ride_r2.py', 'aboard/doors_r1.py', 'aboard/reef_doors.json', 'signals/rail_signals.json'): shutil.copy(R('bench', f), G)
     shutil.copy(R('bench', 'signals', 'rail_signals_fixed.py'), G + '/rail_signals_r1.py'); shutil.copy(R('bench', 'cars', 'drive_fixed.py'), G + '/drive_new/drive_r1.py'); [shutil.copy(R('bench', 'nav', f), G + '/drive_new') for f in ('nav_r1.py', 'satnav.bin')]; shutil.copytree(R('bench', 'sound', 'sound2'), G + '/sound2'); open(G + '/sound/sound_map.bin', 'wb').write(bytes(200 * 280 * 2))
     for f in os.listdir(R('round4', 'pc_now')):

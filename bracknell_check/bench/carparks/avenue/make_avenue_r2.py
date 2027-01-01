@@ -12,6 +12,7 @@ from shapely.ops import unary_union
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE)); from kit import Frame, PAINT, Shape, STUFF, materials
 from kit_parts import Bays, area, board, dirn, lamp, on, plate, poly, rail, rings, slab, soft, way
 from kit_stairs import Stair
+from kit_round import FACE, RoundStair, WALL
 CREDIT = 'Environment Agency LIDAR, Open Government Licence v3.0. (c) Environment Agency copyright and/or database right 2020. All rights reserved. Outline and roads: OpenStreetMap contributors, ODbL.'
 J = json.load(open(os.path.join(HERE, '..', 'in', 'places.json'), encoding='utf-8'))['avenue']; X = Shape((487040.0, 169540.0)); A = Frame(486988.0, 169516.5, .1515, .98846); E0, N0 = 487000.0, 169500.0          # true coordinates are written below as metres from here
 H = 3.06; Z = [round(84.15 - H * (5 - k), 3) for k in range(6)]; NAME = ['LG', 'G', '1', '2', '3', '4']; SLAB, BEAM = .18, .70; PIECE = lambda k: 'level_%s' % NAME[k].lower(); STREET = 69.0
@@ -36,6 +37,7 @@ def line_(parts, step=.5):
 WEST = line_([('arc', 14.55, 71.6, 5.2, 180, 90), ('line', 14.55, 76.8, 26.0, 76.8), ('arc', 26.0, 67.8, 9.0, 90, 0)]); EAST = line_([('arc', 56.0, 67.0, 9.0, 180, 90), ('line', 56.0, 76.0, 68.1, 76.0), ('arc', 68.1, 70.8, 5.2, 90, 0)])
 DOWN = [(0, 0), (2, -.05), (4, -.20), (6, -.43), (8.17, -.70), (19.62, -1.80), (23, -2.12), (25, -2.31), (27.6, -2.55), (31.4, -2.90), (33.76, -H)]; UP = [(0, -H), (2.4, -2.90), (8.84, -2.36), (14.14, -1.86), (20, -1.26), (26.24, -.64), (28.4, -.43), (30.4, -.24), (32.6, -.07), (34.41, 0)]          # against the floor above
 BANK = {'W': [(0, 0), (8, .025), (19.7, .025), (25, .08), (30, .05), (33.76, 0)], 'E': [(0, 0), (4, .05), (9, .08), (14.1, .04), (26.3, .04), (34.41, 0)]}          # higher on the left, metres for a metre
+KERB, TUBES, OPEN = .35, (.52, .67, .83), dict(W=6.73, E=6.73)          # at the outer edge of the ramps: a low wall, three tubes over it; so far from its upper end is the lowest ramp open below
 RAMP = dict(W=(WEST, DOWN), E=(EAST, UP)); side = lambda p, d: (p[0] + p[3] * d, p[1] - p[2] * d)          # d to the right
 def band(w, s0=-9, s1=99, d0=-OUTER, d1=IN): L = [p for p in RAMP[w][0] if s0 <= p[4] <= s1]; return Polygon([side(p, d0) for p in L] + [side(p, d1) for p in L[::-1]]).buffer(0)
 def ribbon(p, L, d0, d1, top, low, mat, **m):
@@ -44,7 +46,9 @@ def ribbon(p, L, d0, d1, top, low, mat, **m):
     for (lt, rt, rb, lb), (Lt, Rt, Rb, Lb) in zip(V, V[1:]): f('top', rt, Rt, Lt, lt); f('bottom', lb, Lb, Rb, rb); f('side', rb, Rb, Rt, rt); f('side', Lb, lb, lt, Lt)
     lt, rt, rb, lb = V[0]; f('side', lb, rb, rt, lt); lt, rt, rb, lb = V[-1]; f('side', rb, lb, lt, rt)
 # ---------------------------------------------------------------- the floors' shape
-I = inset(.47).difference(unary_union([T(-9, 74.4, .2, 99), T(92.9, 70.5, 99, 99), T(97.4, 64, 99, 71), T(94.2, 62.5, 99, 65.7)])); WT, ET = at_(14.55, 71.6), at_(68.1, 70.8); VOIDS = [T(11.3, 69.4, 13.3, 73.2), T(68.8, 68.4, 70.8, 72.3)]          # two openings through all floors
+_turn = lambda d: (math.sin(math.radians(d)), math.cos(math.radians(d))); NWF, NEF = Frame(486996.3, 169573.7, *_turn(4.0)), Frame(487097.45, 169570.85, *_turn(8.7))          # both northern stair towers: the middle of their round ends, and which way these look; from 280 points of the survey (the roof, and a ledge at every floor)
+I = inset(.47).difference(unary_union([area(NWF, -7.44, 9, -9, WALL - .02), T(-9, 74.63, .2, 99), area(NEF, -9.5, 9, -WALL + .02, 9), Polygon([(E0 + 91.42 + .1766 * (n - 50.0) - .47 + x, N0 + n) for n, x in ((41.0, 0), (64.0, 0), (64.0, 9), (41.0, 9))])]));          # the last one: the east side is one straight line, as the survey has it; the map's outline goes up to 2 m too far
+WT, ET = at_(14.55, 71.6), at_(68.1, 70.8); VOIDS = [T(11.3, 69.4, 13.3, 73.2), T(68.8, 68.4, 70.8, 72.3)]          # two openings through all floors
 NORTH = lambda top: [T(14.5 if top else 4.0, 74.2, 38.6, 99), T(45.0, 73.5, 68.1 if top else 79.4, 99)] + ([T(6.68, 71.6, 14.56, 99).difference(Point(*WT).buffer(2.7, 32)), T(68.05, 70.8, 75.83, 99).difference(Point(*ET).buffer(2.7, 32))] if top else [])
 # the top deck's own surface: heights at the corners of a grid, fitted to 15,000 points of the survey; each field is two triangles
 KA = [-15.0, 4.0, 12.5, 20.2, 28.0, 35.7, 43.5, 51.2, 59.0, 66.5, 76.0]; KB = [-6.0, 22.0, 34.0, 46.0, 58.0, 70.0, 82.0, 89.0, 104.0]
@@ -59,10 +63,9 @@ def zt(E, N):
     a, b = A.ab(E, N); i = min(max(np.searchsorted(KA, a) - 1, 0), len(KA) - 2); j = min(max(np.searchsorted(KB, b) - 1, 0), len(KB) - 2); u, v = (a - KA[i]) / (KA[i + 1] - KA[i]), (b - KB[j]) / (KB[j + 1] - KB[j]); c = TRI[2 * (i * (len(KB) - 1) + j) + (0 if u >= v else 1)][1]; return float(c[0] * (E - E0) + c[1] * (N - N0) + c[2])
 ztop = lambda a, b: zt(*A.at(a, b))
 ZS = lambda x, y: Z[:5] + [round(zt(*at_(x, y)), 3)]
-NW = Stair(X, 'north_west', Frame(486993.9, 169574.7, 1.0, 0.0), ZS(-1.0, 66.0), 6.1, 8.2, deck=(3.9, 5.0), front=(68.47, 3.9, 5.0), lifts=False, base=67.8, sign=1.9, wall='wall_white', slab=SLAB, names=NAME, top=2.95)
-NE = Stair(X, 'north_east', Frame(487097.75, 169570.75, 0.0, -1.0), ZS(92.5, 66.8), 5.2, 5.0, deck=(3.45, 4.5), lifts=False, sign=1.6, wall='wall_white', slab=SLAB, names=NAME, top=2.95)
+NW = RoundStair(X, 'north_west', NWF, ZS(-.2, 67.8), 1, base=67.6, names=NAME); NE = RoundStair(X, 'north_east', NEF, ZS(92.6, 65.2), -1, base=68.1, names=NAME)
 S = Stair(X, 'south', Frame(*A.at(-3.2, 52.7), *dirn(A, 0, -1)[:2]), Z[:5] + [round(ztop(12.9, 48.1), 3)], 8.9, 15.8, deck=(3.35, 5.75), front=(72.0, 3.35, 5.75), lifts=True, sign=7.3, wall='wall_white', slab=SLAB, names=NAME, top=3.45, words='LIFTS', street=1); TOWERS = [NW, NE, S]
-for t in TOWERS: t.all = area(t.f, 0, t.L, .2, t.deep)
+S.all = area(S.f, 0, S.L, .2, S.deep)
 TW = unary_union([t.all.buffer(-.02) for t in TOWERS]); LANE = T(84.7, 64.0, 92.7, 99)          # the way in and out, on the lowest floor
 def floor(k):
     g = I.difference(unary_union(NORTH(k > 0))).difference(TW); g = g.difference(unary_union(VOIDS)) if k else g.difference(T(84.7, 72.2, 92.7, 99)); return g.difference(unary_union([band('W', 19, 99).intersection(T(20, 60, 45, 74.21)), band('E', -9, 15).intersection(T(40, 60, 60, 73.51))])) if k < 5 else g
@@ -85,6 +88,7 @@ def line(k, mat, f, p, q, w, lift=PAINT):
 def arrow(k, f, a, b, da, db, long=2.4, wide=.75, lift=.012):
     n = math.hypot(da, db); da, db = da / n, db / n; P = lambda u, v: (a + u * da - v * db, b + u * db + v * da); h = long / 2; paint(k, 'line', f, [P(-h, -.09), P(h - .8, -.09), P(h - .8, .09), P(-h, .09)], lift); paint(k, 'line', f, [P(h - .8, -wide / 2), P(h, 0), P(h - .8, wide / 2)], lift)
 # ---------------------------------------------------------------- floors, beams, columns
+DOOR = (.35, 1.55)          # from the north-west stairs over the lowest floor to the street: a door in the closed part of the front, E from, to
 AI = [20.25, 35.75, 51.25]; NOSE = [12.5, 28.0, 43.5, 59.0]; CW, CE = 9.9, 87.0; W = 2.4; B0 = 13.4; FEET = unary_union([band('W', 19, 31.3), band('E', 2.4, 15)]); JOINT = unary_union([T(6.5, 71.2, 11.95, 72.0), T(70.75, 70.4, 76.0, 71.2)]); ER = Frame(A.E, A.N, *dirn(A, 0, 1)[:2])          # ER: the same axes, its a is b, its b is -a
 def decks():
     for k, z in enumerate(Z):
@@ -92,7 +96,7 @@ def decks():
         if k < 5: slab(X, p, g, z - SLAB, z, 'deck', top='deck', **m)
         else:
             for t, c in TRI: h = lambda E, N, d=0.0, c=c: c[0] * (E - E0) + c[1] * (N - N0) + c[2] + d; slab(X, p, g.intersection(t), lambda E, N: h(E, N, -SLAB), h, 'top_deck', top='top_deck', **m)
-        gaps = [TW.buffer(.32, join_style=2), *([JOINT] if k else [LANE, NORTHWALL.buffer(.02)]), *([band('W', 19, 99, -2.9, 2.9), band('E', -9, 15, -2.9, 2.9), T(32.1, 67.2, 37.9, 68.4), T(44.1, 66.4, 49.9, 67.6)] if k < 5 else [])]; gaps = unary_union(gaps + ([area(A, -30, -2.9, 38, 57)] if k == 1 else [])); ring = g.buffer(-.008, join_style=2).difference(g.buffer(-.15, join_style=2)).difference(gaps); h = zt if k == 5 else lambda E, N: z
+        gaps = [TW.buffer(.32, join_style=2), *([JOINT] if k else [LANE, NORTHWALL.buffer(.02), T(DOOR[0], 73.5, DOOR[1], 99)]), *([band('W', 19, 99, -2.9, 2.9), band('E', -9, 15, -2.9, 2.9), T(32.1, 67.2, 37.9, 68.4), T(44.1, 66.4, 49.9, 67.6)] if k < 5 else [])]; gaps = unary_union(gaps + ([area(A, -30, -2.9, 38, 57)] if k == 1 else [])); ring = g.buffer(-.008, join_style=2).difference(g.buffer(-.15, join_style=2)).difference(gaps); h = zt if k == 5 else lambda E, N: z
         slab(X, p, ring.segmentize(3.0) if k == 5 else ring.normalize(), lambda E, N: h(E, N) - .06, lambda E, N: h(E, N) + (.42 if k < 5 else 1.10), 'frame')
         if k < 5:
             for c in [g.buffer(-.075, join_style=2).simplify(.02)]:
@@ -138,10 +142,17 @@ def ramps():
         for k in range(5):
             p = PIECE(k); far = lambda s: L[-1][4] - foot(s)          # metres from the foot, and from the upper end
             def top(q, d, k=k): return Z[k + 1] + on(TAB, q[4]) - on(BANK[w], q[4]) * d + ((zt(*side(q0, d)) - Z[5]) * max(0.0, 1 - far(q[4]) / 6.0) if k == 4 else 0.0)
-            low = (lambda q, d: 68.15) if k == 0 else lambda q, d: top(q, d) - .22
-            skirt = lambda q, d: min(low(q, d) + .03, Z[k] - .14) if foot(q[4]) < (5.5 if d < 0 else 12.8) else low(q, d) + .03          # where it lies in a floor its side walls close the gap to that floor
-            ribbon(p, L, -OUTER, IN, top, low, 'aisle', bottom='ceiling', side='frame')
-            M = [q for q in L if foot(q[4]) > .9 and far(q[4]) > .25]; ribbon(p, M, -OUTER - .15, -OUTER + .01, lambda q, d: top(q, d) + 1.05, skirt, 'frame'); ribbon(p, M, IN - .12, IN + .012, lambda q, d: top(q, d) + .95, lambda q, d: skirt(q, d) + .002, 'frame')
+            M = [q for q in L if foot(q[4]) > .9 and far(q[4]) > .25]
+            for U, solid in ((L, False),) if k else (([q for q in L if far(q[4]) >= OPEN[w] - .01], True), ([q for q in L if far(q[4]) <= OPEN[w] + .01], False)):          # the lowest ramp stands on the ground as far as the hedge goes before it
+                low = (lambda q, d: 68.15) if solid else lambda q, d: top(q, d) - .22
+                skirt = lambda q, d: min(low(q, d) + .03, Z[k] - .14) if foot(q[4]) < (5.5 if d < 0 else 12.8) else low(q, d) + .03          # where it lies in a floor its side walls close the gap to that floor
+                ribbon(p, U, -OUTER, IN, top, low, 'aisle', bottom='ceiling', side='frame'); E_ = [q for q in U if q in M]
+                ribbon(p, E_, -OUTER - .15, -OUTER + .01, lambda q, d: top(q, d) + KERB, skirt, 'frame'); ribbon(p, E_, IN - .12, IN + .012, lambda q, d: top(q, d) + .95, lambda q, d: skirt(q, d) + .002, 'frame')
+            R_ = [q for i, q in enumerate(M) if i % 2 == 0 or i == len(M) - 1 or q[4] - M[i - 1][4] > 1.0]
+            for h in TUBES: ribbon(p, R_, -OUTER - .095, -OUTER - .045, lambda q, d: top(q, d) + h + .025, lambda q, d: top(q, d) + h - .025, 'galvanised')
+            for q in [min(M, key=lambda q: abs(q[4] - s)) for s in np.linspace(M[0][4] + .3, M[-1][4] - .3, 13)]: E, N = side(q, -OUTER - .07); f = Frame(E, N, q[2], q[3]); X.box(p, 'galvanised', f, -.025, .025, -.02, .02, top(q, -OUTER) + KERB - .03, top(q, -OUTER) + TUBES[-1] + .03)
+            if k == 0:          # two columns under the open end
+                for s in (.9, 4.2): q = min(L, key=lambda q: abs(far(q[4]) - s)); E, N = side(q, -OUTER + .35); X.box('columns', 'frame', Frame(E, N, q[2], q[3]), -.22, .22, -.22, .22, 68.1, top(q, -OUTER) - .21)
             for s in ((11.5, 17.0) if w == 'W' else (17.0, 23.0)):          # arrows on the straight part, lamps under the ramp above
                 i = min(range(len(L)), key=lambda i: abs(L[i][4] - s)); E, N, c, n, s0 = L[i]; f = Frame(E, N, c, n); sl = (on(TAB, s0 + 1) - on(TAB, s0 - 1)) / 2; bk = on(BANK[w], s0); X.arrow(p, 'line', f, 0, 0, 1, 0, lambda a, b: top(L[i], 0) + sl * a - bk * b)
                 if 0 < k: P = [(*f.at(a, -1.2), top(L[i], -1.2) + sl * a - .22 - .03) for a in (-.7, .7)]; X.bar(PIECE(k - 1), 'lamp_body', *P, .14, .09); X.face(PIECE(k - 1), 'lamp', [(*f.at(a, -1.2 + b), top(L[i], -1.2) + sl * a - .22 - .03 - .045 - .008) for a, b in ((-.66, -.055), (.66, -.055), (.66, .055), (-.66, .055))])
@@ -240,6 +251,7 @@ def hall():
     X.box('roof_heads', 'wall_white', A, -2.98, .55, 44.0, 52.5, 87.6, 89.25); X.box('roof_heads', 'frame', A, -3.05, .62, 43.93, 52.57, 89.2, 89.32)
 def lanes():
     """the way in and out: two lanes at the north-east corner, on the lowest floor"""
+    X.box('entrance', 'step', Frame(*at_(0, 0), 0.0, 1.0), 74.6, 75.0, DOOR[0] - .05, DOOR[1] + .05, 68.0, 68.675); X.box('entrance', 'step', Frame(*at_(0, 0), 0.0, 1.0), 74.98, 76.5, DOOR[0] - .25, DOOR[1] + .25, 68.0, 68.5)
     p = 'entrance'; z = Z[0]; L = [(72.2, z), (73.1, z + .03), (74.9, STREET)]; V = Frame(*at_(0, 0), 0.0, 1.0); X.along(p, 'aisle', V, [(72.18, z - .002), *L[1:]], .3, 84.72, 92.65, dict(side='frame'))          # V: a north, b east
     X.box(p, 'kerb', V, 63.5, 72.0, 87.95, 88.55, z - .05, z + .13); [X.box(p, 'yellow', V, a - .08, a + .08, 88.17, 88.33, z, z + 1.0) for a in (63.8, 71.7)]
     for e, a, d, s in ((90.1, 69.8, -1, 1), (86.35, 66.0, 1, -1)):          # in on the east side, out on the west side: a post with a machine, and a barrier behind it
@@ -263,7 +275,7 @@ def routes():
     topdeck = [(*q, 5.0) for q in Q((A4, CW), (AI[1], CW), (AI[1], CE), (AI[0], CE), (AI[0], CW), (AI[1] - .02, CW), (AI[1] - .02, CE), (A4, CE))]
     for k in range(5): down += [(*meet(9.35), 4.9), *ramp('W'), (*meet(35.0), 4.9)]
     out = [(*q, 5.0) for q in Q((A4, CW), (AI[1], CW), (AI[1], CE))] + [(*A.at(43.5, CE), 14.0), t(86.35, 62.5, 14.0), at_(86.35, 81.0)]
-    foot = NW.ways() + NE.ways(out=[(3.95, 5.72), (-2.6, 5.72)]) + S.ways(); return way_(P_ + up + topdeck + down + out), foot
+    foot = NW.ways([at_(.95, 67.9), at_(.95, 76.2)]) + NE.ways([at_(92.05, 65.2), at_(92.05, 74.2)]) + S.ways(); return way_(P_ + up + topdeck + down + out), foot
 def way_(P, d=.1):
     """as 'way', but points without a radius stay as they are"""
     P = [(*p[:2], p[2] if len(p) > 2 else 0.0) for p in P]; out = [np.array(P[0][:2])]

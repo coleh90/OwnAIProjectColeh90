@@ -265,7 +265,15 @@
   "hour": 0,
   "sun_from": 330,
   "hide": [
-   "arms_down"
+   "arms_down",
+   "slats",
+   "bands",
+   "planting",
+   "braces",
+   "shutter",
+   "sign",
+   "hedge",
+   "stair_heads"
   ]
  },
  "3_up_the_east_ramp": {
@@ -449,5 +457,122 @@
   "hide": [
    "arms_down"
   ]
+ },
+ "_also": [
+  "avenue_outside_r2.json.gz"
+ ],
+ "13_from_millennium_way": {
+  "eye": [
+   487046.2,
+   169600.9,
+   70.9
+  ],
+  "to": [
+   487043,
+   169577,
+   76.2
+  ],
+  "fov": 96,
+  "hour": 14,
+  "hide": [
+   "arms_down"
+  ],
+  "exposure": 0.3,
+  "sun_from": 330
+ },
+ "14_west_end_with_the_round_tower": {
+  "eye": [
+   486978.0,
+   169597.0,
+   70.6
+  ],
+  "to": [
+   486999.5,
+   169575.0,
+   77.5
+  ],
+  "fov": 72,
+  "hour": 0,
+  "hide": [
+   "arms_down"
+  ],
+  "exposure": 0.3,
+  "sun_from": 330
+ },
+ "15_the_gap_from_the_front": {
+  "eye": [
+   487041.6,
+   169598.0,
+   70.6
+  ],
+  "to": [
+   487041.4,
+   169575.0,
+   77.0
+  ],
+  "fov": 62,
+  "hour": 0,
+  "hide": [
+   "arms_down"
+  ],
+  "exposure": 0.3,
+  "sun_from": 330
+ },
+ "16_out_through_the_planks": {
+  "eye": [
+   487060.5,
+   169574.6,
+   78.9
+  ],
+  "to": [
+   487059.0,
+   169585.0,
+   78.5
+  ],
+  "fov": 86,
+  "hour": 0,
+  "hide": [
+   "arms_down"
+  ],
+  "exposure": 0.9,
+  "sun_from": 330
+ },
+ "17_way_in_with_the_east_tower": {
+  "eye": [
+   487114.0,
+   169596.5,
+   70.8
+  ],
+  "to": [
+   487086.0,
+   169572.0,
+   77.0
+  ],
+  "fov": 62,
+  "hour": 14,
+  "hide": [
+   "arms_down"
+  ],
+  "exposure": 0.3,
+  "sun_from": 20
+ },
+ "18_east_half": {
+  "eye": [
+   487061.0,
+   169607.0,
+   70.6
+  ],
+  "to": [
+   487061.0,
+   169579.0,
+   76.0
+  ],
+  "fov": 58,
+  "hour": 14,
+  "hide": [
+   "arms_down"
+  ],
+  "exposure": 0.3,
+  "sun_from": 330
  }
 }

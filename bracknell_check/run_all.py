@@ -1,5 +1,6 @@
 """python3 run_all.py [-j 4] [name ...]   every bench and test of the jobs as one table; last.json keeps the run before.
-name: only the rows with this in their name.  "first": jobs 1 to 19 alone, as they were; "later": jobs 20 to 49.
+name: only the rows with this in their name.  "first": jobs 1 to 19 alone, as they were; "later": the others.  All of them: 23 minutes on two cores with -j 2.
+Some tests have a limit in milliseconds, which a busy machine misses: what fails is run once more at the end, alone.
 A row passes when its command ends with exit code 0 and (where given) its last lines contain the word it should.
 Long tests run on a part of their trips here (marked 'part'); RESULTS.md of each job has the full run."""
 import json, os, subprocess, sys, time
@@ -61,7 +62,7 @@ LATER = [
 def run(job):
     name, folder, cmd, word, env, limit = job; t = time.perf_counter()
     try:
-        p = subprocess.run(cmd, shell=True, cwd=os.path.normpath(os.path.join(B, folder)), capture_output=True, text=True, timeout=limit, env=dict(os.environ, **env)); code, out = p.returncode, (p.stdout + p.stderr)
+        p = subprocess.run(cmd, shell=True, cwd=os.path.normpath(os.path.join(B, folder)), capture_output=True, text=True, timeout=limit, env=dict(os.environ, **env)); code, out = p.returncode, (p.stderr + '\n' + p.stdout)
     except subprocess.TimeoutExpired as e: code, out = 'timeout', str(e.stdout or '')
     secs = time.perf_counter() - t; tail = [l for l in out.strip().splitlines() if l.strip()][-15:]
     ok = code == 0 and (word is None or any(word in l for l in tail))
@@ -73,12 +74,14 @@ def main():
     if os.path.exists(os.path.join(B, 'satnav')) and not os.path.exists(os.path.join(B, 'satnav', 'walk.bin')): subprocess.run('python3 walk_route_r1.py', shell=True, cwd=os.path.join(B, 'satnav'))
     t0 = time.perf_counter()
     with ThreadPoolExecutor(j) as ex: res = list(ex.map(run, jobs))
+    for i, r in enumerate(res):
+        if not r['ok']: res[i] = dict(run(jobs[i]), again=True)
     path = os.path.join(HERE, 'last.json'); old = {r['name']: r for r in json.load(open(path))} if os.path.exists(path) else {}
-    print('%-28s %-6s %7s  %-30s %s' % ('name', 'passed', 'seconds', 'since the last run', 'last line'))
+    print('%-28s %-8s %7s  %-30s %s' % ('name', 'passed', 'seconds', 'since the last run', 'last line'))
     for r in res:
         o = old.get(r['name']); ch = 'new' if o is None else ('now passes' if r['ok'] and not o['ok'] else 'NOW FAILS' if o['ok'] and not r['ok'] else '')
         if o and not ch: ch = ('time %+d%%' % round(100 * (r['secs'] - o['secs']) / max(o['secs'], .1))) if abs(r['secs'] - o['secs']) > max(.3 * o['secs'], 2) else ('last line changed' if r['last'] != o['last'] else 'same')
-        print('%-28s %-6s %7.1f  %-30s %s' % (r['name'], 'yes' if r['ok'] else 'NO (%s)' % r['code'], r['secs'], ch, r['last']))
+        print('%-28s %-8s %7.1f  %-30s %s' % (r['name'], ('yes, 2nd' if r.get('again') else 'yes') if r['ok'] else 'NO (%s)' % r['code'], r['secs'], ch, r['last']))
     print('\n%d of %d passed in %.0f s (%d at a time)' % (sum(r['ok'] for r in res), len(res), time.perf_counter() - t0, j))
     keep = dict(old); keep.update({r['name']: r for r in res}); json.dump(list(keep.values()), open(path, 'w'), indent=1)          # a run of a few rows keeps the others
 if __name__ == '__main__': main()

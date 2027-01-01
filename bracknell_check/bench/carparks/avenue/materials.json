@@ -358,5 +358,98 @@
   ],
   "roughness": 0.45,
   "what": "the colour of floor 4: a band on its columns"
+ },
+ {
+  "name": "timber",
+  "colour": [
+   147,
+   112,
+   84
+  ],
+  "roughness": 0.8,
+  "what": "planks before the ramps and round the towers, cedar, weathered brown"
+ },
+ {
+  "name": "timber_grey",
+  "colour": [
+   140,
+   120,
+   101
+  ],
+  "roughness": 0.84,
+  "what": "the same, gone grey"
+ },
+ {
+  "name": "timber_dark",
+  "colour": [
+   114,
+   82,
+   60
+  ],
+  "roughness": 0.8,
+  "what": "the same, darker"
+ },
+ {
+  "name": "band",
+  "colour": [
+   58,
+   72,
+   82
+  ],
+  "roughness": 0.45,
+  "what": "steel channels between the tiers of planks, dark blue-grey"
+ },
+ {
+  "name": "white_steel",
+  "colour": [
+   222,
+   224,
+   224
+  ],
+  "roughness": 0.45,
+  "what": "braces before the planted walls, white"
+ },
+ {
+  "name": "ivy",
+  "colour": [
+   74,
+   108,
+   44
+  ],
+  "roughness": 0.85,
+  "what": "planted walls and hedges: ivy.  pictures/ivy_colour.jpg and ivy_normal.jpg, a tile of 1.60 x 1.60 m; u and v are in metres",
+  "picture": "pictures/ivy_colour.jpg",
+  "normal": "pictures/ivy_normal.jpg",
+  "tile_m": 1.6
+ },
+ {
+  "name": "louvre",
+  "colour": [
+   72,
+   78,
+   82
+  ],
+  "roughness": 0.5,
+  "what": "the closed part under the planting: dark grey metal blades"
+ },
+ {
+  "name": "sign_avenue",
+  "colour": [
+   0,
+   152,
+   64
+  ],
+  "roughness": 0.45,
+  "what": "the long green board over the way in"
+ },
+ {
+  "name": "panel_white",
+  "colour": [
+   214,
+   213,
+   208
+  ],
+  "roughness": 0.65,
+  "what": "plain white panels, east side over the roof next door"
  }
 ]
