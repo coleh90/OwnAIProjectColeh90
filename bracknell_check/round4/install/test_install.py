@@ -1,4 +1,4 @@
-"""Tests install_r4.py (job 37).   python3 test_install.py [quick] [older]            needs numpy and scipy for the two steps that use them (PYTHON names a Python that has them)
+"""Tests install_r4.py (job 37; with the seven other times of day since job 46).   python3 test_install.py [quick] [older]            needs numpy and scipy for the step that uses them (PYTHON names a Python that has them)
 
 A make-believe PC is built from what is here: all_scripts/game with the six scripts of round4/pc_now over it, drive_new, sounds, lists, and the folder with the traffic, its net levelled at Twin Bridges as the PC's is (round2/t_merge_net.py).
 
@@ -7,7 +7,8 @@ A make-believe PC is built from what is here: all_scripts/game with the six scri
 3  all steps out again in the other order: every file as it was, byte for byte; and no file more
 4  80 times in and out at random, in any order that the steps allow, with Windows' line ends in half of the runs: check stays right, and in the end every file is as it was
 5  what it must refuse: a script that somebody has changed, a place that is there twice or not at all, a step whose base is missing, a second file of the same name, a name given twice in walk_r7.py (29 December), a file that can't be written (then everything goes back)
-6  the older tests once more, on the installed scripts"""
+6  the older tests once more, on the installed scripts
+7  each of the ten times of day in the installed game: a minute at Twin Bridges with the cars and the lights of that hour; nobody passes at red, no fault"""
 import contextlib, gzip, hashlib, io, json, os, random, re, shutil, subprocess, sys, tempfile, time, zlib
 sys.dont_write_bytecode = True; HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); sys.path.insert(0, HERE); import install_r4 as I
 QUICK = 'quick' in sys.argv; PY = os.environ.get('PYTHON', sys.executable); bad = []; T = tempfile.mkdtemp(prefix='r4_'); R = lambda *p: os.path.join(ROOT, *p)
@@ -58,7 +59,7 @@ plain = lambda L: {re.sub(r'\d+', '#', l) for l in L}
 # ---------------------------------------------------------------- 1, 2, 3
 def all_in():
     print('1. all steps, one after the other', flush=True); G, C = pc(os.path.join(T, 'a')); was = shot(G, C); r, o = cmd(G, C, 'list'); must(r == 0 and all(s['name'] in o for s in I.STEPS.values()), 'list'); r, o = cmd(G, C, 'check'); must(r == 0, 'check on the untouched scripts: ' + o[-400:]); first = start(G, C); log0 = plain(first['log']); must(not first['faults'] and first['moved'] > 900, 'the untouched game does not start here: %s' % first['faults'])
-    print('   before: %d parts of the game are there, he was moved in %d of %d pictures, %.2f ms a picture; %d warnings (what the stand-in lacks): %s' % (len(first['there']), first['moved'], 1200, first['ms'], len(log0), '; '.join(sorted(l[:60] for l in log0)))); steps = [n for n in I.ORDER if n != 3]
+    print('   before: %d parts of the game are there, he was moved in %d of %d pictures, %.2f ms a picture; %d warnings (what the stand-in lacks): %s' % (len(first['there']), first['moved'], 1200, first['ms'], len(log0), '; '.join(sorted(l[:60] for l in log0)))); steps = list(I.ORDER)
     for n in steps:
         r, o = cmd(G, C, 'do', n); must(r == 0, 'do %d: %s' % (n, o[-300:])); r2, o2 = cmd(G, C, 'check'); must(r2 == 0, 'check after step %d: %s' % (n, o2[-500:])); s = start(G, C, 20); more = plain(s['log']) - log0; more = {l for l in more if not l.startswith(KNOWN.get(n, '-'))}
         must(not s['faults'] and s['moved'] > 900 and not more, 'the game after step %d: %s %s' % (n, s['faults'], sorted(more))); print('   step %2d in: check all right; the game starts, moved %d, %.2f ms, new warnings: %s; %s' % (n, s['moved'], s['ms'], '; '.join(sorted(l[:90] for l in plain(s['log']) - log0)) or 'none', (s['traffic'] or '').replace('traffic_r1: ', '')), flush=True)
@@ -80,31 +81,40 @@ PUT = {'walk_r7.py': ['bench/next/walk_r7.py'], 'ride_r2.py': ['bench/aboard/rid
 # what the tests do themselves and the installed scripts do already
 TWICE = [('round2/t_bus.py', 'TICK = AB.wrap(RR.tick)', 'TICK = RR.tick'), ('bench/nav/voice/test_nav_voice.py', re.compile(r'    for a, b in \(\("import sound_r1.*\n'), ''), ('bench/buses/voice/test_bus_voice.py', re.compile(r'    for a, b in \(\("import sound_r1.*\n'), ''),
          ('bench/next/test_next.py', "PLAIN = PL.tick, PL.lines, PL._draw, PL._go; N.wrap(PL); N.wrap(PL)", "import choose_r1 as CH; PLAIN = CH.OLD['tick'], dict(zip(PL.lines.__code__.co_freevars, (c.cell_contents for c in PL.lines.__closure__)))['lines'], CH.OLD['draw'], CH.OLD['go']; N.wrap(PL); CH.wrap(PL, W7.CAR)          # the list as it was before both; they are on it already"),
+         ('bench/traffic/lights/test_lights.py', re.compile(r"2345"), '9999'),          # a time without lights: 23:45 has some now
          ('bench/next/test_next.py', "STEP.append(LI.in_step(w, TR, RIDE._clock, dt)); return r", "return r"),
+         ('bench/next/test_next.py', "[('traffic_%s.bin' % h, 'now/traffic_1400.bin') for h in ", "[('%s_%s.bin' % (k, h), 'full/%s_%s.bin' % (k, h)) for k in ('traffic', 'lights') for h in "),          # the seven other times of day have cars and lights of their own now (job 46)
          ('bench/next/test_next.py', "import traffic_r2 as TR\n", "import traffic_r2 as TR          # near_buses_r1 asks this pretend game for buses, and it has no lights to change: neither is a fault here\nU.GameplayStatics.get_all_actors_of_class_with_tag = staticmethod(lambda w, c, t: []); _w = U.log_warning; U.log_warning = lambda s: None if 'Live lights' in str(s) else _w(s)\n")]
-OLDER = [('job 24, Q and the waits', 'bench/next/test_next.py', []), ('jobs 21 and 22, walking about in buses', 'bench/aboard/t_bus_r3.py', ['400']), ('jobs 23 and 33, where to?', 'bench/nav/test_choose.py', ['60']), ("jobs 34 and 36, the sat-nav's voice", 'bench/nav/voice/test_nav_voice.py', ['12', '1']), ("job 35, the buses' voice", 'bench/buses/voice/test_bus_voice.py', ['80', '1']), ('job 31, cars and buses', 'bench/traffic/pc/test_buses.py', ['ride', 'same']), ('job 29, cars', 'bench/traffic/odd/test_r2.py', []), ('job 30, lights', 'bench/traffic/lights/test_lights.py', ['1730']), ('job 12, grass', 'round2/t_grass.py', ['80', '5']), ('job 27, opening times', 'bench/open/test_open.py', []), ("job 2, the railway's signals", 'bench/signals/test_signals.py', ['rail_signals_fixed'])]
+OLDER = [('job 24, Q and the waits', 'bench/next/test_next.py', []), ('jobs 21 and 22, walking about in buses', 'bench/aboard/t_bus_r3.py', ['400']), ('jobs 23 and 33, where to?', 'bench/nav/test_choose.py', ['60']), ("jobs 34 and 36, the sat-nav's voice", 'bench/nav/voice/test_nav_voice.py', ['12', '1']), ("job 35, the buses' voice", 'bench/buses/voice/test_bus_voice.py', ['80', '1']), ('job 31, cars and buses', 'bench/traffic/pc/test_buses.py', ['ride', 'same']), ('job 29, cars', 'bench/traffic/odd/test_r2.py', []), ('jobs 30 and 46, lights', 'bench/traffic/lights/test_lights.py', ['1730', '0800', '1400', *I.OTHERS]), ('job 12, grass', 'round2/t_grass.py', ['80', '5']), ('job 27, opening times', 'bench/open/test_open.py', []), ("job 2, the railway's signals", 'bench/signals/test_signals.py', ['rail_signals_fixed'])]
 def older(G, C, keep=False):
     print('6. the older tests on the scripts as they are installed now', flush=True); D = os.path.join(T, 'branch'); shutil.copytree(ROOT, D, ignore=shutil.ignore_patterns('__pycache__', 'fo', 'look', '*.png', '*.jpg')); n = 0
     for f, L in PUT.items():
         src = next(p for p in (os.path.join(d, f) for d in (G + '/drive_new', G, C, C + '/traffic')) if os.path.isfile(p))
         for to in L: to = os.path.join(D, to, f) if to.endswith('/') else os.path.join(D, to); must(os.path.isfile(to), 'no %s in the branch' % to); shutil.copy(src, to); n += 1
     for f, a, b in TWICE:
-        p = os.path.join(D, f); t = open(p, encoding='utf-8').read(); u, k = (a.subn(b, t) if isinstance(a, re.Pattern) else (t.replace(a, b), t.count(a))); must(k == 1, '%s: %d times' % (f, k)); open(p, 'w', encoding='utf-8').write(u)
+        p = os.path.join(D, f); t = open(p, encoding='utf-8').read(); u, k = (a.subn(b, t) if isinstance(a, re.Pattern) else (t.replace(a, b), t.count(a))); must(k == 1 or '2345' in str(a) and k > 1, '%s: %d times' % (f, k)); open(p, 'w', encoding='utf-8').write(u)
     for a, b in (('bench/nav/west/paths.json.gz', 'bench/satnav/paths.json.gz'), ('round4/names/sentences_r3.json', 'bench/satnav/sentences_r2.json')): shutil.copy(os.path.join(D, a), os.path.join(D, b))          # the tests judge by the west's paths, too
+    for h in I.OTHERS: shutil.copy(C + '/traffic/lights_%s.bin' % h, D + '/bench/traffic/lights'); n += 1
     print('   %d files of the game put where the tests look for theirs' % n)
     env = dict(os.environ, PYTHONPATH=os.pathsep.join((G + '/drive_new', G, C)))          # what a test doesn't bring itself comes from the game's folders
     for what, f, a in OLDER:
         shutil.copy(R('bench', 'traffic', 'odd', 'traffic_r2.py') if 'test_buses' in f else C + '/traffic_r1.py', os.path.join(D, 'bench/traffic/odd/traffic_r2.py'))          # (test_buses.py compares the cars of the game with the ones of job 29)
         go = lambda: subprocess.run([PY, os.path.basename(f), *a], cwd=os.path.dirname(os.path.join(D, f)), capture_output=True, text=True, env=env); t0 = time.time(); r = go(); again = r.returncode != 0; r = go() if again else r          # (some have a limit in seconds, which a busy machine misses)
         L = [l for l in (r.stdout + r.stderr).split('\n') if l.strip()]; must(r.returncode == 0, '%s: %s' % (f, ' | '.join(L[-6:])[:900])); print('   %-42s %-38s %s   (%.0f s%s)' % (what, os.path.basename(f) + ' ' + ' '.join(a), (L[-1] if L else '-')[:150], time.time() - t0, ', second try' if again else ''), flush=True)
+    ten_times(G, C, D)
     if not keep: shutil.rmtree(D)
+def ten_times(G, C, D):
+    print('7. each time of day as it is installed now, a minute at Twin Bridges', flush=True); N = C + '/traffic/traffic_net.bin'
+    for h in sorted(I.OTHERS + ('0800', '1400', '1730')):
+        shutil.copy(C + '/traffic/lights_%s.bin' % h, D + '/bench/traffic/lights'); r = subprocess.run([PY, 'play.py', C + '/traffic_r1.py', C + '/traffic/traffic_%s.bin' % h, '--net', N, '--lights', '--secs', '60', '--at', 'twin_bridges'], cwd=D + '/bench/traffic/odd', capture_output=True, text=True); L = [l for l in r.stdout.split('\n') if l.startswith('| traffic_')]
+        q = [c.strip() for c in L[0].strip('|').split('|')] if L else []; line, late, red = [int(v.strip('* ')) for v in q[3].split(',')] if q else (0, 0, 1); must(L and red == 0 and 'FAULT' not in L[0] and (line > 20 or h in ('0430', '2345', '2210')), '%s: %s' % (h, (L or [r.stderr[-300:]])[0])); print('   %s:%s  %4d cars past a line, %d of them at red; behind their clock, half / 95 in 100 / most: %s s; %s ms a picture, 95 in 100' % (h[:2], h[2:], line, red, q[1] if q else '-', q[5] if q else '-'), flush=True)
 # ---------------------------------------------------------------- 4
 def at_random(runs):
     print('4. in and out at random, %d runs' % runs, flush=True); q = random.Random(4); net = I.read(R('bench', 'traffic', 'odd', 'traffic_net_r2.bin')); keep = I.make_net; I.make_net = lambda g, p: net; n_ = {'do': 0, 'undo': 0, 'refused': 0}          # (the net was made in 1.; here only the order counts)
     for k in range(runs):
         G, C = pc(os.path.join(T, 'r%d' % k), crlf=k % 2 == 1); was = shot(G, C); inn = []
         for _ in range(q.randint(6, 26)):
-            n = q.choice([x for x in I.STEPS if x != 3])
+            n = q.choice(list(I.STEPS))
             if n in inn or (q.random() < .25 and inn): n = n if n in inn else q.choice(inn); r, o = cmd(G, C, 'undo', n); free = not any(n in I.STEPS[m]['needs'] for m in inn); must((r == 0) == free, 'run %d undo %d: %s' % (k, n, o[-300:])); inn = [x for x in inn if x != n] if r == 0 else inn; n_['undo' if r == 0 else 'refused'] += 1
             else: r, o = cmd(G, C, 'do', n); free = all(m in inn for m in I.STEPS[n]['needs']); must((r == 0) == free, 'run %d do %d: %s' % (k, n, o[-300:])); inn += [n] if r == 0 else []; n_['do' if r == 0 else 'refused'] += 1
         r, o = cmd(G, C, 'check'); must(r == 0 and all('%2d  %s' % (n, 'in' if n in inn else '-') in o for n in I.STEPS), 'run %d check: %s' % (k, o[-400:]))

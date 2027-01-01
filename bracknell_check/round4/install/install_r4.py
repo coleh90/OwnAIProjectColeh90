@@ -10,7 +10,7 @@ do      looks first whether everything is as expected, makes a copy of every fil
 undo    everything as it was before that step, to the byte; the steps that were put in later stay in.
 check   which steps are in, whether every script can be read by Python, and whether the names that the scripts use of each other are there.
 --anyway      goes on although a script isn't the one that was expected (the place for each line must still be found exactly once)
---python P    another Python for the two steps that need numpy and scipy (1 and 3)
+--python P    another Python for the step that needs numpy and scipy (1)
 
 Close Unreal before "do" and "undo", or at least restart it afterwards: it keeps the scripts it has loaded.  Nothing here touches the map: what has to be done inside Unreal is printed at the end of a step."""
 import argparse, ast, datetime, hashlib, json, os, shutil, struct, subprocess, sys, tempfile, zlib
@@ -21,10 +21,11 @@ class No(Exception): pass
 
 # ---------------------------------------------------------------- the steps
 def new(name, src, to='game'): return dict(kind='new', name=name, src=src, to=to)
-def over(name, src, to='game', was=(), look=None): return dict(kind='over', name=name, src=src, to=to, was=was, look=look)          # was: the versions it may take the place of; look: what kind of file it has to be
+def over(name, src, to='game', was=(), look=None, or_new=False): return dict(kind='over', name=name, src=src, to=to, was=was, look=look, or_new=or_new)          # was: the versions it may take the place of; look: what kind of file it has to be; or_new: it may also not be there yet
 def line(name, text, after=None, before=None, was=(), to='game'): return dict(kind='line', name=name, text=text, after=after, before=before, was=was, to=to)          # after = None and before = None: at the end
 WALK = ('round4/pc_now/walk_r7.py',); SOUND = ('round4/pc_now/sound_r2.py',); RIDE = (B + 'aboard/ride_r2.py', 'all_scripts/game/ride_r2.py')
 PLACES = "except Exception as e: PLACES = None; unreal.log_warning('no list of places: %r' % e)\n"
+OTHERS = ('0430', '0540', '1127', '2020', '2135', '2210', '2345')          # the times of day besides 8:00, 14:00 and 17:30
 STEPS = {
  1: dict(name='cars drive smoothly, keep their distance and stop for buses', jobs='29, 31, 32', needs=(), numpy=True, minutes=3,
     files=[over('traffic_r1.py', F + 'traffic_r4.py', 'traffic', ('round4/pc_now/traffic_r1.py',)), dict(kind='net', name='traffic_net.bin', to='data')], must=('near_buses_r1.py',),
@@ -44,10 +45,11 @@ except Exception as e: LIGHTS = None; unreal.log_warning('the traffic lights sta
 """, after="            except Exception as e: S['traf'] = False; unreal.log_warning('traffic stopped: %r' % e)\n", was=WALK)],
     unreal=['# the town\'s map open, not while playing.  It needs w9_signals.py and its signals.json, which made the heads (the folder that has them must be on sys.path)', "import sys; sys.path.append(r'{traffic}')", 'import lights_r1 as L; L.prepare()', '# then save the map.  Without this the cars stop at red, but the lights in the town stand still'],
     before_undo=['# first in Unreal, the town\'s map open, not while playing:', "import sys; sys.path.append(r'{traffic}')", 'import lights_r1 as L; L.unprepare()', '# then save the map, close Unreal and go on with undo'],
-    see='Press T until it is 8:00, 14:00 or 17:30, then 5 and walk to Twin Bridges. The lights change, cars stop at red and go at green, buses have green when they come. At other times the lights stand as they were built.',
+    see='Press T until it is 8:00, 14:00 or 17:30, then 5 and walk to Twin Bridges. The lights change, cars stop at red and go at green, buses have green when they come. At the other times the lights stand as they were built until step 3 is in.',
     ask='import lights_r1 as L; print(L.status())'),
- 3: dict(name='the other times of day drive as smoothly (0430, 0540, 1127, 2020, 2135, 2210, 2345)', jobs='29', needs=(1,), numpy=True, minutes=30, files=[dict(kind='mend', name='traffic_*.bin', to='data')],
-    see='The same as step 1, in the evening and early in the morning. It takes about 4 minutes and 3 GB for each file, so let it run while you do something else.'),
+ 3: dict(name='the other times of day, too: as many cars as counted, and lights that change (4:30, 5:40, 11:27, 20:20, 21:35, 22:10, 23:45)', jobs='46', needs=(2,), minutes=3,
+    files=[over('traffic_%s.bin' % h, F + 'traffic_%s.bin' % h, 'data', look=b'BRKTVEH1', or_new=True) for h in OTHERS] + [new('lights_%s.bin' % h, F + 'lights_%s.bin' % h, 'data') for h in OTHERS],
+    see='Press T until it is 21:35, then 5 and walk to Twin Bridges: the lights change, and the few cars stop at red. At 23:45 hardly anybody is on the road. P (the bus at Crown Wood, 11:27) has lights that change, too.'),
  4: dict(name='Q on a platform or at a bus stop: what comes next, and no waiting for it', jobs='24', needs=(), minutes=3, must=('places_r1.py', 'boards_r1.py'),
     files=[new('next_r1.py', B + 'next/next_r1.py'), new('next_times.json', B + 'next/next_times.json'), line('walk_r7.py', """try: import next_r1; next_r1.wrap(PLACES)          # Q on a platform or at a bus stop: what comes next, and no waiting for it
 except Exception as e: unreal.log_warning('no skipping of waits: %r' % e)
@@ -81,7 +83,7 @@ except Exception as e: OPEN = None; unreal.log_warning('no opening times: %r' % 
 """, after=PLACES, was=WALK), line('walk_r7.py', """                if OPEN: SKY.SHOP_CD = 4.8 * (OPEN.lights('The Avenue, The Lexicon', 0, ((CW.hour() if CW else None) or SKY.TIMES[SKY.S['i']][1] or 14.0) * 3600) is not False)          # the shops of The Lexicon are dark when they are shut
 """, after="                SKY.S['fly'] = bool(S.get('fly')); SKY.tick(w, pc, p, dt, 'T' in new, pc.is_input_key_down(_key('LeftShift')), RAIN.factors() if RAIN else None, wet)\n", was=WALK)], see='At 17:30 the shops of The Lexicon are lit, at 20:20 they are dark.'),
 }
-ORDER = (1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 3, 12)
+ORDER = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)
 
 
 # ---------------------------------------------------------------- files
@@ -158,21 +160,10 @@ def make_net(g, p):
     if net_lanes(old) != NET_LANES: raise No('traffic_net.bin has %d lanes, not %d: none of the recordings here plays on it' % (net_lanes(old), NET_LANES))
     d = tempfile.mkdtemp(); out = os.path.join(d, 'net.bin'); print('   making the smooth lanes out of the game\'s own net, about a minute ...', flush=True)
     r = subprocess.run([g.python, source(B + 'traffic/odd/mend_net.py'), p, out], capture_output=True, text=True)
-    if r.returncode or not os.path.isfile(out): raise No('mend_net.py did not work: %s\n   It needs numpy and scipy:   %s -m pip install numpy scipy' % ((r.stderr or r.stdout).strip().split('\n')[-1], g.python))
+    if r.returncode or not os.path.isfile(out): raise No('mend_net.py did not work: %s\n   It needs a Python that has numpy and scipy (this one was %s).  There is one on the PC: its path goes in with --python' % ((r.stderr or r.stdout).strip().split('\n')[-1], g.python))
     b = read(out); shutil.rmtree(d, ignore_errors=True)
     if net_lanes(b) != NET_LANES: raise No('the new net has another number of lanes')
     return b
-def make_mended(g):
-    """the recordings of the other times of day, made smoother; those that are done already are left"""
-    out = {}; done = {f['name'] for q in g.state.values() for f in q['files']} | {'traffic_%s.bin' % h for h in ('0800', '1400', '1730')}
-    L = sorted(f for f in os.listdir(g.dir['data']) if f.startswith('traffic_') and f.endswith('.bin') and f != 'traffic_net.bin' and f[8:12].isdigit() and len(f) == 16 and f not in done); d = tempfile.mkdtemp()
-    if not L: raise No('no other recordings in %s' % g.dir['data'])
-    for f in L:
-        print('   %s, about 4 minutes ...' % f, flush=True); r = subprocess.run([g.python, source(B + 'traffic/odd/mend.py'), g.at('data', f), os.path.join(d, f)], capture_output=True, text=True, cwd=os.path.dirname(source(B + 'traffic/odd/mend.py')))
-        if r.returncode or not os.path.isfile(os.path.join(d, f)): raise No('mend.py did not work with %s: %s\n   It needs numpy and scipy:   %s -m pip install numpy scipy' % (f, (r.stderr or r.stdout).strip().split('\n')[-1], g.python))
-        out[f] = read(os.path.join(d, f))
-        if out[f][:8] != b'BRKTVEH1': raise No('what mend.py made of %s is no recording' % f)
-    shutil.rmtree(d, ignore_errors=True); return out
 def names_in(g):
     """the game's own lists with one of the eight misspelt names: [(folder, name, old, new)]"""
     sys.path.insert(0, os.path.dirname(source(N + 'fix_names.py'))); import fix_names as FN; out = []; ours = {(f['to'], f['name']) for q in g.state.values() for f in q['files']}
@@ -206,12 +197,12 @@ def plan(g, n):
             put(to, name, old, b, dict(kind='new' if old is None else 'over'))
         elif f['kind'] == 'over':
             b = read(source(f['src'])); old = now(to, name)
-            if old is None: raise No('%s is not in %s' % (name, g.dir[to]))
-            if f['look'] and old[:8] != f['look']: raise No('%s is another kind of file than expected' % name)
+            if old is None and not f['or_new']: raise No('%s is not in %s' % (name, g.dir[to]))
+            if old is not None and f['look'] and old[:8] != f['look']: raise No('%s is another kind of file than expected' % name)
             if f['was'] and not g.anyway:
                 R = [same_code(old, read(source(w))) for w in f['was']]
                 if not any(r[0] for r in R): raise No('%s is not the one that was expected: %s.  Has somebody changed it?  Then the change has to go into the new one, too (--anyway puts the new one in as it is)' % (name, R[0][1]))
-            put(to, name, old, b, dict(kind='over'))
+            put(to, name, old, b, dict(kind='new' if old is None else 'over'))
         elif f['kind'] == 'line':
             old = now(to, name)
             if old is None: raise No('%s is not in %s' % (name, g.dir[to]))
@@ -220,8 +211,6 @@ def plan(g, n):
                 if not any(r[0] for r in R): raise No('%s is not the one that was expected: %s.  If that change is known and does no harm: --anyway' % (name, R[0][1]))
             b, x = put_line(old, f, n, i, name); i += 1; put(to, name, old, b, dict(kind='line', block=x.decode('latin-1')))
         elif f['kind'] == 'net': old = now('data', name); put('data', name, old, make_net(g, g.at('data', name)), dict(kind='over'))
-        elif f['kind'] == 'mend':
-            for name, b in make_mended(g).items(): put('data', name, now('data', name), b, dict(kind='over'))
         elif f['kind'] == 'names':
             for to, name, old, b in names_in(g): put(to, name, old, b, dict(kind='over'))
     P = [(to, name, out[to, name]['old'], out[to, name]['new'], out[to, name]['recs']) for to, name in order]
@@ -427,7 +416,7 @@ def listing(g):
     print(__doc__.split('\n')[0]); print('Game: %s\nTraffic: %s, its files in %s\n' % (g.dir['game'], g.dir['traffic'], g.dir['data']))
     for n in ORDER:
         t = STEPS[n]; print('%2d  %s   [%s]' % (n, t['name'], 'in since ' + g.state[str(n)]['date'] if g.is_in(n) else 'not in')); L = {}
-        for f in t['files']: L.setdefault('lines in' if f['kind'] == 'line' else 'made from the game\'s own' if f['kind'] in ('net', 'mend', 'names') else 'takes the place of' if f['kind'] == 'over' else 'new', []).append(f['name'])
+        for f in t['files']: L.setdefault('lines in' if f['kind'] == 'line' else 'made from the game\'s own' if f['kind'] in ('net', 'names') else 'takes the place of' if f['kind'] == 'over' else 'new', []).append(f['name'])
         for k, v in L.items(): print('      %s: %s' % (k, ', '.join(dict.fromkeys(v))))
         print('      jobs %s; before it: %s%s%s; about %d min%s' % (t['jobs'], ', '.join('step %d' % k for k in t['needs']) or 'nothing', '; needs numpy and scipy' if t.get('numpy') else '', '; then something to do inside Unreal' if t.get('unreal') else '', t['minutes'], '; ONLY IF THE OWNER WANTS IT' if t.get('wish') else '')); print('      in the game: ' + t['see'])
     return True

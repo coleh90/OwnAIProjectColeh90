@@ -36,5 +36,30 @@ From `../hours/flow_hours.json` (job 26), like the other three. **Only 11:27 was
 
 - **11:27** is a full hour by day. Twin Bridges can't pass more with its lanes, as at two o'clock (72 %). The queues there are as long as at two.
 - **The other six** have room everywhere: every journey of the estimate drives, nothing is held back.
-- **Brakes harder than 4 m/s2** is more frequent at night than by day (52 to 71 in job 32's hours): roads are free, so they come to the lights at full speed.
-- Left out because they brushed against others most often: 0.8 to 1.1 % of the cars at 5:40 and 11:27. The yardstick is job 30's two o'clock, because job 30 has no file for these times.
+- **Brakes harder than 4 m/s2** is more frequent at night than by day (58 to 71 in job 32's hours): roads are free, so they come to the lights at full speed.
+- Left out because they brushed against others most often: 1.1 % of the cars at 11:27, 0.8 % at 5:40, 0.3 % at 20:20, nobody at the other four. The yardstick is job 30's two o'clock, because job 30 has no file for these times.
+
+**Leaving cars out** (`test_share.py <time> ranks`), if the PC ever can't keep up: as even as in job 32 at 11:27. At 20:20 and 21:35 one limit isn't quite kept. With one car in five left out, 1.3 and 1.1 % of the cars in queues have a hole before them instead of 1 % at most, because the queues are short there: 92 and 37 cars in an hour, in the whole town. It won't come to that: the script leaves cars out only when it needs more than 2 ms a picture, and these hours need a quarter of that.
+
+## Time
+The cars' own time in Python, ms a picture (`time_full.py`; three places, twice each). This machine was busy, so two o'clock was measured in the same run for comparison; alone it had 0.63 in job 32.
+
+| | 14:00 (job 32) | 11:27 | 5:40 | 20:20 | 21:35 | 23:45 |
+|---|---|---|---|---|---|---|
+| on average | 1.01 | 1.01 | 0.48 | 0.51 | 0.33 | 0.10 |
+| at Twin Bridges, after half an hour | 2.48 | 2.48 | 0.78 | 0.82 | 0.42 | 0.18 |
+
+## Step 3 of the installer
+It used to mend the seven old recordings; now it lays the new ones in their place. It is shorter, needs no numpy, and `undo 3` puts the old files back. The installer's tests (`round4/install/test_install.py`) ran once more, with step 3 in all of them, and two new things in them:
+- each of the ten times of day plays for a minute at Twin Bridges out of the installed game: 28 to 165 cars cross a stop line, **0 at red**, no fault, nobody behind his clock;
+- the older tests get the new files, too. Q (skip the wait) was tried at 202 trains and 300 bus stops: afterwards the cars are at the same second as the buses at all ten times of day.
+
+## Good to know
+- **Each recording lasts an hour and then begins again,** as before. The buses drive on.
+- The key P (the bus at Crown Wood) plays 11:27:08, so its second 0 is 8 seconds after the minute.
+- `mend.py` of job 29 isn't needed for these seven any more.
+
+## Making them again
+`python3 make_full.py 0430 0540 1127 2020 2135 2210 2345`, as for job 32. Tried for 23:45 in an empty folder: both files came out the same, byte for byte (7 minutes).
+
+FINISHED: job 46
