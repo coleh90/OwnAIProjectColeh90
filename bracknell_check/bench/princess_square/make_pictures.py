@@ -29,7 +29,7 @@ def slats(W=512):
     x = np.arange(W) / W * 4 % 1; on = (x < .62); edge = np.minimum(np.abs(x - .0), np.abs(x - .62)); col = np.where(on, 236 - 26 * np.exp(-edge * 26), 74 + 40 * np.exp(-np.abs(x - .81) * 14)); a = np.repeat(np.repeat(col[None, :, None], W, 0), 3, 2); save('slats_colour.jpg', a); h = np.where(on, .012, 0.0); h = np.convolve(np.r_[h[-4:], h, h[:4]], np.ones(5) / 5, 'same')[4:-4]; save('slats_normal.jpg', relief(np.repeat(h[None], W, 0), .4, W, .8))
 # ---------------------------------------------------------------- timber: 1 x 2 m, warm brown, the grain along v
 def timber(W=512, H=1024):
-    q = np.random.default_rng(5); x = np.arange(W) / W; g = noise((H, W), 256, q); fine = noise((8, W), 8, q)[np.zeros(H, int)] + .5 * noise((16, W), 16, q)[(np.arange(H) * 16 // H)]; ring = np.sin((x[None] * 34 + g * .9) * 2 * np.pi / 2); col = np.array([150, 101, 64.])[None, None] * (1 + .035 * ring + .065 * fine + .05 * g)[..., None]; save('timber_colour.jpg', col)
+    q = np.random.default_rng(5); x = np.arange(W) / W; g = noise((H, W), 256, q); fine = noise((8, W), 8, q)[np.zeros(H, int)] + .5 * noise((16, W), 16, q)[(np.arange(H) * 16 // H)]; ring = np.sin((x[None] * 34 + g * .9) * 2 * np.pi / 2); col = np.array([172, 127, 74.])[None, None] * (1 + .035 * ring + .065 * fine + .05 * g)[..., None]; save('timber_colour.jpg', col)
 # ---------------------------------------------------------------- the lanterns' sheets: 8.6 x 6.6 m, white metal with holes; where trees are, the holes are missing.  My own trees
 def leaves(W=2048, H=1572, tile=(8.6, 6.6)):
     q = random.Random(51); m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m); k = W / tile[0]

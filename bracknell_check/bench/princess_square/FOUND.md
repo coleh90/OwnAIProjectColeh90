@@ -17,12 +17,12 @@ Four photos show the same corners from four places. I read 110 points off by eye
 | opening in the upper floor | **34.0 x 24.4**, corners cut off: south-west 1.9 x 3.7, north-west 2.8 x 3.2, south-east 3.6 x 3.2, **north-east at 45 degrees over 11.6 x 11.6, where the escalators arrive** |
 | floor of the gallery | 5.4 over the hall |
 | band of timber slats round the opening | from 5.5 down to 4.0, folded in shallow triangles, a slat every 0.107; below it a white edge down to 3.3 |
-| upper floor round the opening | 4.0 deep in the south, 5.5 in the west, 6.0 in the north behind a row of white columns (0.8 square, one every 5.7), 4.8 in the east |
+| upper floor round the opening | 4.0 deep in the south, 5.5 in the west, 6.0 in the north behind a row of seven white columns (0.8 square, 5.2 to 7.5 apart), 4.0 in the east |
 | ceiling | 11.1 |
-| a white beam from south to north | x 20.2 to 23.6, its underside at 9.65: it parts the ceiling in two |
+| a wide white beam from south to north | x 18.5 to 24.0, its underside at 10.3: it parts the ceiling in two |
 | western lantern | a black slot 18.5 square round its foot, middle at x 6.3, y 10.75; sloping sheets with holes that show trees, 50 degrees, up to 16.1, there 8.9 square; glass above |
 | hanging in it | **12 square frames,** the lowest 9.5 square at 10.4, each one 0.82 higher and 0.23 further in on every side. The firm that hung them says 12 rings, too |
-| eastern lantern | slot from x 27.9 to 42.6 and y -2.5 to 20.4; 6 frames, open to the east, round a white block with windows that juts into it at x 38.8 |
+| eastern lantern | slot from x 27.9 to about 39.6 and y -2.5 to 20.4; 6 frames, open to the east, round a white block with windows that juts into it at x 38.0 |
 | escalators | a pair, side by side, each 1.54 wide, 30 degrees, from (21.7, 7.0) to the north-east |
 | ground floor | fronts at y -2.3 in the south, 24.4 in the north, x 0 in the west, 36.3 in the east |
 | ways out of the hall | east, to Braccan Walk: y 17.0 to 24.4. North, to The Deck: x 1.7 to 7.8. South-west, to Shopmobility: y -2.3 to 4.4. East, to the lifts: y -2.3 to 3.9 |

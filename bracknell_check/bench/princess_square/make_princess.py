@@ -20,7 +20,8 @@ UP = 5.4; EDGE = 5.5; BAND = 4.0; LOW = 3.35; CEIL = 11.1; NCEIL = 8.7
 OPEN = [(1.9, 0.0), (30.4, 0.0), (34.0, 3.2), (34.0, 12.8), (22.4, 24.4), (2.8, 24.4), (0.0, 21.2), (0.0, 3.7)]          # the opening in the upper floor, counter-clockwise
 S_UP, W_UP, N_UP, E_UP, NE_UP = -4.0, -5.5, 30.4, 38.0, 39.6          # fronts on the upper floor
 S_LO, N_LO, W_LO, E_LO = -2.3, 24.4, 0.0, 36.3          # and on the ground
-COLS = [-2.6 + 5.7 * k for k in range(7)]
+COLS = [-2.0, 3.2, 8.5, 14.0, 19.9, 26.8, 34.3]          # the white columns in the north, as three photos show them: not quite evenly set
+BEAM = (18.5, 24.0, 10.3)          # the wide white beam from south to north: west side, east side, underside
 LW = (6.3, 10.75, 9.25); RINGS = (12, 10.42, .82, 4.75, .23)          # western lantern: middle, half the slot's side; rings: how many, the lowest one's height, steps, half its side, how much each next one is smaller
 LE = (27.9, 39.6, -2.5, 20.4)          # eastern lantern's slot
 ESC = dict(x=21.7, y=7.0, half=1.60, flat0=1.7, slope0=2.5, slope1=2.5 + UP / math.tan(math.radians(30)), flat1=12.65, end=14.3)          # the pair of escalators: the middle of its lower end; it runs to the north-east
@@ -28,7 +29,7 @@ DOOR_E = 67.0; MALL_E = (17.0, 24.4); MALL_N = (1.7, 7.8); MALL_N_END = 72.0; LO
 Z0 = PLACE['floor']; F = Frame(PLACE['E'], PLACE['N'], math.sin(math.radians(PLACE['turn'])), math.cos(math.radians(PLACE['turn']))); X = Shape((round(PLACE['E']), round(PLACE['N']))); R = random.Random(51)
 STUFF.update({
  'floor_tiles': ((222, 220, 214), .26, 'large tiles, white with light and middle grey ones; u along the tiles'), 'wall_white': ((238, 237, 233), .78, 'white walls and ceilings'), 'slats': ((206, 205, 201), .70, 'ceiling of fine white slats, black between them; they run along v'),
- 'black_slot': ((12, 12, 13), .75, 'the black slots in the ceiling, black grilles, the dark behind the timber slats'), 'spot': ((255, 246, 226), .4, 'small round lamps: they glow, 3500 K'), 'timber': ((150, 101, 64), .55, 'slats of the band, the pilasters, the escalators: warm brown timber; grain along v'),
+ 'black_slot': ((12, 12, 13), .75, 'the black slots in the ceiling, black grilles, the dark behind the timber slats'), 'spot': ((255, 246, 226), .4, 'small round lamps: they glow, 3500 K'), 'timber': ((172, 127, 74), .55, 'slats of the band, the pilasters, the escalators: warm brown timber; grain along v'),
  'gold': ((205, 158, 84), .42, 'the frames hanging in the lanterns: aluminium that looks like golden timber'), 'ring_dark': ((72, 44, 30), .45, 'the lowest frame, dark brown'), 'led': ((255, 190, 214), .4, 'rows of lamps along the frames: they glow in the colour of the hour'), 'sheets': ((196, 196, 196), .45, 'sloping sheets of the lanterns, white metal with small holes, trees where the holes are missing; they glow in the colour of the hour, strongest at their lower edge (v = 0)'),
  'sheet_back': ((96, 98, 102), .7, 'their backs'), 'steel_tube': ((62, 64, 70), .38, 'steel tubes and the bars of the glass roofs, dark'), 'lantern_glass': ((176, 200, 214), .08, 'glass roof over the lanterns, see-through.  If your outside has a closed roof there, let it glow by day'), 'dark_panel': ((30, 32, 40), .6, 'dark triangles at the ends of the eastern lantern'),
  'rail_glass': ((206, 226, 220), .05, 'glass round the opening, along the escalators, in doors: see-through, a little green'), 'oak_rail': ((170, 124, 74), .40, 'handrails, oak'), 'brushed': ((176, 178, 180), .32, 'brushed steel: skirtings, feet of the pilasters, escalators'), 'esc_step': ((104, 106, 110), .45, 'steps of the escalators, grooved metal'), 'rubber': ((18, 18, 19), .5, 'black handrails of the escalators'), 'mat': ((58, 59, 62), .95, 'dark mats'), 'line_light': ((255, 250, 236), .4, 'lines of light along the escalators'),
@@ -81,11 +82,11 @@ GAP = Polygon([es(s, l, 0)[:2] for s, l in ((6.0, -ESC['half']), (15.0, -ESC['ha
 OP = Polygon(OPEN)
 ZN = [(24.4, 0.0), (28.0, 0.0), (32.0, .05), (66.0, RISE - .05), (70.0, RISE), (MALL_N_END + .2, RISE)]          # the floor of the mall to the north
 def zn(y): return float(np.interp(y, [q[0] for q in ZN], [q[1] for q in ZN]))
-UPPER = unary_union([Polygon([(W_UP, S_UP), (E_UP, S_UP), (E_UP, 11.2), (NE_UP, 11.2), (NE_UP, N_UP), (W_UP, N_UP)]), BOX(E_UP - .1, -2.9, 46.0, 3.4)])
+UPPER = unary_union([Polygon([(W_UP, S_UP), (E_UP, S_UP), (E_UP, 11.2), (NE_UP, 11.2), (NE_UP, N_UP), (W_UP, N_UP)]), BOX(E_UP - .1, -3.08, 46.0, 3.4)])
 def grow(d): return OP.buffer(d, join_style=2, mitre_limit=9)
 # ---------------------------------------------------------------- floors, and the slab of the upper floor
 def floors():
-    p = 'floors'; hall = unary_union([BOX(W_LO, S_LO, E_LO, N_LO), BOX(SW_END, S_LO, W_LO + .1, 4.4), Polygon([(-6.0, 4.3), (.1, 4.3), (.1, 9.1), (0.0, 9.1)]), BOX(E_LO - .1, MALL_E[0], DOOR_E + .3, MALL_E[1]), BOX(E_LO - .1, S_LO, LOBBY, 3.9), BOX(MALL_N[0], N_LO - .1, MALL_N[1], 28.0)])
+    p = 'floors'; hall = unary_union([BOX(W_LO, S_LO, E_LO, N_LO), BOX(SW_END, S_LO, W_LO + .1, 4.4), Polygon([(-6.03, 4.3), (.1, 4.3), (.1, 9.18), (0.0, 9.18), (-6.03, 4.457)]), BOX(E_LO - .1, MALL_E[0], DOOR_E + .3, MALL_E[1]), BOX(E_LO - .1, S_LO, LOBBY, 3.9), BOX(MALL_N[0], N_LO - .1, MALL_N[1], 28.0)])
     flat(p, hall, -.25, 0.0, 'floor_tiles', 1, side='wall_white', bottom='sheet_back'); X.along(p, 'floor_tiles', GY, [(y, z + Z0) for y, z in ZN[1:]], .25, *MALL_N, dict(bottom='sheet_back', side='wall_white'))
     p = 'gallery'; flat(p, UPPER.difference(OP), LOW, UP, 'wall_white', 1, top='floor_tiles'); edge = grow(.25).difference(OP).difference(GAP); flat(p, edge, UP - .02, EDGE, 'wall_white'); flat(p, grow(.22).difference(OP), LOW - .10, LOW + .01, 'wall_white')
     flat(p, grow(.03).difference(grow(-.025)).difference(GAP), BAND + .012, EDGE - .03, 'black_slot')
@@ -165,8 +166,8 @@ def columns():
     p = 'columns'
     for x in COLS: bx(p, 'wall_white', x - .4, x + .4, 24.42, 25.22, UP - .03, CEIL + .05); LIGHTS.append(dict(kind='up', at=[round(v, 2) for v in at(x, 24.3, UP + .1)]))
     pull(p, 'wall_white', GY, [(25.0, NCEIL - .08), (25.0, CEIL + .05), (24.52, CEIL + .05), (24.52, 9.02), (24.55, 8.86), (24.64, 8.72), (24.80, NCEIL - .08)], W_UP - .1, NE_UP + .1)
-    for x in COLS[:-1] + [COLS[-1]]:
-        x0, x1 = x + .52, min(x + 5.18, NE_UP - .1)
+    for x, x2 in zip([W_UP - .4] + COLS, COLS + [NE_UP + .3]):
+        x0, x1 = x + .52, x2 - .52
         for z in (9.62, 9.82, 10.02, 10.22): bx(p, 'black_slot', x0, x1, 24.508, 24.60, z, z + .105)
 def square(c, h): return BOX(c[0] - h, c[1] - h, c[0] + h, c[1] + h)
 def ceiling():
@@ -174,7 +175,7 @@ def ceiling():
     for x in np.arange(W_UP + .9, NE_UP - .5, 1.15):          # short strips of light over the northern gallery
         y = 25.4 + q.uniform(0, .9)
         while y < N_UP - .9: l = q.choice((.6, 1.2, 1.2, 2.4)); l = min(l, N_UP - .3 - y); bx(p, 'lamp', x, x + .07, y, y + l, NCEIL - .018, NCEIL + .02); y += l + q.choice((.9, 1.5, 2.4))
-    x, y, h = LW; slot, bay = square(LW, h), BOX(W_UP - .1, S_UP - .1, 19.8, 24.56); inner, outer = square(LW, h + .32), BOX(W_UP + .45, S_UP + .45, 19.35, 24.1); I, O_ = list(inner.exterior.coords), None
+    x, y, h = LW; slot, bay = square(LW, h), BOX(W_UP - .1, S_UP - .1, BEAM[0] + .1, 24.56); inner, outer = square(LW, h + .32), BOX(W_UP + .45, S_UP + .45, BEAM[0] - .30, 24.1); I, O_ = list(inner.exterior.coords), None
     def fields(inner, outer, sides='WENS'):
         (a0, b0, a1, b1), (c0, d0, c1, d1) = inner.bounds, outer.bounds; A = dict(W=[(c0, d0), (a0, b0), (a0, b1), (c0, d1)], E=[(c1, d0), (c1, d1), (a1, b1), (a1, b0)], S=[(c0, d0), (c1, d0), (a1, b0), (a0, b0)], N=[(c0, d1), (a0, b1), (a1, b1), (c1, d1)]); return [(k, Polygon(A[k])) for k in sides]
     def lay(bay, slot, L):
@@ -183,11 +184,11 @@ def ceiling():
     for k in range(7):
         t = -h + .9 + (2 * h - 1.8) * k / 6
         for a, b in ((t, h - .175), (t, -h + .175), (h - .175, t), (-h + .175, t)): spot(p, x + a, y + b, CEIL + .19, .05)
-    x0, x1, y0, y1 = LE; slot = BOX(x0, y0, x1 + .5, y1); bay = BOX(23.9, S_UP - .1, x1 + .1, 24.56); L = [('W', Polygon([(24.35, S_UP + .45), (x0 - .32, y0 - .32), (x0 - .32, y1 + .32), (24.35, 24.1)])), ('N', Polygon([(24.35, 24.1), (x0 - .32, y1 + .32), (x1, y1 + .32), (x1, 24.1)]))]; lay(bay, slot, L)
+    x0, x1, y0, y1 = LE; slot = BOX(x0, y0, x1 + .5, y1); bay = BOX(BEAM[1] - .1, S_UP - .1, x1 + .1, 24.56); e = BEAM[1] + .30; L = [('W', Polygon([(e, S_UP + .45), (x0 - .32, y0 - .32), (x0 - .32, y1 + .32), (e, 24.1)])), ('N', Polygon([(e, 24.1), (x0 - .32, y1 + .32), (x1, y1 + .32), (x1, 24.1)]))]; lay(bay, slot, L)
     U = lambda a, b: BOX(x0 + a, y0 + a, x1 + .05, y1 - a).difference(BOX(x0 + b, y0 + b, x1 + 1, y1 - b)); flat(p, U(-.1, .40), CEIL + .19, CEIL + .25, 'black_slot'); flat(p, U(.35, .80), CEIL - .07, CEIL + .26, 'wall_white', side='black_slot')
     for k in range(9): spot(p, x0 + .175, y0 + .9 + (y1 - y0 - 1.8) * k / 8, CEIL + .19, .05)
     for k in range(5): [spot(p, x0 + 1.6 + 2.35 * k, b, CEIL + .19, .05) for b in (y0 + .175, y1 - .175)]
-    pull(p, 'wall_white', F, [(19.7, CEIL + .1), (19.7, 10.70), (20.2, 10.70), (20.2, 9.65), (23.6, 9.65), (23.6, 10.70), (24.1, 10.70), (24.1, CEIL + .1)], -24.54, -S_UP + .1)          # the great beam
+    b0, b1, bz = BEAM; pull(p, 'wall_white', F, [(b0, CEIL + .1), (b0, bz), (b0 + 1.45, bz), (b0 + 1.60, bz - .10), (b1 - 1.60, bz - .10), (b1 - 1.45, bz), (b1, bz), (b1, CEIL + .1)], -24.54, -S_UP + .1)          # the great beam, its middle a little lower
 # ---------------------------------------------------------------- the lanterns
 def pane(p, P, mat, back, thick=.03, uv=None):
     """a flat plate: P in the hall's axes, counter-clockwise as one sees its front; uv for the front"""
@@ -220,7 +221,7 @@ def lantern_east():
     E -= .02; B, T = g(1.3, z1 + .092), g(-.3, 18.0)
     for s in np.linspace(0, 1, 9): L = lambda P, Q: tuple(P[k] + (Q[k] - P[k]) * s for k in range(3)); bar(p, 'steel_tube', L(B[0], B[1]), L(T[0], T[1]), .06, .10); bar(p, 'steel_tube', L(T[0], T[1]), L(T[3], T[2]), .06, .10)
     for s in (.33, .66): L = lambda P, Q: tuple(P[k] + (Q[k] - P[k]) * s for k in range(3)); [bar(p, 'steel_tube', L(B[m], B[n]), L(T[m], T[n]), .06, .10) for m, n in ((1, 2), (0, 3))]; bar(p, 'steel_tube', L(T[0], T[3]), L(T[1], T[2]), .06, .10)
-    pull(p, 'dark_panel', GY, [(Y0 - .3, CEIL - .02), (Y1 + .3, CEIL - .02), (Y1 - i + .1, z1), (Y1 - i + 1.3, z1 + .05), (T[1][1] + .06, 18.07), (T[0][1] - .06, 18.07), (Y0 + i - 1.3, z1 + .05), (Y0 + i - .1, z1)], x1 + .06, x1 + .16)
+    pull(p, 'dark_panel', GY, [(Y0 - .3, CEIL - .02), (Y1 + .3, CEIL - .02), (Y1 - i + .1, z1), (Y1 - i + 1.3, z1 + .05), (T[1][1] + .13, 18.10), (T[0][1] - .13, 18.10), (Y0 + i - 1.3, z1 + .05), (Y0 + i - .1, z1)], x1 + .06, x1 + .16)
     p = 'frames'; n, z, step, half, less = RINGS
     for k in range(6):
         a0, b1, zz = 34.0 + less * k, 16.1 - less * k, 10.5 + step * k; g = unary_union([BOX(a0, -.6, a0 + .09, b1), BOX(a0, b1 - .09, 39.4, b1)]); flat(p, g, zz, zz + .20, 'ring_dark' if k == 0 else 'gold'); flat(p, BOX(a0 - .006, -.6, a0 + .01, b1 + .006), zz + .165, zz + .187, 'led'); flat(p, BOX(a0 + .02, b1 - .01, 39.4, b1 + .006), zz + .165, zz + .187, 'led')
@@ -265,9 +266,10 @@ class Unit:
         s.p, s.G, s.w, s.z, s.deep, s.head = p, along(x, y, *d), w, z, deep, head; s.q = random.Random(seed if seed is not None else text + str(round(x * 7 + y * 3))); s.B('wall_white' if kind in ('hoard',) else sign, 0.0, w, -.10, .16, head, head + fas + more)
         if text:
             big = min(.30, (w - .5) / max(1, len(text)) / .68); s.T(ink, w / 2, -.10, head + fas / 2 - .01, big, text)
+        if kind in ('shut', 'dark', 'hoard'): s.B('wall_white', -.035, w + .035, .085, .11, -.33, head + .03)          # a board behind, a little wider: no light between two fronts
         if kind in ('shut', 'dark'): s.B('shutter' if kind == 'shut' else 'shutter_dark', .05, w - .05, .0, .06, -.22, head + .02); [s.B('brushed', a, a + .07, -.03, .08, -.23, head + .01) for a in (.007, w - .077)]; return
-        if kind == 'hoard': s.B('poster', .006, w - .006, .012, .06, -.22, head + .02); return
-        D = deep; s.B(floor, .012, w - .012, -.012, D - .012, -.24, -.006); s.B('shop_wall', .006, .08, .012, D, -.1, 3.05); s.B('shop_wall', w - .08, w - .006, .012, D, -.1, 3.05); s.B('shop_wall', .05, w - .05, D - .1, D, -.11, 3.04); s.B('shop_wall', .05, w - .05, .012, D - .05, 2.98, 3.06)
+        if kind == 'hoard': s.B('poster', .006, w - .006, .012, .06, -.34, head + .02); return
+        D = deep; s.B(floor, .012, w - .012, -.012, D - .012, -.24, -.006); s.B('shop_wall', -.028, .08, .012, D, -.1, 3.05); s.B('shop_wall', w - .08, w + .028, .012, D, -.1, 3.05); s.B('shop_wall', .05, w - .05, D - .1, D, -.11, 3.04); s.B('shop_wall', .05, w - .05, .012, D - .05, 2.98, 3.06)
         open_ = 1.9 if w > 3.6 else 1.3; c = w / 2 if kind != 'kiosk' else w / 2; lo, hi = c - open_ / 2, c + open_ / 2
         if kind != 'kiosk':
             for a0, a1 in ((.0, lo), (hi, w)):
@@ -331,10 +333,10 @@ class Unit:
 S, N, W, E = (1, 0), (-1, 0), (0, -1), (0, 1)          # the direction in which a shop's front runs, by the side of the hall it lies on
 def wall(p, m, x0, x1, y0, y1, z0, z1): bx(p, m, x0, x1, y0, y1, z0, z1)
 def upstairs():
-    p = 'shops_up'; top = CEIL + .05; w = 'walls'
+    p = 'shops_up'; top = CEIL + .24; w = 'walls'
     wall(w, 'wall_white', W_UP - .25, NE_UP + .25, S_UP - .25, S_UP, 8.78, top); wall(w, 'wall_white', W_UP - .25, W_UP, S_UP - .2, N_UP + .2, 8.78, top); wall(w, 'wall_white', W_UP - .2, NE_UP + .25, N_UP, N_UP + .2, 8.00, NCEIL + .1)
     # south: picture frames, gifts, dry cleaning and keys, nails
-    K = dict(head=2.75, fas=.62, more=.08); z = UP; cuts = [-2.0, 6.5, 15.5, 25.0, 34.0]
+    K = dict(head=2.75, fas=.62, more=.08); z = UP; cuts = [-2.0, 6.5, 16.2, 28.9, 37.2]
     wall(w, 'wall_white', W_UP - .2, cuts[0] + .25, S_UP - .2, S_UP, UP - .05, 8.8); wall(w, 'wall_white', cuts[-1] - .25, NE_UP + .2, S_UP - .2, S_UP, UP - .05, 8.8); wall(w, 's_green', -4.4, -3.5, S_UP - .01, S_UP + .03, UP - .01, UP + 2.05)
     for c in cuts: wall(w, 'wall_white', c - .28, c + .28, S_UP - .2, S_UP, UP - .05, 8.8); pilaster(c, S_UP, (0, 1), UP, CEIL - .03)
     Unit(p, cuts[0] + .28, S_UP, S, cuts[1] - cuts[0] - .56, z, 'nails', 's_black', 'NAILS', **K); Unit(p, cuts[1] + .28, S_UP, S, 4.2, z, 'cleaner', 's_blue', 'DRY CLEANING', **K); Unit(p, cuts[1] + 4.50, S_UP, S, cuts[2] - cuts[1] - 4.78, z, 'keys', 's_red', 'KEYS CUT', **K); Unit(p, cuts[2] + .28, S_UP, S, cuts[3] - cuts[2] - .56, z, 'shut', 's_black', 'PICTURE FRAMES', **K); Unit(p, cuts[3] + .28, S_UP, S, cuts[4] - cuts[3] - .56, z, 'cards', 's_plum', 'GIFTS', **K)
@@ -343,12 +345,12 @@ def upstairs():
     for c in Y: wall(w, 'wall_white', W_UP - .2, W_UP, c - .28, c + .28, UP - .05, 8.8); pilaster(W_UP, c, (1, 0), UP, CEIL - .03 if c < 24 else NCEIL - .03)
     for a, b, kind, sign, text, ink in ((0, 1, 'books', 's_teal', 'BOOKS', 'white'), (1, 2, 'phones', 's_black', 'VAPES', 'white'), (2, 3, 'hair', 's_cream', 'HAIRDRESSER', 'black'), (3, 4, 'hair', 's_red', 'BEAUTY', 'white')): Unit(p, W_UP, Y[a] - .28, W, Y[a] - Y[b] - .56, z, kind, sign, text, ink, **K)
     # north: the gym's long dark front; north-east: the same glass
-    for x in (-2.6, 8.8, 20.2, 31.6): pilaster(x, N_UP, (0, -1), UP, NCEIL - .03)
+    for x in COLS[::2]: pilaster(x, N_UP, (0, -1), UP, NCEIL - .03)
     def dark(x0, y0, x1, y1, door):
         d = math.dist((x0, y0), (x1, y1)); G = along(x0, y0, (x1 - x0) / d, (y1 - y0) / d); B = lambda m, a0, a1, b0, b1, c0, c1: X.box(p, m, G, a0, a1, b0, b1, c0 + Z0, c1 + Z0); B('dark_glass', .008, d - .008, .02, .104, UP - .03, 8.02); B('front_dark', .0, d, -.02, .11, 7.92, 8.06); B('front_dark', .0, d, -.01, .11, UP - .02, UP + .13); n = max(1, round(d / 2.6)); [B('front_dark', a - .03, a + .03, -.012, .05, UP, 8.0) for a in [d * i / n for i in range(1, n)] + [.03, d - .03]]
         if door: B('front_dark', door - 1.0, door + 1.0, -.03, .03, UP + .0, UP + 2.35); B('dark_glass', door - .93, door - .03, -.036, .0, UP + .08, UP + 2.27); B('dark_glass', door + .03, door + .93, -.036, .0, UP + .08, UP + 2.27); [B('brushed', door + e * .12 - .015, door + e * .12 + .015, -.09, -.06, UP + .8, UP + 1.5) for e in (-1, 1)]
     wall(w, 'wall_white', W_UP - .1, NE_UP + .1, N_UP + .12, N_UP + .2, UP - .05, 8.1)
-    for x0, x1, door in ((-5.4, -2.84, 0), (-2.36, 8.56, 7.0), (9.04, 19.96, 0), (20.44, 31.36, 0), (31.84, 39.5, 0)): dark(x1, N_UP, x0, N_UP, door)
+    for x0, x1, door in zip([-5.4] + [x + .24 for x in COLS[::2]], [x - .24 for x in COLS[::2]] + [39.5], (0, 6.2, 0, 0, 0)): dark(x1, N_UP, x0, N_UP, door)
     X.write(p, 'white', at(14.5, N_UP + .02 - PAINT, 7.1), dirn(1, 0), (0, 0, 1), .46, 'GYM'); dark(NE_UP, 11.35, NE_UP, 30.3, 0); wall(w, 'wall_white', NE_UP, NE_UP + .2, 11.0, N_UP + .2, 8.00, top); wall(w, 'wall_white', NE_UP + .12, NE_UP + .2, 11.0, N_UP + .2, UP - .05, 8.1)
 def block():
     """the white block in the east, with windows, that juts into the lantern; beside it the way to the lifts upstairs"""
@@ -389,7 +391,7 @@ def below():
     Unit(p, E_LO, 4.2, E, 6.3, z, 'keys', 's_red', 'KEYS AND REPAIRS', deep=4.6); Unit(p, E_LO, 10.95, E, 5.8, z, 'store', 's_cream', 'PERFUME', 'black', deep=4.6); wall(w, 'wall_white', E_LO, E_LO + .25, 10.45, 11.0, -.05, LOW + .05); wall(w, 'wall_white', E_LO, E_LO + .25, 3.91, 4.25, -.05, LOW + .05); wall(w, 'wall_white', E_LO, E_LO + .25, 16.7, 16.99, -.05, LOW + .05); pilaster(E_LO, 10.72, (-1, 0), 0.0, LOW - .02); pilaster(E_LO, 4.05, (-1, 0), 0.0, LOW - .02, w=.34)
     wall(w, 's_plum', E_LO + .2, LOBBY + .1, 3.9, 4.05, -.04, LOW + .05); wall(w, 's_plum', E_LO - .1, LOBBY + .1, S_LO - .21, S_LO, -.04, LOW + .05); wall(w, 's_plum', LOBBY, LOBBY + .15, S_LO - .1, 4.0, -.03, LOW + .04); lifts(LOBBY, -.1, 0.0, w); words('signs', 'white', LOBBY - PAINT, 2.95, 1.9, (-1, 0), .95, 'G'); words('signs', 'white', LOBBY - PAINT, 2.95, 1.05, (-1, 0), .13, 'CAR PARK ^'); hang(38.6, .8, 2.85, (-1, 0), 'LIFTS  CAR PARK')
     # west side: a hoarding, a dark shutter, the slanting kiosk; the way to the south-west
-    Unit(p, W_LO, 23.75, W, 9.6, z, 'dark', 's_red', ''); Unit(p, W_LO, 13.7, W, 4.5, z, 'hoard'); wall(w, 'wall_white', -.2, W_LO, 13.68, 14.17, -.05, LOW + .05); pilaster(W_LO, 13.93, (1, 0), 0.0, LOW - .02); wall(w, 'wall_white', -.25, W_LO, 23.73, N_LO + .1, -.05, LOW + .05); d = math.dist((0, 9.1), (-6.0, 4.4)); Unit(p, 0.0, 9.15, (-6.0 / d, -4.7 / d), d + .05, z, 'shut', 's_teal', 'KIOSK', head=2.72, fas=.60, more=.0)
+    Unit(p, W_LO, 23.75, W, 9.6, z, 'dark', 's_red', ''); Unit(p, W_LO, 13.7, W, 4.5, z, 'hoard'); wall(w, 'wall_white', -.2, W_LO, 13.68, 14.17, -.05, LOW + .05); pilaster(W_LO, 13.93, (1, 0), 0.0, LOW - .02); wall(w, 'wall_white', -.25, W_LO, 23.73, N_LO + .1, -.05, LOW + .05); d = math.dist((0, 9.1), (-6.0, 4.4)); Unit(p, 0.0, 9.15, (-6.0 / d, -4.7 / d), d + .05, z, 'shut', 's_teal', 'KIOSK', head=2.72, fas=.60, more=.055)
     wall('signs', 's_plum', W_LO, W_LO + .03, 9.6, 13.3, .35, 2.6); wall(w, 'wall_white', SW_END, -5.9, 4.4, 4.6, -.05, LOW + .05); [wall('signs', m, x0, x0 + 1.1, 4.37, 4.4, .9, 2.5) for x0, m in ((-9.2, 's_teal'), (-12.0, 's_orange'), (-16.5, 's_blue'))]
     wall(w, 'wall_white', W_LO - .1, MALL_N[0], N_LO, N_LO + .2, -.05, LOW + .05); pilaster(.85, N_LO, (0, -1), 0.0, LOW - .10)
 def leaves_on(x, y, wide, z0, high, s=1):
@@ -400,8 +402,9 @@ def leaves_on(x, y, wide, z0, high, s=1):
 def doors(x, y, d, w, z, open_=True, p='doors'):
     """a white frame with sliding doors and six dark panes over them; (x, y) one end, d where it runs"""
     G = along(x, y, *d); B = lambda m, a0, a1, b0, b1, c0, c1: X.box(p, m, G, a0, a1, b0, b1, c0 + z + Z0, c1 + z + Z0); [B('front_white', a, a + .10, -.07, .07, -.02, 3.37) for a in (.0, w - .10)]; B('front_white', .05, w - .05, -.11, .11, 2.25, 2.56); B('front_white', .05, w - .05, -.06, .06, 3.25, 3.37); B('dark_glass', .06, w - .06, -.02, .02, 2.54, 3.28); [B('front_white', w * i / 6 - .035, w * i / 6 + .035, -.045, .045, 2.55, 3.26) for i in range(1, 6)]
-    def leaf(a0, a1, b): B('rail_glass', a0 + .03, a1 - .03, b - .008, b + .008, .07, 2.22); [B('front_white', a, a + .05, b - .022, b + .022, .012, 2.255) for a in (a0, a1 - .05)]; B('front_white', a0 + .04, a1 - .04, b - .020, b + .020, .012, .10); [B('poster', a0 + .05 + .11 * k, a0 + .12 + .11 * k, b - .0145, b + .0145, 1.05, 1.11) for k in range(int((a1 - a0 - .15) / .11))]
-    q = (w - .20) / 4; leaf(.10, .10 + q, -.030); leaf(w - .10 - q, w - .10, -.030); o = 0.0 if open_ else q - .05
+    def leaf(a0, a1, b): B('rail_glass', a0 + .03, a1 - .03, b - .008, b + .008, .07, 2.262); [B('front_white', a, a + .05, b - .022, b + .022, -.012, 2.255) for a in (a0, a1 - .05)]; B('front_white', a0 + .04, a1 - .04, b - .020, b + .020, -.012, .10); [B('poster', a0 + .05 + .11 * k, a0 + .12 + .11 * k, b - .0145, b + .0145, 1.05, 1.11) for k in range(int((a1 - a0 - .15) / .11))]
+    q = (w - .20) / 4; leaf(.10, .10 + q, -.030); leaf(w - .10 - q, w - .10, -.030); o = 0.0 if open_ else q - .032
+    if not open_: B('front_dark', w / 2 - .022, w / 2 + .022, .050, .064, -.010, 2.257)          # the brush where the two leaves meet
     leaf(.13 + o, .13 + o + q, .035); leaf(w - .13 - o - q, w - .13 - o, .035)
 def mall_north():
     p = 'shops_down'; w = 'walls'; x0, x1 = MALL_N
@@ -440,7 +443,7 @@ def furniture():
 # ---------------------------------------------------------------- where one walks (the test goes these ways), lights, what the PC has to know
 def routes():
     e = lambda s, l: es(s, l, 0)[:2]; up = [e(-1.4, .8), e(15.4, .8)]; L = dict(
-        from_braccan_walk=(0.0, [(71.0, 20.7), (38.0, 21.3), (31.0, 21.6), (19.0, 18.0), (11.0, 11.0)]), up_the_left_escalator=(0.0, up), up_the_right_escalator=(0.0, [e(-1.4, -.8), e(15.4, -.8)]), round_the_gallery=(UP, [e(15.4, .8), (36.3, 16.4), (36.2, 4.0), (35.6, .6), (31.5, -2.0), (1.6, -2.0), (-2.4, 2.6), (-2.4, 22.4), (-.6, 27.6), (36.4, 27.6), (37.4, 19.0)]), upstairs_to_the_lifts=(UP, [(36.2, 4.0), (36.4, .3), (45.3, .3)]),
+        from_braccan_walk=(0.0, [(71.0, 20.7), (38.0, 21.3), (31.0, 21.6), (19.0, 18.0), (11.0, 11.0)]), up_the_left_escalator=(0.0, up), up_the_right_escalator=(0.0, [e(-1.4, -.8), e(15.4, -.8)]), round_the_gallery=(UP, [e(15.4, .8), (36.3, 16.4), (36.2, 4.0), (35.6, .6), (31.5, -2.0), (1.6, -2.0), (-2.4, 2.6), (-2.4, 21.8), (.6, 23.2), (.6, 27.6), (36.4, 27.6), (37.4, 19.0)]), upstairs_to_the_lifts=(UP, [(36.2, 4.0), (36.4, .3), (45.3, .3)]),
         to_the_deck=(0.0, [(11.0, 11.0), (10.6, 18.0), (4.75, 22.5), (4.75, 71.0)]), to_the_ring=(0.0, [(11.0, 11.0), (11.0, 2.5), (2.0, 1.0), (-21.0, 1.0)]), to_the_lifts=(0.0, [(20.0, 1.0), (36.0, .9), (45.2, .8)]), into_the_store=(0.0, [(11.0, 1.0), (14.15, .5), (14.15, -4.1)]), into_the_bookshop=(UP, [(-2.4, 21.75), (-7.3, 21.75)]), into_the_nail_bar=(UP, [(2.25, -2.0), (2.25, -4.9)]), into_the_barber=(0.0, [(4.75, 26.0), (4.75, 30.0), (8.9, 30.0)]))
     return [dict(name=k, z=round(z + Z0, 3), way=[[round(v, 3) for v in at(x, y, 0)[:2]] for x, y in w]) for k, (z, w) in L.items()]
 def main():

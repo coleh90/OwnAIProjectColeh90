@@ -1,16 +1,17 @@
 """Tests for Princess Square's inside (job 51).  They read only out/princess_square.json.gz and routes.json, not the script that made the shapes.     Claude, 1 January 2027, for Project Bracknell.
-    python test_princess.py [solid] [floor] [glass] [walk] [size]          Python 3.11, pip install bpy numpy shapely
+    python test_princess.py [solid] [floor] [glass] [walk] [sky] [size]          Python 3.11, pip install bpy numpy shapely
 
 solid   every body closed and the right way out, no two materials in one plane (../carparks/kit_test.py does it)
 floor   every half metre of the hall, the malls and the gallery there is a floor where it should be, at least 2.4 m of room over it where nothing stands, and a ceiling or a glass roof above
 glass   nobody steps from the gallery into the hall: all round the opening something stands in the way at 0.9 m, but for the escalators' mouth
 walk    a person of 0.6 m in width and 1.8 m in height goes every way in routes.json, steps of 0.2 m at most
+sky     from every two metres of the twelve ways one looks in 12,000 directions: nowhere does one look out of the building but through its open doors
 size    the sizes of FOUND.md, measured in the finished shapes"""
 import collections, gzip, json, math, os, subprocess, sys
 import bpy, numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-HERE = os.path.dirname(os.path.abspath(__file__)); WHAT = sys.argv[1:] or ['solid', 'floor', 'glass', 'walk', 'size']; bad = []
+HERE = os.path.dirname(os.path.abspath(__file__)); WHAT = sys.argv[1:] or ['solid', 'floor', 'glass', 'walk', 'sky', 'size']; bad = []
 def must(ok, s):
     if not ok: bad.append(s); print('   WRONG: ' + s)
     return ok
@@ -51,6 +52,29 @@ def glass():
     G = []
     for q in free: (G[-1].append(q) if G and math.dist(G[-1][-1], q) < .16 else G.append([q]))
     print('   gaps: %s' % ', '.join('%.1f m at x %.1f y %.1f' % (math.dist(g[0], g[-1]) + .1, *np.mean(g, 0)) for g in G[:12])); f = np.array(max(G, key=len)) if G else np.zeros((0, 2)); wide = float(np.hypot(*(f.max(0) - f.min(0)))) if len(f) else 0; must(len([g for g in G if len(g) > 2]) == 1, 'more than one mouth'); print('   %d places round the opening; open only for %.1f m, round x %.1f, y %.1f, where the escalators arrive' % (n, wide, *(f.mean(0) if len(f) else (0, 0)))); must(2.0 < wide < 3.4 and np.hypot(*(f.mean(0) - (30.75, 16.05))) < 1.0, 'the gallery is open somewhere else: %s' % f[:4].round(1).tolist())
+def sky():
+    print('\nsky'); n = 12000; i = np.arange(n) + .5; z = 1 - 2 * i / n; a = np.pi * (1 + 5 ** .5) * i; r = np.sqrt(1 - z * z); D = [Vector(d) for d in np.stack([r * np.cos(a), r * np.sin(a), z], 1).tolist()]; gaps = {}; eyes = out = 0
+    doors = [(np.array(d['a']) - O[:2], np.array(d['b']) - O[:2], d['floor'], d['head']) for d in json.load(open(os.path.join(HERE, 'places.json')))['doors'] if d['open']]
+    def through(e, d):
+        for a, b, lo, hi in doors:
+            t, u = b - a, np.array(d[:2]); k = u[0] * -t[1] + u[1] * t[0]
+            if abs(k) < 1e-9: continue
+            q = a - np.array(e[:2]); s = (q[0] * -t[1] + q[1] * t[0]) / k; v = (u[0] * q[1] - u[1] * q[0]) / k
+            if s > 0 and -.02 <= v <= 1.02 and lo - .1 <= e[2] + d[2] * s <= hi + .1: return True
+        return False
+    for r in json.load(open(os.path.join(HERE, 'routes.json')))['foot']:
+        P = np.array(r['way'], float) - O[:2]; h = r['z']
+        for a, b in zip(P, P[1:]):
+            for t in np.arange(0, 1, 2.0 / max(2.0, math.hypot(*(b - a)))):
+                p = a + (b - a) * t; f = ALL.ray_cast(Vector((*p, h + 7.0)) if r['name'].startswith('up_') else Vector((*p, h + 2.2)), DOWN, 12.0); e = Vector((*p, (f[0][2] if f[0] is not None else h) + 1.65)); x, y, zz = back(e)
+                if x > 66.5 or y > 71.5 or x < -21.5: continue          # before the doors
+                eyes += 1
+                for d in D:
+                    if ALL.ray_cast(e, d, 400.0)[0] is None:
+                        if through(e, d): out += 1
+                        else: gaps.setdefault((r['name'], tuple(round(c, 1) for c in back(e))), []).append(d)
+    for (k, e), d in list(gaps.items())[:14]: m = sum(d, Vector()).normalized(); g = back(Vector(O * 0) + m + w(0, 0)); print('   gap seen from %-22s %s: %d rays, towards %s' % (k.replace('_', ' '), e, len(d), tuple(round(float(c), 3) for c in g)))
+    print('   %d places, %d looks: %d go out through the open doors, %d through a gap' % (eyes, eyes * n, out, sum(map(len, gaps.values())))); must(not gaps, 'one looks out through a gap at %d places' % len(gaps))
 def walk():
     print('\nwalk'); ring = [(0.0, 0.0)] + [(q * math.cos(t * math.pi / 6), q * math.sin(t * math.pi / 6)) for q in (.15, .29) for t in range(12)]
     for r in json.load(open(os.path.join(HERE, 'routes.json')))['foot']:
@@ -72,7 +96,7 @@ def walk():
 def size():
     print('\nsize'); A = lambda x, y, z, dx, dy, t=ALL, d=60.0: (lambda h: h[3] if h[0] is not None else None)(t.ray_cast(w(x, y, z), DIR(dx, dy), d)); band, _ = tree(lambda p, m: p == 'gallery'); L = []
     L.append(('opening, west to east', 34.0, A(15, 8, 5.45, -1, 0, band) + A(15, 8, 5.45, 1, 0, band), .06)); L.append(('opening, south to north', 24.4, A(15, 8, 5.45, 0, -1, band) + A(15, 8, 5.45, 0, 1, band), .06))
-    up = lambda x, y, z: (lambda h: h[0][2] - PL['floor'])(ALL.ray_cast(w(x, y, z), UPW, 40)); dn = lambda x, y, z: (lambda h: h[0][2] - PL['floor'])(ALL.ray_cast(w(x, y, z), DOWN, 40)); L += [('floor of the gallery', 5.4, dn(-2.5, 12, 7), .01), ('ceiling', 11.1, up(-4, -2, 7), .02), ('underside of the beam', 9.65, up(22, 8, 6), .01), ('ceiling over the northern gallery', 8.7, up(5.4, 27.1, 6.5), .03), ('ceiling of the malls', 3.35, up(50, 20.5, 1.5), .02)]
+    up = lambda x, y, z: (lambda h: h[0][2] - PL['floor'])(ALL.ray_cast(w(x, y, z), UPW, 40)); dn = lambda x, y, z: (lambda h: h[0][2] - PL['floor'])(ALL.ray_cast(w(x, y, z), DOWN, 40)); L += [('floor of the gallery', 5.4, dn(-2.5, 12, 7), .01), ('ceiling', 11.1, up(-4, -2, 7), .02), ('underside of the beam, its middle', 10.20, up(21.2, 8, 6), .01), ('ceiling over the northern gallery', 8.7, up(5.4, 27.1, 6.5), .03), ('ceiling of the malls', 3.35, up(50, 20.5, 1.5), .02)]
     for p, n0, side in (('frames', 12, 9.5),):
         g = J['pieces'][p]; gold = np.array([back(v) for m in ('gold', 'ring_dark') for v in g[m]['v']]); wst = gold[gold[:, 0] < 20]; zs = sorted({round(z, 2) for z in wst[:, 2]}); lows = [z for z in zs if any(abs(z + .2 - q) < .015 for q in zs)]; L.append(('frames in the western lantern', n0, len(lows), 0)); k = wst[np.abs(wst[:, 2] - lows[0]) < .01]; L += [('the lowest one, its side', side, float(np.ptp(k[:, 0])), .02), ('the lowest one, over the floor', 10.42, lows[0], .02), ('from one to the next', .82, (lows[-1] - lows[0]) / (len(lows) - 1), .005)]; est = gold[gold[:, 0] > 20]; zs = sorted({round(z, 2) for z in est[:, 2]}); L.append(('frames in the eastern lantern', 6, len([z for z in zs if any(abs(z + .2 - q) < .015 for q in zs)]), 0))
     s = np.array([back(v) for v in J['pieces']['escalators']['esc_step']['v']]); q = s[s[:, 2] > .2]; ax = (q[:, 0] + q[:, 1]) / math.sqrt(2); hi, lo = q[q[:, 2] > 5.0], q[(q[:, 2] > .15) & (q[:, 2] < .6)]; run = ((hi[:, 0] + hi[:, 1]).mean() - (lo[:, 0] + lo[:, 1]).mean()) / math.sqrt(2); L.append(('slope of the escalators, degrees', 30.0, math.degrees(math.atan2(hi[:, 2].mean() - lo[:, 2].mean(), run)), .8))

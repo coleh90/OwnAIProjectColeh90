@@ -111,7 +111,18 @@
    4.6
   ],
   "fov": 74,
-  "high": 0.66
+  "high": 0.66,
+  "ground": true,
+  "exposure": 0.9,
+  "hide": [
+   "lantern_west",
+   "lantern_east",
+   "ceiling",
+   "frames",
+   "block",
+   "shops_up",
+   "band"
+  ]
  },
  "9_along_the_gallery": {
   "eye": [

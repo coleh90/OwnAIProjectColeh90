@@ -7,7 +7,7 @@
 
 | file | what |
 |---|---|
-| `out/princess_square.json.gz` | 70,794 triangles in 20 pieces, in the same form as the car parks (origin E 486950, N 169194, z 0) |
+| `out/princess_square.json.gz` | 71,134 triangles in 20 pieces, in the same form as the car parks (origin E 486950, N 169194, z 0) |
 | | `floors`, `gallery` (the upper floor), `malls` (ceilings below), `band` (1,000 timber slats), `rails`, `columns`, `ceiling`, `lantern_west`, `lantern_east`, `frames` (12 and 6 of them), `escalators`, `walls`, `pilasters`, `shops_up`, `shops_down`, `block`, `signs`, `doors`, `furniture`, and `portal` (the front on Braccan Walk: leave it out if yours has one) |
 | `materials.json`, `pictures/` | 57 materials; 12 pictures, all reckoned by `make_pictures.py` |
 | `places.json` | the three ways in, what has to be free of your shapes, where the glass roofs stick out |
@@ -36,15 +36,16 @@
 - The mall to The Deck climbs evenly by 1.6 m. Only its two ends are known: 75.4 m here, 77.12 m on The Deck's drawing.
 - Two long benches and four bins in the hall.
 - The trees are my own, not copies of theirs. The floor's pattern is strewn at random.
+- The timber's colour comes from two press photos, as its brightness beside the white wall. By eye it is a golden oak.
 - The malls are as high as the gallery's underside, 3.35 m, with two rows of round lamps.
 
 ## Tests
-`python test_princess.py`
+`python test_princess.py`. The newest one is `sky`: from every two metres of the twelve ways it looks in 12,000 directions. It found slits of 5 to 60 mm that the other tests had let through (between shop fronts, over the glass doors, above the kiosk), and a wider one at the top of a wall. They are closed.
 ```
 solid
-   70794 triangles in 20 pieces and 57 materials; the smallest 0.1 cm2
-   4097 bodies, all closed and the right way out; 7890 flat faces, 5 to 13 mm before a body
-   two materials in one plane, less than 5 mm apart: 0 places one can see (10 more inside other bodies)
+   71134 triangles in 20 pieces and 57 materials; the smallest 0.1 cm2
+   4121 bodies, all closed and the right way out; 7890 flat faces, 5 to 13 mm before a body
+   two materials in one plane, less than 5 mm apart: 0 places one can see (11 more inside other bodies)
 floor
    hall                    3692 places, no floor at 0, something stands at 119, nothing overhead at 0; least room overhead 2.40 m
    to Braccan Walk          780 places, no floor at 0, something stands at 4, nothing overhead at 0; least room overhead 3.32 m
@@ -54,13 +55,13 @@ floor
    gallery                 2689 places, no floor at 0, something stands at 147, nothing overhead at 0; least room overhead 3.20 m
    to the lifts upstairs    154 places, no floor at 0, something stands at 0, nothing overhead at 0; least room overhead 2.51 m
 glass
-   gaps: 3.3 m at x 30.7 y 16.1, 0.1 m at x 19.8 y 24.4, 0.1 m at x 0.0 y 15.4
+   gaps: 3.3 m at x 30.7 y 16.1, 0.1 m at x 0.0 y 15.4
    1044 places round the opening; open only for 3.2 m, round x 30.7, y 16.1, where the escalators arrive
 walk
    from braccan walk         59.7 m,  0 steps, none higher than 0.01 m, ends at +0.00 m
    up the left escalator     16.8 m, 28 steps, none higher than 0.19 m, ends at +5.40 m
    up the right escalator    16.8 m, 28 steps, none higher than 0.19 m, ends at +5.40 m
-   round the gallery        132.3 m,  0 steps, none higher than 0.00 m, ends at +5.40 m
+   round the gallery        132.7 m,  0 steps, none higher than 0.00 m, ends at +5.40 m
    upstairs to the lifts     12.6 m,  0 steps, none higher than 0.00 m, ends at +5.40 m
    to the deck               62.9 m,  0 steps, none higher than 0.01 m, ends at +1.61 m
    to the ring               40.6 m,  0 steps, none higher than 0.01 m, ends at +0.01 m
@@ -69,12 +70,14 @@ walk
    into the bookshop          4.9 m,  0 steps, none higher than 0.01 m, ends at +5.39 m
    into the nail bar          2.9 m,  0 steps, none higher than 0.01 m, ends at +5.39 m
    into the barber            8.1 m,  0 steps, none higher than 0.01 m, ends at +0.02 m
+sky
+   213 places, 2556000 looks: 1534 go out through the open doors, 0 through a gap
 size
    opening, west to east                wanted  34.00, is  33.95
    opening, south to north              wanted  24.40, is  24.35
    floor of the gallery                 wanted   5.40, is   5.40
    ceiling                              wanted  11.10, is  11.10
-   underside of the beam                wanted   9.65, is   9.65
+   underside of the beam, its middle    wanted  10.20, is  10.20
    ceiling over the northern gallery    wanted   8.70, is   8.70
    ceiling of the malls                 wanted   3.35, is   3.35
    frames in the western lantern        wanted  12.00, is  12.00
