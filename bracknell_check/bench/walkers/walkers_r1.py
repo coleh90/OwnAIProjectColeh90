@@ -38,7 +38,7 @@ FRONT = 0.0                       # degrees: the figures look along +X in their 
 RAMP = 1.6                        # s before something in his way that he begins to go round it, and after it to come back
 HIDE_Z = -200000.0
 CROWN = dict(spot=(8890.0, 83380.0), up=106.0, z=8687.0)          # the stop at the Crown Wood shops: where the player is put by the key P (crownwood_r1.SPOT, its eye height taken off) and the way he looks there, back along the road
-TWO = ((250.0, -20.0, -14.0), (345.0, 45.0, 10.0), (420.0, -30.0, 0.0), (180.0, 110.0, -20.0), (500.0, 40.0, 5.0), (300.0, 150.0, -25.0), (600.0, 0.0, 0.0), (700.0, 60.0, 0.0))          # where the two may stand: cm up the road from there, cm away from the road, degrees that he is turned from it; the first two that are free
+TWO = ((340.0, -20.0, -62.0), (430.0, 45.0, -96.0), (520.0, -30.0, -75.0), (260.0, 120.0, -60.0), (600.0, 40.0, -90.0), (380.0, 150.0, -70.0), (690.0, 0.0, -80.0), (780.0, 60.0, -60.0))          # where the two may stand: cm up the road from there, cm away from the road, degrees that he is turned from looking up it (-90: he faces the road; one waits with the feet to the kerb and looks up the road now and then); the first two that are free
 TWO_FIGURES = ('rb_woman_40', 'rb_man_60')
 FIGURES = dict(rb_woman_40=12, rb_man_60=12, rb_man_35=12, woman_30=4, man_36=4, man_55=4, woman_62=4, man_28=4, woman_42=4, man_71=4, woman_25=4)          # how many actors of each
 LABEL = 'Live walker'; TAG = 'T5_walkers'; FOLDER = 'Town v4/People'; OWN = '/Game/Bracknell_v3/Town_v4_3/Walkers_20270101'

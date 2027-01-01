@@ -10,7 +10,7 @@
 | `walkers_r1.py` | the game's side: plays them, shows at most 60 within 150 m. Python 3.11, standard library only |
 | `make_walkers.py`, `ways.py`, `clear.py` | made the files: who goes where, where one may walk, when a road is free |
 | `check_walkers.py`, `test_walkers.py`, `unreal.py` | the tests, and the stand-in for Unreal |
-| `draw_walkers.py`, `film.py`, `look/` | the four hours as plans; what the player would see, as pictures |
+| `draw_walkers.py`, `film.py`, `look/` | the four hours as plans; `film_1400.mp4`: ten seconds in Union Square as the script would show them, on an empty ground |
 
 The figures are the eleven of job 42: `../people/rocketbox` (three, they come most often) and `../people/r2` (eight). They have new movements: `stop`, `halt` and `go`, so that nobody freezes in the middle of a step.
 
@@ -23,7 +23,10 @@ W.bring_in(r'...\bracknell_check\bench\people')      the eleven figures with the
 W.prepare()                                          68 hidden actors; save the map
 W.look_over()                                        how high the ground is on all their ways, and what stands there: 2 million places an hour, some minutes
 ```
-**First show him the two at the bus stop:** play, `W.show('two')`, then P (Crown Wood). They stand 3 to 4 m in front of him and look up the road. This needs no `look_over()`.
+**First show him the two at the bus stop:** play, `W.show('two')`, then P (Crown Wood). They stand 3.5 and 4.5 m in front of him with their feet to the kerb, blink, and look round for the bus. This needs no `look_over()`.
+
+![the two at the stop, on an empty ground](look/two_at_the_bus_stop.jpg)
+
 Then `W.show('all')` at 8:00, 14:00, 17:30 or 21:35, in Union Square. `W.share(.3)` shows fewer, `W.show(None)` nobody, `W.status()` says what it sees. For good: `SHOW` at the top of the script.
 
 **What to look at first:** do they look where they go? If they walk sideways, the import has turned them: `FRONT` at the top, 90 or -90. Do their feet slide? Then the import has changed how long a step lasts; `bring_in()` says so.
@@ -87,39 +90,39 @@ all right   (135 s)
 ```
 `python test_walkers.py 1400` (the script in a made-up town with hills, 2,355 houses and hedges, 218 bridges, and a lamp post in the way of 245 people)
 ```
-2. look_over: a town with 2355 houses and hedges, 218 bridges over paths, 25 lamp posts in the way: 36 s
+2. look_over: a town with 2355 houses and hedges, 218 bridges over paths, 25 lamp posts in the way: 39 s
    ground: 0.0002 of the keys more than 3 cm off, the most 6 cm
    245 people would walk into a post: 2 of them are left out, 243 go round it, 0 still touch it; left out without a post near them: 0 (walkers_blocked.json names: [('SM_Lamp', 65)])
 3. the two at the bus stop
-   rb_woman_40 and rb_man_60, 3.5 m and 4.2 m from the player, a shelter stood where the first one wanted to stand; moved 0 times each; 0.0011 ms a picture
+   rb_woman_40 and rb_man_60, 4.3 m and 5.2 m from the player, a shelter stood where the first one wanted to stand; moved 0 times each; 0.0011 ms a picture
 4. the game
-   standing in Union Square, looking round slowly  60 shown at most,  429 came,  370 went, before his eyes 0 and 0; 0.01 m from the file on average, 0.05 at most; feet 0.0 cm off the ground (1 in 100 over 0); steps 0.99 to 1.01 of his pace; wrong movement 0; nobody faster than 2.9 m/s; 0.12 ms
+   standing in Union Square, looking round slowly  60 shown at most,  429 came,  370 went, before his eyes 0 and 0; 0.01 m from the file on average, 0.05 at most; feet 0.0 cm off the ground (1 in 100 over 0); steps 0.99 to 1.01 of his pace; wrong movement 0; nobody faster than 2.9 m/s; 0.15 ms
       nobody who walks came nearer to him than 66 cm
-   standing there, always looking the same way     60 shown at most,  102 came,   42 went, before his eyes 0 and 0; 0.01 m from the file on average, 0.05 at most; feet 0.0 cm off the ground (1 in 100 over 0); steps 0.99 to 1.01 of his pace; wrong movement 0; nobody faster than 2.4 m/s; 0.19 ms
+   standing there, always looking the same way     60 shown at most,  102 came,   42 went, before his eyes 0 and 0; 0.01 m from the file on average, 0.05 at most; feet 0.0 cm off the ground (1 in 100 over 0); steps 0.99 to 1.01 of his pace; wrong movement 0; nobody faster than 2.4 m/s; 0.18 ms
       nobody who walks came nearer to him than 75 cm
-   along The Avenue on foot                        60 shown at most,  598 came,  538 went, before his eyes 0 and 0; 0.01 m from the file on average, 0.05 at most; feet 0.0 cm off the ground (1 in 100 over 0); steps 0.99 to 1.01 of his pace; wrong movement 0; nobody faster than 1.7 m/s; 0.19 ms
-   down to Princess Square, running                60 shown at most,  267 came,  237 went, before his eyes 0 and 0; 0.01 m from the file on average, 0.05 at most; feet 0.0 cm off the ground (1 in 100 over 0); steps 0.99 to 1.01 of his pace; wrong movement 0; nobody faster than 2.1 m/s; 0.15 ms
-   round the bus station                           14 shown at most,   16 came,    5 went, before his eyes 0 and 0; 0.01 m from the file on average, 0.05 at most; feet 0.0 cm off the ground (1 in 100 over 0); steps 0.99 to 1.01 of his pace; wrong movement 0; nobody faster than 1.5 m/s; 0.06 ms
-   by car through the town at 30 mph               44 shown at most,   74 came,   74 went, before his eyes 0 and 0; 0.01 m from the file on average, 0.05 at most; feet 0.0 cm off the ground (1 in 100 over 0); steps 0.99 to 1.01 of his pace; wrong movement 0; nobody faster than 1.5 m/s; 0.06 ms
-   jumps across the town                           60 shown at most,  101 came,  101 went, before his eyes 0 and 0; 0.01 m from the file on average, 0.05 at most; feet 0.0 cm off the ground (1 in 100 over 1); steps 0.99 to 1.02 of his pace; wrong movement 0; nobody faster than 2.1 m/s; 0.07 ms
-   the hour ends and begins again                  60 shown at most,  481 came,  422 went, before his eyes 0 and 0; 0.01 m from the file on average, 0.05 at most; feet 0.0 cm off the ground (1 in 100 over 0); steps 0.99 to 1.01 of his pace; wrong movement 0; nobody faster than 2.2 m/s; 0.20 ms
-   the buses are out of step: nobody gets on       19 shown at most,   25 came,    7 went, before his eyes 0 and 0; 0.01 m from the file on average, 0.05 at most; feet 0.0 cm off the ground (1 in 100 over 0); steps 0.99 to 1.01 of his pace; wrong movement 0; nobody faster than 1.6 m/s; 0.07 ms
+   along The Avenue on foot                        60 shown at most,  598 came,  538 went, before his eyes 0 and 0; 0.01 m from the file on average, 0.05 at most; feet 0.0 cm off the ground (1 in 100 over 0); steps 0.99 to 1.01 of his pace; wrong movement 0; nobody faster than 1.7 m/s; 0.13 ms
+   down to Princess Square, running                60 shown at most,  267 came,  237 went, before his eyes 0 and 0; 0.01 m from the file on average, 0.05 at most; feet 0.0 cm off the ground (1 in 100 over 0); steps 0.99 to 1.01 of his pace; wrong movement 0; nobody faster than 2.1 m/s; 0.10 ms
+   round the bus station                           14 shown at most,   16 came,    5 went, before his eyes 0 and 0; 0.01 m from the file on average, 0.05 at most; feet 0.0 cm off the ground (1 in 100 over 0); steps 0.99 to 1.01 of his pace; wrong movement 0; nobody faster than 1.5 m/s; 0.04 ms
+   by car through the town at 30 mph               44 shown at most,   74 came,   74 went, before his eyes 0 and 0; 0.01 m from the file on average, 0.05 at most; feet 0.0 cm off the ground (1 in 100 over 0); steps 0.99 to 1.01 of his pace; wrong movement 0; nobody faster than 1.5 m/s; 0.04 ms
+   jumps across the town                           60 shown at most,  101 came,  101 went, before his eyes 0 and 0; 0.01 m from the file on average, 0.05 at most; feet 0.0 cm off the ground (1 in 100 over 1); steps 0.99 to 1.02 of his pace; wrong movement 0; nobody faster than 2.1 m/s; 0.05 ms
+   the hour ends and begins again                  60 shown at most,  481 came,  422 went, before his eyes 0 and 0; 0.01 m from the file on average, 0.05 at most; feet 0.0 cm off the ground (1 in 100 over 0); steps 0.99 to 1.01 of his pace; wrong movement 0; nobody faster than 2.2 m/s; 0.13 ms
+   the buses are out of step: nobody gets on       19 shown at most,   25 came,    7 went, before his eyes 0 and 0; 0.01 m from the file on average, 0.05 at most; feet 0.0 cm off the ground (1 in 100 over 0); steps 0.99 to 1.01 of his pace; wrong movement 0; nobody faster than 1.6 m/s; 0.05 ms
    from one movement to the next, seconds of film between the two poses: walk to stop 33 times, half under 0.01, 9 in 10 under 0.01; stop to stand 34 times, half under 0.02, 9 in 10 under 0.02; stand to go 42 times, half under 0.02, 9 in 10 under 0.02; go to walk 40 times, half under 0.01, 9 in 10 under 0.01
-   half of them                                    60 shown at most,   61 came,    1 went, before his eyes 0 and 0; 0.01 m from the file on average, 0.06 at most; feet 0.0 cm off the ground (1 in 100 over 0); steps 0.99 to 1.01 of his pace; wrong movement 0; nobody faster than 2.7 m/s; 0.13 ms
+   half of them                                    60 shown at most,   61 came,    1 went, before his eyes 0 and 0; 0.01 m from the file on average, 0.06 at most; feet 0.0 cm off the ground (1 in 100 over 0); steps 0.99 to 1.01 of his pace; wrong movement 0; nobody faster than 2.7 m/s; 0.10 ms
    the cars are switched off: people walk on (11898 moves), nobody by more than 7 cm from one picture to the next
    a time without a file, show(None): nobody; free actors 68 of 68
 5. the time in Python, ms a picture (this machine; what Unreal needs for its own calls is not in it)
-   all of the file        Union Square             60 shown: 0.091 on average, 0.122 in 95 of 100 at most, 0.24 the slowest
-   all of the file        The Avenue, walking      50 shown: 0.062 on average, 0.095 in 95 of 100 at most, 0.24 the slowest
-   all of the file        bus station              18 shown: 0.036 on average, 0.059 in 95 of 100 at most, 0.11 the slowest
-   all of the file        by car past the centre   47 shown: 0.065 on average, 0.108 in 95 of 100 at most, 0.23 the slowest
-   all of the file        a quiet street            1 shown: 0.017 on average, 0.024 in 95 of 100 at most, 0.06 the slowest
-   half of them, as set   Union Square             59 shown: 0.062 on average, 0.089 in 95 of 100 at most, 0.13 the slowest
-   half of them, as set   The Avenue, walking      30 shown: 0.039 on average, 0.060 in 95 of 100 at most, 0.19 the slowest
-   half of them, as set   bus station               6 shown: 0.017 on average, 0.027 in 95 of 100 at most, 0.07 the slowest
-   half of them, as set   by car past the centre   35 shown: 0.043 on average, 0.074 in 95 of 100 at most, 0.23 the slowest
-   half of them, as set   a quiet street            1 shown: 0.011 on average, 0.016 in 95 of 100 at most, 0.04 the slowest
-   reading the file, once: 106 ms
+   all of the file        Union Square             60 shown: 0.089 on average, 0.119 in 95 of 100 at most, 0.26 the slowest
+   all of the file        The Avenue, walking      50 shown: 0.059 on average, 0.090 in 95 of 100 at most, 0.15 the slowest
+   all of the file        bus station              18 shown: 0.033 on average, 0.053 in 95 of 100 at most, 0.08 the slowest
+   all of the file        by car past the centre   47 shown: 0.061 on average, 0.101 in 95 of 100 at most, 0.15 the slowest
+   all of the file        a quiet street            1 shown: 0.017 on average, 0.023 in 95 of 100 at most, 0.07 the slowest
+   half of them, as set   Union Square             59 shown: 0.061 on average, 0.088 in 95 of 100 at most, 0.13 the slowest
+   half of them, as set   The Avenue, walking      30 shown: 0.037 on average, 0.058 in 95 of 100 at most, 0.10 the slowest
+   half of them, as set   bus station               6 shown: 0.017 on average, 0.027 in 95 of 100 at most, 0.06 the slowest
+   half of them, as set   by car past the centre   35 shown: 0.042 on average, 0.072 in 95 of 100 at most, 0.19 the slowest
+   half of them, as set   a quiet street            1 shown: 0.011 on average, 0.016 in 95 of 100 at most, 0.05 the slowest
+   reading the file, once: 114 ms
 all right   (75 s)
 ```
 The other hours:
@@ -129,7 +132,7 @@ check_walkers.py 1730: all right   (93 s)
 check_walkers.py 2135: all right   (34 s)
 test_walkers.py 0800: all right   (60 s)
 test_walkers.py 1730: all right   (62 s)
-test_walkers.py 2135: all right   (35 s)
+test_walkers.py 2135: all right   (42 s)
 ```
 What Unreal itself needs for moving 60 components and their skeletons isn't in these numbers. I can't measure it here.
 
