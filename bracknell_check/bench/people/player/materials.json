@@ -1,0 +1,76 @@
+[
+ {
+  "name": "person_player",
+  "colour": [
+   99,
+   80,
+   84
+  ],
+  "picture": "pictures/player_colour.jpg",
+  "normal": "pictures/player_tee_normal.jpg",
+  "extra": "pictures/player_tee_extra.jpg",
+  "roughness": 0.7,
+  "metallic": 0,
+  "two_sided": 1,
+  "what": "the player, clothes and hands: curls, purple tie-dyed T-shirt, jeans"
+ },
+ {
+  "name": "person_player_short",
+  "colour": [
+   128,
+   97,
+   65
+  ],
+  "picture": "pictures/player_short_colour.jpg",
+  "normal": "pictures/player_tee_normal.jpg",
+  "extra": "pictures/player_tee_extra.jpg",
+  "roughness": 0.7,
+  "metallic": 0,
+  "two_sided": 1,
+  "what": "the player, clothes and hands: cropped hair, yellow T-shirt, jeans"
+ },
+ {
+  "name": "person_player_hoodie",
+  "colour": [
+   53,
+   47,
+   47
+  ],
+  "picture": "pictures/player_hoodie_colour.jpg",
+  "normal": "pictures/player_hoodie_normal.jpg",
+  "extra": "pictures/player_hoodie_extra.jpg",
+  "roughness": 0.7,
+  "metallic": 0,
+  "two_sided": 1,
+  "what": "the player, clothes and hands: curls, dark hoodie, dark jeans"
+ },
+ {
+  "name": "person_player_head",
+  "colour": [
+   150,
+   98,
+   68
+  ],
+  "picture": "pictures/player_head_colour.jpg",
+  "normal": "pictures/player_head_normal.jpg",
+  "extra": "pictures/player_head_extra.jpg",
+  "roughness": 0.7,
+  "metallic": 0,
+  "two_sided": 1,
+  "what": "the player, head, eyes, mouth and glasses"
+ },
+ {
+  "name": "person_player_hair",
+  "colour": [
+   46,
+   34,
+   28
+  ],
+  "picture": "pictures/player_hair.png",
+  "roughness": 0.85,
+  "metallic": 0,
+  "clip": 0.4,
+  "two_sided": 1,
+  "what": "the player's curls"
+ }
+]

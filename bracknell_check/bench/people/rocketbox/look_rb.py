@@ -29,22 +29,23 @@ def scene(w, h, n=32):
     c = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(c); sc.camera = c; c.data.clip_start = .02; sc.render.engine = 'CYCLES'; sc.cycles.samples = n; sc.cycles.use_denoising = True; sc.cycles.denoiser = 'OPENIMAGEDENOISE'; sc.cycles.transparent_max_bounces = 24; sc.render.resolution_x, sc.render.resolution_y = w, h; sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 92; sc.view_settings.view_transform = 'AgX'; sc.view_settings.exposure = .2; return c
 def shot(c, a, b, wide, f): c.location = a; c.rotation_euler = (Vector(b) - Vector(a)).to_track_quat('-Z', 'Y').to_euler(); c.data.angle = math.radians(wide); bpy.context.scene.render.filepath = f; bpy.ops.render.render(write_still=True); return Image.open(f).copy()
 font = lambda s: next((ImageFont.truetype(p, s) for p in ('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf') if os.path.isfile(p)), ImageFont.load_default())
-what = sys.argv[1:] or ['beside', 'moments', 'faces']
-if 'beside' in what:
-    W, H = 900, 700; c = scene(W, H); S = Image.new('RGB', (2 * W + 12, 3 * (H + 56) + 70), (246, 246, 244)); d = ImageDraw.Draw(S); sets = [('Ours', [One(n, R2) for n in ('woman_42', 'man_71', 'man_28')], dict(stand=(2, 2, 2), walk=(4, 11, 18))), ("Microsoft's", [One(n, HERE) for n in ('rb_woman_40', 'rb_man_60', 'rb_man_35')], dict(stand=(5, 5, 90), walk=(31, 17, 3)))]
-    for r, (t, mv, y, cam) in enumerate((('from 1.5 m', 'stand', .62, ((1.95, 0, 1.58), (0, 0, 1.40), 50)), ('from 5 m', 'stand', .80, ((4.9, 1., 1.60), (0, 0, .90), 31)), ('walking, from 10 m', 'walk', 1., ((8.2, 6., 1.65), (0, 0, .90), 18)))):
-        d.text((24, 78 + r * (H + 56)), t, font=font(32), fill=(90, 90, 90))
-        for k, (name, P, at) in enumerate(sets): L = [p.at(mv, at[mv][i], (-.10 if i == 1 and not r else 0, y * (1 - i), 0)) for i, p in enumerate(P)]; S.paste(shot(c, *cam, os.path.join(TMP, 'rb_shot.jpg')), (k * (W + 12), 120 + r * (H + 56))); d.text((k * (W + 12) + 24, 12), name, font=font(44), fill=(30, 30, 30)); [bpy.data.objects.remove(o) for o in L]
-    S.save(os.path.join(OUT, 'beside.jpg'), quality=90)
-if 'moments' in what:
-    c = scene(1900, 480, 20); I = []
-    for n, k in (('rb_woman_40', 'walk'), ('rb_man_35', 'walk'), ('rb_woman_40', 'stand'), ('rb_man_60', 'stand')):
-        p = One(n, HERE); N = p.long[k]; L = [p.at(k, N * i / 9, ((i - 4) * .98, 0, 0) if k == 'walk' else (0, (i - 4) * .98, 0)) for i in range(9)]; I.append(shot(c, (0, -11, 1.25) if k == 'walk' else (11, 0, 1.25), (0, 0, .93), 44, os.path.join(TMP, 'rb_shot.jpg'))); [bpy.data.objects.remove(o) for o in L]
-    S = Image.new('RGB', (1900, 480 * len(I))); [S.paste(i, (0, 480 * j)) for j, i in enumerate(I)]; S.save(os.path.join(OUT, 'moments.jpg'), quality=88)
-if 'faces' in what:
-    c = scene(520, 520, 24); I = []
-    for n, t in (('rb_woman_40', (20, 33)), ('rb_man_60', (50, 63)), ('rb_man_35', (50, 63))):
-        p = One(n, HERE)
-        for f in t: o = p.at('stand', f); B = lambda b: np.array((p.a.matrix_world @ p.a.pose.bones['Bip01 ' + b].matrix).translation); nose = B('MNose'); d = nose - B('Head'); d[2] = 0; d /= np.linalg.norm(d); I.append(shot(c, nose + d * .55 + [0, 0, .03], nose + [0, 0, .02], 26, os.path.join(TMP, 'rb_shot.jpg'))); bpy.data.objects.remove(o)
-    S = Image.new('RGB', (520 * len(I), 520)); [S.paste(i, (520 * k, 0)) for k, i in enumerate(I)]; S.resize((2100, 350), Image.LANCZOS).save(os.path.join(OUT, 'faces.jpg'), quality=91)
-print(sorted(os.listdir(OUT)))
+if __name__ == '__main__':
+    what = sys.argv[1:] or ['beside', 'moments', 'faces']
+    if 'beside' in what:
+        W, H = 900, 700; c = scene(W, H); S = Image.new('RGB', (2 * W + 12, 3 * (H + 56) + 70), (246, 246, 244)); d = ImageDraw.Draw(S); sets = [('Ours', [One(n, R2) for n in ('woman_42', 'man_71', 'man_28')], dict(stand=(2, 2, 2), walk=(4, 11, 18))), ("Microsoft's", [One(n, HERE) for n in ('rb_woman_40', 'rb_man_60', 'rb_man_35')], dict(stand=(5, 5, 90), walk=(31, 17, 3)))]
+        for r, (t, mv, y, cam) in enumerate((('from 1.5 m', 'stand', .62, ((1.95, 0, 1.58), (0, 0, 1.40), 50)), ('from 5 m', 'stand', .80, ((4.9, 1., 1.60), (0, 0, .90), 31)), ('walking, from 10 m', 'walk', 1., ((8.2, 6., 1.65), (0, 0, .90), 18)))):
+            d.text((24, 78 + r * (H + 56)), t, font=font(32), fill=(90, 90, 90))
+            for k, (name, P, at) in enumerate(sets): L = [p.at(mv, at[mv][i], (-.10 if i == 1 and not r else 0, y * (1 - i), 0)) for i, p in enumerate(P)]; S.paste(shot(c, *cam, os.path.join(TMP, 'rb_shot.jpg')), (k * (W + 12), 120 + r * (H + 56))); d.text((k * (W + 12) + 24, 12), name, font=font(44), fill=(30, 30, 30)); [bpy.data.objects.remove(o) for o in L]
+        S.save(os.path.join(OUT, 'beside.jpg'), quality=90)
+    if 'moments' in what:
+        c = scene(1900, 480, 20); I = []
+        for n, k in (('rb_woman_40', 'walk'), ('rb_man_35', 'walk'), ('rb_woman_40', 'stand'), ('rb_man_60', 'stand')):
+            p = One(n, HERE); N = p.long[k]; L = [p.at(k, N * i / 9, ((i - 4) * .98, 0, 0) if k == 'walk' else (0, (i - 4) * .98, 0)) for i in range(9)]; I.append(shot(c, (0, -11, 1.25) if k == 'walk' else (11, 0, 1.25), (0, 0, .93), 44, os.path.join(TMP, 'rb_shot.jpg'))); [bpy.data.objects.remove(o) for o in L]
+        S = Image.new('RGB', (1900, 480 * len(I))); [S.paste(i, (0, 480 * j)) for j, i in enumerate(I)]; S.save(os.path.join(OUT, 'moments.jpg'), quality=88)
+    if 'faces' in what:
+        c = scene(520, 520, 24); I = []
+        for n, t in (('rb_woman_40', (20, 33)), ('rb_man_60', (50, 63)), ('rb_man_35', (50, 63))):
+            p = One(n, HERE)
+            for f in t: o = p.at('stand', f); B = lambda b: np.array((p.a.matrix_world @ p.a.pose.bones['Bip01 ' + b].matrix).translation); nose = B('MNose'); d = nose - B('Head'); d[2] = 0; d /= np.linalg.norm(d); I.append(shot(c, nose + d * .55 + [0, 0, .03], nose + [0, 0, .02], 26, os.path.join(TMP, 'rb_shot.jpg'))); bpy.data.objects.remove(o)
+        S = Image.new('RGB', (520 * len(I), 520)); [S.paste(i, (520 * k, 0)) for k, i in enumerate(I)]; S.resize((2100, 350), Image.LANCZOS).save(os.path.join(OUT, 'faces.jpg'), quality=91)
+    print(sorted(os.listdir(OUT)))

@@ -51,7 +51,29 @@ def follow(B, up, order, fps, rest, L, walking):
     for n in order:
         a, z = out[0][n], out[N][n]; dt = a.translation - z.translation; dq = a.to_quaternion() @ z.to_quaternion().inverted()
         for j in range(8): w = 1 - j / 8; M = out[N - j][n]; out[N - j][n] = Matrix.Translation(M.translation + dt * w) @ (dq.slerp(dq.__class__(), 1 - w) @ M.to_quaternion()).to_matrix().to_4x4()
+    if walking: planted(out, go, B, up, order)
     return out, go.length, N / fps
+
+def planted(P, go, B, up, order):
+    """while a foot stands, it stays on its spot although the game moves him on evenly: the leg gives way at hip and knee.  P: one whole step on the spot, first picture = last"""
+    N = len(P) - 1; kids = {}
+    for n in order: kids.setdefault(up[n], []).append(n)
+    def below(n): return [n] + [q for k in kids.get(n, []) for q in below(k)]
+    for s in 'LR':
+        hip, knee, foot, toe = ('Bip01 %s %s' % (s, q) for q in ('Thigh', 'Calf', 'Foot', 'Toe0')); W = np.array([[*(P[f][toe].translation + go * f / N)] for f in range(N)]); T = np.r_[W, W + np.array(go)]; v = np.linalg.norm(np.diff(np.r_[T, T[:1] + 2 * np.array(go)], axis=0), axis=1)[:2 * N]; down = (W[:, 2] < W[:, 2].min() + .016) & (v[:N] < .45 * go.length / N * 1.); D = np.zeros((N, 3)); w = np.zeros(N)
+        if not down.any() or down.all(): continue
+        a = next(i for i in range(N) if down[i] and not down[i - 1]); run = [a + i for i in range(N) if all(down[(a + j) % N] for j in range(i + 1))]; mid = np.median(T[run], axis=0) if run[-1] < 2 * N else T[run[0]]
+        for i in run: D[i % N] = (mid - T[i]) * [1, 1, 0]; w[i % N] = 1
+        for j in range(1, 5):          # the swinging foot takes over little by little
+            for i, e in ((run[0] - j, run[0]), (run[-1] + j, run[-1])):
+                if not w[i % N]: D[i % N] = D[e % N] * (1 - j / 5); w[i % N] = .5
+        for f in range(N + 1):
+            d = Vector(D[f % N].tolist()); Q = P[f]
+            if d.length < 1e-5: continue
+            H, K, A = (Q[q].translation.copy() for q in (hip, knee, foot)); A1 = A + d; a_, b_ = (K - H).length, (A - K).length; c = A1 - H; L = min(c.length, (a_ + b_) * .9995); c = c.normalized() * L; A1 = H + c; x = (a_ * a_ - b_ * b_ + L * L) / (2 * L); y = math.sqrt(max(a_ * a_ - x * x, 0)); e = (K - H) - c.normalized() * (K - H).dot(c.normalized()); K1 = H + c.normalized() * x + e.normalized() * y; r1 = (K - H).rotation_difference(K1 - H).to_matrix().to_4x4(); r2 = (A - K).rotation_difference(A1 - K1).to_matrix().to_4x4(); turn = lambda q, at, to, r: Matrix.Translation(to) @ r @ Matrix.Translation(-at) @ q; low = below(foot)
+            Q[hip] = turn(Q[hip], H, H, r1); Q[knee] = turn(Q[knee], K, K1, r2)
+            for q in low: Q[q] = Matrix.Translation(A1 - A) @ Q[q]
+    return P
 
 def curves(A, name, B, up, order, P):
     act = bpy.data.actions.new(name); slot = act.slots.new(id_type='OBJECT', name=A.name); bag = act.layers.new('all').strips.new(type='KEYFRAME').channelbag(slot, ensure=True); n_ = len(P); T = np.arange(n_, dtype=np.float32); cm = lambda M: Matrix.Translation(M.translation * 100) @ M.to_3x3().to_4x4(); C = {n: cm(B[n]) for n in order}
