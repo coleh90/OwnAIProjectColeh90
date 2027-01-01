@@ -131,14 +131,14 @@ def piece(p, sty, speed=SPEED, note=None, mark=None):
     return say(sounds(p) + (mark or (',' if goes_on(p) else '.')), sty, speed, note)
 def flac(a):
     import soundfile; f = io.BytesIO(); soundfile.write(f, a, SR, format='FLAC', subtype='PCM_16'); return f.getvalue()
-def make(voice, pieces, out, tell=print, given={}):
+def make(voice, pieces, out, tell=print, given=None):
     """-> out.zip and out.json: {voice, rate, pieces: {piece: [file in the zip, seconds, its sounds]}}.  What is there already and would sound the same is taken over"""
     import soundfile; sty = None; L = {}; t0 = time.time(); had = {}; n = 0
     if os.path.exists(out + '.zip') and os.path.exists(out + '.json'):
         J = json.load(open(out + '.json', encoding='utf-8')); same = (J['blend'], J['speed'], J['loudness']) == (VOICES[voice], SPEED, LOUD); old = zipfile.ZipFile(out + '.zip'); had = {(p, q[2]): (old.read(q[0]), q[1]) for p, q in J['pieces'].items() if len(q) > 2} if same else {}
     with zipfile.ZipFile(out + '.zip.part', 'w', zipfile.ZIP_STORED) as z:
         for i, p in enumerate(pieces):
-            s = (given.get(p) or sounds(p)) + (',' if goes_on(p) else '.'); f = '%04d.flac' % i
+            s = (given and given.get(p) or sounds(p)) + (',' if goes_on(p) else '.'); f = '%04d.flac' % i
             if (p, s) in had: b, sec = had[p, s]
             else: sty = style(voice) if sty is None else sty; a = say(s, sty); b, sec = flac(a), round(len(a) / SR, 3); n += 1
             z.writestr(zipfile.ZipInfo(f, (2026, 12, 31, 0, 0, 0)), b); L[p] = [f, sec, s]

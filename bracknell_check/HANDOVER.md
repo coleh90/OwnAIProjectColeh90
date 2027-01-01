@@ -10,6 +10,22 @@
 - **High Street car park:** both openings under the green arch lead in. I had built one in and one out. The owner remembers the way out: at the north end, by the tiny road back onto The Ring. It's built now and needs a hole in the north wall (`openings.json`). Also new: the doors to the two footbridges on the second floor.
 - **The drum:** don't show `closed`. Newer hints say that it may be in use; put no cars in it either.
 
+## Which copy of a script counts
+Fo has read through the code (`fo/REVIEW.md`). I've checked what it says: it is right, and nothing in it breaks the game. It found two copies of `sound_r2.py` that differ; I found five more scripts like that. **On the PC the PC's own file counts, always.** Here it is this one, and `install_r4.py` builds on it and refuses any other:
+
+| script | counts | older, for tests and for looking things up: never put these into the game |
+|---|---|---|
+| `walk_r7.py` | `round4/pc_now/` | `all_scripts/game/`, `bench/next/` |
+| `sound_r2.py` | `round4/pc_now/` | `bench/sound/` (announcer in the old trains too quiet, sounds saved before they loop), `2_sound_r2.py` |
+| `aboard_r1.py` | `round4/pc_now/` | `bench/aboard/aboard_r1.py`, `aboard_fixed.py` |
+| `traffic_r1.py` | `round4/pc_now/`, until step 1 puts `bench/traffic/full/traffic_r4.py` in its place under the same name | `bench/traffic/`, `odd/traffic_r2.py`, `pc/traffic_r3.py` |
+| `drive_r1.py` | `bench/nav/` (29 December, the PC's `drive_new/`) | `all_scripts/game/`, `bench/cars/` with `drive_fixed.py` |
+| `ride_r2.py` | the PC's own: both copies here are right starts for step 5 | |
+
+`near_buses_r1.py` and `time_r1.py`: `round4/pc_now/`, too. Of the scripts that simulate the traffic, those in `bench/traffic/full/` count; `make_full.py` lays them over `lights/` by itself. `kit.py`, `walk.py`, `bench.py` and `compare.py` only share their names.
+
+**What the tests need** is in `requirements.txt` in this folder: for a computer where something may be installed, not for the PC. The game needs none of it.
+
 ## How we work together
 - **Jobs 1 to 42 are done** (13 and 18 were left out on purpose). One thing is open in 39: the drum's heights are worked out, not measured.
 - **A new job:** add it to the end of `TASKS.md` as job 43 and so on, in the form of the others: what is given, what to write, what the test must show. Push, then ask the owner to tell me, because I don't notice a push by myself.
