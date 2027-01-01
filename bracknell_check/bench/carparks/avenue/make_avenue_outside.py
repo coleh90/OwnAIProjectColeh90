@@ -10,8 +10,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); imp
 from kit import Frame, PAINT, Shape, STUFF, materials
 from kit_parts import on
 X = Shape((487040.0, 169540.0)); J = json.load(open(os.path.join(HERE, '..', 'in', 'avenue_outside.json'), encoding='utf-8')); E0, N0 = 487000.0, 169000.0; RND = random.Random(50)
-STUFF.update({'timber': ((147, 112, 84), .80, 'planks before the ramps and round the towers, cedar, weathered brown'), 'timber_grey': ((140, 120, 101), .84, 'the same, gone grey'), 'timber_dark': ((114, 82, 60), .80, 'the same, darker'),
-              'band': ((58, 72, 82), .45, 'steel channels between the tiers of planks, dark blue-grey'), 'white_steel': ((222, 224, 224), .45, 'braces before the planted walls, white'), 'ivy': ((74, 108, 44), .85, 'planted walls and hedges: ivy.  pictures/ivy_colour.jpg and ivy_normal.jpg, a tile of 1.60 x 1.60 m; u and v are in metres'),
+STUFF.update({'timber': ((141, 119, 98), .82, 'planks before the ramps and round the towers, weathered brown, moss at their feet.  pictures/timber_colour.jpg and timber_normal.jpg, a tile of 3.50 x 3.50 m with 14 planks side by side; u and v are in metres, v = 0 at every plank\'s foot'),
+              'band': ((58, 72, 82), .45, 'steel channels between the tiers of planks, dark blue-grey'), 'white_steel': ((222, 224, 224), .45, 'braces before the planted walls, white'), 'ivy': ((85, 120, 47), .85, 'planted walls and hedges: ivy.  pictures/ivy_colour.jpg and ivy_normal.jpg, a tile of 1.60 x 1.60 m; u and v are in metres'),
               'louvre': ((72, 78, 82), .50, 'the closed part under the planting: dark grey metal blades'), 'sign_avenue': ((0, 152, 64), .45, 'the long green board over the way in'), 'panel_white': ((214, 213, 208), .65, 'plain white panels, east side over the roof next door')})
 Z = IN.Z; DECKS = [Z[2], Z[3], Z[4], Z[5]]; TOP = 87.0          # the planted walls begin at floor 1 (74.97) and reach up to 87.0
 # ---------------------------------------------------------------- lines along the front
@@ -44,9 +44,11 @@ def sweep(p, mat, L, C, prof, high, shut=False):
         a, b = R[i], R[(i + 1) % len(C)]; u, v = C[i], C[i + 1] if i + 1 < len(C) else C[i] + (C[1] - C[0])
         for j in range(n): k = (j + 1) % n; X.add(p, mat, [a[j], b[j], b[k], a[k]], [(0, 1, 2, 3)], [(u, w[j]), (v, w[j]), (v, w[j + 1]), (u, w[j + 1])])
     if not shut: T = cut(q(C[0])); uv = lambda c: [(o % 100, d % 100) for o, d in q(c)]; X.add(p, mat, R[0], [t for t in T], uv(C[0])); X.add(p, mat, R[-1], [t[::-1] for t in T], uv(C[-1]))
-def plank(p, at, axis, z0, z1, deep=.25, thick=.048, mat=None):
-    """an upright plank: at its middle (E, N), axis the direction of its depth in plan"""
-    x, y = np.array(axis) / np.hypot(*axis); h, t = deep / 2, thick / 2; C = [(at[0] + x * a - y * b, at[1] + y * a + x * b) for a, b in ((-h, -t), (h, -t), (h, t), (-h, t))]; hexa(p, mat or RND.choices(('timber', 'timber_grey', 'timber_dark'), (5, 3, 2))[0], [(*c, z0) for c in C], [(*c, z1) for c in C])
+def plank(p, at, axis, z0, z1, deep=.25, thick=.048, slant=0.0):
+    """an upright plank: at its middle (E, N), axis the direction of its depth in plan, slant: so much higher is its outer edge's top.  One of the picture's 14 planks is on it"""
+    x, y = np.array(axis) / np.hypot(*axis); h, t = deep / 2, thick / 2; C = [(at[0] + x * a - y * b, at[1] + y * a + x * b) for a, b in ((-h, -t), (h, -t), (h, t), (-h, t))]; u0 = .25 * RND.randrange(14); W_ = [(0, deep), (deep - thick, deep), (deep, 0), (thick, 0)]; L, U = [(*c, z0) for c in C], [(*c, z1 + s) for c, s in zip(C, (-slant, slant, slant, -slant))]
+    X.add(p, 'timber', U, [(0, 1, 2, 3)], [(u0, 2.9), (u0 + deep, 2.9), (u0 + deep, 2.95), (u0, 2.95)]); X.add(p, 'timber', L[::-1], [(0, 1, 2, 3)], [(u0, 0), (u0 + deep, 0), (u0 + deep, .05), (u0, .05)])
+    for i, (a, b) in enumerate(W_): j = (i + 1) % 4; X.add(p, 'timber', [L[i], L[j], U[j], U[i]], [(0, 1, 2, 3)], [(u0 + a, 0), (u0 + b, 0), (u0 + b, U[j][2] - z0), (u0 + a, U[i][2] - z0)])
 CHANNEL = [(-.32, 0), (-.01, 0), (-.01, .03), (-.05, .03), (-.05, .25), (-.01, .25), (-.01, .28), (-.32, .28)]          # a band: its lower edge at dz = 0
 # ---------------------------------------------------------------- the ramps' outer edge: what the bands follow
 def edge(w, k, E, N):
@@ -63,29 +65,43 @@ def half(w):
     for k in range(5):          # the tier that stands on band k; on the highest one only 1.15 m over the ramp
         turn = sgn * (1 if k in (1, 3) else -1); lo = BAND(w, k); hi = BAND(w, k + 1) if k < 4 else lambda c: BAND(w, 4)(c) + .38 + 1.15
         for i in range(n):
-            c = g + (i + .5) * PITCH; a = math.radians(45 + RND.uniform(-2, 2)); u = -L.nor(c) * math.cos(a) + L.tan(c) * turn * math.sin(a); plank('slats', L.at(c, OUT), u, lo(c) + .23, hi(c) + (.05 if k < 4 else 0.0))
+            c = g + (i + .5) * PITCH; a = math.radians(45 + RND.uniform(-2, 2)); u = -L.nor(c) * math.cos(a) + L.tan(c) * turn * math.sin(a); plank('slats', L.at(c, OUT), u, lo(c) + .23, hi(c) + (.05 if k < 4 else 0.0), slant=.03 if k == 4 else 0.0)
             if k < 4 and i % 20 == 10: e = c + PITCH / 2; t = L.tan(e); hexa('bands', 'galvanised', *[[(*(np.array(L.at(e, o)) + t * s), z) for o, s in ((-.27, .05), (-.13, .05), (-.13, -.05), (-.27, -.05))] for z in (lo(e) + .23, hi(e) + .05)])
 # ---------------------------------------------------------------- planting
 def wave(seed):
     """soft noise over (u, z), about -1 to 1"""
     r = random.Random(seed); W = [(r.uniform(.5, 2.6), r.uniform(.5, 2.6), r.uniform(0, 6.3), r.choice((-1, 1))) for _ in range(9)]; return lambda u, z: sum(math.sin(a * u + s * b * z + f) for a, b, f, s in W) / 4.2
-BULGE = [(-1.25, -.14), (-1.10, .08), (-.55, .06), (0.0, -.08), (.50, -.22), (1.10, -.33), (1.81, -.20)]          # how far the plants stand out, by the height over a floor: they hang down from a trough at every floor
+BULGE = [(-1.25, -.12), (-1.02, .10), (-.45, .10), (0.0, -.02), (.50, -.20), (1.10, -.33), (1.81, -.20)]; MORE_ = (0.0, .04, .20, .02)          # how far the plants stand out, by the height over a floor: they hang down from a trough at every floor; furthest at floor 3, where they cover the braces
+def strands(L, n, hang, seed):
+    """single shoots that hang over the white channel, each a thin body that gets narrower; hang: how far the longest reach under it"""
+    r = random.Random(seed)
+    for i in range(n):
+        c = L.L * (i + r.uniform(.2, .8)) / n; w = r.uniform(.10, .24); h = hang * r.uniform(.25, 1) ** 1.5; o = .36 + r.uniform(0, .03); s = r.uniform(-.06, .06); R = []; u0 = r.uniform(0, 1.3)
+        for a, z, b, g, d in ((-.02, 75.34, w * .8, 0, .05), (o, 75.03 + r.uniform(0, .05), w, .1, .05), (o + .01, 74.93 - h * .5, w * .75, .6, .045), (o, 74.93 - h, .025, 1, .02)): up = (0, d) if g == 0 else (d * .7, d * .7) if g == .1 else (d, 0); R.append([(*L.at(c + s * g + b * e, a + up[0] * f), z + up[1] * f) for e, f in ((-1, 0), (1, 0), (1, 1), (-1, 1))])
+        v = 0.0
+        for A_, B_ in zip(R, R[1:]):
+            l = math.dist(A_[0], B_[0])
+            for j in range(4): k = (j + 1) % 4; e = (0, 2 * w, 2 * w + .05, 4 * w + .05, 4 * w + .1); X.add('planting', 'ivy', [A_[j], A_[k], B_[k], B_[j]], [(0, 1, 2, 3)], [(u0 + e[j], -v), (u0 + e[j + 1], -v), (u0 + e[j + 1], -v - l), (u0 + e[j], -v - l)])
+            v += l
+        X.add('planting', 'ivy', R[0][::-1], [(0, 1, 2, 3)], [(0, 0), (.2, 0), (.2, .05), (0, .05)]); X.add('planting', 'ivy', R[-1], [(0, 1, 2, 3)], [(0, 0), (.05, 0), (.05, .02), (0, .02)])
 def planting(L, name, hang, seed):
-    """from floor 1 up to the top deck: a curtain of plants, its back flat; hang: how far its lower edge hangs down"""
-    nz_ = wave(seed); nu = max(4, round(L.L / .48)); zs = [None] + list(np.arange(DECKS[0] + .28, 84.95, .36)); U = [L.L * i / nu for i in range(nu + 1)]; BACK = -.43; r = random.Random(seed); low = [DECKS[0] - .05 - (r.random() ** 2 * hang if 0 < i < nu else 0) for i in range(nu + 1)]
-    def out(u, z): h = min((z - d for d in DECKS if z - d < 1.81), key=abs, default=0) if True else 0; h = next((z - d for d in DECKS if -1.25 <= z - d < 1.81), z - DECKS[0]); return float(np.interp(h, *zip(*BULGE))) + .07 * nz_(u, z) + r.uniform(-.03, .03)
+    """from floor 1 up to the top deck: a curtain of plants, its back flat"""
+    nz_ = wave(seed); nu = max(4, round(L.L / .48)); zs = [None] + list(np.arange(DECKS[0] + .28, 84.95, .36)); U = [L.L * i / nu for i in range(nu + 1)]; BACK = -.43; r = random.Random(seed); ragged = {u: r.uniform(-.16, .16) for u in U}; low = [DECKS[0] - .05 - (.12 * r.random() if 0 < i < nu else 0) for i in range(nu + 1)]
+    def out(u, z):
+        z = z + .62 * nz_(u * 2.3 + 30, 0.0) + ragged[u]; i = next((i for i, d in enumerate(DECKS) if z - d < 1.81), 3); h = z - DECKS[i]; return float(np.interp(h, *zip(*BULGE))) + MORE_[i] * math.exp(-((h + .35) / .75) ** 2) + .09 * nz_(u, z) + r.uniform(-.04, .04)          # (the edges of what hangs down are ragged)
     G = [[(*L.at(u, max(BACK + .04, out(u, low[i] if z is None else z))), low[i] if z is None else z + .05 * nz_(u + 7, z)) for z in zs] for i, u in enumerate(U)]; B = [[(*L.at(u, BACK), G[i][j][2]) for j in range(len(zs))] for i, u in enumerate(U)]; m = len(zs)
     for i in range(nu):
         for j in range(m - 1): X.add('planting', 'ivy', [G[i][j], G[i + 1][j], G[i + 1][j + 1], G[i][j + 1]], [(0, 1, 2, 3)], [(U[a], G[a][b][2]) for a, b in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))])
         X.add('planting', 'ivy', [G[i][m - 1], G[i + 1][m - 1], B[i + 1][m - 1], B[i][m - 1]], [(0, 1, 2, 3)], [(U[i], 0), (U[i + 1], 0), (U[i + 1], .4), (U[i], .4)]); X.add('planting', 'ivy', [G[i + 1][0], G[i][0], B[i][0], B[i + 1][0]], [(0, 1, 2, 3)], [(U[i + 1], 0), (U[i], 0), (U[i], .4), (U[i + 1], .4)])
     for j in range(m - 1): X.add('planting', 'ivy', [B[0][j], G[0][j], G[0][j + 1], B[0][j + 1]], [(0, 1, 2, 3)], [(0, B[0][j][2]), (.4, B[0][j][2]), (.4, B[0][j + 1][2]), (0, B[0][j + 1][2])]); X.add('planting', 'ivy', [G[nu][j], B[nu][j], B[nu][j + 1], G[nu][j + 1]], [(0, 1, 2, 3)], [(0, B[nu][j][2]), (.4, B[nu][j][2]), (.4, B[nu][j + 1][2]), (0, B[nu][j + 1][2])])
     K = [(i, 0) for i in range(nu + 1)] + [(nu, j) for j in range(1, m)] + [(i, m - 1) for i in range(nu - 1, -1, -1)] + [(0, j) for j in range(m - 2, 0, -1)]; V = [B[i][j] for i, j in K]; Q = [(U[i], B[i][j][2]) for i, j in K]; X.add('planting', 'ivy', V, [t[::-1] for t in cut(Q)], Q)
-def crown(p, L, C, o0, o1, lo0, lo1, top, seed, mat='ivy'):
-    """a hedge: between o0 (inside) and o1 (outside), its feet at lo0 and lo1, its top at 'top' (functions of c), a little uneven"""
+def crown(p, L, C, o0, o1, lo0, lo1, top, seed, mat='ivy', bush=False):
+    """a hedge: between o0 (inside) and o1 (outside), its feet at lo0 and lo1, its top at 'top' (functions of c), a little uneven.  bush: not clipped, round on top and more uneven"""
     w = wave(seed); r = random.Random(seed)
     def prof(c, M={}):
         if c not in M:
             a, b, t = lo0(c), lo1(c), top(c); q = lambda v: .05 * w(c * 1.3, v * 4) + r.uniform(-.02, .02); hb, ha = t - b, t - a
+            if bush: m, e = (o0 + o1) / 2, (o1 - o0) / 2; hb, ha = hb + .28 * w(c * 2.1, 9), ha + .28 * w(c * 2.1, 9); M[c] = [(o0 + .05, a), (o1 - .05, b)] + [(m + e * x + q(f), b + hb * f) for x, f in ((1, .25), (.96, .55), (.62, .86), (0, 1), (-.62, .86), (-.96, .55), (-1, .25))]; return M[c]
             P = [(o0, a), (o1 - .03, b)] + [(o1 + q(f), b + hb * f) for f in (.28, .55, .80)] + [(o1 - .09 + q(.9), t - .03 + q(3) * .6), ((o0 + o1) / 2, t + q(4) * .7), (o0 + .08, t - .03 + q(5) * .6), (o0 + q(6) * .4, a + ha * .62), (o0 + q(7) * .4, a + ha * .3)]; M[c] = P
         return M[c]
     sweep(p, mat, L, C, prof, 0.0)
@@ -93,10 +109,10 @@ def steps(a, b, d): n = max(1, round(abs(b - a) / d)); return [a + (b - a) * i /
 def greens():
     for i, (n, L) in enumerate(GREEN.items()):
         planting(L, n, dict(east=.35, gap=1.0, west=.7)[n], 7 + i); crown('planting', L, steps(.0, L.L, .5), -1.16, -.06, lambda c: 83.95, lambda c: 84.72, lambda c: TOP, 20 + i)          # on the top deck it is 1.1 m thick
-        m = dict(east=4, gap=2, west=2)[n]; a, b = (1.5, L.L - .35) if n == 'east' else (.25, L.L - .25) if n == 'gap' else (.25, L.L - 1.0); K = [a + (b - a) * i / m for i in range(m + 1)]; P = lambda c, z, o=.24: (*L.at(c, o), z)          # the braces: an X in every field
+        strands(L, dict(east=15, gap=11, west=8)[n], dict(east=.40, gap=1.25, west=.9)[n], 70 + i); m = dict(east=4, gap=2, west=2)[n]; a, b = (1.5, L.L - .35) if n == 'east' else (.25, L.L - .25) if n == 'gap' else (.25, L.L - 1.0); K = [a + (b - a) * i / m for i in range(m + 1)]; P = lambda c, z, o=.24: (*L.at(c, o), z)          # the braces: an X in every field
         for u, v in zip(K, K[1:]): X.rod('braces', 'white_steel', P(u, 75.02), P(v, 87.04), .055); X.rod('braces', 'white_steel', P(v, 75.02, .262), P(u, 87.04, .262), .055)
         X.rod('braces', 'white_steel', P(a - .1, 87.06, .25), P(b + .1, 87.06, .25), .045); sweep('braces', 'white_steel', L, [a - .2, b + .2], [(-.05, -.07), (.33, -.07), (.33, .05), (-.05, .05)], 74.93)
-    for L, s in ((Line([(68.0, 573.5), (46.3, 573.5)], 0), 31), (Line([(36.6, 574.2), (14.6, 574.2)], 0), 32)): crown('planting', L, steps(0.0, L.L, .7), .012, .42, lambda c: 84.35, lambda c: 84.45, lambda c: 85.42, s)          # a low strip along the top deck behind both ramps
+    for L, s in ((Line([(68.0, 572.95), (46.3, 572.95)], 0), 31), (Line([(36.6, 573.55), (14.6, 573.55)], 0), 32)): crown('planting', L, steps(0.0, L.L, .55), -.50, .50, lambda c: 84.12, lambda c: 84.12, lambda c: 85.32, s, bush=True)          # bushes along the top deck's edge behind both ramps, a metre wide and about as high, as the laser has them
 # ---------------------------------------------------------------- what closes the front under the planting
 def shutter():
     DOOR = IN.DOOR
@@ -121,8 +137,8 @@ def hedges():
         L = HALF[w]; a = L.find(e0, 578.85 if w == 'E' else 575.3); b = L.find(e1, 574.4 if w == 'E' else 579.95); g = lambda c, L=L: GROUND(L.at(c)[0] - E0) - .12; t = lambda c, L=L, w=w: max(BAND(w, 0)(c) - .02, GROUND(L.at(c)[0] - E0) + .28); crown('hedge', L, steps(a, b, .55), -.34, .14, g, g, t, 40 + i)
 # ---------------------------------------------------------------- the stair towers
 RT, CAP = 2.69, 86.94          # the planks' middles stand on this radius; the roof's rim begins at CAP
-def tower(T, ground, end):
-    """planks upright to the wall, a band at every floor, a rim round the roof.  end: as far round as the planks go on the side of the planted wall, degrees"""
+def tower(T, ground, end, over=None):
+    """planks upright to the wall, a band at every floor, a rim round the roof.  end: as far round as the planks go on the side of the planted wall, degrees.  over: (a from, to, v to) where the roof reaches out over the door to the decks"""
     f, v = T.f, -T.side; path = lambda r, a0, deg, back=None: [f.at(a, v * r) for a in np.linspace(a0, 0, 5)[:-1]] + [f.at(r * math.sin(t), v * r * math.cos(t)) for t in np.radians(np.linspace(0, deg, max(3, int(deg / 7.5) + 1)))] + ([f.at(a, -v * r) for a in np.linspace(0, back, 5)[1:]] if back is not None else []); rel = lambda P: [(p[0] - E0, p[1] - N0) for p in P]
     def line(P):          # outwards has to be on the right when one goes along it
         P = rel(P); return Line(P if v * 1 < 0 else P[::-1], .12)
@@ -134,10 +150,14 @@ def tower(T, ground, end):
     R = line(path(RT, -T.L - .05, 180, -T.L - .05)); D = steps(0, R.L, .45)
     for prof, z, m in (([(-.30, 0), (.17, 0), (.17, .03), (.12, .03), (.12, .24), (.17, .24), (.17, .27), (-.30, .27)], CAP, 'band'), ([(-.24, 0), (.05, 0), (.05, .22), (-.24, .22)], CAP + .255, 'band')): sweep('stair_heads', m, R, D, prof, z)
     for z, h, o0, o1 in ((CAP, .27, 2.30, 2.86), (CAP + .255, .22, 2.36, 2.74)): X.box('stair_heads', 'band', f, -T.L - .05 - (.17 if h > .25 else .05), -T.L + .25, -o1 + .004, o1 - .004, z + .004, z + h - .004)          # the same along its flat end
+    if over: a0, a1, v1 = over; X.box('stair_heads', 'frame', f, a0, a1, T.side * 2.45, T.side * (v1 - .05), CAP + .06, CAP + .24); [X.box('stair_heads', 'band', f, *q, *(T.side * w for w in (u, v)), CAP + .01, CAP + .45) for q, u, v in (((a0 - .06, a1 + .06), v1 - .24, v1), ((a1 - .13, a1 + .05), 2.50, v1 - .23), ((a0 - .05, a0 + .13), 2.50, v1 - .23))]
 def east_wall():
     """over the roof next door: plain panels, and the planting of the top deck above them.  The laser shows only the planting"""
-    E = lambda N: 91.42 + .1766 * (N - 550.0); L = Line([(E(563.45), 563.45), (E(541.0), 541.0)], 0); L.n *= -1; L2 = Line([(E(541.0), 541.0), (E(563.45), 563.45)], 0); crown('east_wall', L2, steps(0, L2.L, .55), -.52, .58, lambda c: 84.0, lambda c: 84.55, lambda c: TOP, 60); sweep('east_wall', 'panel_white', L2, steps(0, L2.L, 3.8), [(.18, 0), (.36, 0), (.36, 10.35), (.18, 10.35)], 74.3)
+    E = lambda N: 91.42 + .1766 * (N - 550.0); L = Line([(E(564.15), 564.15), (E(541.0), 541.0)], 0); L.n *= -1; L2 = Line([(E(541.0), 541.0), (E(564.15), 564.15)], 0); crown('east_wall', L2, steps(0, L2.L, .55), -.52, .58, lambda c: 84.0, lambda c: 84.55, lambda c: TOP, 60); sweep('east_wall', 'panel_white', L2, steps(0, L2.L, 3.8), [(.18, 0), (.36, 0), (.36, 10.35), (.18, 10.35)], 74.3)
+def west_wall():
+    """the closed west side, next to the department store: a plain wall up to 2.4 m over the top deck.  The laser shows its top; that it goes down to the ground is my guess"""
+    E = lambda N: IN.WESTW(N - 500.0); L = Line([(E(566.56), 566.56), (E(526.35), 526.35)], 0); sweep('west_wall', 'panel_white', L, steps(0, L.L, 4.0), [(-.22, 67.9), (.22, 67.9), (.22, 86.57), (-.22, 86.57)], 0.0); X.box('west_wall', 'panel_white', Frame(E0, N0, 0.0, 1.0), 526.36, 526.64, -11.9, E(526.5) + .1, 67.9, 86.56)
 def build():
-    half('E'); half('W'); greens(); shutter(); sign(); hedges(); tower(IN.NW, 68.48, 144); tower(IN.NE, 69.02, 118); east_wall()
+    half('E'); half('W'); greens(); shutter(); sign(); hedges(); tower(IN.NW, 68.48, 144); tower(IN.NE, 69.02, 118, (-7.05, -3.5, 3.36)); east_wall(); west_wall()
 if __name__ == '__main__':
-    build(); used = {m for S in (X, IN.X) for q in S.P.values() for m in q}; MORE = dict(ivy=dict(picture='pictures/ivy_colour.jpg', normal='pictures/ivy_normal.jpg', tile_m=1.60)); json.dump([dict(m, **MORE.get(m['name'], {})) for m in materials(used)], open(os.path.join(HERE, 'materials.json'), 'w'), indent=1); os.makedirs(os.path.join(HERE, 'out'), exist_ok=True); X.save(os.path.join(HERE, 'out', 'avenue_outside_r2.json.gz')); by = {p: sum(len(m['f']) for m in q.values()) for p, q in X.P.items()}; print('%d triangles: %s' % (X.n, ', '.join('%s %d' % z for z in by.items())))
+    build(); used = {m for S in (X, IN.X) for q in S.P.values() for m in q}; MORE = dict(ivy=dict(picture='pictures/ivy_colour.jpg', normal='pictures/ivy_normal.jpg', tile_m=1.60), timber=dict(picture='pictures/timber_colour.jpg', normal='pictures/timber_normal.jpg', tile_m=3.50)); json.dump([dict(m, **MORE.get(m['name'], {})) for m in materials(used)], open(os.path.join(HERE, 'materials.json'), 'w'), indent=1); os.makedirs(os.path.join(HERE, 'out'), exist_ok=True); X.save(os.path.join(HERE, 'out', 'avenue_outside_r2.json.gz')); by = {p: sum(len(m['f']) for m in q.values()) for p, q in X.P.items()}; print('%d triangles: %s' % (X.n, ', '.join('%s %d' % z for z in by.items())))

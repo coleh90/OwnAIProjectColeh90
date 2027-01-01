@@ -47,7 +47,9 @@ def ribbon(p, L, d0, d1, top, low, mat, **m):
     lt, rt, rb, lb = V[0]; f('side', lb, rb, rt, lt); lt, rt, rb, lb = V[-1]; f('side', rb, lb, lt, rt)
 # ---------------------------------------------------------------- the floors' shape
 _turn = lambda d: (math.sin(math.radians(d)), math.cos(math.radians(d))); NWF, NEF = Frame(486996.3, 169573.7, *_turn(4.0)), Frame(487097.45, 169570.85, *_turn(8.7))          # both northern stair towers: the middle of their round ends, and which way these look; from 280 points of the survey (the roof, and a ledge at every floor)
-I = inset(.47).difference(unary_union([area(NWF, -7.44, 9, -9, WALL - .02), T(-9, 74.63, .2, 99), area(NEF, -9.5, 9, -WALL + .02, 9), Polygon([(E0 + 91.42 + .1766 * (n - 50.0) - .47 + x, N0 + n) for n, x in ((41.0, 0), (64.0, 0), (64.0, 9), (41.0, 9))])]));          # the last one: the east side is one straight line, as the survey has it; the map's outline goes up to 2 m too far
+WESTW = lambda n: -4.99 + .1786 * (n - 50.0)          # the middle of the wall along the west side (0.44 m thick, up to 86.57 m): E over N, both from (487000, 169500); 30 points of the survey
+I = inset(.47).difference(unary_union([area(NWF, -7.09, 9, -9, WALL - .02), T(-9, 74.63, .2, 99), area(NEF, -9.5, 9, -WALL + .02, 9), Polygon([(E0 + 91.42 + .1766 * (n - 50.0) - .47 + x, N0 + n) for n, x in ((41.0, 0), (64.0, 0), (64.0, 9), (41.0, 9))]), Polygon([(E0 + WESTW(n) + .18 + x, N0 + n) for n, x in ((26.5, 0), (66.9, 0), (66.9, -14), (26.5, -14))])]
+    + [Polygon([(E0 + x0, N0 + y0 - .48), (E0 + x1, N0 + y1 - .48), (E0 + x1, N0 + 99), (E0 + x0, N0 + 99)]) for x0, y0, x1, y1 in ((-.72, 75.1, 6.88, 75.05), (36.78, 74.8, 46.12, 74.5), (75.8, 73.85, 95.0, 73.37))]));          # the last five: the east side and the west side are straight lines, as the survey has them (the map's outline goes up to 2 m too far); and behind the planted walls of the north front the floors end at their backs
 WT, ET = at_(14.55, 71.6), at_(68.1, 70.8); VOIDS = [T(11.3, 69.4, 13.3, 73.2), T(68.8, 68.4, 70.8, 72.3)]          # two openings through all floors
 NORTH = lambda top: [T(14.5 if top else 4.0, 74.2, 38.6, 99), T(45.0, 73.5, 68.1 if top else 79.4, 99)] + ([T(6.68, 71.6, 14.56, 99).difference(Point(*WT).buffer(2.7, 32)), T(68.05, 70.8, 75.83, 99).difference(Point(*ET).buffer(2.7, 32))] if top else [])
 # the top deck's own surface: heights at the corners of a grid, fitted to 15,000 points of the survey; each field is two triangles
@@ -89,14 +91,14 @@ def arrow(k, f, a, b, da, db, long=2.4, wide=.75, lift=.012):
     n = math.hypot(da, db); da, db = da / n, db / n; P = lambda u, v: (a + u * da - v * db, b + u * db + v * da); h = long / 2; paint(k, 'line', f, [P(-h, -.09), P(h - .8, -.09), P(h - .8, .09), P(-h, .09)], lift); paint(k, 'line', f, [P(h - .8, -wide / 2), P(h, 0), P(h - .8, wide / 2)], lift)
 # ---------------------------------------------------------------- floors, beams, columns
 DOOR = (.35, 1.55)          # from the north-west stairs over the lowest floor to the street: a door in the closed part of the front, E from, to
-AI = [20.25, 35.75, 51.25]; NOSE = [12.5, 28.0, 43.5, 59.0]; CW, CE = 9.9, 87.0; W = 2.4; B0 = 13.4; FEET = unary_union([band('W', 19, 31.3), band('E', 2.4, 15)]); JOINT = unary_union([T(6.5, 71.2, 11.95, 72.0), T(70.75, 70.4, 76.0, 71.2)]); ER = Frame(A.E, A.N, *dirn(A, 0, 1)[:2])          # ER: the same axes, its a is b, its b is -a
+AI = [20.25, 35.75, 51.25]; NOSE = [12.5, 28.0, 43.5, 59.0]; CW, CE = 10.4, 87.0; W = 2.4; B0 = 13.4; FEET = unary_union([band('W', 19, 31.3), band('E', 2.4, 15)]); JOINT = unary_union([T(6.5, 71.2, 11.95, 72.0), T(70.75, 70.4, 76.0, 71.2)]); ER = Frame(A.E, A.N, *dirn(A, 0, 1)[:2])          # ER: the same axes, its a is b, its b is -a
 def decks():
     for k, z in enumerate(Z):
         p = PIECE(k); g = floor(k); m = dict(bottom='ceiling', side='frame')
         if k < 5: slab(X, p, g, z - SLAB, z, 'deck', top='deck', **m)
         else:
             for t, c in TRI: h = lambda E, N, d=0.0, c=c: c[0] * (E - E0) + c[1] * (N - N0) + c[2] + d; slab(X, p, g.intersection(t), lambda E, N: h(E, N, -SLAB), h, 'top_deck', top='top_deck', **m)
-        gaps = [TW.buffer(.32, join_style=2), *([JOINT] if k else [LANE, NORTHWALL.buffer(.02), T(DOOR[0], 73.5, DOOR[1], 99)]), *([band('W', 19, 99, -2.9, 2.9), band('E', -9, 15, -2.9, 2.9), T(32.1, 67.2, 37.9, 68.4), T(44.1, 66.4, 49.9, 67.6)] if k < 5 else [])]; gaps = unary_union(gaps + ([area(A, -30, -2.9, 38, 57)] if k == 1 else [])); ring = g.buffer(-.008, join_style=2).difference(g.buffer(-.15, join_style=2)).difference(gaps); h = zt if k == 5 else lambda E, N: z
+        gaps = [TW.buffer(.32, join_style=2), *([JOINT] if k else [LANE, NORTHWALL.buffer(.02), T(DOOR[0], 73.5, DOOR[1], 99)]), *([band('W', 19, 99, -2.9, 2.9), band('E', -9, 15, -2.9, 2.9), T(32.1, 67.2, 37.9, 68.4), T(44.1, 66.4, 49.9, 67.6)] if k < 5 else [])]; gaps = unary_union(gaps + ([area(A, -30, -2.9, 38, 57)] if k == 1 else []) + ([T(14.4, 72.9, 37.0, 74.4), T(45.8, 72.3, 68.3, 73.7)] if k == 5 else [])); ring = g.buffer(-.008, join_style=2).difference(g.buffer(-.15, join_style=2)).difference(gaps); h = zt if k == 5 else lambda E, N: z
         slab(X, p, ring.segmentize(3.0) if k == 5 else ring.normalize(), lambda E, N: h(E, N) - .06, lambda E, N: h(E, N) + (.42 if k < 5 else 1.10), 'frame')
         if k < 5:
             for c in [g.buffer(-.075, join_style=2).simplify(.02)]:
@@ -109,7 +111,7 @@ def decks():
                             if d < .5: continue
                             f = Frame(u[0], u[1], v[0] - u[0], v[1] - u[1]); [X.box(p, 'galvanised', f, .02, d - .02, -.025, .025, z + q - .03, z + q + .03) for q in (.75, 1.10)]; n = max(1, round(d / 4.8)); [X.box(p, 'galvanised', f, min(max(d * i / n, .05), d - .05) - .03, min(max(d * i / n, .05), d - .05) + .03, -.03, .03, z + .38, z + 1.13) for i in range(n + 1)]
             for a in AI: paint(k, 'aisle', A, [(a - 2.9, B0), (a - 2.9, 83.3), (a + 2.9, 83.3), (a + 2.9, B0)])
-            for b0, b1 in ((6.9, 13.3), (83.4, 90.1)): paint(k, 'aisle', A, [(9.5, b0), (9.5, b1), (54.1, b1), (54.1, b0)])
+            for b0, b1 in ((7.5, 13.3), (83.4, 90.1)): paint(k, 'aisle', A, [(9.5, b0), (9.5, b1), (54.1, b1), (54.1, b0)])
         beams(k) if k else None
 NORTHWALL = unary_union([T(6.0, 74.05, 7.3, 74.2), T(13.7, 74.05, 26.6, 74.2), T(35.9, 74.05, 38.6, 74.2), T(45.0, 73.35, 46.1, 73.5), T(56.4, 73.35, 69.9, 73.5), T(75.3, 73.35, 79.0, 73.5)])
 def beams(k):
@@ -191,7 +193,7 @@ def bays():
         for nose, tail in ((27.98, 23.18), (28.02, 32.82), (43.48, 38.68), (43.52, 48.32)): row(k, nose, tail, 0, 28, (6, 7, 8, 9) if k == 5 and nose == 28.02 else ())
         # the northern row makes way for the ramps
         gap = {0: (0, 9, 10, 11, 14, 15, 16, 17)}.get(k, (0, 1, 9, 10, 11, 14, 15, 16, 17, 25, 26, 27)) if k < 5 else (0, 1, 25, 26, 27); row(k, 58.98, 54.18, 0, 28, gap)
-        row(k, 1.95, 6.75, 0, 18, along='a', start=4.0); row(k, 95.05, 90.25, 0, 15 if k == 0 else 20, along='a', start=8.0)
+        row(k, 2.60, 7.40, 0, 18, along='a', start=4.0); row(k, 95.05, 90.25, 0, 15 if k == 0 else 20, along='a', start=8.0)
         if k == 0:          # motorcycles, and charging posts
             for i in range(15): line(k, 'line', A, (59.3, 58.0 + 1.1 * i), (61.6, 58.0 + 1.1 * i), .08)
             for i in range(4): b = B0 + (25.0 + i) * W; X.box(PIECE(0), 'charger', A, 12.62, 12.78, b - .14, b + .14, Z[0] - .02, Z[0] + 1.45); X.box(PIECE(0), 'black', A, 12.77, 12.792, b - .09, b + .09, Z[0] + 1.0, Z[0] + 1.28)

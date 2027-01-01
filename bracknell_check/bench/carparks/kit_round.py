@@ -21,7 +21,7 @@ def strip(X, piece, mat, P, thick, z0, z1, u0=0.0):
 
 class RoundStair:
     """zs: its floors; side: +1 if the decks lie at b > 0, else -1; L: from the middle of the half circle back to its flat end; closed: as far as the closed white part of the outer side reaches (a from -L to -closed); door: the door to the decks, a from .. to, in the wall at v = WALL; base: how low its walls go; top: the underside of its roof"""
-    def __init__(s, X, name, f, zs, side, L=7.40, closed=5.45, door=(-6.55, -5.45), base=67.8, top=86.98, names=None, slab=.18, piece='cores', head='roof_heads', wall='wall_white', colour='green'):
+    def __init__(s, X, name, f, zs, side, L=7.05, closed=5.45, door=(-6.55, -5.45), base=67.8, top=86.98, names=None, slab=.18, piece='cores', head='roof_heads', wall='wall_white', colour='green'):
         s.X, s.name, s.f, s.zs, s.side, s.L, s.closed, s.door, s.base, s.top, s.names, s.slab, s.piece, s.head, s.wall, s.colour = X, name, f, zs, side, L, closed, door, base, top, names, slab, piece, head, wall, colour
         s.m = [round((b - a) / .17 / 2) for a, b in zip(zs, zs[1:])]; s.foot = [FIRST + GO * (m - 1) for m in s.m]; s.all = s.shape(WALL, -L, FACE)
     def disc(s, r, n=8): return Point(*s.f.at(0, 0)).buffer(r, n)

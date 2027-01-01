@@ -362,32 +362,15 @@
  {
   "name": "timber",
   "colour": [
-   147,
-   112,
-   84
+   141,
+   119,
+   98
   ],
-  "roughness": 0.8,
-  "what": "planks before the ramps and round the towers, cedar, weathered brown"
- },
- {
-  "name": "timber_grey",
-  "colour": [
-   140,
-   120,
-   101
-  ],
-  "roughness": 0.84,
-  "what": "the same, gone grey"
- },
- {
-  "name": "timber_dark",
-  "colour": [
-   114,
-   82,
-   60
-  ],
-  "roughness": 0.8,
-  "what": "the same, darker"
+  "roughness": 0.82,
+  "what": "planks before the ramps and round the towers, weathered brown, moss at their feet.  pictures/timber_colour.jpg and timber_normal.jpg, a tile of 3.50 x 3.50 m with 14 planks side by side; u and v are in metres, v = 0 at every plank's foot",
+  "picture": "pictures/timber_colour.jpg",
+  "normal": "pictures/timber_normal.jpg",
+  "tile_m": 3.5
  },
  {
   "name": "band",
@@ -412,9 +395,9 @@
  {
   "name": "ivy",
   "colour": [
-   74,
-   108,
-   44
+   85,
+   120,
+   47
   ],
   "roughness": 0.85,
   "what": "planted walls and hedges: ivy.  pictures/ivy_colour.jpg and ivy_normal.jpg, a tile of 1.60 x 1.60 m; u and v are in metres",

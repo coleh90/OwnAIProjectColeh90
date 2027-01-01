@@ -1,5 +1,5 @@
 """Does a car park stand where the laser saw it?  As kit_laser.py, but fair to beams that came in from the side and to thin things.     Claude, 1 January 2027, for Project Bracknell.
-    python kit_laser_r2.py <folder or out/NAME.json.gz> <in/laser_NAME.csv.gz> [pieces to leave out ...] [not=E1,N1,E2,N2 ...]          Python 3.11, pip install bpy numpy
+    python kit_laser_r2.py <folder or out/NAME.json.gz> <in/laser_NAME.csv.gz> [pieces to leave out ...] [not=E1,N1,E2,N2 ...] [also=<another file of the same out/, such as the outside>]          Python 3.11, pip install bpy numpy
 
 kit_laser.py compares every first return with the HIGHEST surface straight under or over it.  That is right for a closed roof.  Over an open car park the true building itself would fail: over the round tower's the survey's own top surface gets no more than 83 % there, because
 - the laser looks down at a slant, up to about 24 degrees here: one beam in ten goes in under the top deck and hits a lower floor, a rail or a column;
@@ -10,12 +10,12 @@ import gzip, json, math, os, sys
 import bpy, numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-D, S = os.path.abspath(sys.argv[1]), sys.argv[2]; BOX = [tuple(map(float, a[4:].split(','))) for a in sys.argv[3:] if a.startswith('not=')]; HIDE = {a for a in sys.argv[3:] if not a.startswith('not=')} | {'closed', 'arms_down'}
-FILE = D if D.endswith('.json.gz') else os.path.join(D, 'out', next(f for f in sorted(os.listdir(os.path.join(D, 'out'))) if f.endswith('.json.gz'))); print(os.path.basename(FILE) + (' without ' + ', '.join(sorted(HIDE - {'closed', 'arms_down'})) if HIDE - {'closed', 'arms_down'} else ''))
-J = json.load(gzip.open(FILE, 'rt')); O = np.array(J['origin'], float); V, F, W, n = [], [], [], 0
-for p, q in J['pieces'].items():
+D, S = os.path.abspath(sys.argv[1]), sys.argv[2]; BOX = [tuple(map(float, a[4:].split(','))) for a in sys.argv[3:] if a.startswith('not=')]; ALSO = [a[5:] for a in sys.argv[3:] if a.startswith('also=')]; HIDE = {a for a in sys.argv[3:] if not a.startswith(('not=', 'also='))} | {'closed', 'arms_down'}
+FILE = D if D.endswith('.json.gz') else os.path.join(D, 'out', next(f for f in sorted(os.listdir(os.path.join(D, 'out'))) if f.endswith('.json.gz') and 'outside' not in f)); print(' and '.join([os.path.basename(FILE)] + ALSO) + (' without ' + ', '.join(sorted(HIDE - {'closed', 'arms_down'})) if HIDE - {'closed', 'arms_down'} else ''))
+J = [json.load(gzip.open(f, 'rt')) for f in [FILE] + [os.path.join(os.path.dirname(FILE), a) for a in ALSO]]; O = np.array(J[0]['origin'], float); V, F, W, n = [], [], [], 0
+for j, p, q in ((j, p, q) for j in J for p, q in j['pieces'].items()):
     if p in HIDE: continue
-    for m, d in q.items(): v = np.array(d['v'], float); V.append(v); F.append(np.array(d['f'], int) + n); W += [p + ' ' + m] * len(d['f']); n += len(v)
+    for m, d in q.items(): v = np.array(d['v'], float) + np.array(j['origin'], float) - O; V.append(v); F.append(np.array(d['f'], int) + n); W += [p + ' ' + m] * len(d['f']); n += len(v)
 V, F = np.concatenate(V), np.concatenate(F); T = BVHTree.FromPolygons(V.tolist(), F.tolist(), all_triangles=True); top = V[:, 2].max() + 20
 L = np.loadtxt(gzip.open(S, 'rt'), delimiter=',', skiprows=1); L = L[L[:, 3] == 1]
 for a, b, c, e in BOX: L = L[~((L[:, 0] > min(a, c)) & (L[:, 0] < max(a, c)) & (L[:, 1] > min(b, e)) & (L[:, 1] < max(b, e)))]
