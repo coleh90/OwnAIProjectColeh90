@@ -426,8 +426,11 @@ def keep(C, f):
 def kept(f):
     C = Kept(); C.X = Kept(); C.F = figures(); C.who = []
     with open(f, 'rb') as h: C.label, C.X.start, L = pickle.load(h)
-    for q in L: p = Kept(); p.fig, p.k0, p.x, p.y, p.stands, p.begin, p.end, p.what, p.two = q; C.who.append(p)
-    return C
+    d = f.replace('.kept', '.drop.json'); gone = set(json.load(open(d))) if os.path.exists(d) else set()          # whom check_walkers.py objects to
+    for i, q in enumerate(L):
+        p = Kept(); p.fig, p.k0, p.x, p.y, p.stands, p.begin, p.end, p.what, p.two = q; p.two = p.two and i - 1 not in gone
+        if i not in gone: C.who.append(p)
+    gone and print('   %d people left out, to whom the check objected' % len(gone)); return C
 def main(labels, folder=None, again=False, where=os.environ.get('KEEP')):
     """KEEP names a folder for what was planned, so that 'again' writes the files anew in seconds when only the movements have changed"""
     T = None if again else Town()

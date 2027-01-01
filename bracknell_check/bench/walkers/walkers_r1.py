@@ -83,7 +83,7 @@ def _place(R, i, t):
 
 # ------------------------------------------------------------------ one person who is shown
 class Man:
-    __slots__ = ('i', 'a', 'c', 'fig', 'an', 'k', 'last', 't0', 't1', 'x', 'y', 'vx', 'vy', 'yaw', 'va', 'st', 'rate', 'z', 'vz', 'tz', 'next', 'd2', 'every', 'n', 'px', 'py', 'pz', 'side', 'done', 'own', 'sc', 'ra', 'rb', 'r0', 'r1', 'back', 'ends')
+    __slots__ = ('i', 'a', 'c', 'fig', 'an', 'k', 'last', 't0', 't1', 'x', 'y', 'vx', 'vy', 'yaw', 'va', 'st', 'rate', 'z', 'vz', 'tz', 'next', 'd2', 'every', 'n', 'px', 'py', 'pz', 'side', 'done', 'own', 'sc', 'ra', 'rb', 'r0', 'r1', 'back', 'ends', 'wx', 'wy')
 def _film(m, st, pos, rate):
     """another movement"""
     an = m.an.get(NAMES[st]); loop = st in (WALK, STAND)
@@ -98,7 +98,12 @@ def _piece(m, R, k, t):
     if st == WALK and m.own: rate = min(2.5, ((R['ph'][k + 1] - R['ph'][k]) & 65535) / 256.0 / d * w[1])
     else: rate = math.sqrt(m.vx * m.vx + m.vy * m.vy) / w[2] * w[1]
     if st == WALK:
-        if m.st != WALK: _film(m, WALK, (R['ph'][k] / 256.0 + (t - t0) * rate / w[1]) % 1.0 * w[1], rate)
+        want = R['ph'][k] / 256.0 + (t - t0) * rate / w[1]
+        if m.st != WALK: _film(m, WALK, want % 1.0 * w[1], rate)
+        elif m.own:          # his steps keep to the file's, so that he comes to a stand with the right foot: what he is off is made up on this piece of way
+            e = (want - m.c.get_position() / w[1] + .5) % 1.0 - .5; rate = max(.85 * rate, min(1.18 * rate, rate + e * w[1] / max(.5, m.t1 - t)))
+            if abs(rate - m.rate) > .002: m.c.set_play_rate(rate); m.rate = rate
+            return
     elif m.an.get(NAMES[st]):          # one movement over several keys
         if m.st != st:
             e = k + 1
@@ -135,7 +140,7 @@ def _move(m, t):
     if t > m.ra:          # something stands in his way: he goes round it
         if t > m.rb: _round(m, S['now'], t)
         if t > m.ra: f = (t - m.ra) / (m.rb - m.ra); f = m.r0 + (m.r1 - m.r0) * f * f * (3.0 - 2.0 * f); a = yaw / R2D; x -= math.sin(a) * f; y += math.cos(a) * f
-    m.c.set_world_location_and_rotation(unreal.Vector(x, y, m.z + m.vz * (t - m.tz)), unreal.Rotator(0.0, 0.0, yaw), False, True)
+    m.wx = x; m.wy = y; m.c.set_world_location_and_rotation(unreal.Vector(x, y, m.z + m.vz * (t - m.tz)), unreal.Rotator(0.0, 0.0, yaw), False, True)
 def _round(m, R, t):
     """how he goes round the next thing in his way: from second ra to rb he moves from r0 to r1 cm to the right"""
     m.ra = m.rb = 1e9
@@ -190,11 +195,13 @@ def _new(i, fig, sc):
     q = _take(fig)
     if q is None: return None
     m = Man(); m.i = i; m.fig, m.a, m.c = q; m.an = S['pool']['moves'][m.fig]; m.own = m.fig == fig; m.st = None; m.rate = 1.0; m.side = 0.0; m.done = False; m.n = S['frame'] + i; m.every = 1; m.d2 = 0.0; m.vz = 0.0; m.sc = sc; m.last = 0; m.ra = m.rb = m.back = m.ends = 1e9; m.a.set_actor_scale3d(unreal.Vector(sc, sc, sc)); return m
-def _show(R, i, t, w, p):
-    """person i is in the picture from now on"""
+def _show(R, i, t, w, p, sure=True):
+    """person i is in the picture from now on.  not sure: looks once more from where he really stands whether the player can see him; if so, not yet"""
     k = R['ki'][i]; m = _new(i, R['head']['figures'][R['fig'][i]], R['tall'][i] / 100.0)
     if m is None: return None
-    m.last = R['k0'][i + 1] - 1; S['now'] = R; _round(m, R, t); Z = R['Z']; _piece(m, R, k, t); u = t - m.t0; f = u / (m.t1 - m.t0); z = Z[k] + (Z[k + 1] - Z[k]) * f if Z else 0.0; g = _ground(w, p, m.x + m.vx * u, m.y + m.vy * u, z, 100.0); m.z = g if g is not None and abs(g - z) < 120.0 else z; m.tz = t; m.next = t; _move(m, t); m.c.set_component_tick_enabled(True); m.a.set_actor_hidden_in_game(False); S['shown'][i] = m; return m
+    m.last = R['k0'][i + 1] - 1; S['now'] = R; _round(m, R, t); Z = R['Z']; _piece(m, R, k, t); u = t - m.t0; f = u / (m.t1 - m.t0); z = Z[k] + (Z[k + 1] - Z[k]) * f if Z else 0.0; g = _ground(w, p, m.x + m.vx * u, m.y + m.vy * u, z, 100.0); m.z = g if g is not None and abs(g - z) < 120.0 else z; m.tz = t; m.next = t; _move(m, t)
+    if not sure and not _unseen(w, p, m.wx, m.wy, m.z): _hide(m); return None
+    m.c.set_component_tick_enabled(True); m.a.set_actor_hidden_in_game(False); S['shown'][i] = m; return m
 def _end(m, R, t, w, p, doors):
     """his way is over: in at the door of a bus, or he stands there until nobody sees him"""
     if doors and R['door'][m.i] & 2 and not m.done: return True
@@ -239,7 +246,10 @@ def _tick(w, p, t, label, dt, in_step):
     if S['show'] == 'two': return _two(w, p)
     R = load(label) if S['show'] == 'all' else None
     if R is not None and R['Z'] is None: _tell('ground' + label, 'nobody at %s: look_over() has to run once in the editor, so that they know where the ground is and who would walk into something' % label); R = None
-    if t is None: S['own'] += dt; t = S['own'] % (R['T'] if R else 3600.0)          # without the cars: a clock of its own
+    T_ = R['T'] if R else 3600.0
+    if t is None: S['own'] += dt; t = S['own'] % T_          # without the cars: a clock of its own
+    elif t == S.get('given') and S['label'] == label: S['own'] += dt; t = (t + S['own']) % T_          # the cars are switched off (key C) and their clock stands still: people walk on.  When the cars are back, everybody is in step with them again at once
+    else: S['given'] = t; S['own'] = 0.0
     jump = S['t'] is not None and not -.5 < t - S['t'] < 3.0; over = jump and R is not None and S['label'] == label and S['t'] > R['T'] - 5.0 and t < 5.0; S['t'] = t
     if S['label'] != label or R is None or jump and not over:          # another time of day, or the clock was moved: as with the cars, all at once
         if S['shown']: _clear()
@@ -296,7 +306,7 @@ def _look_round(R, t, w, p, in_step):
             if far.d2 < d or not _unseen(w, p, px - far.px, py - far.py, far.z): return
             _hide(shown.pop(next(j for j, m in shown.items() if m is far)))
         new = door[i] & 1 and in_step and t * 16.0 - R['t'][R['k0'][i]] < 24.0          # he has just come out of a bus
-        if S['open'] > 0.0 or new or _unseen(w, p, q[0], q[1], z): _show(R, i, t, w, p)
+        if S['open'] > 0.0 or new or _unseen(w, p, q[0], q[1], z): _show(R, i, t, w, p, S['open'] > 0.0 or new)
 def _two(w, p):
     """the two at the stop: put there once, and then Unreal does the rest"""
     if S['two'] is None:
@@ -375,7 +385,7 @@ CELL = 25.0; BODY = 26.0          # cm
 ROUND = (30.0, -30.0, 45.0, -45.0, 60.0, -60.0, 75.0, -75.0, 90.0, -90.0, 105.0, -105.0)          # cm to the right or the left that are tried
 def _first_grounds(w, x, y, roads):
     """the ground where somebody begins: everything one could stand on at that place (a bridge and what lies under it), the one nearest to the height of the next road first"""
-    i, j = int(x // 5000), int(y // 5000); near = [q for a in (-1, 0, 1) for b in (-1, 0, 1) for q in roads.get((i + a, j + b), ())]; z0 = min(near, key=lambda q: (q[0] - x) ** 2 + (q[1] - y) ** 2)[2] if near else 7600.0; L = []; top = z0 + 2500.0
+    i, j = int(x // 5000), int(y // 5000); near = [q for a in (-1, 0, 1) for b in (-1, 0, 1) for q in roads.get((i + a, j + b), ())]; z0 = min(near, key=lambda q: (q[0] - x) ** 2 + (q[1] - y) ** 2)[2] if near else 7600.0; L = []; top = z0 + (2500.0 if near else 7000.0)          # (the town lies between 40 and 130 m)
     for _ in range(12):
         h = unreal.SystemLibrary.line_trace_single(w, unreal.Vector(x, y, top), unreal.Vector(x, y, z0 - 4000.0), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [], unreal.DrawDebugTrace.NONE, True)
         if not h: break

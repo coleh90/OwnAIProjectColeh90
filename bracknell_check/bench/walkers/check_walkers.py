@@ -76,7 +76,7 @@ def check(label, M, folder=HERE, traffic=None, full=True):
                     p = w[v]; t = P.K[p][0]
                     if g[0, 0] is None or door[p] & 1 and q * STEP < t[0] + 5 or door[p] & 2 and q * STEP > t[-1] - 7: continue          # he gets on or off
                     hits.append((round(float(s_), 2), 'bus' if G[nn[v, c], 0] < 0 else 'car', int(p), q * STEP, round(float(P.x[p, q]), 1), round(float(P.y[p, q]), 1)))
-    hits.sort(); H = {(q[1], q[2], int(q[3] // 5)) for q in hits}; print('2. nearer than 30 cm to a car: %d times, to a bus: %d; the worst: %s' % (sum(q[0] == 'car' for q in H), sum(q[0] == 'bus' for q in H), hits[:3])); w_ = {q[2]: q for q in hits[::-1]}; w_ and print('   ' + '; '.join(str(q) for q in sorted(w_.values())[:12])); must(not [q for q in hits if q[0] < .0], 'somebody is hit'); R['hits'] = len(H)
+    hits.sort(); H = {(q[1], q[2], int(q[3] // 5)) for q in hits}; who = {int(q[2]) for q in hits}; print('2. nearer than 30 cm to a car: %d times, to a bus: %d; the worst: %s' % (sum(q[0] == 'car' for q in H), sum(q[0] == 'bus' for q in H), hits[:3])); w_ = {q[2]: q for q in hits[::-1]}; w_ and print('   ' + '; '.join(str(q) for q in sorted(w_.values())[:12])); must(not [q for q in hits if q[0] < .0], 'somebody is hit'); R['hits'] = len(H)
     # 3
     near = []; cl = collections.Counter()
     for q in range(kn):
@@ -93,7 +93,7 @@ def check(label, M, folder=HERE, traffic=None, full=True):
         for p, u, v in runs:
             m = (u + v) // 2
             if math.hypot(P.x[p, u] - c[0], P.y[p, u] - c[1]) < 9 and math.hypot(P.x[p, v] - c[0], P.y[p, v] - c[1]) < 9 and v - u >= 3: s_ = cc[[max(0, np.searchsorted(tt, u * STEP - e, side='right') - 1) for e in (0.0, 1.0, 2.0, 3.0)]]; total += 1; red += (s_ != 3).all(); (s_ != 3).all() and late.append((gr['id'], int(p), u * STEP))          # (the kerb may be 3 s before the first lane)
-    print('4. %d times over a crossing with a green man, %d of them while he is red %s' % (total, red, late[:3])); must(red == 0, 'over the road at red')
+    print('4. %d times over a crossing with a green man, %d of them while he is red %s' % (total, red, late[:3])); who |= {q[1] for q in late}; must(red == 0, 'over the road at red')
     # 5
     st = []; pace = []; turn = []; fast = []; strides = np.array(h['stride'])[P.A['fig']]; sec = np.array(h['step_s'])[P.A['fig']]
     for p, (t, X, Y, yaw, ph, s_) in enumerate(P.K):
@@ -107,10 +107,12 @@ def check(label, M, folder=HERE, traffic=None, full=True):
         for w, q in ((1, 0), (2, -1)):
             if door[p] & w:
                 t, X, Y = P.K[p][0][q], P.K[p][1][q], P.K[p][2][q]; b = Bu.at(C.clock + t); d = [max(abs((X * 100 - g[1]) * g[3] + (Y * 100 - g[2]) * g[4]) - g[5], abs(-(X * 100 - g[1]) * g[4] + (Y * 100 - g[2]) * g[3]) - g[6]) for g in b]; d = min(d) if len(d) else 1e9; n['in' if d < 0 else 'beside'] += 1; d >= 0 and far.append((int(p), round(float(t)), round(d)))
-    print('7. begins or ends at a door of a bus: %d, all of them inside one: %s %s' % (sum(n.values()), not n['beside'], far[:3])); must(not n['beside'], 'a door without a bus'); o = [(int(p), round(float(K[0][0])), round(float(K[0][-1]))) for p, K in enumerate(P.K) if K[0][0] > 1 and not door[p] & 1 or K[0][-1] < h['seconds'] - 2 and not door[p] & 2]; print('   begins or ends in the open in the middle of the hour: %d' % len(o))
+    who |= {q[0] for q in far}; print('7. begins or ends at a door of a bus: %d, all of them inside one: %s %s' % (sum(n.values()), not n['beside'], far[:3])); must(not n['beside'], 'a door without a bus'); o = [(int(p), round(float(K[0][0])), round(float(K[0][-1]))) for p, K in enumerate(P.K) if K[0][0] > 1 and not door[p] & 1 or K[0][-1] < h['seconds'] - 2 and not door[p] & 2]; print('   begins or ends in the open in the middle of the hour: %d' % len(o))
     # 8
     spots = dict([(s['name'], s['at']) for s in ()]); SP = {'Union Square': (-930.8, -1354.1), 'The Avenue, The Lexicon': (-1000.0, -1492.0), 'Princess Square': (-968.4, -1184.6), 'Bracknell station': (-1137.8, -953.7), 'Bus station': (-1033.0, -1006.5), 'Crown Wood shops': (88.9, 833.8), 'Ringwood (a quiet street)': (-1100.0, 1600.0 - 0.0)}; line = []
     for name, (sx, sy) in SP.items(): c = (np.hypot(P.x - sx, P.y - sy) < 150).sum(0); line.append('%s %.0f (most %d)' % (name, c.mean(), c.max()))
-    n_ = here.sum(0); print('8. at one time %.0f on average (%d to %d); within 150 m, of all that the file holds: %s' % (n_.mean(), n_.min(), n_.max(), '; '.join(line))); R.update(people=P.N, at_once=float(n_.mean())); return R
+    n_ = here.sum(0); print('8. at one time %.0f on average (%d to %d); within 150 m, of all that the file holds: %s' % (n_.mean(), n_.min(), n_.max(), '; '.join(line))); R.update(people=P.N, at_once=float(n_.mean()), objects_to=sorted(who))
+    if os.environ.get('KEEP'): json.dump(R['objects_to'], open(os.path.join(os.environ['KEEP'], label + '.drop.json'), 'w'))          # make_walkers.py again leaves them out
+    return R
 if __name__ == '__main__':
     M = Map(); L = [a for a in sys.argv[1:] if a.isdigit()] or [q for q in ('0800', '1400', '1730', '2135') if os.path.exists(os.path.join(HERE, 'walkers_%s.bin' % q))]; t = time.time(); [check(l, M, os.environ.get('WALKERS', HERE), os.environ.get('TRAFFIC_FILES')) for l in L]; print('\n%s   (%.0f s)' % ('all right' if not bad else '%d WRONG: %s' % (len(bad), '; '.join(bad)), time.time() - t)); sys.exit(bool(bad))
