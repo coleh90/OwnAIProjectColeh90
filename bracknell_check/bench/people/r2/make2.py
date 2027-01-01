@@ -572,7 +572,7 @@ def pack(names=None, files=('drivers', 'walkers')):
     for f, P, t in zip(files, (D, W), T) if len(files) > 1 else ((files[0], {**D, **W}, 'SM_Driver:' + T[0] + '; SM_Walker:' + T[1]),):
         with open(os.path.join(HERE, 'out', f + '.json.gz'), 'wb') as g: g.write(gzip.compress(json.dumps(dict(origin=[0, 0, 0], frame=fr + t.strip(), parts=PARTS, pieces=P), separators=(',', ':')).encode(), 9, mtime=0))
         say(f, len(P), 'pieces', os.path.getsize(os.path.join(HERE, 'out', f + '.json.gz')) // 1024, 'kB')
-    F_ = os.path.join(HERE, 'materials.json'); old = json.load(open(F_)) if os.path.isfile(F_) else []; mine = {'person_' + k.split('_', 2)[2] + e for k in D for e in ('', '_sit', '_hair')}; json.dump([m for m in old if m['name'] not in mine] + mats, open(F_, 'w'), indent=1)
+    F_ = os.path.join(HERE, 'materials.json'); old = json.load(open(F_)) if os.path.isfile(F_) else []; mine = {'person_' + k.split('_', 2)[2] + e for k in D for e in ('', '_sit', '_hair')}; json.dump([m for m in old if m['name'] not in mine and all(os.path.isfile(os.path.join(HERE, m[k])) for k in ('picture', 'normal', 'extra') if m.get(k))] + mats, open(F_, 'w'), indent=1)          # nothing in the list without its pictures
 if __name__ == '__main__':
     what = sys.argv[1]
     if what == 'pack': pack()

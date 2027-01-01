@@ -10,7 +10,7 @@ New files beside the old ones, all with `_r2`; nothing old was changed. Same axe
 | `test_r2.py` | the tests |
 | `look_r2.py` | pictures, today's and new from the same places; `--baked` shows only the light in the corners, as the game's own material does |
 | `seats_r2.json` | every place to sit: eye (x, y), which way one looks, foot of the back |
-| `out/train458_in.json.gz` | the pieces, with `light` for every corner; `materials.json` tells colour, roughness, picture |
+| `out/train458_in.json.gz` | the pieces, with `light` for every corner; `materials.json` tells colour, roughness, picture (the seven pictures lie in `pictures/`) |
 | `out/ride_inside/...` | the same as FBX with `parts.json`, `materials_r2.json` and the pictures |
 
 ## Putting it into the game (needs Unreal, about 20 minutes)
