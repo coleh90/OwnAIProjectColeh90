@@ -1,5 +1,5 @@
 """What the drum and The Avenue have in common (jobs 39 and 40): stair towers with lifts, a pair of straight ramps, lamps, signs, rows of bays, ways to drive.     Claude, 31 December 2026, for Project Bracknell.
-Used by make_drum.py and make_avenue.py together with kit.py (the High Street car park has its own, a little older)."""
+Used by the make_*.py of all three together with kit.py and kit_stairs.py."""
 import math
 import numpy as np
 from shapely.geometry import LineString, Polygon, box as rect

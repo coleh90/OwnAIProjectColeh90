@@ -40,16 +40,6 @@
   "what": "underside of the decks, concrete once painted white"
  },
  {
-  "name": "kerb",
-  "colour": [
-   139,
-   137,
-   131
-  ],
-  "roughness": 0.85,
-  "what": "kerbs and low walls, concrete"
- },
- {
   "name": "line",
   "colour": [
    214,
@@ -200,24 +190,14 @@
   "what": "green of the signs for people on foot"
  },
  {
-  "name": "fence",
+  "name": "slat",
   "colour": [
-   166,
-   169,
-   170
+   158,
+   120,
+   82
   ],
-  "roughness": 0.45,
-  "what": "mesh fences of the closed car park, galvanised"
- },
- {
-  "name": "board",
-  "colour": [
-   176,
-   146,
-   104
-  ],
-  "roughness": 0.8,
-  "what": "chipboard over doors of the closed car park"
+  "roughness": 0.58,
+  "what": "upright boards round the upper floors, the look of timber, a warm light brown"
  },
  {
   "name": "louvre",
@@ -227,7 +207,7 @@
    114
   ],
   "roughness": 0.55,
-  "what": "tall sheet-metal blinds round the block, a warm light brown"
+  "what": "tall sheet-metal blinds, a warm light brown"
  },
  {
   "name": "louvre_dark",
@@ -242,12 +222,12 @@
  {
   "name": "brick",
   "colour": [
-   104,
-   62,
+   112,
+   64,
    48
   ],
   "roughness": 0.85,
-  "what": "dark red-brown brick of the ground floor and the stair tower"
+  "what": "warm red-brown brick of the ground floor, the foot of the round tower and the stair towers"
  },
  {
   "name": "glass_dark",
@@ -287,6 +267,16 @@
    142
   ],
   "roughness": 0.8,
-  "what": "concrete edges and copings"
+  "what": "concrete edges, low walls and copings"
+ },
+ {
+  "name": "roof",
+  "colour": [
+   118,
+   118,
+   116
+  ],
+  "roughness": 0.9,
+  "what": "flat roofs, grey felt"
  }
 ]

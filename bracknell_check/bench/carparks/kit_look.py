@@ -30,6 +30,8 @@ def mesh(name, v, f, mat, uv=None):
     m.materials.append(material(mat)); o = bpy.data.objects.new(name, m); sc.collection.objects.link(o); return o
 J = json.load(gzip.open(os.path.join(D, 'out', NAME), 'rt')); O = J['origin']; PIECES = {}
 for p, q in J['pieces'].items(): PIECES[p] = [mesh(p + '/' + n, m['v'], m['f'], n, m['uv']) for n, m in q.items()]
+for extra in V.get('_also', []):          # pieces out of other files, for instance another dress
+    for p, q in json.load(gzip.open(os.path.join(D, 'out', extra), 'rt'))['pieces'].items(): PIECES[p] = [mesh(p + '/' + n, m['v'], m['f'], n, m['uv']) for n, m in q.items()]
 def cars(hour):
     C = json.load(open(os.path.join(D, 'cars.json'))); s = C['share'].get(str(hour)) or [0] * 9; q = random.Random(3); paint = [(176, 178, 181), (58, 60, 64), (22, 22, 24), (198, 198, 196), (120, 26, 28), (34, 58, 104), (92, 98, 104)]
     for i, c in enumerate(paint): M['car%d' % i] = dict(colour=c, roughness=.28)
@@ -47,8 +49,29 @@ def cars(hour):
         for a in (-h2 + .78, h2 - .82):
             for b in (-H + .10, H - .10): R = [(.31 * math.cos(x * math.pi / 8), .31 * math.sin(x * math.pi / 8)) for x in range(16)]; put([P(a + p, b - .10, .31 + z) for p, z in R] + [P(a + p, b + .10, .31 + z) for p, z in R], [(x, (x + 1) % 16, 16 + (x + 1) % 16, 16 + x) for x in range(16)] + [tuple(range(16))[::-1], tuple(range(16, 32))], 'car_tyre')
     return [mesh('cars ' + n, v, f, n) for n, (v, f) in ALL.items()]
+def terrain(path, out=None, roads=None):
+    """the ground round it: a 2 m grid (E, N, height), lower inside the outlines 'out' [(points, height)]; grass, and asphalt along the mapped roads"""
+    import numpy as np
+    from mathutils.geometry import intersect_point_line as near
+    G = np.loadtxt(gzip.open(os.path.join(D, path), 'rt'), delimiter=',', skiprows=1); xs, ys = sorted(set(G[:, 0])), sorted(set(G[:, 1])); ix, iy = {x: i for i, x in enumerate(xs)}, {y: i for i, y in enumerate(ys)}; Z = np.full((len(xs), len(ys)), float(np.median(G[:, 2])))
+    for x, y, z in G: Z[ix[x], iy[y]] = z
+    def inside(P, x, y): return sum((P[i][1] > y) != (P[i - 1][1] > y) and x < (P[i - 1][0] - P[i][0]) * (y - P[i][1]) / (P[i - 1][1] - P[i][1]) + P[i][0] for i in range(len(P))) % 2
+    for i, x in enumerate(xs):
+        for j, y in enumerate(ys):
+            for P, h in out or []:
+                if inside(P, x, y): Z[i, j] = min(Z[i, j], h)
+    W = [] if not roads else [(w['points'], 4.2 if w['tags'].get('highway') in ('primary', 'secondary') else 3.0) for w in json.load(gzip.open(os.path.join(D, roads), 'rt'))['ways'] if any(xs[0] - 30 < q[0] < xs[-1] + 30 and ys[0] - 30 < q[1] < ys[-1] + 30 for q in w['points'])]; S = [(Vector((*a, 0)), Vector((*b, 0)), r) for P, r in W for a, b in zip(P, P[1:])]
+    def road(x, y):
+        for a, b, r in S:
+            q, t = near(Vector((x, y, 0)), a, b); q = a if t < 0 else b if t > 1 else q
+            if (q - Vector((x, y, 0))).length < r: return True
+    V_ = [(x - O[0], y - O[1], float(Z[i, j])) for i, x in enumerate(xs) for j, y in enumerate(ys)]; n = len(ys); F_ = {'grass': [], 'road_out': []}; M.setdefault('grass', dict(colour=[92, 104, 66], roughness=.95)); M.setdefault('road_out', dict(colour=[86, 86, 88], roughness=.92))
+    for i in range(len(xs) - 1):
+        for j in range(n - 1): F_['road_out' if road((xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2) else 'grass'].append((i * n + j, (i + 1) * n + j, (i + 1) * n + j + 1, i * n + j + 1))
+    for m, f in F_.items(): f and mesh('terrain ' + m, V_, f, m)
+if V.get('_terrain'): terrain(**V['_terrain'])
 # ground and sky
-g = mesh('ground', [(-400, -400, -9), (400, -400, -9), (400, 400, -9), (-400, 400, -9)], [(0, 1, 2, 3)], 'kerb') if 'ground' not in opt else None
+g = mesh('ground', [(-400, -400, -9), (400, -400, -9), (400, 400, -9), (-400, 400, -9)], [(0, 1, 2, 3)], 'grass' if V.get('_terrain') else 'kerb') if 'ground' not in opt else None
 if g: g.location.z = float(json.load(open(os.path.join(D, 'views.json'))).get('_ground', 60.0)) + 9
 [mesh('patch', [tuple(p[i] - O[i] for i in range(3)) for p in q['P']], [tuple(range(len(q['P'])))], q['mat']) for q in V.get('_patches', [])]          # bits of street, only for the picture
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (.60, .72, .92, 1); sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); sc.collection.objects.link(sun); sun.data.angle = .02
