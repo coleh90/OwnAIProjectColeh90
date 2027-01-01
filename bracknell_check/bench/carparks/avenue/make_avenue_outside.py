@@ -122,6 +122,7 @@ def shutter():
         for i in range(n): z = z0 + d * (i + .5); hexa('shutter', 'louvre', [q(c0 + .01, -.385, z + .030), q(c0 + .01, -.29, z - .046), q(c1 - .01, -.29, z - .046), q(c1 - .01, -.385, z + .030)], [q(c0 + .01, -.385, z + .044), q(c0 + .01, -.29, z - .032), q(c1 - .01, -.29, z - .032), q(c1 - .01, -.385, z + .044)])
     def post(L, E, z0, z1): c = L.find(E); q = lambda s, o, z: (*L.at(c + s, o), z); hexa('shutter', 'louvre', *[[q(-.05, -.44, z), q(-.05, -.27, z), q(.05, -.27, z), q(.05, -.44, z)] for z in (z0, z1)])
     G, Wt = GREEN['gap'], GREEN['west']; top = 74.84
+    for L, a, b, z in ((G, 46.04, 36.86, 68.585), (Wt, 6.80, DOOR[1] + .14, 68.385), (Wt, DOOR[0] - .14, -.64, 68.385)): c0, c1 = L.find(a), L.find(b); q = lambda c, o, z: (*L.at(c, o), z); hexa('shutter', 'step', *[[q(c0, -.45, h), q(c0, -.26, h), q(c1, -.26, h), q(c1, -.45, h)] for h in (67.9, z)])          # a plinth, so that they don't hang in the air where the ground is lower
     for a, b in ((46.0, 44.5), (44.4, 38.5), (38.4, 36.9)): field(G, a, b, 68.60, top)
     for E in (46.06, 44.45, 38.45, 36.84): post(G, E, 68.45, top + .02)
     for a, b, z in ((6.75, 4.35, 68.40), (4.25, DOOR[1] + .12, 68.40), (DOOR[1] + .02, DOOR[0] - .02, 70.98), (DOOR[0] - .12, -.66, 68.40)): field(Wt, a, b, z, top)
@@ -134,7 +135,11 @@ def sign():
     c = L.find(77.0); hexa('sign', 'frame', *[[q(c - .25, -.40, z), q(c - .25, .10, z), q(c + .25, .10, z), q(c + .25, -.40, z)] for z in (68.3, 73.47)])          # the column at its west end
 def hedges():
     for i, (w, e0, e1) in enumerate((('E', 70.4, 46.35), ('W', 36.4, 12.25))):
-        L = HALF[w]; a = L.find(e0, 578.85 if w == 'E' else 575.3); b = L.find(e1, 574.4 if w == 'E' else 579.95); g = lambda c, L=L: GROUND(L.at(c)[0] - E0) - .12; t = lambda c, L=L, w=w: max(BAND(w, 0)(c) - .02, GROUND(L.at(c)[0] - E0) + .28); crown('hedge', L, steps(a, b, .55), -.34, .14, g, g, t, 40 + i)
+        L = HALF[w]; a = L.find(e0, 578.85 if w == 'E' else 575.3); b = L.find(e1, 574.4 if w == 'E' else 579.95); g = lambda c, L=L: GROUND(L.at(c)[0] - E0) - .55; t = lambda c, L=L, w=w: max(BAND(w, 0)(c) - .02, GROUND(L.at(c)[0] - E0) + .28); crown('hedge', L, steps(a, b, .55), -.34, .14, g, g, t, 40 + i)
+def paving():
+    """the ground under both open corners, as high as the pavement before them: the ground of the game has to lie lower inside the outline"""
+    for w, e0, e1, n, z in (('E', 70.1, 76.4, 573.45, 68.96), ('W', 6.8, 12.5, 574.15, 68.51)):
+        L = HALF[w]; P = [(float(x), float(y)) for x, y in L.P[::12] if e0 <= x <= e1]; P = sorted(P); Q = [(E0 + P[0][0], N0 + n)] + [(E0 + P[-1][0], N0 + n)] + [(E0 + x, N0 + y + .05) for x, y in P[::-1]]; X.prism('paving', 'step', Q, 67.9, z)
 # ---------------------------------------------------------------- the stair towers
 RT, CAP = 2.69, 86.94          # the planks' middles stand on this radius; the roof's rim begins at CAP
 def tower(T, ground, end, over=None):
@@ -144,7 +149,7 @@ def tower(T, ground, end, over=None):
         P = rel(P); return Line(P if v * 1 < 0 else P[::-1], .12)
     a0 = -T.closed; L = line(path(RT, a0, end)); n = round(L.L / .37); floors = [Z[k] - .23 for k in (1, 2, 3, 4)] + [Z[5] - .33]; C = steps(0, L.L, .42)
     for z in floors: sweep('stair_heads', 'band', L, C, [(-.15, 0), (.19, 0), (.19, .03), (.15, .03), (.15, .25), (.19, .25), (.19, .28), (-.15, .28)], z)
-    for z0, z1 in zip([ground - .15] + [z + .23 for z in floors], [z + .05 for z in floors] + [CAP + .05]):
+    for z0, z1 in zip([ground - .24] + [z + .23 for z in floors], [z + .05 for z in floors] + [CAP + .05]):
         for i in range(n): c = L.L * (i + .5) / n; plank('stair_heads', L.at(c), -L.nor(c), z0, z1)
         for i in range(2, n, 4): c = L.L * i / n; t = L.tan(c); hexa('stair_heads', 'galvanised', *[[(*(np.array(L.at(c, o)) + t * s), z) for o, s in ((-.205, .04), (-.135, .04), (-.135, -.04), (-.205, -.04))] for z in (z0, z1)])
     R = line(path(RT, -T.L - .05, 180, -T.L - .05)); D = steps(0, R.L, .45)
@@ -158,6 +163,6 @@ def west_wall():
     """the closed west side, next to the department store: a plain wall up to 2.4 m over the top deck.  The laser shows its top; that it goes down to the ground is my guess"""
     E = lambda N: IN.WESTW(N - 500.0); L = Line([(E(566.56), 566.56), (E(526.35), 526.35)], 0); sweep('west_wall', 'panel_white', L, steps(0, L.L, 4.0), [(-.22, 67.9), (.22, 67.9), (.22, 86.57), (-.22, 86.57)], 0.0); X.box('west_wall', 'panel_white', Frame(E0, N0, 0.0, 1.0), 526.36, 526.64, -11.9, E(526.5) + .1, 67.9, 86.56)
 def build():
-    half('E'); half('W'); greens(); shutter(); sign(); hedges(); tower(IN.NW, 68.48, 144); tower(IN.NE, 69.02, 118, (-7.05, -3.5, 3.36)); east_wall(); west_wall()
+    half('E'); half('W'); greens(); shutter(); sign(); hedges(); paving(); tower(IN.NW, 68.48, 144); tower(IN.NE, 69.02, 118, (-7.05, -3.5, 3.36)); east_wall(); west_wall()
 if __name__ == '__main__':
     build(); used = {m for S in (X, IN.X) for q in S.P.values() for m in q}; MORE = dict(ivy=dict(picture='pictures/ivy_colour.jpg', normal='pictures/ivy_normal.jpg', tile_m=1.60), timber=dict(picture='pictures/timber_colour.jpg', normal='pictures/timber_normal.jpg', tile_m=3.50)); json.dump([dict(m, **MORE.get(m['name'], {})) for m in materials(used)], open(os.path.join(HERE, 'materials.json'), 'w'), indent=1); os.makedirs(os.path.join(HERE, 'out'), exist_ok=True); X.save(os.path.join(HERE, 'out', 'avenue_outside_r2.json.gz')); by = {p: sum(len(m['f']) for m in q.values()) for p, q in X.P.items()}; print('%d triangles: %s' % (X.n, ', '.join('%s %d' % z for z in by.items())))

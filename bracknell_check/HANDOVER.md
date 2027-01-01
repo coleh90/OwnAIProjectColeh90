@@ -9,7 +9,7 @@
 |---|---|---|---|---|
 | round tower (the drum) | `drum/out/drum_r2.json.gz`, 55,717 triangles, 15 pieces | **94.0 %, 0 of 196 cells off** | 63.9 m inside, 61 m inside the tower | yes: `slats` and `hedge`, no `blinds`, no cars |
 | High Street, inside **and** outside | `high_street/out/high_street_r2.json.gz`, 58,561, 12 pieces | **97.2 %, 0 of 463 cells off** | 70.6 m inside, 69.1 m under the way out | yes: job 48 is in |
-| The Avenue, inside **and** outside | `avenue/out/avenue_r2.json.gz`, 87,984, 12 pieces, and `avenue/out/avenue_outside_r2.json.gz`, 49,518, 10 pieces, at the same place | **96.3 %, 0 of 447 cells off** | 68.1 m inside | yes, last: job 50 is in |
+| The Avenue, inside **and** outside | `avenue/out/avenue_r2.json.gz`, 87,984, 12 pieces, and `avenue/out/avenue_outside_r2.json.gz`, 49,674, 11 pieces, at the same place | **96.3 %, 0 of 447 cells off** | 68.1 m inside | yes, last: job 50 is in |
 
 - **High Street's side to The Ring is as you described it** (job 48). Undersides are flat now, and the headroom is the same as before, 2.15 m at the lowest place. If you have pulled the file before this, take the new one: a strip of floor lay across the door to the north footbridge.
 - **New materials there:** `grille` and `bars` need a mask (solid where u modulo 0.10 is under 0.018), `fin` has its mask in `pictures/`, `waffle` a colour picture and a relief (green down). The Avenue has `timber` and `ivy` the same way. All of it stands in `materials.json`, with the size of each tile.

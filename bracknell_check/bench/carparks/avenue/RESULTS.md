@@ -8,7 +8,7 @@
 | file | what |
 |---|---|
 | `out/avenue_r2.json.gz` | the inside, 87,984 triangles in 12 pieces (origin E 487040, N 169540, z 0): `level_lg`, `level_g`, `level_1` to `level_4` (each floor with the ramps that leave it, rails, paint, signs, and the beams over it), `columns`, `cores` and `roof_heads` (three stair towers, the lifts, the plant on the top deck), `hall` (glass, to The Avenue), `entrance` (two lanes), and one extra: `arms_down` (barriers shut) |
-| `out/avenue_outside_r2.json.gz` | **the outside, 49,518 triangles in 10 pieces** (the same origin): `bands`, `slats`, `planting`, `braces`, `shutter`, `sign`, `hedge`, `stair_heads`, `east_wall`, `west_wall` |
+| `out/avenue_outside_r2.json.gz` | **the outside, 49,674 triangles in 11 pieces** (the same origin): `bands`, `slats`, `planting`, `braces`, `shutter`, `sign`, `hedge`, `paving`, `stair_heads`, `east_wall`, `west_wall` |
 | `cars.json` | **1,192 bays; the council says 1,194.** Blue badges exactly as by the council: 16, 16, 8, 10, 10, 8. Taken at 8, 11, 14, 18 and 22 h: 178, 801, 925, 549, 238 |
 | `openings.json` | the three ways in, the room both ramps need, the height of each floor, the ground, **where my top deck ends in the air over the shops**, and the neighbours |
 | `materials.json`, `pictures/` | 44 materials for both files; weathered planks with moss at their feet, and ivy, both reckoned by `make_pictures.py` |
@@ -22,7 +22,7 @@ The laser says so, and pictures on the page of the firm that built it say the sa
 2. **Not only the gap is planted, but all three straight parts:** over the way in (E 487076 to 487095), the gap (E 487037 to 487046) and next to the western tower (E 486999 to 487007). They reach from 74.9 to 87.0 m, each with white braces in the shape of an X: four fields, two and two. Under the gap and the western one it is closed with dark blades; under the eastern one is the long green board and the way in.
 3. **Both stair towers have a round end,** not only the western one. Their planks stand upright to the wall, with a band at every floor. Roofs at 87.2 m, rims at 87.4 m.
 4. **The planks are turned by 45 degrees,** one way in one tier and the other way in the next, and mirrored in the two halves. So each tier is open from one side and closed from the other. They are 0.25 x 0.05 m, one every 0.35 m, 965 in all before the ramps, and a light-grey post stands behind every twentieth. (The game has 9.5 cm wide slats every 19 cm today. I counted them in the pictures against the storey of 3.06 m, which is measured.) The bands are channels of dark blue-grey steel, 0.28 m high, and look black from a distance.
-5. **Each half is open below at its outer end,** where the lowest ramp comes up: two columns, a low wall, rails. The hedge begins further in and follows the lowest band down.
+5. **Each half is open below at its outer end,** where the lowest ramp comes up: two columns, a low wall, rails. I paved the ground there (`paving`), because yours has to lie lower inside the outline. The hedge begins further in and follows the lowest band down.
 
 ## What the points and the map show beyond LASER.md
 - **The way in and out is at the north-east corner.** OpenStreetMap has the two lanes: way 503709223, from the junction on Millennium Way (E 487089.9, N 169582.4) to E 487088.6, N 169571.2. The street lies at 69.0 m there, the lowest floor at 68.85 m.
@@ -45,7 +45,7 @@ The laser says so, and pictures on the page of the firm that built it say the sa
 ## For the PC
 - **The whole old outside of the car park goes,** slats, black bands, drum and stair heads. Lay both files at the same place. Nothing has to be cut open.
 - **Yours to close: the south edge of my top deck, which ends in the air over the shops,** from (486987.4, 169518.4) by way of (487027.6, 169514.3), (487042.1, 169512.2) and (487079.2, 169506.4) to (487089.4, 169541.0), surface at 84.05 to 84.7 m. A wall 1.1 m high stands on it. Every corner with its height is in `openings.json`.
-- **The ground has to lie at 68.1 m or lower inside the outline.** Yours rises to 71.8 m towards The Avenue. Along the front my hedges, towers and blades reach 0.12 m or more into the pavement of the survey, 68.5 m in the west to 69.0 m in the east.
+- **The ground has to lie at 68.1 m or lower inside the outline.** Yours rises to 71.8 m towards The Avenue. Along the front my hedges, towers and blades reach 0.24 m or more into the pavement of the survey, 68.5 m in the west to 69.0 m in the east, and the lowest floor's edge goes down to 67.95 m all round, so that nobody looks in under it.
 - **At the way in both lanes end at 69.0 m,** at E 487084.7 to 487092.7, N 169574.9. That is the survey's ground there; Millennium Way itself lies at 68.9 m at this place. If your street is lower, let it rise to that, or the cars meet a step.
 - **West side:** if the department store in the game ends at the map's outline, a slit of up to 1.4 m is open to the sky between it and my wall. Nobody sees it from the street or the decks.
 - **Two things I didn't build, because they aren't the car park:** a wall full of ivy east of the eastern tower (from E 487100.3 on, N 169571 to 169571.7, 72.6 m high, ground at 70.6 m), and planting with white braces along the south side over the shops, which the same pictures show.
@@ -57,17 +57,17 @@ The laser says so, and pictures on the page of the firm that built it say the sa
 ## Tests
 `python ../kit_test.py . 60000 0 solid file=avenue_outside_r2.json.gz` (the outside alone)
 ```
-49518 triangles in 10 pieces and 12 materials; the smallest 3.1 cm2
+49674 triangles in 11 pieces and 13 materials; the smallest 3.1 cm2
 solid
-   1959 bodies, all closed and the right way out; 144 flat faces, 5 to 6 mm before a body
+   1964 bodies, all closed and the right way out; 144 flat faces, 5 to 6 mm before a body
    two materials in one plane, less than 5 mm apart: 0 places one can see (0 more inside other bodies)
 all right   (2 s)
 ```
 `python ../kit_test.py . 150000 1194 also=avenue_outside_r2.json.gz` (both together; the inside alone passes, too, with 87,984 of 90,000 triangles)
 ```
-137502 triangles in 22 pieces and 44 materials; the smallest 0.5 cm2
+137658 triangles in 23 pieces and 44 materials; the smallest 0.5 cm2
 solid
-   5493 bodies, all closed and the right way out; 8756 flat faces, 5 to 13 mm before a body
+   5498 bodies, all closed and the right way out; 8756 flat faces, 5 to 13 mm before a body
    two materials in one plane, less than 5 mm apart: 0 places one can see (66 more inside other bodies)
 bays
    1192 bays (deck 1: 198, deck 2: 199, deck 3: 201, deck 4: 200, deck 5: 200, deck 6: 194), wanted 1194: -0.2 %; a car stands in each without touching anything: True; taken at 8 h: 178, 11 h: 801, 14 h: 925, 18 h: 549, 22 h: 238
@@ -89,17 +89,17 @@ ramps: lines up, across and along, from 0.05 m over the surface to 2.2 m, agains
    west ramps: 23335 lines, 0 touch something; from the edge of the ramp to the nearest plank, band or plant 0.05 to 0.34 m over its surface: 0.15 m at least, 0.58 m in the middle
    east ramps: 23335 lines, 0 touch something; from the edge of the ramp to the nearest plank, band or plant 0.05 to 0.34 m over its surface: 0.22 m at least, 0.81 m in the middle
 materials and pictures
-   planks: v from 0.00 to 3.40 m on a picture of 3.50 m, so its foot with the moss shows once
+   planks: v from 0.00 to 3.49 m on a picture of 3.50 m, so its foot with the moss shows once
    timber: on 100.0 % of its surface a metre of the picture is a metre (within a quarter)
-   ivy: on 92.0 % of its surface a metre of the picture is a metre (within a quarter)
-49518 triangles outside, 60000 allowed
+   ivy: on 91.4 % of its surface a metre of the picture is a metre (within a quarter)
+49674 triangles outside, 60000 allowed
 all right
 ```
 `python ../kit_laser_r2.py out/avenue_r2.json.gz ../in/laser_avenue.csv.gz also=avenue_outside_r2.json.gz not=486985,169514,486996.2,169526.5 not=487077.5,169505,487085.6,169517.5` (both against the survey, the towers and the edge of the top deck included)
 ```
 avenue_r2.json.gz and avenue_outside_r2.json.gz
-18078 first returns over the model, 915 of them from the side or from a rim; the middle one 0.023 m off (model minus laser -0.000); within 15 cm 96.3 %, within 50 cm 97.3 %
-those hit: planting ivy 211, slats timber 137, level_4 frame 77, level_4 top_deck 68, roof_heads galvanised 58, level_3 frame 34, cores wall_white 32, stair_heads band 31, level_3 aisle 31
+18126 first returns over the model, 956 of them from the side or from a rim; the middle one 0.023 m off (model minus laser -0.000); within 15 cm 96.3 %, within 50 cm 97.3 %
+those hit: planting ivy 211, slats timber 146, level_4 frame 77, level_4 top_deck 68, roof_heads galvanised 58, level_3 frame 38, level_3 aisle 32, cores wall_white 31, stair_heads band 31
 0 of 447 cells of 4 m more than 30 cm off
 all right
 ```
