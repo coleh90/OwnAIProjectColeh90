@@ -4,15 +4,15 @@ For a walk-round model of the town of Bracknell. Fo looks things up on the web a
 
 ## Where Fo writes
 - Branch `bracknell-check`, folder `bracknell_check/fo/`, and only the answer files, which Fo makes itself: `ANSWERS_places.md`, and for every list `LOOKS_NN.csv` its own `ANSWERS_NN.csv`.
-- No other files, branches or repositories. No pull requests, issues or settings.
+- No other files, branches or repositories. No pull requests, issues or settings. `main` is only a copy for the front page.
 - Commit after every ten looks. Others push to this branch too, so fetch the newest version first.
 
 ## What to do, from top to bottom
 When one thing is done, go on with the next without asking. "Carry on" after a break means: start with the first one that has no answer yet.
-1. Places 1 to 10, `LOOKS_01.csv` and looks 0460 to 0479: done, thank you. Somebody has checked them: `../fo_review/REVIEW.md`, worth reading once.
-2. Places 11 to 13 below. They matter most, because the car parks are being built again these days.
-3. These looks once more, on the live page and zoomed in: 0142, 0143, 0144, 0168, 0170, 0177, and the road signs 0178, 0468, 0471, 0474, 0476, 0478, 0479. "Council sign 2085" and the like are only numbers in our list, nobody will find them on the sign.
-4. These pairs say different things about the same spot. Look again, write which one is right, and always say which address left and right belong to: 0151 and 0152, 0160 and 0161, 0460 and 0461, 0162 and 0164, 0163 and 0172.
+1. Places 1 to 13, `LOOKS_01.csv` and looks 0460 to 0479: done, thank you. Somebody has checked them: `../fo_review/REVIEW.md`, worth reading once.
+2. **New: place 14 below.** It comes first, because somebody is building that front right now.
+3. These looks once more, on the live page and zoomed in: 0168, 0170, and the road signs 0178, 0468, 0471, 0474, 0476, 0478, 0479. "Council sign 2085" and the like are only numbers in our list, nobody will find them on the sign. (0142 to 0144 and 0177: done.)
+4. These pairs say different things about the same spot. Look again, write which one is right, and always say which address left and right belong to: 0460 and 0461, 0163 and 0172. (The other three pairs: done.)
 5. Go on with `LOOKS_02.csv` from 0480: town centre, west and north half.
 6. `LOOKS_03.csv`: town centre, east half: The Ring, Church Road, east end of the High Street (55).
 7. `LOOKS_04.csv`: Bagshot Road southwards, London Road, Bullbrook, Martins Heron (86).
@@ -27,6 +27,7 @@ Short bullet points, each with where it was found and how old that is. "Not foun
 11. **The drum again, from outside** (the multi-storey on Skimped Hill Lane). Stand on the roundabout at 51.41787, -0.75474 and look south, then on the east side at 51.41733, -0.75386 and look west. Month of each picture. Is the round tower open between its piers, or covered? Which way do arrows or signs at its foot send the cars, up or down (the foot is at the yard, 51.41757, -0.75453)? Brick at the bottom of the east side: red-brown or grey? Boards, a gate, a barrier, cars on the decks?
 12. **High Street car park, how one drove in it.** By laser it was split-level: two long halves, one half a storey higher, with short slopes between them. Any film, photo or story from inside that shows the slopes, the arrows, which ones went up and which down? And the newest picture or report: does it still stand?
 13. **The Avenue car park's two ramps.** They curve along the north side, behind the timber slats, seen from Millennium Way at about 51.41867, -0.74967. Which one goes up, which down? Films of somebody driving in may show it.
+14. **The Avenue car park from Millennium Way** (51.41875, -0.74959, looking south; if that is too close, 51.41867, -0.74967). Count the tiers of timber slats from the roof down to the pavement, with the thin black bands between them. What is under the lowest band: more slats down to the hedge, a wall (which colour), dark openings? Is the lowest tier taller than the others? Do the slats stand straight and even, or lean, with gaps? Month of each picture.
 
 ## Looks (`LOOKS_NN.csv`, answers in `ANSWERS_NN.csv`)
 One line for each: `order,seen,month,answer`.

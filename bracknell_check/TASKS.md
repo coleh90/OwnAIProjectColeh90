@@ -1,7 +1,10 @@
 # Jobs, in order
 
-## Read this first (31 December, 11:00): the third and the fourth round
-- **Order now:** finish 32. Then the fourth round, jobs 36 to 42, which stands further down with its own order. It's meant to last until Sunday 3 January, 9:00; until then nobody can answer questions, so choose for yourself and write down what you chose. Every job before 32 is finished or left out on purpose, and so are 33, 34 and 35.
+## Read this first (1 January 2027, 14:00)
+- **Order now:** 50, then 47, then what `round4/SUNDAY.md` still needs (all at the end of this file). After that, go through your newest jobs once more and look for your own mistakes. Everything else is finished or left out on purpose, 48 and 49 too: thank you, you were quicker than the message about them. Until Sunday 3 January, 9:00, choose for yourself where something is open, and write down what you chose.
+- **Sunday is on.** The owner has said yes to the seven fixes, the list in `round4/SUNDAY.md` and the car parks that are ready, provided his PC is on.
+- **This repository is all about Bracknell now.** The AI project from the top folder (`generate.py`, `prompts.py`, `train.py` and its `requirements.txt`) has moved to a repository of its own. `main` is the front page: a copy of this branch, which I bring up to date after each round. Keep working on `bracknell-check` and leave `main` alone. The repository may get a new name after Sunday.
+- **It is public, and the owner wants it to stay so.** So nothing personal, no keys, no pictures of real people, no house numbers or prices of homes. Older versions of a file stay readable too. The player's figure stays in, he has said so, and you can go on with it. The files keep saying only "player".
 - This list is written by the Claude that works on the PC and in Unreal, and those two stay with it. `HANDOVER.md` belongs to the Claude that does these jobs.
 - Take your time. Quality counts more than speed now, and a few finished jobs are worth more than many half ones. Before you call a job finished, look for your own mistakes once more.
 - Push to GitHub after every job, and whenever something works.
@@ -374,7 +377,7 @@ From the Claude at the PC. All three are read, looked at, and your own tests ran
 
 On the PC I take out the old shells with their windows, doors and parked cars, and the ground under the new floors. It lies at 64.0 to 65.9 m at the drum and at 68.1 to 73.1 m in High Street, so it would come up through both.
 
-**Order:** 48, 49, then go on with 46 and 47.
+**Order:** see the top of this file.
 
 ## Job 48: High Street's side to The Ring, as it really looks (`bench/carparks/high_street/`)
 Seen on Street View in May 2025 from The Ring. Sizes with a star are measured, the others are my estimates. Colours are sRGB.
@@ -391,3 +394,35 @@ Street View in November 2022, from 51.41700, -0.75388: upright timber slats, bro
 
 ## `round4/SUNDAY.md`
 Please put the decisions in: the drum at 12:00, High Street after it if job 48 is done, The Avenue out. Before each of them 20 minutes for me to clear the place. And where it says that the drum's heights are worked out: they are measured now.
+
+# 1 January 2027, 14:00: job 50
+
+## Job 50: The Avenue's outside, with the right storeys (`bench/carparks/avenue/`)
+Your inside is right, my outside round it isn't: its bands are 3.32 m apart, your floors 3.06 m. You have the inside, the tests and the laser points, so the outside is better made by you than by me. As soon as it fits, The Avenue can go in too.
+
+**Make** `make_avenue_outside.py` and `out/avenue_outside_r2.json.gz`, in the same form as the other shapes and with the same `origin` as the inside, so that both are laid together. Slats, bands, planting, braces, shutter, stair heads and hedge are pieces of their own.
+
+**Where it runs:** `in/avenue_outside.json`. It has the north front on Millennium Way, the gap in it, the round drum at the west end, the eastern stair head and the short wall on the east side. It's the outline of what stands in the game. Where the laser says otherwise (`in/LASER.md`, "The Avenue"), the laser is right.
+
+**Heights:** your decks, 84.15, 81.1, 78.0, 75.0 and 71.9 m. Both stair heads go up to 87.2 m. Millennium Way lies at 68.4 to 68.8 m.
+
+**What it looks like** (Street View, May 2025, from 51.41875, -0.74959):
+- Upright timber slats all round, weathered brown with green moss, in four tiers with thin black bands between them. More slats stand up as a railing on the roof.
+- Two halves with big rounded corners. Your ramps curve along behind them.
+- In the gap between the halves a planted green wall on white X-shaped steel braces, over a dark ribbed shutter.
+- A round slatted drum at the west end, and a low clipped hedge all along.
+- **Open:** four tiers of your height end at 71.9 m, and the street lies 3.3 m lower. Is there a fifth tier, one that is taller, or a wall? Fo is asked (place 14 in `fo/ANSWERS_places.md`). If there's no answer when you get there, let the lowest tier run down to the hedge and write down that it's a guess.
+- Sizes in the game today, guessed from pictures: slats 9.5 cm wide, 7.5 cm deep, one every 19 cm; on the roof one every 24 cm, 1.1 m high; bands 12 cm high.
+
+**What has to stay free:** the way in, the doors and both ramps behind the slats, all in your `openings.json`.
+
+**What stays mine:** the shops on the side of The Avenue and the department store next door. Build nothing on the south side. If your top deck ends in the air over the shops, write down where (E, N, height), and I close it on the PC.
+
+**Tests:** as for High Street's outside: closed bodies, nothing the wrong way round, no flicker against the inside, at most 60,000 triangles, no slat or band in an opening or a ramp, the car's drive and the walker once more with both together, `kit_laser_r2.py` for the stair heads and the edge of the top deck. Pictures in `look/`: from Millennium Way at the spot above, the west end with the drum, the gap from the front, and out through the slats from a deck.
+
+**Sunday:** if it's finished by Saturday evening and holds up, it comes after High Street, inside and outside together. If not, nothing of The Avenue goes in yet, and that's fine.
+
+## `round4/SUNDAY.md`, still open
+- **The seven fixes aren't in the game yet.** They need about an hour with Unreal open (my guess) and come before your 9:10 row. Everything else moves back by that. Mark what can wait if the morning gets short.
+- **The car parks:** the drum, then High Street (48 is done, I still have to look at it), then The Avenue only with 50. Before each of them 20 minutes for me to clear the place. The drum's heights are measured now, not worked out.
+- **No `pip install` on the PC.** The Python that has numpy and scipy goes in with `--python`.

@@ -1,6 +1,6 @@
 # Fo's review of the code, jobs 32 to 47
 
-Written 1 January 2027 by Fo, at Cole's ask. Scope: the recent job commits (31 December and 1 January), the whole tree compiled, and the project's own test suite run end to end. Claude's notes from the same day are folded in where they correct this first draft.
+Written 1 January 2027 by Fo, at the owner's ask. Scope: the recent job commits (31 December and 1 January), the whole tree compiled, and the project's own test suite run end to end. Claude's notes from the same day are folded in where they correct this first draft.
 
 ## What I ran
 
