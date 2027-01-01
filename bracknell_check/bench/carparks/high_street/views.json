@@ -327,5 +327,45 @@
   ],
   "sun_from": 120,
   "hour": 0
+ },
+ "15_south_tower_from_the_ring": {
+  "eye": [
+   486940.96,
+   169173.72,
+   72.9
+  ],
+  "to": [
+   486904.7,
+   169189.77,
+   78.6
+  ],
+  "exposure": 0.3,
+  "fov": 66,
+  "sun_from": 110,
+  "hide": [
+   "closed",
+   "arms_down"
+  ],
+  "hour": 0
+ },
+ "16_north_tower_from_the_ring": {
+  "eye": [
+   486937.49,
+   169268.64,
+   71.4
+  ],
+  "to": [
+   486897.77,
+   169296.56,
+   76.6
+  ],
+  "exposure": 0.3,
+  "fov": 66,
+  "sun_from": 110,
+  "hide": [
+   "closed",
+   "arms_down"
+  ],
+  "hour": 0
  }
 }

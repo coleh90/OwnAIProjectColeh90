@@ -192,12 +192,42 @@
  {
   "name": "slat",
   "colour": [
-   158,
-   120,
-   82
+   150,
+   112,
+   76
   ],
-  "roughness": 0.58,
-  "what": "upright boards round the upper floors, the look of timber, a warm light brown"
+  "roughness": 0.62,
+  "what": "upright timber slats round the upper floors, most of them: a warm brown"
+ },
+ {
+  "name": "slat_dark",
+  "colour": [
+   104,
+   75,
+   51
+  ],
+  "roughness": 0.66,
+  "what": "some of the slats, a darker brown"
+ },
+ {
+  "name": "slat_tan",
+  "colour": [
+   184,
+   152,
+   110
+  ],
+  "roughness": 0.6,
+  "what": "some of the slats, a light tan"
+ },
+ {
+  "name": "hedge",
+  "colour": [
+   45,
+   62,
+   34
+  ],
+  "roughness": 0.95,
+  "what": "a clipped evergreen hedge at the foot of the north-east stair tower: dense, dark green"
  },
  {
   "name": "louvre",

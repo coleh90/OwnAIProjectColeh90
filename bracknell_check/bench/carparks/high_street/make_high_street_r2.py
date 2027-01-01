@@ -1,8 +1,8 @@
-"""The High Street car park once more, inside and outside: split-level, as the laser saw it in January 2020 (job 44).     Claude, 1 January 2027, for Project Bracknell.
+"""The High Street car park once more, inside and outside: split-level, as the laser saw it in January 2020 (job 44); its side to The Ring as Street View shows it in May 2025 (job 48).     Claude, 1 January 2027, for Project Bracknell.
     python make_high_street_r2.py          needs numpy, shapely, mapbox-earcut
 writes out/high_street_r2.json.gz, materials.json, cars.json, openings.json, routes.json
 
-Measured (in/laser_high_street.csv.gz, see RESULTS.md): two long halves, the east one 1.4 m lower; 2.80 m from floor to floor; every slope between them on the top deck, its place, width and steepness; the south end, where the west half sinks to the east one; the four stair towers; the rails; the green arch's top; the columns outside the east front.
+Measured (in/laser_high_street.csv.gz, see RESULTS.md): two long halves, the east one 1.4 m lower; 2.80 m from floor to floor; every slope between them on the top deck, its place, width and steepness; the south end, where the west half sinks to the east one; the four stair towers; the rails; the green arch's top; where the sheets outside the east front hang and how high they go.
 Known from people who saw it: two ways in under the arch, the way out at the north end.  Made up: the rest, see RESULTS.md.
 
 Two frames, because the building has a bend: F1 from the south front north (a = 0 to 116.9), F2 from the bend to the north front (a = 0 to 80.0).  b runs from the west front (0) to the east front (32.55); the halves meet at 16.1.
@@ -17,8 +17,15 @@ from kit_stairs import Stair, parapet
 CREDIT = 'Environment Agency LIDAR, Open Government Licence v3.0. (c) Environment Agency copyright and/or database right 2020. All rights reserved. Outline and roads: OpenStreetMap contributors, ODbL.'
 X = Shape((486888.0, 169240.0)); F1 = Frame(486882.06, 169127.0, -.17032, .98539); F2 = Frame(486862.15, 169242.19, .04752, .99887); LB, TB, NB, BW, SPL, S0 = 116.90, math.tan(math.radians(6.265)), 79.95, 32.55, 16.10, .12
 STUFF.update({'brick': ((116, 80, 62), .88, 'brown brick of the bands round the decks, the ground floor and the stair towers'), 'white_edge': ((206, 204, 196), .70, 'the thin white edge below each band, painted concrete'), 'coping': ((150, 148, 142), .80, 'concrete copings'), 'arch': ((34, 104, 66), .45, 'the green of the arch over the way in'),
-              'grille': ((58, 60, 62), .50, 'upright metal bars before the gaps.  The pieces are thin closed sheets: make them see-through with a mask, solid where (u modulo 0.10 m) is below 0.018 m; u and v are in metres, u runs along the front'), 'shutter': ((140, 142, 142), .55, 'roller shutters of the units on the ground floor, grey'), 'roof': ((116, 116, 114), .90, 'flat roofs, grey felt'), 'dark': ((34, 34, 36), .70, 'dark openings in the ground floor')})
-LEVEL = lambda n: 'level_%d' % n; DZ = lambda n: 2.8 * (n - 5); SLAB, BEAM, GIRD = .18, .56, .46
+              'grille': ((58, 60, 62), .50, 'upright metal bars before the gaps.  The pieces are thin closed sheets: make them see-through with a mask, solid where (u modulo 0.10 m) is below 0.018 m; u and v are in metres, u runs along the front'), 'shutter': ((140, 142, 142), .55, 'roller shutters of the units on the ground floor, grey'), 'roof': ((116, 116, 114), .90, 'flat roofs, grey felt'), 'dark': ((34, 34, 36), .70, 'dark openings in the ground floor'),
+              # the side to The Ring (job 48): colours and sizes by eye, from TASKS.md
+              'tower_metal': ((40, 103, 105), .40, 'smooth teal-green metal sheets on the two eastern stair towers, above the brick'), 'tower_strip': ((22, 60, 64), .42, 'the darker strips in it, and the upright joints every 1.5 m'), 'tower_window': ((20, 26, 30), .15, 'small dark windows of these towers'),
+              'pale_glass': ((194, 204, 203), .22, 'the glazed motor rooms on top of these towers: pale glass one cannot see through'), 'white_bar': ((231, 231, 226), .50, 'white bars between its panes'),
+              'fin': ((63, 155, 91), .45, 'tall see-through sheets of green metal before the east front.  Thin closed bodies: make them see-through with a mask, round holes of 0.036 m every 0.05 m, each row half a step on (pictures/fin_mask.png, a tile of 0.10 x 0.10 m; white is metal); u and v are in metres'),
+              'coping_green': ((48, 108, 93), .45, 'teal-green copings on the brick panels to The Ring'), 'white_tray': ((221, 219, 211), .72, 'white concrete trays between the brick panels to The Ring'), 'bars': ((21, 21, 23), .50, 'upright black bars over the white trays.  The same mask as grille: solid where (u modulo 0.10 m) is below 0.018 m'),
+              'board_black': ((19, 19, 20), .75, 'black boards before the street floor to The Ring'), 'brick_dark': ((66, 50, 43), .88, 'dark brick of the plinth to The Ring'),
+              'waffle': ((160, 158, 152), .88, 'the undersides of the decks: bare concrete with deep square hollows, one every 0.90 m.  Flat here: the picture makes the hollows (pictures/waffle_colour.jpg and waffle_normal.jpg, a tile of 0.90 x 0.90 m); u and v are in metres, along the building')})
+LEVEL = lambda n: 'level_%d' % n; DZ = lambda n: 2.8 * (n - 5); SLAB = .26          # flat undersides: with 0.26 m the headroom is the same as with the beams of job 44
 R1 = poly(F1, [(-4, -4), (-4, 38), (LB - TB * 38, 38), (LB + TB * 4, -4)]); R2 = poly(F2, [(-TB * 4, -4), (TB * 38, 38), (88, 38), (88, -4)]); REG = {id(F1): R1, id(F2): R2}
 def zw(b): return 83.70 - .0130 * min(max(b, 0.0), SPL)
 def ze(b): return 82.07 + .0144 * (min(max(b, SPL), BW) - 16.0)
@@ -40,8 +47,8 @@ def strip(piece, s, L, dz, mat='deck', t=.20, clip=None):
 WC = [68.10] + [round(zw(5.0) + DZ(n), 3) for n in range(1, 6)]; SC = [round(zw(5.5) - 1.43 + DZ(n), 3) for n in range(1, 6)]; EC = [round(ze(26.5) + DZ(n), 3) for n in range(1, 6)]; NC = EC
 CORES = [Stair(X, 'south_west', Frame(*F1.at(-.10, -.40), F1.c, F1.s), SC, 5.05, 5.80, deck=(3.50, 4.60), front=(70.86, 3.40, 4.50), lifts=False, base=69.6, sign=1.7, top=85.01 - SC[-1], names=['%d' % n for n in range(1, 6)], first=1, words='WAY OUT'),
          Stair(X, 'west', Frame(*F1.at(113.60, -1.15), F1.c, F1.s), WC, 4.30, 6.25, deck=(3.16, 3.98), front=(68.02, 3.16, 3.98), lifts=False, base=67.0, sign=1.6, top=86.38 - WC[-1], names=['G'] + ['W%d' % n for n in range(1, 6)], first=0, words='WAY OUT', blind=(0,)),
-         Stair(X, 'east', Frame(*F1.at(49.60, 34.05), -F1.c, -F1.s), EC, 5.35, 7.15, deck=(3.50, 4.60), front=(70.87, 3.40, 4.50), lifts=False, base=69.8, sign=1.7, top=84.93 - EC[-1], names=['E%d' % n for n in range(1, 6)], first=1, words='WAY OUT'),
-         Stair(X, 'north_east', Frame(*F2.at(69.95, 33.95), -F2.c, -F2.s), NC, 6.25, 7.15, deck=(3.80, 4.90), front=(69.58, 3.60, 4.70), lifts=False, base=68.6, sign=1.8, top=84.93 - NC[-1], names=['E%d' % n for n in range(1, 6)], first=1, words='WAY OUT')]
+         Stair(X, 'east', Frame(*F1.at(49.60, 34.05), -F1.c, -F1.s), EC, 5.35, 7.15, deck=(3.50, 4.60), front=(70.87, 3.40, 4.50), lifts=False, base=69.8, sign=1.7, top=84.93 - EC[-1], names=['E%d' % n for n in range(1, 6)], first=1, words='WAY OUT', head_wall='tower_metal'),
+         Stair(X, 'north_east', Frame(*F2.at(69.95, 33.95), -F2.c, -F2.s), NC, 6.25, 7.15, deck=(3.80, 4.90), front=(69.58, 3.60, 4.70), lifts=False, base=68.6, sign=1.8, top=84.93 - NC[-1], names=['E%d' % n for n in range(1, 6)], first=1, words='WAY OUT', head_wall='tower_metal')]
 IN1, IN2, ST1, ST2 = 13.6, 20.2, 72.06, 71.86; LANE = 2.05; MOUTH = (27.5, 27.2)          # the two ways in: the middle of each (a in F1), the street before them, half their width; the northern one opens out to the north, west of b = 27.5, as far as a = 27.2
 EX0, EX1, EXM = 75.20, 79.68, 77.15; EXIT_L = [(.30, 69.43), (6.5, 69.51), (16.5, 69.87), (18.2, 69.93), (26.3, ze(26.3) + DZ(1) - .09), (27.6, ze(27.6) + DZ(1))]          # the way out on the lowest storey: along the north front, from E1 down to the ground under W1
 FAN = 71.50          # from here north the east half of the lowest storey tips towards the way out
@@ -65,19 +72,23 @@ def holes(n, half):
     return unary_union(g + [s.all.buffer(-.02) for s in CORES] + [BLOCK_E, BLOCK_N])
 for s in CORES: s.all = area(s.f, 0.0, s.L, .2, s.deep)
 BLOCK_E = area(F1, 49.50, 58.75, 26.90, 40.0); BLOCK_N = area(F2, 49.40, 63.80, 26.80, 40.0)          # the rest of both eastern towers: lifts, and the way to the footbridge
+def hollows(f, p, g, z0, z1, mat, **m):
+    """a deck whose underside has the picture with the hollows, straight along the building"""
+    q = X.P.get(p, {}).get('waffle'); k = len(q['v']) if q else 0; slab(X, p, g, z0, z1, mat, **m); q = X.P[p]['waffle']
+    for i in range(k, len(q['v'])): q['uv'][i] = [round(v, 4) for v in f.ab(q['v'][i][0] + X.o[0], q['v'][i][1] + X.o[1])]
 def decks():
     for n in range(1, 6):
-        p = LEVEL(n); top = 'top_deck' if n == 5 else 'deck'; m = dict(top=top, bottom='ceiling', side='frame'); HW, HE = holes(n, 'W'), holes(n, 'E')
+        p = LEVEL(n); top = 'top_deck' if n == 5 else 'deck'; m = dict(top=top, bottom='waffle', side='frame'); HW, HE = holes(n, 'W'), holes(n, 'E')
         for f, a0, a1 in ((F1, 0.0, 3.8), (F1, 3.8, 24.6), (F1, 24.6, 130.0), (F2, -9.0, NB)):
-            g = area(f, a0, a1, 0.0, SPL).intersection(REG[id(f)]).difference(HW); z = lambda E, N, d=0.0: wz(n, f, *f.ab(E, N)) + d; slab(X, p, g, lambda E, N: z(E, N, -SLAB), z, top, **m)
+            g = area(f, a0, a1, 0.0, SPL).intersection(REG[id(f)]).difference(HW); z = lambda E, N, d=0.0: wz(n, f, *f.ab(E, N)) + d; hollows(f, p, g, lambda E, N: z(E, N, -SLAB), z, top, **m)
         for f, a0, a1 in ((F1, 0.0, 130.0), (F2, -9.0, NB)):
-            g = area(f, a0, a1, SPL, BW).intersection(REG[id(f)]).difference(HE); z = lambda E, N, d=0.0: ez(n, f.ab(E, N)[1]) + d; slab(X, p, g, lambda E, N: z(E, N, -SLAB), z, top, **m)
+            g = area(f, a0, a1, SPL, BW).intersection(REG[id(f)]).difference(HE); z = lambda E, N, d=0.0: ez(n, f.ab(E, N)[1]) + d; hollows(f, p, g, lambda E, N: z(E, N, -SLAB), z, top, **m)
         for s in OPENS(n): strip(p, s, OPEN_L, DZ(n), top)
         for s in DIVES:
             if n > 1: strip(p, s, DIVE_L, DZ(n), 'deck')
             if n == 5 and s is not S1: strip(p, s, HUMP_L, 0.0, top)
             elif n == 5: slab(X, p, region(s, 10.8, 14.75), lambda E, N: zw(F1.ab(E, N)[1]) - .14, lambda E, N: zw(F1.ab(E, N)[1]), top, **m)
-        kerbs(n, p); split(n, p); fronts(n, p); beams(n, p)
+        kerbs(n, p); split(n, p); fronts(n, p)
 def kerbs(n, p):
     """a kerb along each side of every slope: 0.22 m over whichever is the higher"""
     def k(s, a, L, dz, b0, b1, other):
@@ -125,21 +136,6 @@ def fronts(n, p):
     if n == 5:          # a rail right across the top deck: in 2020 its south end was cut off
         for h in (1.15, 1.70): rail(X, p, F1, (30.27, .30), (30.27, SPL - .12), zw(8), h)
         rail(X, p, F1, (30.27, SPL + .12), (30.27, BW - .28), ze(24), 1.20); rail(X, p, F1, (25.22, SPL + .15), (25.22, 20.6), ze(18), 1.10)
-def beams(n, p):
-    """beams under this storey's two decks, every 3.8 m across; round the slopes they end at girders"""
-    if n == 1: return
-    q = LEVEL(n - 1); cut_ = lambda f, a: [s for s in DIVES + OPENS(n) + ([S6L] if n == 2 else []) if s[0] is f and s[1] - .25 < a < s[2] + .25]; W_, E_ = zw(8) + DZ(n), ze(24) + DZ(n)
-    for f, a0, step, m in ((F1, 1.2, 3.775, 31), (F2, 2.5, 3.80, 21)):
-        for i in range(m):
-            a = a0 + step * i; c = bool(cut_(f, a))
-            if f is F1 and a > LB - TB * 8 - .3: continue
-            d = on(SOUTH_L, a) if f is F1 else 0.0; b0 = 5.7 if f is F1 and a < 5.3 else 5.4 if f is F1 and a > 113 else .30
-            X.box(q, 'frame', f, a - .12, a + .12, b0, 10.15 if c else SPL - .12, W_ + d - BEAM, W_ + d - .10)
-            if f is F1 and a > LB - TB * 24 - .3 or f is F2 and a < TB * 24 + .3: continue
-            b1 = 26.85 if f is F1 and 44.0 < a < 59.0 else 26.75 if f is F2 and 49.2 < a < 70.2 else 23.3 if n == 2 and f is F1 and 10.0 < a < 23.8 else BW - .30
-            X.box(q, 'frame', f, a - .12, a + .12, 21.95 if c else SPL + .12, b1, E_ - BEAM, E_ - .10)
-    for s in DIVES + OPENS(n) + ([S6L] if n == 2 else []):
-        f = s[0]; a0, a1 = max(s[1], TB * 10 if f is F2 else -9) - .1, min(s[2], LB - TB * 12 if f is F1 else 99) + .1; X.box(q, 'frame', f, a0, a1, 9.95, 10.18, W_ - GIRD, W_ - .11); a0, a1 = max(s[1], TB * 23 if f is F2 else -9) - .1, min(s[2], LB - TB * 23 if f is F1 else 99) + .1; X.box(q, 'frame', f, a0, a1, 22.22, 22.45, E_ - GIRD, E_ - .11)
 MIDC = [(F1, a) for a in (5.15, 12.55, 20.1, 25.10, 30.50, 35.2, 42.75, 50.50, 57.55, 63.90, 70.5, 78.0, 85.6, 93.1, 100.7, 108.80)] + [(F2, a) for a in (8.90, 17.7, 25.3, 32.9, 40.5, 48.95, 60.75, 65.08, 79.38)]
 def columns():
     G1 = [5.0 + 7.55 * k for k in range(15)]; G2 = [10.1 + 7.6 * k for k in range(10)]; c = lambda f, a, b0, b1, z0, z1, d=.22: X.box('columns', 'frame', f, a - d, a + d, b0, b1, z0, z1)
@@ -157,7 +153,7 @@ def blocks():
     """the middle and far part of both eastern towers: a lobby open to the deck, two lifts, and the way to the footbridge"""
     for f, a0, a1, b0, zs, mid, br, side, low, far, out in ((F1, 49.45, 58.75, 26.90, EC, (50.10, 55.60), (55.75, 57.15, EC[2]), 1, 69.8, (44.25, 58.75), 33.85), (F2, 49.40, 63.85, 26.80, EC, (55.45, 63.45), (51.55, 53.15, EC[2] + 1.40), -1, 68.6, (49.40, 69.95), 33.75)):
         p, h = 'cores', 'roof_heads'; cutz = zs[-1] + 1.0; roof = 85.10
-        def wall(u0, u1, v0, v1, z0=low, z1=roof - .1, mat='brick'): X.box(p, mat, f, u0, u1, v0, v1, z0, min(z1, cutz)); z1 > cutz and X.box(h, mat, f, u0 + .004, u1 - .004, v0 + .004, v1 - .004, cutz - .05, z1)
+        def wall(u0, u1, v0, v1, z0=low, z1=roof - .1, mat='brick'): X.box(p, mat, f, u0, u1, v0, v1, z0, min(z1, cutz)); z1 > cutz and X.box(h, 'tower_metal', f, u0 + .008, u1 - .008, v0 + .008, v1 - .008, cutz - .05, z1)
         g0, g1 = br[0] - 1.35, br[1] + 1.35; g0, g1 = max(g0, a0 + .2), min(g1, a1 - .2); l0, l1 = (mid[0] + .35, g0 - .18) if side > 0 else (g1 + .18, mid[1] - .6)          # the passage to the bridge, and the lobby
         wall(a0 + .0, a1, out - .18, out, low, br[2] - .05); wall(a0 + .002, br[0], out - .179, out - .001, br[2] - .07, br[2] + 2.17); wall(br[1], a1 - .002, out - .179, out - .001, br[2] - .07, br[2] + 2.17); wall(a0, a1, out - .18, out, br[2] + 2.15)          # the outer wall, with the door to the bridge
         for a in (a0, a1 - .18): (f is F1 and a < 50) or (f is F2 and a > 63) or wall(a, a + .18, b0, out - .17)
@@ -165,8 +161,8 @@ def blocks():
         wall(l0, l1, b0 + 3.2, b0 + 3.4, zs[0] - .2)          # the lifts' wall
         for a, b in ((a0 + .01, l0), (l1, g0 - .08)) if side > 0 else ((g1 + .08, l0), (l1, a1 - .01)): b - a > .12 and wall(a, b, b0 + .002, b0 + .18)
         for k, z in enumerate(zs):
-            last = k == 4; q = h if last else p; up = (roof - .12 if last else zs[k + 1] - SLAB); floor = area(f, a0 + .02, a1 - .02, b0 - .05, out - .1); floor = floor.difference(area(f, g0 + .05, g1 - .05, b0 + 1.2, out - .17)) if f is F2 and k == 3 else floor; slab(X, p, floor, z - SLAB, z - .004, 'step', bottom='ceiling')
-            X.box(q, 'brick', f, l0 - .01, l1 + .01, b0 + .012, b0 + .17, z + 2.25, up + .05)          # over the lobby's wide opening
+            last = k == 4; q = h if last else p; up = (roof - .12 if last else zs[k + 1] - SLAB); floor = area(f, a0 + .02, a1 - .02, b0 - .05, out - .1); floor = floor.difference(area(f, g0 + .05, g1 - .05, b0 + 1.2, out + .1)) if f is F2 and k == 3 else floor; slab(X, p, floor, z - SLAB, z - .004, 'step', bottom='ceiling')
+            X.box(q, 'tower_metal' if last else 'brick', f, l0 - .01, l1 + .01, b0 + .012, b0 + .17, z + 2.25, up + .05)          # over the lobby's wide opening
             for i in (0, 1):          # two lifts
                 u = (l0 + l1) / 2 - 1.75 + 2.1 * i; v = b0 + 3.2; X.box(q, 'lift_steel', f, u - .12, u + 1.52, v - .06, v + .02, z + .003, z + 2.25); [X.box(q, 'lift_steel', f, u + w0, u + w1, v - .10, v - .04, z + .01, z + 2.1) for w0, w1 in ((.0, .695), (.705, 1.4))]; X.box(q, 'black', f, u + .4, u + 1.0, v - .08, v, z + 2.30, z + 2.45)
             lamp(X, q, f, (l0 + l1) / 2, b0 + 1.7, up, 1.5); plate(X, q, f, (l0 + l1) / 2, b0, 0, -1, z + 2.42, 1.7, .30, 'LIFTS E%d' % (k + 1), .17, 'sign_green')
@@ -176,8 +172,11 @@ def blocks():
         if f is F2:          # the northern bridge leaves half a storey higher than E3: eight steps in the passage
             z0, r, s0 = EC[2], .175, b0 + 1.4
             for i in range(8): X.box(p, 'step', f, g0 + .08, g1 - .08, s0 + .28 * i, out - .17, z0 - .1, z0 + r * (i + 1) - (.0 if i < 7 else .001)); X.up(p, 'nosing', f, [(g0 + .1, s0 + .28 * i + .005), (g1 - .1, s0 + .28 * i + .005), (g1 - .1, s0 + .28 * i + .05), (g0 + .1, s0 + .28 * i + .05)], z0 + r * (i + 1) - (.0 if i < 7 else .001))
-        b = br; [X.box(p, 'green', f, a - .03, a + .03, out - .21, out + .03, b[2] - .02, b[2] + 2.16) for a in (b[0] + .02, b[1] - .02)]; X.box(h, 'frame', f, far[0] - .03, far[1] + .03, b0 - .03, out + .03, roof - .13, roof, dict(top='roof')); parapet(X, h, f, *far, b0, out, roof - .20, 85.54)
-        m0, m1 = mid; X.box(h, 'brick', f, m0, m1, b0 + .15, out - .1, roof - .05, 89.05, dict(top='roof')); parapet(X, h, f, m0, m1, b0 + .15, out - .1, 88.9, 89.34, out=.03); [X.box(h, 'dark_steel', f, m0 + .7 + 1.5 * i, m0 + 1.9 + 1.5 * i, out - .13, out - .06, 86.6, 88.1) for i in range(3)]
+        b = br; [X.box(p, 'green', f, a - .03, a + .03, out - .21, out + .03, b[2] - .02, b[2] + 2.16) for a in (b[0] + .02, b[1] - .02)]; X.box(h, 'frame', f, far[0] - .03, far[1] + .03, b0 - .03, out + .03, roof - .13, roof, dict(top='roof')); parapet(X, h, f, *far, b0, out, roof - .20, 85.54, 'tower_metal', coping='tower_strip')
+        # the motor room: a pale glazed box with white bars
+        m0, m1 = mid; c0, c1 = b0 + .15, out - .1; X.box(h, 'pale_glass', f, m0, m1, c0, c1, roof - .05, 89.05, dict(top='roof')); parapet(X, h, f, m0, m1, c0, c1, 88.95, 89.34, 'white_bar', out=.05, coping='white_bar')
+        for u0, u1, put in ((m0, m1, lambda a, w, z0, z1, d: (X.box(h, 'white_bar', f, a - w, a + w, c0 - d, c0 + .01, z0, z1), X.box(h, 'white_bar', f, a - w, a + w, c1 - .01, c1 + d, z0, z1))), (c0, c1, lambda a, w, z0, z1, d: (X.box(h, 'white_bar', f, m0 - d, m0 + .01, a - w, a + w, z0, z1), X.box(h, 'white_bar', f, m1 - .01, m1 + d, a - w, a + w, z0, z1)))):
+            k = round((u1 - u0) / 1.25); [put(u0 + (u1 - u0) * i / k, .035 if 0 < i < k else .06, roof - .04, 89.0, .034 if 0 < i < k else .045) for i in range(k + 1)]; [put((u0 + u1) / 2, (u1 - u0) / 2 + .04, z - .035, z + .035, .040) for z in (85.62, 87.30)]
     h = 'roof_heads'; parapet(X, h, F1, -.10, 4.95, -.20, 2.45, 84.95, 85.52, sides='aAb'); X.box(h, 'brick', F1, -.13, 4.98, 2.42, 5.46, 84.9, 89.17, dict(top='roof')); parapet(X, h, F1, -.10, 4.95, 2.45, 5.40, 89.0, 89.38, out=.055); parapet(X, h, F1, 113.60, 117.90, -.95, 5.10, 86.3, 87.43)          # the lift's motor room of the south-west tower, and its lift in the lobby
 # ---------------------------------------------------------------- the ways in and out
 def entrance():
@@ -219,6 +218,41 @@ def closed():
     for i in range(3): fence(F2, (NB + .9 + (i % 2) * .08, .2 + 3.55 * i), (NB + .9 + (i % 2) * .08, 3.65 + 3.55 * i), 69.35)
     for s in CORES: g, u0, u1 = s.front; X.box('closed', 'board', s.f, u0 - .1, u1 + .1, .06, .09, g, g + 2.15)
 
+# ---------------------------------------------------------------- outside, the side to The Ring (job 48)
+GRID = {id(F1): (5.0, 7.55), id(F2): (10.1, 7.6)}
+def turns(f, a0, a1):
+    """[from, to, brick?] along this front: of every 7.6 m two thirds a brick panel, the last third a white tray; what would be narrower than 0.6 m goes to its neighbour"""
+    g, s = GRID[id(f)]; C = sorted({a0, a1} | {g + s * (k + d) for k in range(-3, 20) for d in (0, 2 / 3) if a0 + .6 < g + s * (k + d) < a1 - .6}); return [(u, v, ((u + v) / 2 - g) % s < s * 2 / 3) for u, v in zip(C, C[1:])]
+def to_the_ring(p, n, f, a0, a1, z, high):
+    """one storey's wall on this side, z: the floor behind it, high: its top over the floor"""
+    box = lambda mat, u, v, d0, d1, h0, h1: X.box(p, mat, f, u, v, BW + d0, BW + d1, z + h0, z + h1)
+    if n == 1:          # the street floor: a low brick wall (on a dark plinth, see outside()), above it black boards up to the next deck
+        box('brick', a0, a1, -.13, .06, -.30, high); m = max(1, round((a1 - a0) / 2.44)); [box('board_black', a0 + (a1 - a0) * i / m + .006, a0 + (a1 - a0) * (i + 1) / m - .006, -.06, -.02, high - .02, 2.8 - .28) for i in range(m)]; return
+    for u, v, brick in turns(f, a0, a1):
+        if brick: box('brick', u, v, -.13, .06, -.30, high - .07); box('coping_green', u - .006, v + .006, -.34, .10, high - .08, high)
+        else:
+            box('white_tray', u + .01, v - .01, -.12, .30, -.30, -.17); box('white_tray', u + .01, v - .01, .22, .30, -.18, .36); [box('white_tray', q - .035, q + .035, -.10, .29, -.18, .355) for q in (u + .05, v - .05)]
+            box('bars', u + .05, v - .05, .03, .05, -.16, 2.8 - .31 if n < 5 else high - .03); n == 5 and box('black', u, v, -.02, .09, high - .055, high - .007)
+def fins(p):
+    """tall sheets of green metal that hang outside over four decks, one before every 7.6 m, leaning by turns to one side and the other"""
+    L = [(F1, 65.4 + 7.55 * k) for k in range(7)] + [(F2, 10.1 + 7.6 * k) for k in range(6)]; z0, z1, b0, b1, w = 73.46, 83.62, BW + .20, BW + 1.45, .012
+    for i, (f, a) in enumerate(L):
+        lean = -.30 if i % 2 else .30; at = lambda z: a + lean * (2 * (z - z0) / (z1 - z0) - 1); C = lambda z: [(*f.at(at(z) + d, b), z) for d, b in ((-w, b1), (w, b1), (w, b0), (-w, b0))]; X.hexa(p, 'fin', C(z0), C(z1))
+        for n in range(2, 6): z = ez(n, BW) - .15; [X.bar(p, 'dark_steel', (*f.at(at(z + h), BW - .02), z + h), (*f.at(at(z + h), b1 - .05), z + h), .05, .05) for h in (0.0,)]
+def towers(p):
+    """the two eastern stair towers: brick up to 3.2 m over the street, above it smooth metal sheets 3 cm before the wall, with a joint every 1.5 m, darker strips, and four small windows one above another"""
+    for f, a0, a1, out, street, door, strips, win in ((F1, 44.25, 58.75, 33.85, 70.87, (55.70, 57.20, EC[2] - .06, EC[2] + 2.21), (50.25, 53.25), 47.25), (F2, 49.40, 69.95, 33.75, 69.58, (51.50, 53.20, EC[2] + 1.34, EC[2] + 3.61), (54.80, 59.30, 63.80), 67.55)):
+        zb = street + 3.2; zt = 84.94; east = lambda mat, u, v, h0, h1, d=.03: X.box(p, mat, f, u, v, out - .03 if d == .03 else out + .01, out + d, h0, h1); d0, d1, e0, e1 = door
+        east('tower_metal', a0 - .03, d0, zb, zt); east('tower_metal', d1, a1 + .03, zb, zt); east('tower_metal', d0 - .01, d1 + .01, zb, e0); east('tower_metal', d0 - .01, d1 + .01, e1, zt)          # round the door to the footbridge
+        for s, q in ((-1, a0), (1, a1)): X.box(p, 'tower_metal', f, min(q, q + s * .03), max(q, q + s * .03), BW + .11, out + .029, zb, zt - .001)          # its two narrow sides
+        u = a0 + 1.5
+        while u < a1 - .5:
+            for h0, h1 in (((zb, e0 - .008), (e1 + .008, zt - .008)) if d0 < u < d1 else ((zb, zt - .008),)): any(s < u < s + .75 for s in strips) or east('tower_strip', u - .0125, u + .0125, h0, h1, .0355)
+            u += 1.5
+        for s in strips: east('tower_strip', s, s + .75, zb, zt - .008, .036)
+        for z in (75.9, 78.7, 81.5, 84.1): east('tower_window', win - .32, win + .32, z - .48, z + .48, .043)
+        east('tower_strip', a0 - .042, a1 + .042, zb - .05, zb + .03, .05)          # where the metal begins
+
 # ---------------------------------------------------------------- outside
 def outside():
     p = 'outside'; top = 1.15
@@ -244,12 +278,9 @@ def outside():
         w, e = zw(0) + DZ(n), ez(n, BW); up = 2.8 - .06 - .24
         for f, a0, a1, d in runs_w:
             lowd = .06 if d == 0 else .58; z = w + (d if d else 0.0); band(f, a0, a1, -1, z, top, lowd); n < 5 and gap(f, a0, a1, -1, z - 2.8 * 0 + top, z + 2.8 - lowd - .24)
-        for f, a0, a1, high in ((F1, S0 - .06, 10.25, 1.62), (F1, 23.45, 28.0, 1.62), (F1, 28.0, 44.27, top), (F1, 58.73, BEN, top), (F2, BEM, 49.42, top), (F2, 69.90, NB + .06, top)) + (((F1, 10.25, 23.45, 1.62),) if n > 3 else ()):
-            band(f, a0, a1, 1, e, high); n < 5 and gap(f, a0, a1, 1, e + high, e + 2.8 - .30)
+        for f, a0, a1, high in ((F1, S0 - .06, 10.25, 1.62), (F1, 23.45, 28.0, 1.62), (F1, 28.0, 44.242, top), (F1, 58.758, BEN, top), (F2, BEM, 49.392, top), (F2, 69.958, NB + .06, top)) + (((F1, 10.25, 23.45, 1.62),) if n > 3 else ()): to_the_ring(p, n, f, a0, a1, e, high)
         band(F1, 5.35, BW - .11, 'S', ez(n, 20), 1.65); n < 5 and gap(F1, 5.42, BW - .14, 'S', ez(n, 20) + 1.65, ez(n, 20) + 2.5)
         band(F2, .11, SPL, 'N', zw(4) + DZ(n)); n < 5 and gap(F2, .14, SPL, 'N', zw(4) + DZ(n) + top, zw(4) + DZ(n) + 2.5); band(F2, SPL + .01, BW - .11, 'N', ez(n, 26)); n < 5 and gap(F2, SPL + .01, BW - .14, 'N', ez(n, 26) + top, ez(n, 26) + 2.5)
-    for f, L in ((F1, [65.4 + 7.55 * k for k in range(7)]), (F2, [10.1 + 7.6 * k for k in range(6)])):          # columns before the east front, as the laser sees them
-        for a in L: X.box(p, 'coping', f, a - .25, a + .25, BW + .05, BW + 1.15, 68.7, 83.62)
     # the ground floor on the Market Street side: units with shutters between brick piers; brick below everything else
     wl = zw(0) + DZ(1) - .29; el = ez(1, BW) - .29
     for f, L, g in ((F1, [41.2] + [50.3 + 7.55 * k for k in range(9)] + [113.55], lambda a: on([(41, 69.5), (72, 68.85), (100, 68.2), (117, 68.1)], a)), (F2, [1.0] + [10.1 + 7.6 * k for k in range(9)] + [NB - .0], lambda a: on([(0, 68.1), (53, 68.1), (55, 69.5), (80, 69.35)], a))):
@@ -257,7 +288,8 @@ def outside():
             lo = min(g(a0), g(a1)) - .5; zg = max(g(a0), g(a1)); hi = zg + min(2.75, wl - zg - .30); X.box(p, 'brick', f, a0 - .28, a0 + .28, -.02, .34, lo, wl + .02); w = a1 - a0 - .56; big = i % 3 != 1; s0, s1 = a0 + .28 + w * (.06 if big else .3), a0 + .28 + w * (.94 if big else .7); X.box(p, 'brick', f, a0 + .27, a1 - .27, .04, .26, hi, wl + .02); X.box(p, 'brick', f, a0 + .27, s0, .04, .26, lo, hi + .02); X.box(p, 'brick', f, s1, a1 - .27, .04, .26, lo, hi + .02); X.box(p, 'shutter' if big else 'dark', f, s0 - .02, s1 + .02, .10, .16, lo + .1, hi + .03); big and X.box(p, 'dark_steel', f, s0, s1, .02, .10, hi - .30, hi - .01)
         X.box(p, 'brick', f, L[-1] - .28, L[-1] + .025, -.02, .34, lo, wl + .02)
     X.along(p, 'brick', F1, [(4.9, wl - 1.41), (12.3, wl - 1.41), (12.31, wl - .96), (19.2, wl - .96), (19.21, wl + .02), (41.0, wl + .02)], .5, .02, .24, skirt=69.9)
-    for f, a0, a1, z0 in ((F1, 22.9, 44.27, 70.0), (F1, 58.73, BEN, 68.7), (F2, BEM, 49.42, 68.6), (F2, 69.93, NB + .02, 69.0)): X.box(p, 'brick', f, a0, a1, BW - .22, BW + .02, z0 - .4, el + .02)
+    for f, a0, a1, z0 in ((F1, 22.9, 44.27, 70.0), (F1, 58.73, BEN - .02, 68.7), (F2, BEM + .02, 49.42, 68.6), (F2, 69.93, NB + .02, 69.0)): X.box(p, 'brick_dark', f, a0, a1, BW - .22, BW + .09, z0 - .42, el + .035)
+    fins(p); towers(p)
     X.box(p, 'brick', F1, S0 - .02, S0 + .22, 5.38, BW - .2, 70.1, ez(1, 20) - .27); X.box(p, 'brick', F2, NB - .25, NB + .018, 17.6, BW - .2, 69.2, lambda a, b: min(ez(1, 26) - .27, on(EXIT_L, b) + .02))
     X.box(p, 'brick', F1, 15.72, 18.08, BW - .25, BW + .05, 71.3, 76.35); [X.box(p, 'brick', F1, a0, a1, BW - .25, BW + .05, 71.3, 76.35) for a0, a1 in ((10.25, IN1 - LANE - .12), (IN2 + LANE + .12, 23.47))]
     # the green arch: a deep fascia, high at its south end and low at the north one, on thick pillars
@@ -308,7 +340,7 @@ def bays():
                 f is F1 and a < 6 or lamp(X, p, f, a, 3.2, uw(f, a) + .025, 1.5); in_(f, a) or lamp(X, p, f, a + 3.75 * (not in_(f, a + 3.75)) * (i % 2), 12.8, uw(f, a + 3.75 * (not in_(f, a + 3.75)) * (i % 2)) - .05, 1.5)
                 if f is F2 and a < TB * 30 + 1: continue
                 in_(f, a) or lamp(X, p, f, a, 18.6, ue(18.6), 1.5); (f is F1 and 43 < a < 60 or f is F2 and 48 < a < 71 or n == 1 and f is F1 and 9 < a < 24.5) or lamp(X, p, f, a + 1.0, 29.6, ue(29.6), 1.5)
-        ub, eb = lambda f, a: wz(n + 1, f, a, 8) - BEAM + .02, ez(n + 1, 24) - BEAM + .02
+        ub, eb = lambda f, a: wz(n + 1, f, a, 8) - SLAB, ez(n + 1, 24) - SLAB
         for f, a, b, d, t, c in ((F1, 20.1, AW, 1, 'UP >' if n < 4 else '', 'sign_blue'), (F1, 46.5, AW, 1, 'WAY OUT ^', 'sign_blue'), (F2, 40.5, AW, 1, 'WAY OUT ^', 'sign_blue'), (F1, 100.0, AW, 1, '< STAIRS', 'sign_green')):
             i = round((a - (1.2 if f is F1 else 2.5)) / (3.775 if f is F1 else 3.8)); a = (1.2 if f is F1 else 2.5) + (3.775 if f is F1 else 3.8) * i; t and board(X, p, f, a - d * .135, b, d, 0, ub(f, a) + .235, t, c, .15)
         for f, a, d, t, c in ((F1, 69.1, -1, '< LIFTS', 'sign_green'), (F2, 44.3, 1 if n == 1 else -1, 'WAY OUT ^' if n == 1 else 'WAY OUT >', 'sign_blue'), (F1, 38.9, 1 if n == 1 else -1, 'WAY OUT ^' if n == 1 else '', 'sign_blue')):
@@ -325,7 +357,7 @@ def routes():
     for n in range(4): a += at(F2, (N5, AE), (N5, AW)) + (at(F2, (N6, AW), (N6, AE)) if n < 3 else at(F2, (EXM - 8.7, AW)) + [(*F2.at(EXM - 8.7, 23.3), 4.34), (*F2.at(EXM, 23.3), 4.34)] + at(F2, (EXM, 4.0), (NB + 7.2, 4.0)))
     b = at(F1, (IN2, 40.0)) + [(*F1.at(IN2, AE), 4.4)] + [bend(AE)] + [(*F2.at(EXM, 23.9), 4.34)] + at(F2, (EXM, 4.0), (NB + 7.2, 4.0)); return way(a, R), way(b, R), [w for s in CORES for w in s.ways()]
 if __name__ == '__main__':
-    os.makedirs(os.path.join(HERE, 'out'), exist_ok=True); X.save(os.path.join(HERE, 'out', 'high_street_r2.json.gz')); used = {m for q in X.P.values() for m in q}; json.dump(materials(used), open(os.path.join(HERE, 'materials.json'), 'w'), indent=1); q = random.Random(38); L = [dict(p, take=round(q.random(), 3)) for p in B.L]; n = [sum(p['deck'] == k for p in L) for k in range(1, 6)]
+    os.makedirs(os.path.join(HERE, 'out'), exist_ok=True); X.save(os.path.join(HERE, 'out', 'high_street_r2.json.gz')); used = {m for q in X.P.values() for m in q}; MORE = dict(waffle=dict(picture='pictures/waffle_colour.jpg', normal='pictures/waffle_normal.jpg', tile_m=.90), fin=dict(mask='pictures/fin_mask.png', tile_m=.10)); json.dump([dict(m, **MORE.get(m['name'], {})) for m in materials(used)], open(os.path.join(HERE, 'materials.json'), 'w'), indent=1); q = random.Random(38); L = [dict(p, take=round(q.random(), 3)) for p in B.L]; n = [sum(p['deck'] == k for p in L) for k in range(1, 6)]
     share = {'8': [.55, .30, .10, .03, .01], '11': [.92, .85, .60, .25, .08], '14': [.90, .80, .55, .20, .07], '18': [.40, .18, .08, .03, .01], '22': [.10, .02, .01, .0, .0]}
     json.dump(dict(what='A place is taken at an hour if its number "take" is below the share of its deck at that hour.  deck 1 to 5: both halves of a storey, the west one 1.4 m higher.  The shares are my own guess: council staff and shoppers fill the lower decks first (nobody has published counts).  heading: compass, the car stands nose in; E, N the middle of the bay; z the floor there; roll: degrees, the right side up (only at the south end).  The closed car park has none.', bays=n, share=share, taken={h: sum(p['take'] < s[p['deck'] - 1] for p in L) for h, s in share.items()}, places=L), open(os.path.join(HERE, 'cars.json'), 'w'), indent=0)
     car, two, foot_ = routes(); r = lambda w: [[round(float(v), 3) for v in p] for p in w]; json.dump(dict(car={'in by the south lane, up to the top, round it, down and out at the north end': [r(car), ST1], 'in by the north lane, along E1 and out': [r(two), ST2]}, foot=foot_), open(os.path.join(HERE, 'routes.json'), 'w')); C = lambda f, a, b: [round(v, 2) for v in f.at(a, b)]

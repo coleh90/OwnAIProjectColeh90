@@ -20,7 +20,7 @@ X = Shape((486706.0, 169442.0)); Y = Shape((486706.0, 169442.0)); D = Frame(4866
 GRID = [round(.7 + 4.8 * k, 2) for k in range(13)]; SLAB, BEAM = .16, .68; LAPS = 6; RO, RI, LI, LO = 10.65, 5.06, 5.95, 9.60          # the spiral's edges, and where its lane begins and ends between the kerbs
 W_ = [64.12, 67.17, 70.22, 73.27, 76.32, 79.42, 82.46]; E_ = [65.67, 68.72, 71.77, 74.82, 77.87, 80.97]          # the floor at the west end (one more than laps) and at the east end
 OPEN = (5.90, 10.00)          # where the decks are open to the tower, between two columns
-STUFF.update({'slat': ((158, 120, 82), .58, 'upright boards round the upper floors, the look of timber, a warm light brown'), 'louvre': ((176, 150, 114), .55, 'tall sheet-metal blinds, a warm light brown'), 'louvre_dark': ((150, 126, 94), .55, 'the same, those that stand edge on'),
+STUFF.update({'slat': ((150, 112, 76), .62, 'upright timber slats round the upper floors, most of them: a warm brown'), 'slat_dark': ((104, 75, 51), .66, 'some of the slats, a darker brown'), 'slat_tan': ((184, 152, 110), .60, 'some of the slats, a light tan'), 'hedge': ((45, 62, 34), .95, 'a clipped evergreen hedge at the foot of the north-east stair tower: dense, dark green'), 'louvre': ((176, 150, 114), .55, 'tall sheet-metal blinds, a warm light brown'), 'louvre_dark': ((150, 126, 94), .55, 'the same, those that stand edge on'),
               'brick': ((112, 64, 48), .85, 'warm red-brown brick of the ground floor, the foot of the round tower and the stair towers'), 'glass_dark': ((38, 44, 48), .12, 'dark glass in the ground floor'), 'spiral': ((132, 131, 126), .88, 'concrete of the spiral, stained dark by rain'),
               'top_deck': ((92, 92, 92), .92, 'asphalt on the open top deck'), 'road': ((78, 78, 80), .90, 'asphalt of the way in'), 'coping': ((150, 148, 142), .80, 'concrete edges, low walls and copings'), 'roof': ((118, 118, 116), .90, 'flat roofs, grey felt')})
 LEVEL = lambda k: 'level_%d' % k
@@ -185,14 +185,17 @@ def ground():
 
 # ---------------------------------------------------------------- the dress of the upper floors
 def dress():
-    """today: upright boards close to each other, from above the brick to the top, as Fo saw them in November 2022 and May 2025.  Until about 2019: tall blinds (a file of its own)"""
-    R = random.Random(43); ON = prof('N', 5); OS = prof('S', 5); n0 = 0
+    """today: upright timber slats from above the brick to the top, at uneven angles and spacings, as Street View shows them in November 2022 (job 49).  Until about 2019: tall blinds (a file of its own)"""
+    R = random.Random(43); ON = prof('N', 5); OS = prof('S', 5); q49 = random.Random(53)
+    def slat(f, u, out, z0, z1, turn=0.0):
+        """one of them: no two stand quite alike.  f: along the front, outside is b < 0"""
+        q = q49; t = math.radians(q.gauss(32, 17) * (1 if q.random() < .86 else -1)) + turn; w = q.uniform(.058, .082); lean = max(-.10, min(.10, q.gauss(0, .045))); z0 = z0 + q.uniform(-.10, .26); z1 = z1 + q.uniform(-.24, .30); d = out + q.uniform(-.045, .045); mat = q.choices(('slat', 'slat_dark', 'slat_tan'), (.56, .22, .22))[0]; c, n = math.cos(t), math.sin(t)
+        C = lambda m, z: [(*f.at(u + m + a * c - b * n, d + a * n + b * c), z) for a, b in ((-w, .017), (w, .017), (w, -.017), (-w, -.017))]; X.hexa('slats', mat, C(-lean, z0), C(lean, z1))
     def run(a0, b0, a1, b1, low, top, skip=()):
-        L = math.hypot(a1 - a0, b1 - b0); f = Frame(*D.at(a0, b0), *dirn(D, a1 - a0, b1 - b0)[:2]); n = int(L / .20); s = L / n; q = math.radians(32)
-        for i in range(n):
-            u = (i + .5) * s
-            if any(c < u < d for c, d in skip): continue
-            a, b = D.ab(*f.at(u, 0)); E, N = f.at(u, -.13); g = Frame(E, N, *dirn(f, math.cos(q), math.sin(q))[:2]); X.box('slats', 'slat', g, -.075, .075, -.018, .018, low(a, b), top(a, b))
+        L = math.hypot(a1 - a0, b1 - b0); f = Frame(*D.at(a0, b0), *dirn(D, a1 - a0, b1 - b0)[:2]); u = .09
+        while u < L - .05:
+            if not any(c < u < d for c, d in skip): a, b = D.ab(*f.at(u, 0)); slat(f, u, -.15, low(a, b), top(a, b))
+            u += q49.choice((.13, .17, .19, .20, .22, .24, .27, .33)) * q49.uniform(.92, 1.08)          # 0.22 m on average
         m = int(L / .75); v = L / m          # the old ones, some with their broad side out, some edge on
         for i in range(m):
             u = (i + .5) * v
@@ -208,10 +211,26 @@ def dress():
     tn = lambda a, b: on(ON, a) + 1.10; ts = lambda a, b: on(OS, a) + 1.10
     run(13.2, 0, L_, 0, lambda a, b: z_('N', 0, a) - .42 if a < 41 else z_('N', 1, a) - .42, tn, skip=[(32.9, 41.5)])          # north, left free by the stair tower
     run(L_, 0, L_, B_, lambda a, b: E_[1] - .36, lambda a, b: E_[5] + 1.19); run(L_, B_, 0, B_, lambda a, b: z_('S', 1, a) - .42, ts, skip=[(33.8, 39.2)]); run(0, B_, 0, 0, lambda a, b: W_[1] - .36, lambda a, b: (W_[6] if b < MID else W_[5]) + 1.22, skip=[])
-    T = [20.0 + i * 1.06 for i in range(int((341 - 20) / 1.06))]          # round the tower: from the brick to the top turn
-    for t in T:
-        up = max(u for u in (t + 360.0 * j for j in range(0, 6)) if u <= TOP_T + 1); lo = road_z(RO, t + 360) - .42 if t <= 280 else road_z(RO, t + 360) - .36; f = Frame(*W(RO + .16, t), *dirn(D, -math.cos(math.radians(t + 32)), -math.sin(math.radians(t + 32)))[:2]); X.box('slats', 'slat', f, -.075, .075, -.018, .018, lo, road_z(LO, up) + 1.17)
+    t = 20.0
+    while t < 340.5:          # round the tower: from the brick to the top turn
+        up = max(u for u in (t + 360.0 * j for j in range(0, 6)) if u <= TOP_T + 1); lo = road_z(RO, t + 360) - .42 if t <= 280 else road_z(RO, t + 360) - .36; f = Frame(*W(RO + .17, t), *dirn(D, math.cos(math.radians(t)), math.sin(math.radians(t)))[:2]); slat(f, 0.0, 0.0, lo, road_z(LO, up) + 1.17); t += math.degrees(q49.choice((.13, .17, .19, .20, .22, .24, .27, .33)) * q49.uniform(.92, 1.08) / RO)
     sweep(X, 'slats', 'dark_steel', [RO + .02, RO + .075], lambda r, t: road_z(RO, t) - .12, lambda r, t: road_z(RO, t) - .18, nodes(382, 1778))
+
+def hedge():
+    """a clipped evergreen hedge west and north of the north-east stair tower, where the laser saw its flat top: 68.5 m at the yard, 68.2 m at the corner, 67.8 m at the east end"""
+    q = random.Random(7)
+    def arm(P, side, wide, flip=True):          # P: [(a, b, z of its top, z of its foot)]; side: the way to its right, (da, db)
+        H = wide / 2; S = []
+        for a, b, z1, z0 in P:
+            j = lambda: q.uniform(-.045, .045); S.append([(*D.at(a + side[0] * o, b + side[1] * o), z) for o, z in ((-H + j(), z0), (-H + j(), z1 - .16 + j()), (-H + .13, z1 + j() * .7), (0.0 + j(), z1 + j()), (H - .13, z1 + j() * .7), (H + j(), z1 - .16 + j()), (H + j(), z0))])
+        n = len(S[0])
+        for A, B in zip(S, S[1:]):
+            for i in range(n):
+                k = (i + 1) % n
+                for T in ((A[i], B[i], B[k]), (A[i], B[k], A[k])): X.face('hedge', 'hedge', T[::-1] if flip else T)          # (bent a little, so in threes)
+        for E, turn in ((S[0], False), (S[-1], True)): m = E[3]; [X.face('hedge', 'hedge', t[::-1] if turn != flip else t) for t in ((m, E[i], E[(i + 1) % n]) for i in range(n) if i not in (2, 3))]
+    lin = lambda L, n: [tuple(on([(k / (len(L) - 1), p[c]) for k, p in enumerate(L)], i / n) for c in range(4)) for i in range(n + 1)]
+    arm(lin([(45.45, -1.15, 68.52, 65.2), (45.45, -5.5, 68.40, 65.9), (45.45, -10.0, 68.16, 66.0)], 9), (1, 0), 1.50); arm(lin([(46.00, -9.28, 68.19, 65.9), (51.0, -9.28, 67.99, 66.1), (55.9, -9.28, 67.80, 66.3)], 10), (0, 1), 1.46)
 
 # ---------------------------------------------------------------- bays, lamps, signs
 B = Bays(X); AN, AS, AW, AE = 8.70, 24.96, 7.90, 55.90          # the middles of the ways: north and south half (b), west and east end (a)
@@ -251,7 +270,7 @@ def bays():
         X.rod(LEVEL(5), 'galvanised', (*D.at(a, MID - .355), z('N', a) - .02), (*D.at(a, MID - .355), z('N', a) + 5.0), .06); X.bar(LEVEL(5), 'galvanised', (*D.at(a, MID - 1.1), z('N', a) + 5.0), (*D.at(a, MID + .4), z('N', a) + 5.0), .06, .06)
         for s in (-1, 1): plate(X, LEVEL(5), D, a, MID - .355 + s * .07, 0, s, z('N', a) + 2.0, .46, .46, '5', .32); b = MID - .355 + s * .95; X.box(LEVEL(5), 'lamp_body', D, a - .13, a + .13, b - .28, b + .28, z('N', a) + 4.965, z('N', a) + 5.075); X.face(LEVEL(5), 'lamp', [(*D.at(a + u, b + v), z('N', a) + 4.957) for u, v in ((-.11, -.25), (.11, -.25), (.11, .25), (-.11, .25))])
     X.box(LEVEL(5), 'galvanised', D, 10.56, 10.64, .46, .54, W_[6] + 1.0, W_[6] + 2.9); X.box(LEVEL(5), 'sign_blue', D, 10.64, 10.68, .05, 1.45, W_[6] + 2.25, W_[6] + 2.72); X.write(LEVEL(5), 'white', (*D.at(10.68 + PAINT, .75), W_[6] + 2.485), dirn(D, 0, -1), (0, 0, 1), .17, 'WAY OUT >')
-spiral(); foot(); decks(); columns(); ground(); SOUTH.build(); NORTH.build(); link(); bays(); dress()
+spiral(); foot(); decks(); columns(); ground(); SOUTH.build(); NORTH.build(); link(); bays(); dress(); hedge()
 
 def routes():
     """the way of a car's back axle: in at the low south-west corner, up six laps, down the round tower, out to the yard.  A second one: in from the yard, by the tower's foot, and on to the first lap.  And the ways on foot"""

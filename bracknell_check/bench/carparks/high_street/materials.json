@@ -308,5 +308,130 @@
   ],
   "roughness": 0.7,
   "what": "dark openings in the ground floor"
+ },
+ {
+  "name": "tower_metal",
+  "colour": [
+   40,
+   103,
+   105
+  ],
+  "roughness": 0.4,
+  "what": "smooth teal-green metal sheets on the two eastern stair towers, above the brick"
+ },
+ {
+  "name": "tower_strip",
+  "colour": [
+   22,
+   60,
+   64
+  ],
+  "roughness": 0.42,
+  "what": "the darker strips in it, and the upright joints every 1.5 m"
+ },
+ {
+  "name": "tower_window",
+  "colour": [
+   20,
+   26,
+   30
+  ],
+  "roughness": 0.15,
+  "what": "small dark windows of these towers"
+ },
+ {
+  "name": "pale_glass",
+  "colour": [
+   194,
+   204,
+   203
+  ],
+  "roughness": 0.22,
+  "what": "the glazed motor rooms on top of these towers: pale glass one cannot see through"
+ },
+ {
+  "name": "white_bar",
+  "colour": [
+   231,
+   231,
+   226
+  ],
+  "roughness": 0.5,
+  "what": "white bars between its panes"
+ },
+ {
+  "name": "fin",
+  "colour": [
+   63,
+   155,
+   91
+  ],
+  "roughness": 0.45,
+  "what": "tall see-through sheets of green metal before the east front.  Thin closed bodies: make them see-through with a mask, round holes of 0.036 m every 0.05 m, each row half a step on (pictures/fin_mask.png, a tile of 0.10 x 0.10 m; white is metal); u and v are in metres",
+  "mask": "pictures/fin_mask.png",
+  "tile_m": 0.1
+ },
+ {
+  "name": "coping_green",
+  "colour": [
+   48,
+   108,
+   93
+  ],
+  "roughness": 0.45,
+  "what": "teal-green copings on the brick panels to The Ring"
+ },
+ {
+  "name": "white_tray",
+  "colour": [
+   221,
+   219,
+   211
+  ],
+  "roughness": 0.72,
+  "what": "white concrete trays between the brick panels to The Ring"
+ },
+ {
+  "name": "bars",
+  "colour": [
+   21,
+   21,
+   23
+  ],
+  "roughness": 0.5,
+  "what": "upright black bars over the white trays.  The same mask as grille: solid where (u modulo 0.10 m) is below 0.018 m"
+ },
+ {
+  "name": "board_black",
+  "colour": [
+   19,
+   19,
+   20
+  ],
+  "roughness": 0.75,
+  "what": "black boards before the street floor to The Ring"
+ },
+ {
+  "name": "brick_dark",
+  "colour": [
+   66,
+   50,
+   43
+  ],
+  "roughness": 0.88,
+  "what": "dark brick of the plinth to The Ring"
+ },
+ {
+  "name": "waffle",
+  "colour": [
+   160,
+   158,
+   152
+  ],
+  "roughness": 0.88,
+  "what": "the undersides of the decks: bare concrete with deep square hollows, one every 0.90 m.  Flat here: the picture makes the hollows (pictures/waffle_colour.jpg and waffle_normal.jpg, a tile of 0.90 x 0.90 m); u and v are in metres, along the building",
+  "picture": "pictures/waffle_colour.jpg",
+  "normal": "pictures/waffle_normal.jpg",
+  "tile_m": 0.9
  }
 ]

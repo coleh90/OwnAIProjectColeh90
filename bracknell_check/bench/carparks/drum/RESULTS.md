@@ -1,21 +1,32 @@
-# Job 43: the car park with the round tower, as the laser saw it
+# Jobs 43 and 49: the car park with the round tower
 
-*Made anew on 1 January 2027 from the survey of January 2020. All tests pass. It replaces job 39; the old files are gone.*
+*Made anew on 1 January 2027 from the laser survey of January 2020 (job 43). In the afternoon the slats got less tidy and the hedge came (job 49, next section). All tests pass. It replaces job 39; the old files are gone.*
 
 ![from the roundabout](look/1_from_the_roundabout.jpg)
 
 | file | what |
 |---|---|
-| `out/drum_r2.json.gz` | outside and inside, 56,607 triangles in 14 pieces (origin E 486706, N 169442, z 0) |
-| | `level_0` to `level_5` (six laps of one sloping floor), `columns`, `drum` (the round tower), `way_in` (its foot, from the yard), `ground_floor` (brick and dark glass), `canopy` (south side), `cores` and `roof_heads` (two stair towers), `slats` (the boards round the upper floors) |
+| `out/drum_r2.json.gz` | outside and inside, 55,717 triangles in 15 pieces (origin E 486706, N 169442, z 0) |
+| | `level_0` to `level_5` (six laps of one sloping floor), `columns`, `drum` (the round tower), `way_in` (its foot, from the yard), `ground_floor` (brick and dark glass), `canopy` (south side), `cores` and `roof_heads` (two stair towers), `slats` (round the upper floors), `hedge` |
 | `out/drum_r2_blinds.json.gz` | only one piece, `blinds`: the tall, uneven blinds of the 2014 photo. **Lay either `slats` or `blinds`, never both** |
 | `cars.json` | 516 bays. `share` is 0 at every hour, as decided. New: `roll`, because the floor slopes along the rows |
 | `openings.json` | where it meets the ground, the yard and the pavement, and how low the ground has to lie inside it |
-| `materials.json`, `routes.json`, `look/` | 28 materials; what the tests drive and walk; 11 pictures |
+| `materials.json`, `routes.json`, `look/` | 31 materials; what the tests drive and walk; 12 pictures |
 
 **In the model a made-up house stands there now: it has to go.** Credit for the survey: "Environment Agency LIDAR, Open Government Licence v3.0. (c) Environment Agency copyright and/or database right 2020. All rights reserved."
 
+## Job 49: slats that don't stand like a fence, and the hedge
+![from Skimped Hill Lane](look/2_from_skimped_hill_lane.jpg)
+![the hedge](look/12_hedge_by_the_north_east_stair_tower.jpg)
+
+- **No two slats are alike:** each is turned its own way, most of them by 15 to 50 degrees, one in seven the other way round. They lean by up to 0.2 m from foot to top, to either side. The gaps go from 0.12 to 0.36 m (0.22 m from one to the next on average, before 0.20 m everywhere). Three browns: 56 % middle, 22 % dark, 22 % tan. Their ends differ by up to half a metre. Dark decks and concrete edges show between them now.
+- **The hedge** stands where the laser hit it, west and north of the north-east stair tower, in an L of 9 and 10 m, 1.5 m deep. Its flat top falls from 68.5 m by the yard to 68.2 m at the corner and 67.8 m at the east end, so it is 1.5 to 2 m high. It leaves 0.9 m free between itself and the decks, where one comes from the tower's door to the yard. It is a piece of its own, `hedge`, with a material of its own. Your ground comes up into it, 0.3 to 1 m.
+- `slats` are still one piece. The blinds' file is the same as before, to the byte.
+
+FINISHED: job 49
+
 ## Two things to decide
+*Decided on 1 January 2027 (`TASKS.md`): `slats`, and no cars until somebody has seen one there.*
 1. **Boards or blinds? I'd lay `slats`.** The job says to keep the blinds of Fo's place 6. They come from a photo of 2014. In January 2020 there were none: along both long sides the laser looks straight in at every storey, and nothing stands before the edges. Fo's place 11 then saw upright boards, close to each other, round the upper floors in November 2022 and round the tower too in May 2025. So the blinds went, and the boards came. How wide and how close the boards are, I made up.
 2. **Cars or no cars?** None, as decided. But it's in use, it seems. The council allowed the flats at Winchester House on condition that 305 places for them are kept in this car park ([committee paper of November 2019](https://democratic.bracknell-forest.gov.uk/mgAi.aspx?ID=82873)), and the plans for the office next door counted on 165 more ([Bracknell News, 2020](https://www.bracknellnews.co.uk/news/18784230.bracknell-fitzwilliam-house-demolised-regenerated/)). That makes 470; I get 516 bays. `share_if_used` in `cars.json` is my guess for a house full of people's own cars.
 
@@ -27,7 +38,7 @@
 - **Its foot is the same lane, straight on,** along the tangent to the yard, between kerbs and rails.
 - **So two cars can't pass there.** At the low south-west corner floor and ground lie at one height (64.1 m), with no rail or wall, beside a flat forecourt and the private road. I think that was the way in. **Arrows and the first test drive:** in at that corner, up six laps, down the tower, out to the yard. The job's way, in from the yard by the tower's foot, is the second test drive. It works too, and nothing has to be changed for it, but in and out have to take turns.
 - **The way from the decks to the tower** is one field wide, 4.1 m between the rails, at the north-west corner on every storey.
-- A flat roof in steps along the south side, 1.9 m deep, 2 to 2.8 m over the pavement: I read it as a canopy. Something 1.8 m high round the north-east stair tower is perhaps a hedge; not built.
+- A flat roof in steps along the south side, 1.9 m deep, 2 to 2.8 m over the pavement: I read it as a canopy. Something 1.8 m high round the north-east stair tower is a hedge (job 49).
 - On the top deck stood eleven low things, 0.3 to 0.9 m high, most of them 2.3 x 1 m, and no cars. It looks like building work that winter.
 
 ## What I made up
@@ -41,9 +52,9 @@ The stairs and lifts inside the towers (their outlines and heights are measured)
 ## Tests
 `python ../kit_test.py . 60000 0`
 ```
-56607 triangles in 14 pieces and 26 materials; the smallest 0.6 cm2
+55717 triangles in 15 pieces and 29 materials; the smallest 0.6 cm2
 solid
-   2856 bodies, all closed and the right way out; 5883 flat faces, 5 to 8 mm before a body
+   2760 bodies, all closed and the right way out; 5883 flat faces, 5 to 8 mm before a body
    two materials in one plane, less than 5 mm apart: 0 places one can see (181 more inside other bodies)
 bays
    516 bays (deck 0: 81, deck 1: 87, deck 2: 87, deck 3: 87, deck 4: 87, deck 5: 87); a car stands in each without touching anything: True; taken at 8 h: 179, 11 h: 159, 14 h: 159, 18 h: 220, 22 h: 269
@@ -53,14 +64,14 @@ car
 walk
    south: from the decks 0, 1, 2, 3, 4, 5 to the street at 64.40 m; from the highest 55 m and 92 steps, none higher than 0.18 m
    north_east: from the decks 0, 1, 2, 3, 4, 5 to the street at 65.56 m; from the highest 60 m and 93 steps, none higher than 0.18 m
-all right   (4 s)
+all right   (7 s)
 ```
 `python ../kit_laser_r2.py out/drum_r2.json.gz ../in/laser_drum.csv.gz slats not=486706.3,169418.5,486717.3,169421.9`
 ```
 drum_r2.json.gz without slats
-7725 first returns over the model, 1137 of them from the side or from a rim; the middle one 0.028 m off (model minus laser +0.006); within 15 cm 94.0 %, within 50 cm 96.1 %
+7772 first returns over the model, 1139 of them from the side or from a rim; the middle one 0.028 m off (model minus laser +0.006); within 15 cm 94.0 %, within 50 cm 96.1 %
 those hit: level_5 galvanised 254, drum coping 160, level_4 deck 112, level_3 deck 99, level_2 deck 93, level_1 deck 79, cores brick 57, level_0 deck 54, drum spiral 26
-0 of 193 cells of 4 m more than 30 cm off
+0 of 196 cells of 4 m more than 30 cm off
 all right
 ```
 **Left out:** `slats` (they came after 2020) and one box, E 486706.3 to 486717.3, N 169418.5 to 169421.9: trees over the canopy.
