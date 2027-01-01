@@ -32,6 +32,7 @@ LOOK = 16                         # people looked at in one picture: is he near?
 RAYS = 3                          # looks for the ground in one picture at most
 STRIDE = 70.0                     # cm of way between two looks for the ground
 ROOM = 75.0                       # cm a walker leaves between his middle and the player
+ASIDE = 180.0                     # cm a second: no faster does he step aside
 RAMP = 1.6                        # s before something in his way that he begins to go round it, and after it to come back
 HIDE_Z = -200000.0
 CROWN = dict(spot=(8890.0, 83380.0), up=106.0, z=8687.0)          # the stop at the Crown Wood shops: where the player is put by the key P (crownwood_r1.SPOT, its eye height taken off) and the way he looks there, back along the road
@@ -83,7 +84,7 @@ def _place(R, i, t):
 
 # ------------------------------------------------------------------ one person who is shown
 class Man:
-    __slots__ = ('i', 'a', 'c', 'fig', 'an', 'k', 'last', 't0', 't1', 'x', 'y', 'vx', 'vy', 'yaw', 'va', 'st', 'rate', 'z', 'vz', 'tz', 'next', 'd2', 'every', 'n', 'px', 'py', 'pz', 'side', 'done', 'own', 'sc', 'ra', 'rb', 'r0', 'r1', 'back', 'ends', 'wx', 'wy')
+    __slots__ = ('i', 'a', 'c', 'fig', 'an', 'k', 'last', 't0', 't1', 'x', 'y', 'vx', 'vy', 'yaw', 'va', 'st', 'rate', 'z', 'vz', 'tz', 'next', 'd2', 'every', 'n', 'px', 'py', 'pz', 'side', 'ox', 'oy', 'tm', 'done', 'own', 'sc', 'ra', 'rb', 'r0', 'r1', 'back', 'ends', 'wx', 'wy')
 def _film(m, st, pos, rate):
     """another movement"""
     an = m.an.get(NAMES[st]); loop = st in (WALK, STAND)
@@ -131,12 +132,19 @@ def _look_ahead(m, w, p, t):
     dt = min(STRIDE / max(50.0, math.sqrt(m.vx * m.vx + m.vy * m.vy)), 1.2); u = min(t + dt, m.t1) - m.t0; z = m.z + m.vz * (t - m.tz); g = _ground(w, p, m.x + m.vx * u, m.y + m.vy * u, z); m.z = z; m.tz = t; d = max(m.t0 + u - t, .05); m.vz = 0.0 if g is None or abs(g - z) > 45.0 else (g - z) / d; m.next = t + d
 def _move(m, t):
     u = t - m.t0; x = m.x + m.vx * u; y = m.y + m.vy * u; yaw = m.yaw + m.va * u; dx = m.px = S['px'] - x; dy = m.py = S['py'] - y; m.d2 = d2 = dx * dx + dy * dy
-    if d2 < 90000.0 and m.st != STAND:          # the player is in his way: he steps aside, as much as he needs to
-        a = yaw / R2D; c = math.cos(a); s = math.sin(a); al = abs(dx * c + dy * s); la = dy * c - dx * s
-        if al < 250.0 and abs(la) < ROOM:
-            if not m.side: m.side = -1.0 if la > 0.0 else 1.0
-            f = min(1.0, (250.0 - al) / 130.0); f = f * f * (3.0 - 2.0 * f); o = m.side * max(0.0, ROOM + m.side * la) * f; x -= s * o; y += c * o
-    elif m.side: m.side = 0.0
+    if d2 < 90000.0 or m.ox or m.oy:          # the player is in his way: he steps aside, as much as he needs to, and comes back behind him.  Who has stepped aside and stands stays there
+        if m.st != STAND:
+            a = yaw / R2D; c = math.cos(a); s = math.sin(a); al = abs(dx * c + dy * s); la = dy * c - dx * s; o = 0.0
+            if d2 > 90000.0: m.side = 0.0
+            elif al < 250.0 and abs(la) < ROOM:
+                if not m.side: m.side = -1.0 if la > 0.0 else 1.0
+                f = min(1.0, (250.0 - al) / 130.0); o = m.side * max(0.0, ROOM + m.side * la) * f * f * (3.0 - 2.0 * f)
+            ex = -s * o - m.ox; ey = c * o - m.oy; q = math.sqrt(ex * ex + ey * ey)
+            if q > 0.0 and m.tm is not None: q = min(1.0, ASIDE * min(.1, max(0.0, t - m.tm)) / q); ex *= q; ey *= q
+            m.ox += ex; m.oy += ey
+            if -.01 < m.ox < .01 and -.01 < m.oy < .01: m.ox = m.oy = 0.0
+        x += m.ox; y += m.oy
+    m.tm = t
     if t > m.ra:          # something stands in his way: he goes round it
         if t > m.rb: _round(m, S['now'], t)
         if t > m.ra: f = (t - m.ra) / (m.rb - m.ra); f = m.r0 + (m.r1 - m.r0) * f * f * (3.0 - 2.0 * f); a = yaw / R2D; x -= math.sin(a) * f; y += math.cos(a) * f
@@ -194,7 +202,7 @@ def _hide(m):
 def _new(i, fig, sc):
     q = _take(fig)
     if q is None: return None
-    m = Man(); m.i = i; m.fig, m.a, m.c = q; m.an = S['pool']['moves'][m.fig]; m.own = m.fig == fig; m.st = None; m.rate = 1.0; m.side = 0.0; m.done = False; m.n = S['frame'] + i; m.every = 1; m.d2 = 0.0; m.vz = 0.0; m.sc = sc; m.last = 0; m.ra = m.rb = m.back = m.ends = 1e9; m.a.set_actor_scale3d(unreal.Vector(sc, sc, sc)); return m
+    m = Man(); m.i = i; m.fig, m.a, m.c = q; m.an = S['pool']['moves'][m.fig]; m.own = m.fig == fig; m.st = None; m.rate = 1.0; m.side = m.ox = m.oy = 0.0; m.tm = None; m.done = False; m.n = S['frame'] + i; m.every = 1; m.d2 = 0.0; m.vz = 0.0; m.sc = sc; m.last = 0; m.ra = m.rb = m.back = m.ends = 1e9; m.a.set_actor_scale3d(unreal.Vector(sc, sc, sc)); return m
 def _show(R, i, t, w, p, sure=True):
     """person i is in the picture from now on.  not sure: looks once more from where he really stands whether the player can see him; if so, not yet"""
     k = R['ki'][i]; m = _new(i, R['head']['figures'][R['fig'][i]], R['tall'][i] / 100.0)
