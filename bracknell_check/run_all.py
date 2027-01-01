@@ -72,7 +72,7 @@ def run(job):
     return dict(name=name, ok=ok, code=code, secs=round(secs, 1), last=(tail[-1] if tail else '')[:90])
 def main():
     a = sys.argv[1:]; j = 4
-    if a[:1] == ['-j']: j = int(a[1]); a = a[2:]
+    if '-j' in a: i = a.index('-j'); j = int(a[i + 1]); del a[i:i + 2]
     jobs = [x for L, n in ((JOBS, 'first'), (LATER, 'later')) for x in L if not a or n in a or any(s in x[0] for s in a if s not in ('first', 'later'))]
     if os.path.exists(os.path.join(B, 'satnav')) and not os.path.exists(os.path.join(B, 'satnav', 'walk.bin')): subprocess.run('python3 walk_route_r1.py', shell=True, cwd=os.path.join(B, 'satnav'))
     t0 = time.perf_counter()

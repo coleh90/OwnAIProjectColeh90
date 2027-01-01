@@ -276,36 +276,36 @@
   "name": "43 drum",
   "ok": true,
   "code": 0,
-  "secs": 5.6,
+  "secs": 5.9,
   "last": "all right   (5 s)"
  },
  {
   "name": "43 drum by the laser",
   "ok": true,
   "code": 0,
-  "secs": 1.2,
+  "secs": 1.5,
   "last": "all right"
  },
  {
   "name": "44 High Street",
   "ok": true,
   "code": 0,
-  "secs": 8.2,
+  "secs": 7.7,
   "last": "all right   (7 s)"
  },
  {
   "name": "44 High Street by the laser",
   "ok": true,
   "code": 0,
-  "secs": 1.6,
+  "secs": 1.4,
   "last": "all right"
  },
  {
   "name": "45 The Avenue",
   "ok": true,
   "code": 0,
-  "secs": 15.5,
-  "last": "all right   (14 s)"
+  "secs": 13.1,
+  "last": "all right   (12 s)"
  },
  {
   "name": "45 The Avenue by the laser",
@@ -327,5 +327,33 @@
   "code": 0,
   "secs": 31.8,
   "last": "all right   (31 s)"
+ },
+ {
+  "name": "50 The Avenue outside",
+  "ok": true,
+  "code": 0,
+  "secs": 2.3,
+  "last": "all right   (2 s)"
+ },
+ {
+  "name": "50 The Avenue, both together",
+  "ok": true,
+  "code": 0,
+  "secs": 17.7,
+  "last": "all right   (16 s)"
+ },
+ {
+  "name": "50 The Avenue, ways left free",
+  "ok": true,
+  "code": 0,
+  "secs": 5.0,
+  "last": "all right"
+ },
+ {
+  "name": "50 The Avenue by the laser",
+  "ok": true,
+  "code": 0,
+  "secs": 3.1,
+  "last": "all right"
  }
 ]
