@@ -53,7 +53,7 @@ def stand_in():
     U.get_editor_subsystem = lambda c: types.SimpleNamespace(get_game_world=lambda: W if pc else None, get_all_level_actors=lambda: []); return U, pc, now, text, Pawn
 def play(game, traffic, secs=20.0, keys=False):
     U, pc, now, text, Pawn = stand_in(); sys.path[:0] = [p for p in (os.path.join(game, 'drive_new'), game) if os.path.isdir(p)]; t0 = time.perf_counter(); import walk_r7 as W7; loaded = time.perf_counter() - t0
-    names = {n: getattr(W7, n, None) for n in ('SKY', 'CAR', 'RAIN', 'SOUND', 'RSIG', 'RIDE', 'TRAFFIC', 'LIGHTS', 'TOUR', 'ARRIVE', 'WINTER', 'GRASS', 'CW', 'BOARD', 'LOOK', 'PLACES', 'NOW', 'BUSES', 'OPEN')}; W7.on(); after = list(U.LOG); ms = []; press = {}
+    names = {n: getattr(W7, n, None) for n in ('SKY', 'CAR', 'RAIN', 'SOUND', 'RSIG', 'RIDE', 'TRAFFIC', 'LIGHTS', 'TOUR', 'ARRIVE', 'WINTER', 'GRASS', 'CW', 'BOARD', 'LOOK', 'PLACES', 'NOW', 'BUSES', 'OPEN', 'WALKERS')}; W7.on(); after = list(U.LOG); ms = []; press = {}
     TR = sys.modules.get('traffic_r1')
     if TR:          # the cars' own actor, as prepare() makes it
         a = U.Actor(TR.LABEL)

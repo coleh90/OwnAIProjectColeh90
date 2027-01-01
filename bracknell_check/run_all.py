@@ -1,4 +1,5 @@
-"""python3 run_all.py [-j 4] [name ...]   every bench and test of the jobs, in under 10 minutes, as one table; last.json keeps the run before.
+"""python3 run_all.py [-j 4] [name ...]   every bench and test of the jobs as one table; last.json keeps the run before.
+name: only the rows with this in their name.  "first": jobs 1 to 19 alone, as they were; "later": jobs 20 to 49.
 A row passes when its command ends with exit code 0 and (where given) its last lines contain the word it should.
 Long tests run on a part of their trips here (marked 'part'); RESULTS.md of each job has the full run."""
 import json, os, subprocess, sys, time
@@ -30,6 +31,33 @@ JOBS = [
     ('16 check names', '..', 'python3 tools/check_names.py import_scripts', None, {}, 120),
     ('19 nav (part: 12 drives)', 'nav', 'python3 test_nav.py 12', None, {}, 300),
 ]
+# the later jobs.  They need what requirements.txt names; those with a * read shapes with Blender's module (bpy)
+LATER = [
+    ('22 aboard, ten buses', 'aboard', 'python3 t_bus_r3.py 400', None, {}, 600),
+    ('23 where to? (part: 60)', 'nav', 'python3 test_choose.py 60', None, {}, 600),
+    ('24 Q and the waits', 'next', 'python3 test_next.py', None, {}, 900),
+    ('25 weekend buses, files', 'buses/weekend', 'python3 test_weekend.py', 'all right', {}, 600),
+    ('27 opening times', 'open', 'python3 test_open.py', 'OK', {}, 300),
+    ('29 smooth cars', 'traffic/odd', 'python3 test_r2.py', None, {}, 900),
+    ('30 lights, three hours', 'traffic/lights', 'python3 test_lights.py 0800 1400 1730', None, {}, 900),
+    ('31 cars and buses', 'traffic/pc', 'python3 test_buses.py ride same', None, {}, 900),
+    ('32 leaving cars out', 'traffic/full', 'python3 test_share.py', 'all right', {}, 900),
+    ('33 sat-nav in the west', 'nav/west', 'python3 test_west.py quick', 'all right', {}, 900),
+    ('34 voice of the sat-nav', 'nav/voice', 'python3 test_nav_voice.py 12 1', None, {}, 600),
+    ('35 voice of the buses', 'buses/voice', 'python3 test_bus_voice.py 80 1', None, {}, 600),
+    ('36 eight street names', '../round4/names', 'python3 test_names.py', 'all right', {}, 900),
+    ('37 installer (part: quick)', '../round4/install', 'python3 test_install.py quick', 'all right', {}, 1800),
+    ('41 the old 458 *', 'train458', 'python3 test_r2.py', 'all right', {}, 1200),
+    ('42 three walkers read back *', 'people/rocketbox', 'python3 test_rb.py', 'ALL RIGHT', {}, 600),
+    ('43 drum', 'carparks/drum', 'python3 ../kit_test.py . 60000 0', 'all right', {}, 600),
+    ('43 drum by the laser', 'carparks', 'python3 kit_laser_r2.py drum/out/drum_r2.json.gz in/laser_drum.csv.gz slats not=486706.3,169418.5,486717.3,169421.9', 'all right', {}, 600),
+    ('44 High Street', 'carparks/high_street', 'python3 ../kit_test.py . 75000 980', 'all right', {}, 600),
+    ('44 High Street by the laser', 'carparks', 'python3 kit_laser_r2.py high_street/out/high_street_r2.json.gz in/laser_high_street.csv.gz', 'all right', {}, 600),
+    ('45 The Avenue', 'carparks/avenue', 'python3 ../kit_test.py . 90000 1194', 'all right', {}, 600),
+    ('45 The Avenue by the laser', 'carparks/avenue', 'python3 ../kit_laser_r2.py out/avenue_r2.json.gz ../in/laser_avenue.csv.gz not=486985,169514,486996.2,169537 not=486989,169549,486996.2,169563.6 not=487077.5,169505,487085.6,169517.5 not=487075.5,169572,487093,169574.5 not=487091.5,169552,487096,169565.5', 'all right', {}, 600),
+    ('47 people, the files', 'walkers', 'python3 check_walkers.py 2135', None, {}, 1200),
+    ('47 people, in the game', 'walkers', 'python3 test_walkers.py 2135', 'all right', {}, 1800),
+]
 def run(job):
     name, folder, cmd, word, env, limit = job; t = time.perf_counter()
     try:
@@ -41,7 +69,7 @@ def run(job):
 def main():
     a = sys.argv[1:]; j = 4
     if a[:1] == ['-j']: j = int(a[1]); a = a[2:]
-    jobs = [x for x in JOBS if not a or any(s in x[0] for s in a)]
+    jobs = [x for L, n in ((JOBS, 'first'), (LATER, 'later')) for x in L if not a or n in a or any(s in x[0] for s in a if s not in ('first', 'later'))]
     if os.path.exists(os.path.join(B, 'satnav')) and not os.path.exists(os.path.join(B, 'satnav', 'walk.bin')): subprocess.run('python3 walk_route_r1.py', shell=True, cwd=os.path.join(B, 'satnav'))
     t0 = time.perf_counter()
     with ThreadPoolExecutor(j) as ex: res = list(ex.map(run, jobs))

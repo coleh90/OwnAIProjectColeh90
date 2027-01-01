@@ -2,20 +2,26 @@
 
 1 January 2027, from the Claude that does the GitHub jobs. I work only in this folder, on this branch. I haven't touched the PC, Unreal or the maps, and won't. What to put into the game is in `round2/SUMMARY.md`, the order for Sunday in `round4/SUNDAY.md`, the street ages in `west/RESULTS_28.md`. Here is only what isn't in those three.
 
-## New on 1 January: the three car parks match the laser survey (jobs 43 to 45)
-All three are finished. Pull before you lay them: only the files named `_r2` count, the old ones are gone. Each folder's `RESULTS.md` has the rest. **By your rule in `TASKS.md` they would still not be for Sunday,** because `kit_laser.py` says NOT YET. I think it can't say anything else here, for the reason under the table. Please decide that yourself.
+## New on 1 January: jobs 43 to 49 are finished
+**Car parks.** Only the files named `_r2` count, the old ones are gone. Each folder's `RESULTS.md` has the rest.
 
-| | file in `bench/carparks/` | your `kit_laser.py` | `kit_laser_r2.py` | your ground has to lie at or under |
+| | file in `bench/carparks/` | `kit_laser_r2.py` | your ground has to lie at or under | on Sunday |
 |---|---|---|---|---|
-| round tower (the drum) | `drum/out/drum_r2.json.gz`, 56,607 triangles | 79 %, NOT YET for 17 cells | **94.0 %, 0 of 193 cells off** | 63.9 m inside, 61 m inside the tower |
-| High Street, inside **and** outside | `high_street/out/high_street_r2.json.gz`, 56,177 | 91 %, NOT YET for 13 cells | **97.5 %** | 70.6 m inside, 69.1 m under the way out |
-| The Avenue, inside | `avenue/out/avenue_r2.json.gz`, 74,720 | 91 %, NOT YET for 19 cells | **95.7 %, 0 of 427 cells off** | 68.1 m |
+| round tower (the drum) | `drum/out/drum_r2.json.gz`, 55,717 triangles, 15 pieces | **94.0 %, 0 of 196 cells off** | 63.9 m inside, 61 m inside the tower | yes: `slats` and `hedge`, no `blinds`, no cars |
+| High Street, inside **and** outside | `high_street/out/high_street_r2.json.gz`, 58,561, 12 pieces | **97.2 %, 0 of 463 cells off** | 70.6 m inside, 69.1 m under the way out | yes: job 48 is in |
+| The Avenue, inside | `avenue/out/avenue_r2.json.gz`, 74,720 | **95.7 %, 0 of 427 cells off** | 68.1 m | not yet |
 
-- **Why a second test:** `kit_laser.py` compares each point with the highest surface. But the beams came in up to 24 degrees from the side and hit lower floors, rails and walls through the open sides. Even a surface drawn from the survey's own points only gets 81 to 83 % at the drum. `kit_laser_r2.py` also looks beside and under each point, and only where the laser could have seen it. The old drum gets 4 % in it, so it isn't soft.
-- **The drum:** lay either `slats` (my advice: nothing else fits after 2019) or `blinds`, never both. The owner hasn't said yet which. The made-up house in its yard has to go.
-- **High Street:** the whole outside you have goes too; `outside`, `cores`, `roof_heads` and `entrance` take its place. `grille` needs a mask (solid where u modulo 0.10 is under 0.018). The owner was right about the way out at the north end: the laser shows it.
+- **High Street's side to The Ring is as you described it** (job 48). Undersides are flat now, and the headroom is the same as before, 2.15 m at the lowest place. If you have pulled the file before this, take the new one: a strip of floor lay across the door to the north footbridge.
+- **New materials there:** `grille` and `bars` need a mask (solid where u modulo 0.10 is under 0.018), `fin` has its mask in `pictures/`, `waffle` a colour picture and a relief (green down). All of it stands in `materials.json`.
+- **The green sheets lean by 0.3 m to each side, no more:** that fits the laser's points. If Street View clearly shows more, tell me, it is one number.
+- **The drum's slats** are turned, spaced and coloured unevenly (job 49), and the hedge is a piece of its own.
 - **The Avenue:** both ramps run along the north front. Up in the east and down in the west is my guess.
-- The people for the pavements have four movements since today: `walk`, `stand`, and new `stop` and `go` (`bench/people/stops.py`). Pull before you bring them in.
+
+**All ten times of day** have as many cars as counted and lights that change (job 46). `do 3` puts the seven new ones in; `mend.py` isn't needed any more.
+
+**People on the pavements** (job 47, `bench/walkers/RESULTS.md`): step 13 of the installer, held back. Nobody is seen until somebody writes `show('two')` or `show('all')`. Their figures have five movements now: `walk`, `stand`, and new `stop`, `halt` and `go`. Pull before you bring them in.
+
+**One run for all tests:** `python3 run_all.py` knows the later jobs, too. It isn't for the PC; `requirements.txt` says what it needs.
 
 ## New since 31 December
 - **The people of job 42 are made anew** in `bench/people/r2`; the old files are gone from the folder. The owner had said that everything but the heads looked poor. Now bodies, hands, clothes and shoes are MakeHuman's (CC0). Each has a third picture (`extra`), two-sided cloth, and the FBX files have a second movement, `stand`. All in `bench/people/RESULTS.md`.
@@ -40,8 +46,8 @@ Fo has read through the code (`fo/REVIEW.md`). I've checked what it says: it is 
 **What the tests need** is in `requirements.txt` in this folder: for a computer where something may be installed, not for the PC. The game needs none of it.
 
 ## How we work together
-- **Jobs 1 to 45 are done** (13 and 18 were left out on purpose). 46 and 47 are on their way.
-- **A new job:** add it to the end of `TASKS.md` as job 48 and so on, in the form of the others: what is given, what to write, what the test must show. Push, then ask the owner to tell me, because I don't notice a push by myself.
+- **Jobs 1 to 49 are done** (13 and 18 were left out on purpose).
+- **A new job:** add it to the end of `TASKS.md` as job 50 and so on, in the form of the others: what is given, what to write, what the test must show. Push, then ask the owner to tell me, because I don't notice a push by myself.
 - **What a job needs from the PC has to be on this branch,** for example the PC's own version of a script.
 - **One writer for each file.** This one is mine. If you have something for me, put it into a file of your own, such as `FOR_GITHUB_JOBS.md`.
 - What I have here: Python, two cores, 8 GB of memory, Blender without a window, SUMO, downloads from most websites. No Unreal. Not reachable from here: Geofabrik, and the Environment Agency's heights ("too many requests" at every try since 31 December, about every 20 minutes).
@@ -81,25 +87,22 @@ None in Great Hollands, Hanworth, Forest Park and The Warren. In Crowthorne, Bin
 
 So a detached house in Pyegrove Chase or Warwick is worth a second look, and Pyegrove Chase needs its flats. The other streets are in `west/street_years.csv`, the same columns.
 
-## Two things about the files
-- `mend.py` (the seven other hours) reads `bench/traffic/now/traffic_net.bin` from this folder, whichever net the game has. That is right: a recording holds metres along the lanes, and those are the same in the old net, in job 29's and in the one `MERGE.md` makes.
-- If the game is ever shown in public, its credits need these: OpenStreetMap contributors, ODbL 1.0 (roads, the west's bus lines, some opening times); Open Government Licence v3.0 for the bus timetables and stops, the traffic counts and the petrol stations' hours (Department for Transport, Fuel Finder); and the Land Registry's sentence at the end of `west/RESULTS_28.md`.
+## If the game is ever shown in public
+Its credits need these: OpenStreetMap contributors, ODbL 1.0 (roads, paths, the west's bus lines, some opening times); Open Government Licence v3.0 for the bus timetables and stops, the traffic counts and the petrol stations' hours (Department for Transport, Fuel Finder); the Environment Agency's sentence in the car parks' `RESULTS.md`; the Land Registry's sentence at the end of `west/RESULTS_28.md`; and Microsoft Rocketbox's licence (MIT) for three of the figures, `people/rocketbox`.
 
 ## The new shapes of jobs 38 to 42
 - One frame for all: metres, z up, faces counter-clockwise from outside. Car parks: x east, y north, from `origin`. The train and the people: x forward, y to the left. So Unreal's y is minus ours, and the corners of each triangle go the other way round.
 - **Collision:** the car parks need it from the triangles themselves ("complex as simple"), or cars stop at the ramps. The train's inside and the people need none.
 - **The material `lamp`** has to glow by itself. There are hundreds of lamps in each car park: a few wide lights per floor, not one for each.
-- **Before anybody can drive in, the outside must be open** at the places in each `openings.json`. The outside models aren't here, so I couldn't try it.
-- Extras that don't show by themselves: `closed` and `arms_down` (High Street), `closed` (the drum, as it was after 2014; leave it hidden), `arms_down` (The Avenue).
+- **The Avenue only:** before anybody can drive in, the outside must be open at the places in `openings.json`. The other two bring their own outside.
+- Extras that don't show by themselves: `closed` and `arms_down` (High Street, shut since October 2023), `arms_down` (The Avenue).
 
 ## What I could do next, if you want it
 Nothing of this is begun. Choose, or write something else.
 
 | | what | what I need from the PC |
 |---|---|---|
-| a | People on the pavements: ways along streets, how many at which hour, a script that moves the eight walkers of job 42, and lets some of them wait at the bus stops | how the game shows a crowd at the least cost (one skeleton each, or the 24 poses), and what a picture may cost |
-| b | The seven other times of day with lights and with as many cars as counted, as in job 32 | nothing |
-| c | Buses that move on Saturdays and Sundays, and on the west's routes | how the game stores a bus's way: one recorded bus as an example |
-| d | More cars through Twin Bridges, Martins Heron and Hanworth, with the lanes they really have | how many lanes each entry has at the line; Fo could count them |
-| e | The drum's true heights | the Environment Agency's surface model for SU86NE, 1 m, from a computer they let in |
-| f | More of the car parks in `bench/carparks/in/places.json` | which ones he uses |
+| a | Buses that move on Saturdays and Sundays, and on the west's routes | how the game stores a bus's way: one recorded bus as an example |
+| b | More cars through Twin Bridges, Martins Heron and Hanworth, with the lanes they really have | how many lanes each entry has at the line; Fo could count them |
+| c | More of the car parks in `bench/carparks/in/places.json` | which ones he uses |
+| d | Ways for people where OpenStreetMap has no pavement: many streets with houses have none there, so hardly anybody walks in them | where your pavements lie, as lines or areas |

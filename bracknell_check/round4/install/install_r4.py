@@ -82,8 +82,21 @@ except Exception as e: unreal.log_warning('no choosing in the car: %r' % e)
 except Exception as e: OPEN = None; unreal.log_warning('no opening times: %r' % e)
 """, after=PLACES, was=WALK), line('walk_r7.py', """                if OPEN: SKY.SHOP_CD = 4.8 * (OPEN.lights('The Avenue, The Lexicon', 0, ((CW.hour() if CW else None) or SKY.TIMES[SKY.S['i']][1] or 14.0) * 3600) is not False)          # the shops of The Lexicon are dark when they are shut
 """, after="                SKY.S['fly'] = bool(S.get('fly')); SKY.tick(w, pc, p, dt, 'T' in new, pc.is_input_key_down(_key('LeftShift')), RAIN.factors() if RAIN else None, wet)\n", was=WALK)], see='At 17:30 the shops of The Lexicon are lit, at 20:20 they are dark.'),
+ 13: dict(name='people on the pavements, held back: the step brings the script and its files, and nobody is seen until somebody writes show() (only if the owner wants it)', jobs='47', needs=(3,), minutes=60, wish=True,
+    files=[new('walkers_r1.py', B + 'walkers/walkers_r1.py', 'traffic')] + [new('walkers_%s.bin' % h, B + 'walkers/walkers_%s.bin' % h, 'data') for h in ('0800', '1400', '1730', '2135')] + [
+        line('walk_r7.py', """try: import walkers_r1 as WALKERS          # people on the pavements; nobody until show('two') or show('all')
+except Exception as e: WALKERS = None; unreal.log_warning('nobody walks: %r' % e)
+""", after="except Exception as e: TRAFFIC = None; unreal.log_warning('no moving traffic: %r' % e)\n", was=WALK),
+        line('walk_r7.py', """            if WALKERS and S.get('wlk', True):
+                try: WALKERS.tick(w, p, TRAFFIC.S['t'], TRAFFIC.S['label'], dt, bool(globals().get('LIGHTS')))
+                except Exception as e: S['wlk'] = False; unreal.log_warning('the people on the pavements stopped: %r' % e)
+""", after="            except Exception as e: S['traf'] = False; unreal.log_warning('traffic stopped: %r' % e)\n", was=WALK)],
+    unreal=['# only when the owner has said yes.  The town\'s map open, not while playing; about an hour, most of it by itself (bench/walkers/RESULTS.md)', "import sys; sys.path.append(r'{traffic}')", 'import walkers_r1 as W', "W.bring_in(r'{repo}/bench/people')          # the figures; then give them their materials, as for the drivers", 'W.prepare()          # 68 hidden actors; then save the map', 'W.look_over()          # only for everybody: how high the ground is and what stands in the way'],
+    before_undo=['# first in Unreal, the town\'s map open, not while playing:', "import sys; sys.path.append(r'{traffic}'); import walkers_r1 as W; W.unprepare()", '# then save the map, close Unreal and go on with undo'],
+    see="Nobody, until somebody writes   import walkers_r1 as W; W.show('two')   while he plays: then press P, two people wait at the bus stop at Crown Wood and look up the road. W.show('all'): everybody, at 8:00, 14:00, 17:30 and 21:35. W.show(None): nobody. For good: SHOW in walkers_r1.py.",
+    ask='import walkers_r1 as W; print(W.status())'),
 }
-ORDER = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)
+ORDER = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13)
 
 
 # ---------------------------------------------------------------- files
@@ -240,7 +253,7 @@ def do(g, n):
     e = [x for x in (compiles(read(g.at(to, name)), name) for to, name, *_ in P if name.endswith('.py')) if x]
     if e: raise No('; '.join(e))
     print('   the old files are in %s' % os.path.join(KEPT, safe)) if any(q[2] is not None for q in P) else None
-    if t.get('unreal'): print('   Now in Unreal, in the Python line of the Output Log:'); [print('      ' + l.format(**g.dir)) for l in t['unreal']]
+    if t.get('unreal'): print('   Now in Unreal, in the Python line of the Output Log:'); [print('      ' + l.format(repo=ROOT, **g.dir)) for l in t['unreal']]
     print('   In the game: %s' % t['see']); t.get('ask') and print('   To ask it:   %s' % t['ask']); return True
 
 
@@ -282,7 +295,7 @@ def undo(g, n, quiet=False):
         say('   %-12s %s' % (what, os.path.join(os.path.basename(os.path.dirname(p)), os.path.basename(p))))
     del g.state[str(n)]; g.save(); bad = [e for e in (compiles(read(p), p) for p, b, _ in todo if b is not None and p.endswith('.py')) if e]
     if bad: raise No('; '.join(bad))
-    if t.get('before_undo') and not quiet: print('   Has the map been put back, too?  In Unreal:'); [print('      ' + l.format(**g.dir)) for l in t['before_undo'][1:3]]; print('      # then save the map')
+    if t.get('before_undo') and not quiet: print('   Has the map been put back, too?  In Unreal:'); [print('      ' + l.format(**g.dir)) for l in t['before_undo'][1:-1]]; print('      # then save the map')
     return True
 def _others(g, n, f, b):
     for k, q in g.state.items():
