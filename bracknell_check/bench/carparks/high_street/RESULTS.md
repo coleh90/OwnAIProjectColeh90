@@ -21,7 +21,7 @@ Credit for the survey: "Environment Agency LIDAR, Open Government Licence v3.0. 
 
 All points of the job are in, with its sizes and colours:
 - **Both eastern stair towers:** brick up to 3.2 m over the street. Above it teal-green metal sheets, 3 cm before the wall, with a joint every 1.5 m, two darker strips on the south tower and three on the north one, and four dark windows one above another. On top a pale glazed box with white bars, up to 89.34 m.
-- **Thirteen sheets of green metal** where job 44 had concrete columns, from 73.46 to 83.62 m, 1.25 m wide, on thin arms.
+- **Thirteen sheets of green metal** where job 44 had concrete columns, from 73.46 to 83.62 m, 1.25 m wide, on thin arms. The firm that made them writes of 12; the survey shows a top edge, 83.5 to 83.7 m, at each of these 13 places.
 - **Each deck's wall** goes by turns: of every 7.6 m two thirds brick with a teal-green coping, then a white tray with black bars over it. A panel begins at each green sheet; whether it is that way round is my guess.
 - **The street floor:** a dark plinth, a low brick wall, black boards above it.
 - **Undersides:** flat, with the picture of the hollows, no beams. **The headroom stays the same** (2.15 and 2.18 m at the lowest places, before 2.14 and 2.18 m). For that the decks are 0.26 m thick instead of 0.18 m.
