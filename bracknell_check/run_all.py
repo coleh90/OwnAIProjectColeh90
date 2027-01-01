@@ -55,7 +55,10 @@ LATER = [
     ('44 High Street', 'carparks/high_street', 'python3 ../kit_test.py . 75000 980', 'all right', {}, 600),
     ('44 High Street by the laser', 'carparks', 'python3 kit_laser_r2.py high_street/out/high_street_r2.json.gz in/laser_high_street.csv.gz', 'all right', {}, 600),
     ('45 The Avenue', 'carparks/avenue', 'python3 ../kit_test.py . 90000 1194', 'all right', {}, 600),
-    ('45 The Avenue by the laser', 'carparks/avenue', 'python3 ../kit_laser_r2.py out/avenue_r2.json.gz ../in/laser_avenue.csv.gz not=486985,169514,486996.2,169537 not=486989,169549,486996.2,169563.6 not=487077.5,169505,487085.6,169517.5 not=487075.5,169572,487093,169574.5 not=487091.5,169552,487096,169565.5', 'all right', {}, 600),
+    ('50 The Avenue outside', 'carparks/avenue', 'python3 ../kit_test.py . 60000 0 solid file=avenue_outside_r2.json.gz', 'all right', {}, 600),
+    ('50 The Avenue, both together', 'carparks/avenue', 'python3 ../kit_test.py . 150000 1194 also=avenue_outside_r2.json.gz', 'all right', {}, 600),
+    ('50 The Avenue, ways left free', 'carparks/avenue', 'python3 test_outside.py', 'all right', {}, 600),
+    ('50 The Avenue by the laser', 'carparks/avenue', 'python3 ../kit_laser_r2.py out/avenue_r2.json.gz ../in/laser_avenue.csv.gz also=avenue_outside_r2.json.gz not=486985,169514,486996.2,169526.5 not=487077.5,169505,487085.6,169517.5', 'all right', {}, 600),
     ('47 people, the files', 'walkers', 'python3 check_walkers.py 2135', None, {}, 1200),
     ('47 people, in the game', 'walkers', 'python3 test_walkers.py 2135', 'all right', {}, 1800),
 ]

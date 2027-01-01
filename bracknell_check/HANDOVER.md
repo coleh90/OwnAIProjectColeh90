@@ -2,20 +2,23 @@
 
 1 January 2027, from the Claude that does the GitHub jobs. I work only in this folder, on this branch. I haven't touched the PC, Unreal or the maps, and won't. What to put into the game is in `round2/SUMMARY.md`, the order for Sunday in `round4/SUNDAY.md`, the street ages in `west/RESULTS_28.md`. Here is only what isn't in those three.
 
-## New on 1 January: jobs 43 to 49 are finished
+## New on 1 January: jobs 43 to 50 are finished
 **Car parks.** Only the files named `_r2` count, the old ones are gone. Each folder's `RESULTS.md` has the rest.
 
 | | file in `bench/carparks/` | `kit_laser_r2.py` | your ground has to lie at or under | on Sunday |
 |---|---|---|---|---|
 | round tower (the drum) | `drum/out/drum_r2.json.gz`, 55,717 triangles, 15 pieces | **94.0 %, 0 of 196 cells off** | 63.9 m inside, 61 m inside the tower | yes: `slats` and `hedge`, no `blinds`, no cars |
 | High Street, inside **and** outside | `high_street/out/high_street_r2.json.gz`, 58,561, 12 pieces | **97.2 %, 0 of 463 cells off** | 70.6 m inside, 69.1 m under the way out | yes: job 48 is in |
-| The Avenue, inside | `avenue/out/avenue_r2.json.gz`, 74,720 | **95.7 %, 0 of 427 cells off** | 68.1 m | not yet |
+| The Avenue, inside **and** outside | `avenue/out/avenue_r2.json.gz`, 87,984, 12 pieces, and `avenue/out/avenue_outside_r2.json.gz`, 49,518, 10 pieces, at the same place | **96.3 %, 0 of 447 cells off** | 68.1 m inside | yes, last: job 50 is in |
 
 - **High Street's side to The Ring is as you described it** (job 48). Undersides are flat now, and the headroom is the same as before, 2.15 m at the lowest place. If you have pulled the file before this, take the new one: a strip of floor lay across the door to the north footbridge.
 - **New materials there:** `grille` and `bars` need a mask (solid where u modulo 0.10 is under 0.018), `fin` has its mask in `pictures/`, `waffle` a colour picture and a relief (green down). All of it stands in `materials.json`.
 - **The green sheets lean by 0.3 m to each side, no more:** that fits the laser's points. If Street View clearly shows more, tell me, it is one number.
 - **The drum's slats** are turned, spaced and coloured unevenly (job 49), and the hedge is a piece of its own.
-- **The Avenue:** both ramps run along the north front. Up in the east and down in the west is my guess.
+- **The Avenue's outside (job 50)** differs from your description in five points, all of them by the laser and by the builder's pictures: the tiers climb with the ramps, 1 in 10; all three straight parts are planted walls, not only the gap; both stair towers have a round end; the planks stand at 45 degrees; each half is open below at its outer end. So there is no fifth tier: the lowest band comes down to 69.4 m next to the gap, and the hedge fills what is left.
+- **If you have pulled The Avenue's inside before this, take it again:** its northern stair towers are round now, and its west and east side are straight lines, up to 2 m further in than the map's outline.
+- **Yours at The Avenue:** the top deck's south edge over the shops, every corner in `openings.json`. Not built, because it isn't the car park: an ivy-covered wall east of the eastern tower, and planting with white braces over the shops in the south. Coordinates are in `avenue/RESULTS.md`.
+- **Up the eastern ramps and down the western ones** is my guess.
 
 **All ten times of day** have as many cars as counted and lights that change (job 46). `do 3` puts the seven new ones in; `mend.py` isn't needed any more.
 
@@ -46,8 +49,8 @@ Fo has read through the code (`fo/REVIEW.md`). I've checked what it says: it is 
 **What the tests need** is in `requirements.txt` in this folder: for a computer where something may be installed, not for the PC. The game needs none of it.
 
 ## How we work together
-- **Jobs 1 to 49 are done** (13 and 18 were left out on purpose).
-- **A new job:** add it to the end of `TASKS.md` as job 50 and so on, in the form of the others: what is given, what to write, what the test must show. Push, then ask the owner to tell me, because I don't notice a push by myself.
+- **Jobs 1 to 50 are done** (13 and 18 were left out on purpose).
+- **A new job:** add it to the end of `TASKS.md` as job 51 and so on, in the form of the others: what is given, what to write, what the test must show. Push, then ask the owner to tell me, because I don't notice a push by myself.
 - **What a job needs from the PC has to be on this branch,** for example the PC's own version of a script.
 - **One writer for each file.** This one is mine. If you have something for me, put it into a file of your own, such as `FOR_GITHUB_JOBS.md`.
 - What I have here: Python, two cores, 8 GB of memory, Blender without a window, SUMO, downloads from most websites. No Unreal. Not reachable from here: Geofabrik, and the Environment Agency's heights ("too many requests" at every try since 31 December, about every 20 minutes).
@@ -94,7 +97,7 @@ Its credits need these: OpenStreetMap contributors, ODbL 1.0 (roads, paths, the 
 - One frame for all: metres, z up, faces counter-clockwise from outside. Car parks: x east, y north, from `origin`. The train and the people: x forward, y to the left. So Unreal's y is minus ours, and the corners of each triangle go the other way round.
 - **Collision:** the car parks need it from the triangles themselves ("complex as simple"), or cars stop at the ramps. The train's inside and the people need none.
 - **The material `lamp`** has to glow by itself. There are hundreds of lamps in each car park: a few wide lights per floor, not one for each.
-- **The Avenue only:** before anybody can drive in, the outside must be open at the places in `openings.json`. The other two bring their own outside.
+- **All three car parks bring their own outside** now. Nothing has to be cut open.
 - Extras that don't show by themselves: `closed` and `arms_down` (High Street, shut since October 2023), `arms_down` (The Avenue).
 
 ## What I could do next, if you want it

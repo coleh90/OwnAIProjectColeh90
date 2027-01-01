@@ -1,4 +1,4 @@
-# What can go into the game (1 January 2027, after jobs 31 to 49)
+# What can go into the game (1 January 2027, after jobs 31 to 50)
 
 Everything here is tested, but **nothing has ever run in Unreal.** `round4/install/install_r4.py` puts the scripts in, one step at a time in this order, and takes each one out again byte for byte; `round4/SUNDAY.md` says when, and what to look for. First the seven fixes of 29 December.
 
@@ -13,7 +13,7 @@ Everything here is tested, but **nothing has ever run in Unreal.** `round4/insta
 | 9, 10, 11 | faster grass (12), eight street names (36), a hitch less (21) | `grass_fast.py` for `grass_r1.py`; the game's own lists; one line | a look |
 | 12 | shop lamps by the real hours (27): dark from 18:45, so ask him first | new `open_r1.py`, `open_hours.json` | a look |
 | 13 | people on the pavements at four times of day (47): **held back until he says yes** | new `walkers_r1.py`, four `walkers_*.bin`, `bench/people` | figures, 68 hidden actors, a look over all their ways |
-| shapes | car parks by the laser survey: the drum (43, 49), High Street with its outside (44, 48). The Avenue (45) waits for its outside | the made-up house and the slatted block; the whole old outside of High Street | the ground lowered, collision from the triangles, glowing lamps, masks |
+| shapes | car parks by the laser survey, all three with their outsides: the drum (43, 49), High Street (44, 48), The Avenue (45, 50) | the made-up house and the slatted block; the whole old outsides of High Street and The Avenue | the ground lowered, collision from the triangles, glowing lamps, masks |
 | shapes | the old 458 inside (41); eleven drivers who aren't dolls, and the player himself (42 and after) | the old FBX files, `NOTES_r2.md`; today's drivers | 20 min with today's importer; meshes at `steering.middle`, two-sided material |
 
 **Ready, but nothing in the game asks for it yet:** the player on foot, voices A and B (34), `bus_r2.py`, `walk_route_r2.py`, `place_facts_r2.json` (21), the weekend's timetables and the west's lines (25), `flows_r1.py` (26), `west/street_ages.csv` (28). **Overtaken, don't use:** `traffic_fast.py`, `traffic_r2.py`, `traffic_r3.py`, job 30's recordings, `nav_r2.py`, `aboard_bus_r1.py` and `_r2`, `walk_route_r1.py`, `bus_r1.py`, `place_facts.json`.
@@ -21,6 +21,6 @@ Everything here is tested, but **nothing has ever run in Unreal.** `round4/insta
 **Not good enough yet**
 - Roads: 54 to 72 % of the counted cars at 8:00, 14:00 and 17:30, 75 % at 11:27, 94 to 99 % at the six quiet times. Twin Bridges is full at 59 %. One waits longer there, and queues are up to 400 m long.
 - After an hour the cars and the people begin again while the buses drive on; moving buses exist for Mondays only.
-- Car parks: outlines, floors, slopes and towers are measured. Stairs, lamps, signs, lines and most of the insides are made up, because nobody found a picture of them.
+- Car parks: outlines, floors, slopes and towers are measured, the outsides made after pictures. Stairs, lamps, signs, lines and most of the insides are made up, because nobody found a picture of them.
 - Faces: nobody can talk, and the eight of `people/r2` don't blink either. Fine behind glass and in the street.
 - The names in the voices: 41 that may be said wrongly stand in `nav/voice/`; he hasn't answered yet.
