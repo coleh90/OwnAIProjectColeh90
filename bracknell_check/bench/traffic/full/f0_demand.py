@@ -9,7 +9,12 @@ l4_run.py takes a share of these journeys (0.45, 0.6 ...), the same ones and mor
 import collections, gzip, json, math, os, random, re, subprocess, sys, xml.etree.ElementTree as ET
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); TR = os.environ.get('TRAFFIC') or os.path.dirname(HERE); WORK = os.environ.setdefault('LIGHTS_WORK', os.path.join(HERE, 'work')); LI = os.path.join(TR, 'lights')
-RECTS = [(0.0, 0.0, 5000.0, 7000.0), (-3000.0, -2000.0, 2000.0, 0.0), (-1000.0, 0.0, 0.0, 1000.0)]; HOURS = {'0800': (8,), '1400': (14,), '1730': (17, 18)}; BLOCK = 2400.0
+RECTS = [(0.0, 0.0, 5000.0, 7000.0), (-3000.0, -2000.0, 2000.0, 0.0), (-1000.0, 0.0, 0.0, 1000.0)]; BLOCK = 2400.0
+HOURS = {'0800': {8: 1.0}, '1400': {14: 1.0}, '1730': {17: .5, 18: .5}, '0430': {4: .5, 5: .5}, '0540': {5: 1 / 3, 6: 2 / 3}, '1127': {11: .55, 12: .45}, '2020': {20: 2 / 3, 21: 1 / 3}, '2135': {21: 5 / 12, 22: 7 / 12}, '2210': {22: 5 / 6, 23: 1 / 6}, '2345': {23: .25, 0: .75}}          # time of day -> which hours of the count, and how much of each (job 46: seven more)
+NIGHT = [19, 20, 21, 22, 23, 0, 1, 2, 3, 4, 5, 6]          # nobody counts then: flow_hours.json has estimates
+def in_hour(p, w, label, kinds=('cars', 'vans')):
+    """cars and vans that pass place p of flow_hours.json towards w in the hour of that recording: as counted from 7:00 to 19:00, as estimated at night"""
+    return sum(x * (p['counted'][w][q][h - 7] if 7 <= h <= 18 else p['estimated'][w][q][NIGHT.index(h)]) for h, x in HOURS[label].items() for q in kinds)
 MAIN = ('trunk', 'primary', 'secondary', 'tertiary', 'motorway'); other = lambda e: e[1:] if e.startswith('-') else '-' + e
 def inside(x, y, m=45.0):
     ok = lambda u, v: any(a <= u <= c and b <= v <= d for a, b, c, d in RECTS); return ok(x, y) and all(ok(x + u, y + v) for u, v in ((m, 0), (-m, 0), (0, m), (0, -m)))
@@ -102,7 +107,8 @@ def cross(P, at, v, far):
         if abs(q) < far: out.append((float(q), float((u @ v) / (np.hypot(*u) + 1e-9))))
     return out
 KINDS = ('through', 'in_work', 'in_home', 'work_out', 'home_out', 'home_work', 'work_home', 'home_home')
-SHARE = {'0800': (.20, .20, .03, .03, .20, .22, .02, .10), '1400': (.24, .10, .12, .12, .12, .11, .11, .08), '1730': (.20, .03, .20, .20, .04, .03, .22, .08)}          # ASSUMED: how the journeys of an hour are made up before the fit (morning out of the houses, evening back)
+SHARE = {'0800': (.20, .20, .03, .03, .20, .22, .02, .10), '1400': (.24, .10, .12, .12, .12, .11, .11, .08), '1730': (.20, .03, .20, .20, .04, .03, .22, .08),
+         '0430': (.34, .18, .05, .04, .24, .10, .02, .03), '0540': (.26, .22, .03, .03, .24, .16, .02, .04), '1127': (.24, .10, .11, .11, .13, .11, .10, .10), '2020': (.20, .05, .24, .13, .11, .04, .14, .09), '2135': (.20, .04, .27, .13, .10, .03, .15, .08), '2210': (.22, .04, .29, .13, .08, .03, .14, .07), '2345': (.25, .03, .34, .13, .06, .02, .12, .05)}          # ASSUMED: how the journeys of an hour are made up before the fit (morning out of the houses, evening back)
 def pool(n=130000):
     T = Town(); rng = random.Random(32); Q = T.quiet(); os.makedirs(WORK, exist_ok=True)
     IN = [e for e in T.shape if not T.back[e] and not inside(*T.shape[e][0]) and T.out[e]]; OUT = [e for e in T.shape if not T.out[e] and not inside(*T.shape[e][-1]) and T.back[e]]
@@ -139,7 +145,7 @@ def look(T):
         if any(not v for v in p['roads'].values()): print('   one way only:', p['id'], p['road'], p['name'], {w: len(v) for w, v in p['roads'].items()})
 def wanted(label):
     """[(place, letter, cars and vans in that hour)]"""
-    F = json.load(open(os.path.join(TR, 'hours', 'flow_hours.json'), encoding='utf-8')); C = {p['id']: p['counted'] for p in F['points']}; H = HOURS[label]; return [(p, w, sum(C[p['id']][w][q][h - 7] for h in H for q in ('cars', 'vans')) / len(H)) for p in json.load(open(os.path.join(WORK, 'places.json'))) if 'why' not in p for w, e in p['roads'].items() if e]
+    F = json.load(open(os.path.join(TR, 'hours', 'flow_hours.json'), encoding='utf-8')); C = {p['id']: p for p in F['points']}; return [(p, w, in_hour(C[p['id']], w, label)) for p in json.load(open(os.path.join(WORK, 'places.json'))) if 'why' not in p for w, e in p['roads'].items() if e]
 CAP = dict(residential=200.0, living_street=60.0, unclassified=500.0, tertiary=1000.0)          # vehicles an hour one way at most on roads where nobody has counted
 def lights(label, ids, off, E):
     """how the journeys of the pool load the lights: (journeys x groups of lights, share of an hour's green that one car takes in each group, [(name, stages, what is left of an hour after the changes)]); needs groups.json (l2_net.py) and plan_<time>.json (l3_plan.py)"""

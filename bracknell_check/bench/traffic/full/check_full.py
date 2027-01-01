@@ -1,12 +1,14 @@
 """Before and after (job 32): the recordings of job 30 and the fuller ones, measured by the same three checks: ../hours/compare_counts.py, ../lights/check_lights.py, ../odd/odd.py.
 
     python3 check_full.py 1730 [0800 1400]          -> checks_<time>.json and a table; the new files lie in this folder, those of job 30 in ../lights
+    python3 check_full.py 2345 [0430 ...]           the seven times of job 46: nothing of job 30 to compare them with; what is counted comes from f0_demand.in_hour (at night the count's estimates)
 
 odd.py keeps every car of the hour in memory, a fifth of a second at a time; with fuller roads that is more than 7 GB.  So it runs here two and a half minutes at a time, each in a process of its own, and the lists are put together."""
 import collections, json, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); TR = os.environ.get('TRAFFIC') or os.path.join(HERE, '..'); sys.path[:0] = [os.path.join(TR, d) for d in ('odd', 'lights', 'hours')]; STEP = 150
 def plain(o): return o.item() if hasattr(o, 'item') else sorted(o) if isinstance(o, set) else str(o)          # numpy's own numbers
-def files(label, folder=None): return {'job 30': (os.path.join(TR, 'lights', 'traffic_%s.bin' % label), os.path.join(TR, 'lights', 'lights_%s.bin' % label)), 'job 32': tuple(os.path.join(folder or HERE, '%s_%s.bin' % (k, label)) for k in ('traffic', 'lights'))}
+def files(label, folder=None):
+    old = tuple(os.path.join(TR, 'lights', '%s_%s.bin' % (k, label)) for k in ('traffic', 'lights')); new = tuple(os.path.join(folder or HERE, '%s_%s.bin' % (k, label)) for k in ('traffic', 'lights')); return {'job 30': old, 'job 32': new} if os.path.exists(old[0]) else {'job 46': new}
 def odd_part(path, lights, a, b):
     import odd as O, recording as RC, check_lights as CL
     o, i, _ = O.scan(path, RC.Net(os.environ.get('NET') or None), O.Town(), a, b, RC.Buses(), CL.Shown(lights)); print('@' + json.dumps([o, i], default=plain))
@@ -25,13 +27,13 @@ def lights_all(path, lights):
     if not L: raise SystemExit(r.stdout[-800:] + r.stderr[-2000:])
     return json.loads(L[1:])
 def counts(label, F):
-    import compare_counts as CC, recording as RC; G = CC.gates(); N = RC.Net(); hours = {'0800': (8,), '1400': (14,), '1730': (17, 18)}[label]; out = {}; rows = []
+    import compare_counts as CC, recording as RC; from f0_demand import in_hour; G = CC.gates(); N = RC.Net(); out = {}; rows = []
     for whose, (path, _) in F.items():
         D = CC.passed(RC.Rec(path, N), [g for g, *_ in G]); S = collections.Counter()
         for (g, p, a, b), d in zip(G, D):
             for k, w in enumerate((a, b)):
                 if w is None: continue
-                c = sum(sum(p['counted'][w][q][h - 7] for h in hours) / len(hours) for q in ('cars', 'vans')); r = d[k] + d[k + 2]; kind = 'A roads' if p['road'][0] == 'A' else 'other roads'; rows.append((whose, p['id'], p['road'], p['name'], w, round(c), round(r)))
+                c = in_hour(p, w, label); r = d[k] + d[k + 2]; kind = 'A roads' if p['road'][0] == 'A' else 'other roads'; rows.append((whose, p['id'], p['road'], p['name'], w, round(c), round(r)))
                 for z in ('all', kind): S[z, 'counted'] += c; S[z, 'recorded'] += r
         out[whose] = {z: round(S[z, 'recorded'] / S[z, 'counted'], 3) for z in ('all', 'A roads', 'other roads')}
     return out, rows
@@ -39,7 +41,7 @@ def main(label, folder=None):
     F = files(label, folder); f = os.path.join(folder or HERE, 'checks_%s.json' % label); old = json.load(open(f)) if os.path.exists(f) else {}; C, rows = counts(label, F); J = dict(counts=C, places=rows)
     for whose, (p, l) in F.items():          # what was measured on the same file is not measured again
         q = old.get(whose, {}); b = os.path.getsize(p); q = q if q.get('bytes') == b else {}; J[whose] = dict(bytes=b, megabytes=round(b / 1e6, 1), lights=q.get('lights') or lights_all(p, l), odd=q.get('odd') or odd_all(p, l), odd_smooth=q.get('odd_smooth') or odd_all(p, l, SMOOTH)); json.dump({**old, **J}, open(f, 'w'), indent=0, default=plain)
-    json.dump(J, open(f, 'w'), indent=0, default=plain); L = lambda q: q['lights'][0]; O = lambda q: q['odd']; Z = lambda q: q['odd_smooth']; print('\n%s:%s\n| | job 30 | job 32 |\n|---|---|---|' % (label[:2], label[2:]))
+    json.dump(J, open(f, 'w'), indent=0, default=plain); L = lambda q: q['lights'][0]; O = lambda q: q['odd']; Z = lambda q: q['odd_smooth']; print('\n%s:%s\n| | %s |\n|---|%s' % (label[:2], label[2:], ' | '.join(F), '---|' * len(F)))
     def row(name, f): print('| %s | %s |' % (name, ' | '.join(f(J[w], w) for w in F)))
     row('cars in the hour', lambda q, w: '%d' % O(q)['cars']); row('of the counted cars: all places; A roads; other roads', lambda q, w: '%.0f %%; %.0f %%; %.0f %%' % tuple(100 * C[w][z] for z in ('all', 'A roads', 'other roads')))
     row('cars over a stop line; at red', lambda q, w: '%d; **%d**' % (L(q)['cars']['passed'], L(q)['cars']['red'])); row('buses over a stop line; at red', lambda q, w: '%d; **%d**' % (L(q)['buses']['passed'], L(q)['buses']['red']))
