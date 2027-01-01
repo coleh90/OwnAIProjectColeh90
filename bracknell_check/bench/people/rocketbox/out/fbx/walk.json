@@ -8,7 +8,19 @@
    "person_rb_woman_40",
    "person_rb_woman_40_head",
    "person_rb_woman_40_hair"
-  ]
+  ],
+  "moves": {
+   "stop": {
+    "from": 0.664,
+    "seconds": 0.8,
+    "pace": 1.295
+   },
+   "go": {
+    "to": 0.823,
+    "seconds": 0.8,
+    "pace": 1.295
+   }
+  }
  },
  "rb_man_60": {
   "stride": 1.214,
@@ -19,7 +31,19 @@
    "person_rb_man_60",
    "person_rb_man_60_head",
    "person_rb_man_60_hair"
-  ]
+  ],
+  "moves": {
+   "stop": {
+    "from": 0.111,
+    "seconds": 0.8,
+    "pace": 1.012
+   },
+   "go": {
+    "to": 0.306,
+    "seconds": 0.8,
+    "pace": 1.012
+   }
+  }
  },
  "rb_man_35": {
   "stride": 1.595,
@@ -29,6 +53,18 @@
   "materials": [
    "person_rb_man_35",
    "person_rb_man_35_head"
-  ]
+  ],
+  "moves": {
+   "stop": {
+    "from": 0.617,
+    "seconds": 0.8,
+    "pace": 1.495
+   },
+   "go": {
+    "to": 0.779,
+    "seconds": 0.8,
+    "pace": 1.495
+   }
+  }
  }
 }

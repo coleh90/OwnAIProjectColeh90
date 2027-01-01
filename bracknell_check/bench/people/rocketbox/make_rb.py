@@ -1,4 +1,4 @@
-"""Three people of Microsoft's Rocketbox library (MIT licence, LICENSE_rocketbox.txt), brought into the form of our own walkers (../r2/out/fbx): one FBX each with a skeleton and two movements, pictures, materials.json, walk.json.
+"""Three people of Microsoft's Rocketbox library (MIT licence, LICENSE_rocketbox.txt), brought into the form of our own walkers (../r2/out/fbx): one FBX each with a skeleton and four movements (walk, stand, and since 1 January 2027 stop and go: ../stops.py), pictures, materials.json, walk.json.
     python make_rb.py <folder of the library> [names]          needs Blender as a Python module (bpy), numpy, Pillow
 What it changes: centimetres, z up, he looks along +x; the walk on the spot; hair strips once instead of twice; relief with green down, as Unreal wants it; the old shine picture turned into roughness; a sign on the back pockets painted over.
 More of the library: one line in WHO.  More movements: one more entry in `moves`."""
@@ -6,7 +6,7 @@ import json, math, os, sys
 import bpy, numpy as np
 from mathutils import Matrix, Vector
 from PIL import Image, ImageFilter
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE)); import stops
 WHO = [dict(name='rb_woman_40', src='Female_Adult_09', moves=dict(walk='xy/f_walk_neutral', stand='static/f_idle_waiting_01'), what='a woman of about 40, brown hair in a knot, long cardigan, dark trousers'),
        dict(name='rb_man_60', src='Male_Adult_03', moves=dict(walk='xy/m_walk_neutral_01', stand='static/m_idle_waiting_01'), what='a man of about 60, thin grey hair, checked jacket, dark red shirt'),
        dict(name='rb_man_35', src='Male_Adult_12', moves=dict(walk='xy/m_walk_fast_01', stand='static/m_idle_waiting_01'), what='a man of about 35, short black hair, denim jacket, white T-shirt, jeans', signs=[(1800, 138, 1948, 224), (128, 126, 272, 212)])]
@@ -93,13 +93,17 @@ def write(lib, w):
     bpy.ops.object.mode_set(mode='OBJECT'); o.parent = A; o.modifiers.new('skeleton', 'ARMATURE').object = A; A.animation_data_create(); info = {}; want = {}
     for p in A.pose.bones: p.rotation_mode = 'QUATERNION'
     for k, (f_, rest, L) in M.items(): P, go, t = follow(B, up, order, f_, rest, L, k == 'walk'); act, slot = curves(A, k, B, up, order, P); A.animation_data.action = act; A.animation_data.action_slot = slot; info[k] = (go, t, len(P)); want[k] = P
+    # coming to a stand, setting off (../stops.py): made out of his own walk and the first picture of his waiting
+    arr = lambda P: {b: np.array(P[b]) for b in order}; go, t_ = info['walk'][:2]; st = stops.Steps(order, up, {s: tuple('Bip01 %s %s' % (s, q) for q in ('Thigh', 'Calf', 'Foot', 'Toe0')) for s in 'LR'}, [arr(P) for P in want['walk']], arr(want['stand'][0]), go, t_); short = round(stops.SECONDS * fps); moves = {}
+    for k in ('stop', 'go'):
+        L, t, told = getattr(st, k)(short); c = st.check(L, t, k, told); print('   %s %-4s %s' % (n, k, '; '.join('%s %.1f' % q for q in c.items())), flush=True); P = [{b: Matrix(M[b].tolist()) for b in order} for M in L]; act, slot = curves(A, k, B, up, order, P); A.animation_data.action = act; A.animation_data.action_slot = slot; info[k] = (0, short / fps, len(P)); want[k] = P; moves[k] = stops.told(t, told, k, st.v, short, fps)
     A.animation_data.action = None
     for p in A.pose.bones: p.matrix_basis = Matrix.Identity(4)          # written in the made pose, so that the file's rest is that pose
     sc.frame_start, sc.frame_end = 0, max(v[2] for v in info.values()) - 1; [q.select_set(q in (o, A)) for q in bpy.data.objects]; D = os.path.join(HERE, 'out', 'fbx'); os.makedirs(D, exist_ok=True); path = os.path.join(D, 'SK_Walker_%s.fbx' % n)
     bpy.ops.export_scene.fbx(filepath=path, use_selection=True, object_types={'ARMATURE', 'MESH'}, apply_unit_scale=True, apply_scale_options='FBX_SCALE_NONE', axis_forward='-Y', axis_up='Z', add_leaf_bones=False, bake_anim=True, bake_anim_use_all_actions=True, bake_anim_use_nla_strips=False, bake_anim_simplify_factor=.1, mesh_smooth_type='FACE', use_tspace=False, path_mode='STRIP')
     z = np.array([v.co.z for v in o.data.vertices]); o.data.calc_loop_triangles(); print('%s: %d triangles (%d strips that lay there twice are gone), %d bones, %.2f m tall, %d kB; walk %.2f m in %.2f s, stand %.1f s' % (n, len(o.data.loop_triangles), twice, len(order), z.max() / 100, os.path.getsize(path) // 1024, *info['walk'][:2], info['stand'][1]), flush=True)
     np.savez_compressed(os.path.join(os.environ.get('WORK', '/tmp'), n + '_want.npz'), order=order, **{k: np.array([[np.array(P[b]) for b in order] for P in v], np.float32) for k, v in want.items()}, rest=np.array([np.array(B[b]) for b in order], np.float32))
-    return dict(stride=round(info['walk'][0], 3), seconds=round(info['walk'][1], 3), stand=round(info['stand'][1], 2), tall=round(float(z.max()) / 100, 2), materials=['person_' + n + e for e, _ in mats]), mats
+    return dict(stride=round(info['walk'][0], 3), seconds=round(info['walk'][1], 3), stand=round(info['stand'][1], 2), tall=round(float(z.max()) / 100, 2), materials=['person_' + n + e for e, _ in mats], moves=moves), mats
 
 SEAT = dict(rb_woman_40=('woman_42', 1.74), rb_man_60=('man_55', 1.81), rb_man_35=('man_36', 1.81))          # at the wheel: whose measures they take (../r2/people2.py), and how tall they are
 def driver(lib, w):
