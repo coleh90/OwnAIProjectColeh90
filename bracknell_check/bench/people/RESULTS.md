@@ -2,7 +2,7 @@
 
 Eight grown-ups, nobody real, and one more: **the player**, the owner's own figure. Bodies, hands, clothes and shoes are new, from MakeHuman (CC0). **The first round of 31 December is gone from this folder:** its people looked like dolls below the neck. It stays in GitHub's history (commit b810265).
 
-**Do they still look like dolls?** I looked at each of them from the front, the side, the back and from both sides at the wheel. In a car and in the street: no. They stand with their weight on one leg, cloth falls in folds, hands close round the wheel. From half a metre: yes, a little. The faces don't move, nobody blinks, the women's hair is strips with painted strands. **So: good for drivers and for people in the street, and for the player seen from a few steps behind. Not for talking to.**
+**Do they still look like dolls?** I looked at each of them: standing from the front and from behind, and at the wheel from the front, from behind and through the side window. In a car and in the street: no. They stand with their weight on one leg, cloth falls in folds, hands close round the wheel. From half a metre: yes, a little. The faces don't move, nobody blinks, the women's hair is strips with painted strands. **So: good for drivers and for people in the street, and for the player seen from a few steps behind. Not for talking to.**
 
 | | |
 |---|---|
@@ -23,7 +23,7 @@ Eight grown-ups, nobody real, and one more: **the player**, the owner's own figu
 - **Which of them drives:** the number of the car, divided by eight, the rest. Then the same car always has the same driver.
 - **Walkers:** import the FBX as a skeletal mesh with both animations. One whole step of `walk` takes `seconds` and goes `stride` metres (`walk.json`), and the game moves them by that; then no foot slides. `stand` is for bus stops. Without a skeleton: 24 sets of corners in `poses` (tenths of a millimetre).
 - **Many at once** (from a look round the web, not tried): plain skeletal mesh components with one looped walk and a start by chance, moved by a script, no Character class. Lighter copies at 8, 20 and 50 m: about 3,000, 1,200 and 400 triangles. Unreal makes those itself.
-- **The player:** in his own car `SM_Driver_player` instead of the crowd's driver; he sits 4 cm lower than others of his height would, because of the roofs. On foot `SK_Walker_player.fbx`, seen from behind. He isn't one of the eight, so nobody meets himself in the street.
+- **The player:** in his own car `SM_Driver_player` instead of the crowd's driver; he sits 4 cm lower and further forward than others of his height would, because of roofs and headrests. On foot `SK_Walker_player.fbx`, seen from behind. He isn't one of the eight, so nobody meets himself in the street.
 - **Never in Unreal yet:** neither the shapes nor the FBX files.
 
 ## Tests: `python test2.py drivers walkers`, `python test2.py player`
@@ -51,9 +51,9 @@ walkers
 all right   (7 s)
 
 drivers   (the narrowest car leaves 32 cm from the driver's middle to the door's inner side; the lowest roof, saloon, is 56 cm over the middle of the wheel)
-   player     25586 triangles; hands -0.0 and 0.0 mm off the rim's skin, deepest 0.1 mm in it; everything else at least 137 mm from the rim; to the door 5 cm, to that roof 5; hair before the eyes 0 %; 9000 looks at neck, wrists, hips, ankles: 0 gaps, 0.2 % see into a sleeve or a collar
-   player_hoodie 27420 triangles; hands -0.0 and -0.0 mm off the rim's skin, deepest 0.1 mm in it; everything else at least 53 mm from the rim; to the door 5 cm, to that roof 5; hair before the eyes 0 %; 9000 looks at neck, wrists, hips, ankles: 0 gaps, 0.6 % see into a sleeve or a collar
-   what a seat has to leave free, from the middle of the wheel: the back reaches 80 cm behind it (player_hoodie), the seat of the trousers 50 cm under it (player_hoodie), the soles 74 cm (player_hoodie)
+   player     25586 triangles; hands -0.0 and 0.0 mm off the rim's skin, deepest 0.1 mm in it; everything else at least 108 mm from the rim; to the door 5 cm, to that roof 5; hair before the eyes 0 %; 9000 looks at neck, wrists, hips, ankles: 0 gaps, 0.2 % see into a sleeve or a collar
+   player_hoodie 27420 triangles; hands -0.0 and -0.0 mm off the rim's skin, deepest 0.1 mm in it; everything else at least 51 mm from the rim; to the door 3 cm, to that roof 5; hair before the eyes 0 %; 9000 looks at neck, wrists, hips, ankles: 1 gaps, 0.8 % see into a sleeve or a collar
+   what a seat has to leave free, from the middle of the wheel: the back reaches 75 cm behind it (player_hoodie), the seat of the trousers 50 cm under it (player_hoodie), the soles 74 cm (player_hoodie)
 walkers
    player     1.94 m tall, 25586 triangles; one whole step 1.47 m; lowest corner -2.9 to 2.8 mm; a standing foot slides 3 mm a pose at most, 1 on average; hair before the eyes 0 %, in the clothes 0 %; 28200 looks: 1 gaps standing, 0 walking, 0.2 % see into the clothes
    player_hoodie 1.94 m tall, 27420 triangles; one whole step 1.47 m; lowest corner -2.9 to 2.8 mm; a standing foot slides 3 mm a pose at most, 1 on average; hair before the eyes 0 %, in the clothes 0 %; 28200 looks: 0 gaps standing, 2 walking, 0.5 % see into the clothes
@@ -69,6 +69,6 @@ New in this round: does skin come through the cloth? It did, at two T-shirts' sh
 
 **Made up:** the eight, all of it. If one of them looks like somebody, it is chance. **The player** was shaped by eye and by a few measured points after pictures the owner gave for this. No picture of him is in here, and no picture's pixel in any texture.
 
-**Weak spots:** hands hang a little open; the fringe of the woman of 42 is stiff; the older man's ring of hair ends in points at the neck; between hood and shoulder one can see daylight from some sides.
+**Weak spots:** hands hang a little open; the fringe of the woman of 42 is stiff; the older man's ring of hair ends in points at the neck; at the wheel a small slit stays between the hood and the back.
 
 FINISHED: job 42
