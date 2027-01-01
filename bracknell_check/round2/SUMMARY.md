@@ -1,4 +1,4 @@
-# What can go into the game (1 January 2027, after jobs 31 to 50)
+# What can go into the game (1 January 2027, after jobs 31 to 51)
 
 Everything here is tested, but **nothing has ever run in Unreal.** `round4/install/install_r4.py` puts the scripts in, one step at a time in this order, and takes each one out again byte for byte; `round4/SUNDAY.md` says when, and what to look for. First the seven fixes of 29 December.
 
@@ -14,6 +14,7 @@ Everything here is tested, but **nothing has ever run in Unreal.** `round4/insta
 | 12 | shops shut at their real times, and most of their lamps stay on all night (27), as the owner wants it | new `open_r1.py`, `open_hours.json` | a look |
 | 13 | people on the pavements at four times of day (47): last of all, and only the two at the bus stop first | new `walkers_r1.py`, four `walkers_*.bin`, `bench/people` | figures, 68 hidden actors; for everybody a look over all their ways |
 | shapes | car parks by the laser survey, all three with their outsides: the drum (43, 49), High Street (44, 48; shut and boarded up, as it really is), The Avenue (45, 50) | the made-up house and the slatted block; the whole old outsides of High Street and The Avenue | the ground lowered, collision from the triangles, glowing lamps, masks |
+| shapes | Princess Square inside (51): the hall on two floors, both lanterns, the escalators, 46 shop fronts; not for Sunday | nothing: there was none | laser points for its exact place (good to 3 m now), openings in your outside, light that changes its colour with the hour |
 | shapes | the old 458 inside (41); eleven drivers who aren't dolls, and the player himself (42 and after) | the old FBX files, `NOTES_r2.md`; today's drivers | 20 min with today's importer; meshes at `steering.middle`, two-sided material |
 
 **Ready, but nothing in the game asks for it yet:** the player on foot, voices A and B (34), `bus_r2.py`, `walk_route_r2.py`, `place_facts_r2.json` (21), the weekend's timetables and the west's lines (25), `flows_r1.py` (26), `west/street_ages.csv` (28). **Overtaken, don't use:** `traffic_fast.py`, `traffic_r2.py`, `traffic_r3.py`, job 30's recordings, `nav_r2.py`, `aboard_bus_r1.py` and `_r2`, `walk_route_r1.py`, `bus_r1.py`, `place_facts.json`.
