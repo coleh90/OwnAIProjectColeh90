@@ -68,23 +68,5 @@
    "person_woman_25",
    "person_woman_25_hair"
   ]
- },
- "player": {
-  "stride": 1.465,
-  "seconds": 1.11,
-  "tall": 1.89,
-  "materials": [
-   "person_player",
-   "person_player_hair"
-  ]
- },
- "player_hoodie": {
-  "stride": 1.465,
-  "seconds": 1.11,
-  "tall": 1.89,
-  "materials": [
-   "person_player_hoodie",
-   "person_player_hoodie_hair"
-  ]
  }
 }

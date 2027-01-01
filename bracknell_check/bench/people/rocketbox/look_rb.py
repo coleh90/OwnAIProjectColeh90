@@ -1,5 +1,5 @@
-"""Pictures in look/, from the FBX files as a game would read them.     python look_rb.py [beside] [moments] [faces]
-beside.jpg: three of ours (../r2) and the library's three, same light, same camera, from 1.5 m, 5 m and 10 m; moments.jpg: one step and the whole time of waiting; faces.jpg: from half a metre, and while they blink"""
+"""Pictures in look/, from the FBX files as a game would read them.     python look_rb.py [beside] [moments] [faces] [car]
+beside.jpg: three of ours (../r2) and the library's three, same light, same camera, from 1.5 m, 5 m and 10 m; moments.jpg: one step and the whole time of waiting; faces.jpg: from half a metre, and while they blink; in_a_car.jpg: at the wheel"""
 import json, math, os, sys
 import bpy, numpy as np
 from mathutils import Matrix, Vector
@@ -29,8 +29,27 @@ def scene(w, h, n=32):
     c = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(c); sc.camera = c; c.data.clip_start = .02; sc.render.engine = 'CYCLES'; sc.cycles.samples = n; sc.cycles.use_denoising = True; sc.cycles.denoiser = 'OPENIMAGEDENOISE'; sc.cycles.transparent_max_bounces = 24; sc.render.resolution_x, sc.render.resolution_y = w, h; sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 92; sc.view_settings.view_transform = 'AgX'; sc.view_settings.exposure = .2; return c
 def shot(c, a, b, wide, f): c.location = a; c.rotation_euler = (Vector(b) - Vector(a)).to_track_quat('-Z', 'Y').to_euler(); c.data.angle = math.radians(wide); bpy.context.scene.render.filepath = f; bpy.ops.render.render(write_still=True); return Image.open(f).copy()
 font = lambda s: next((ImageFont.truetype(p, s) for p in ('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf') if os.path.isfile(p)), ImageFont.load_default())
+def cabin():
+    """a plain car round the driver: wheel, seats, doors, roof, no glass (the same as in ../r2/look2.py)"""
+    def plain(n, c, r=.6): m = bpy.data.materials.new(n); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (*c, 1); b.inputs['Roughness'].default_value = r; return m
+    def box(c, h, m, rot=0.): bpy.ops.mesh.primitive_cube_add(location=c); o = bpy.context.object; o.scale = h; o.rotation_euler = (0, rot, 0); o.data.materials.append(m); b = o.modifiers.new('b', 'BEVEL'); b.width = .03; b.segments = 4; bpy.ops.object.shade_smooth()
+    a = math.radians(26.05); u = np.array([math.sin(a), 0, math.cos(a)]); f = np.array([math.cos(a), 0, -math.sin(a)]); y = np.array([0, 1., 0]); R, F, n, k = [], [], 48, 10
+    for i in range(n):
+        t = 2 * math.pi * i / n; r = math.cos(t) * y + math.sin(t) * u
+        for j in range(k): s = 2 * math.pi * j / k; R.append(.18 * r + .0165 * (math.cos(s) * r + math.sin(s) * f)); F.append((i * k + j, ((i + 1) % n) * k + j, ((i + 1) % n) * k + (j + 1) % k, i * k + (j + 1) % k))
+    dark, seat, paint, lining = plain('dark', (.02, .02, .022), .5), plain('seat', (.035, .036, .040), .9), plain('paint', (.10, .16, .28), .25), plain('lining', (.05, .05, .055), .8); m = bpy.data.meshes.new('rim'); m.from_pydata(np.array(R).tolist(), [], F); m.polygons.foreach_set('use_smooth', [True] * len(F)); m.materials.append(dark); bpy.context.scene.collection.objects.link(bpy.data.objects.new('rim', m)); box((.03, 0, -.015), (.035, .075, .06), dark, a); [box((.02, s * .115, 0), (.012, .06, .014), dark, a) for s in (1, -1)]; t = math.radians(21)
+    box((-.255, 0, -.555), (.27, .255, .07), seat, math.radians(-10)); box((-.715, 0, -.09), (.055, .245, .34), seat, -t); box((-.685, 0, .27), (.045, .125, .10), seat, -math.radians(12)); box((-.72, .72, -.02), (.055, .245, .40), seat, -t); box((.42, .36, -.08), (.22, .74, .12), lining); [box((-.15, yy, -.42), (.85, .03, .30), paint) for yy in (-.385, 1.12)]; box((-.45, .36, .50), (.55, .62, .025), paint); [box((x, yy, .19), (.035, .025, .34), paint, r) for x, yy, r in ((-.80, -.36, -.25), (-.80, 1.08, -.25), (.30, -.37, -.85), (.30, 1.09, -.85))]; box((1.15, .36, -.28), (.62, .72, .08), paint)
+def in_a_car(home, out, size=620):
+    """everybody of out/drivers.json.gz through the side window and from ahead"""
+    import gzip
+    J = json.load(gzip.open(os.path.join(home, 'out', 'drivers.json.gz'), 'rt')); M = {m['name']: m for m in json.load(open(os.path.join(home, 'materials.json')))}; rows = [[], []]
+    for n, P in J['pieces'].items():
+        c = scene(size, size, 28); [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.startswith('g')]; cabin()
+        for k, q in P.items(): m = bpy.data.meshes.new(k); m.from_pydata(q['v'], [], q['f']); l = m.uv_layers.new(); l.data.foreach_set('uv', np.array(q['uv'], np.float32)[np.array(q['f']).ravel()].ravel()); m.polygons.foreach_set('use_smooth', [True] * len(q['f'])); m.normals_split_custom_set_from_vertices(q['n']); m.materials.append(material(k, M[k], home)); bpy.context.scene.collection.objects.link(bpy.data.objects.new(k, m))
+        rows[0].append(shot(c, (.25, -2.2, .36), (-.32, .05, .06), 29, os.path.join(TMP, 'rb_shot.jpg'))); rows[1].append(shot(c, (1.05, .25, .34), (-.40, .02, .10), 40, os.path.join(TMP, 'rb_shot.jpg')))
+    S = Image.new('RGB', (size * len(rows[0]), size * 2)); [S.paste(i, (size * x, size * y)) for y, r in enumerate(rows) for x, i in enumerate(r)]; S.save(out, quality=90)
 if __name__ == '__main__':
-    what = sys.argv[1:] or ['beside', 'moments', 'faces']
+    what = sys.argv[1:] or ['beside', 'moments', 'faces', 'car']
     if 'beside' in what:
         W, H = 900, 700; c = scene(W, H); S = Image.new('RGB', (2 * W + 12, 3 * (H + 56) + 70), (246, 246, 244)); d = ImageDraw.Draw(S); sets = [('Ours', [One(n, R2) for n in ('woman_42', 'man_71', 'man_28')], dict(stand=(2, 2, 2), walk=(4, 11, 18))), ("Microsoft's", [One(n, HERE) for n in ('rb_woman_40', 'rb_man_60', 'rb_man_35')], dict(stand=(5, 5, 90), walk=(31, 17, 3)))]
         for r, (t, mv, y, cam) in enumerate((('from 1.5 m', 'stand', .62, ((1.95, 0, 1.58), (0, 0, 1.40), 50)), ('from 5 m', 'stand', .80, ((4.9, 1., 1.60), (0, 0, .90), 31)), ('walking, from 10 m', 'walk', 1., ((8.2, 6., 1.65), (0, 0, .90), 18)))):
@@ -48,4 +67,5 @@ if __name__ == '__main__':
             p = One(n, HERE)
             for f in t: o = p.at('stand', f); B = lambda b: np.array((p.a.matrix_world @ p.a.pose.bones['Bip01 ' + b].matrix).translation); nose = B('MNose'); d = nose - B('Head'); d[2] = 0; d /= np.linalg.norm(d); I.append(shot(c, nose + d * .55 + [0, 0, .03], nose + [0, 0, .02], 26, os.path.join(TMP, 'rb_shot.jpg'))); bpy.data.objects.remove(o)
         S = Image.new('RGB', (520 * len(I), 520)); [S.paste(i, (520 * k, 0)) for k, i in enumerate(I)]; S.resize((2100, 350), Image.LANCZOS).save(os.path.join(OUT, 'faces.jpg'), quality=91)
+    if 'car' in what: in_a_car(HERE, os.path.join(OUT, 'in_a_car.jpg'))
     print(sorted(os.listdir(OUT)))

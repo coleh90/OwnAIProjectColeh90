@@ -101,6 +101,14 @@ def write(lib, w):
     np.savez_compressed(os.path.join(os.environ.get('WORK', '/tmp'), n + '_want.npz'), order=order, **{k: np.array([[np.array(P[b]) for b in order] for P in v], np.float32) for k, v in want.items()}, rest=np.array([np.array(B[b]) for b in order], np.float32))
     return dict(stride=round(info['walk'][0], 3), seconds=round(info['walk'][1], 3), stand=round(info['stand'][1], 2), tall=round(float(z.max()) / 100, 2), materials=['person_' + n + e for e, _ in mats]), mats
 
+SEAT = dict(rb_woman_40=('woman_42', 1.74), rb_man_60=('man_55', 1.81), rb_man_35=('man_36', 1.81))          # at the wheel: whose measures they take (../r2/people2.py), and how tall they are
+def driver(lib, w):
+    import seat
+    bpy.ops.wm.read_factory_settings(use_empty=True); o, B, up, order, long, _ = person(lib, w['src']); m = o.data; m.calc_loop_triangles(); V = np.array([v.co for v in m.vertices]); T = np.array([t.vertices for t in m.loop_triangles]); L = np.array([t.loops for t in m.loop_triangles]); mi = np.array([t.material_index for t in m.loop_triangles]); uv = np.array([q.uv for q in m.uv_layers.active.data]); cn = np.array([q.vector for q in m.corner_normals]); N = np.zeros((len(V), 3)); np.add.at(N, T.ravel(), cn[L.ravel()]); N /= np.maximum(np.linalg.norm(N, axis=1), 1e-12)[:, None]; names = [g.name for g in o.vertex_groups]; W = np.zeros((len(V), len(names)))
+    for v in m.vertices:
+        for g in v.groups: W[v.index, g.group] = g.weight
+    like, tall = SEAT[w['name']]; print(w['name']); X, N1, _, _ = seat.drive(dict(V=V, N=N, W=W, names=names, B=B, up=up, order=order), dict(seat.people2.BY[like], tall=tall)); hd = [i for i, n in enumerate(names) if 'Hand' in n or 'Finger' in n]; mats = ['person_' + w['name'] + ('' if '_body' in q.name else '_head' if '_head' in q.name else '_hair') for q in m.materials]; return seat.split(X, N1, T, uv[L], mi, mats, W[:, hd].sum(1) > .5)
+
 def without(i, shine, boxes):
     """threads of a sign on a pocket: the shine picture shows where they run; the cloth round them closes the gap -> colour, shine"""
     a = np.asarray(i).astype(float).copy(); s = np.asarray(shine.convert('L')).astype(float).copy(); im = lambda q, f: np.asarray(Image.fromarray(q.astype(np.uint8)).filter(f)).astype(float)
@@ -127,10 +135,11 @@ def pictures(lib, w, mats):
     return out
 
 if __name__ == '__main__':
-    lib = os.path.abspath(sys.argv[1]); N = sys.argv[2:]; walk, mats = {}, []
+    sys.path.insert(0, HERE); lib = os.path.abspath(sys.argv[1]); N = sys.argv[2:]; walk, mats = {}, []
     for f, old in (('out/fbx/walk.json', walk), ('materials.json', None)):
         if N and os.path.isfile(os.path.join(HERE, f)): J = json.load(open(os.path.join(HERE, f))); (walk.update(J) if old is not None else mats.extend(m for m in J if not any(m['name'] in ('person_' + n, 'person_' + n + '_head', 'person_' + n + '_hair') for n in N)))
     for w in WHO:
         if N and w['name'] not in N: continue
         walk[w['name']], m = write(lib, w); mats += pictures(lib, w, m)
     json.dump(walk, open(os.path.join(HERE, 'out/fbx/walk.json'), 'w'), indent=1); json.dump(mats, open(os.path.join(HERE, 'materials.json'), 'w'), indent=1); print(len(mats), 'materials')
+    if not N: import seat; p = os.path.join(HERE, 'out', 'drivers.json.gz'); seat.save(p, {'SM_Driver_' + w['name']: driver(lib, w) for w in WHO}); seat.measure(p)

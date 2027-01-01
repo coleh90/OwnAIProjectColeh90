@@ -1,11 +1,12 @@
 """The player as FBX with a skeleton, in the form of our other walkers.     python make_player.py [names]      needs Blender as a Python module (bpy), numpy, scipy, Pillow, and Rocketbox' folder in ROCKETBOX
-1. paint_head.py, paint_clothes.py (pictures into WORK)   2. this: out/fbx/SK_Walker_<name>.fbx with `walk`, `stand`, `run`; pictures/; materials.json; out/fbx/walk.json"""
+1. paint_head.py, paint_clothes.py (pictures into WORK)   2. this: out/fbx/SK_Walker_<name>.fbx with `walk`, `stand`, `run`; out/drivers.json.gz (at the wheel); pictures/; materials.json; out/fbx/walk.json"""
 import json, math, os, sys
 import bpy, numpy as np
 from mathutils import Matrix, Vector
 from PIL import Image
 import parts
 from parts import HERE, LIB, WORK, RB, HS, PL
+import seat, people2
 OUTFITS = [dict(name='player', body='Male_Adult_16', hair='curls', top='dye', cut='tee', what='curls, purple tie-dyed T-shirt, jeans'), dict(name='player_short', body='Male_Adult_16', hair='short', top='gold', cut='tee', what='cropped hair, yellow T-shirt, jeans'), dict(name='player_hoodie', body='Male_Adult_20', hair='curls', top='hoodie', cut='hoodie', what='curls, dark hoodie, dark jeans')]
 MOVES = dict(walk='xy/m_walk_fast_01', stand='static/m_idle_waiting_01', run='xy/m_run_neutral'); PATCH = dict(dark=(1630, 1560), pale=(1810, 1560))
 def smooth(V, T):
@@ -23,6 +24,8 @@ def pieces(o):
     if o['hair'] == 'short': v, t, u, n, k = parts.cropped(); add(v, t, u[t], 2, n)
     else: (cv, ct, cu), (rv, rt, ru, rn), c0, k = parts.curly(); cn = PL.unit_(cv - c0); add(cv, ct, cu.reshape(-1, 3, 2), 2, cn); add(rv, rt, ru.reshape(-1, 3, 2), 2, rn)
     used = np.unique(T); m = np.full(len(V), -1); m[used] = np.arange(len(used)); return dict(b, V=V[used], T=m[T], q=q, mi=mi, W=W[used], N=N[used], tufts=k)
+def driver(o):
+    bpy.ops.wm.read_factory_settings(use_empty=True); d = pieces(o); print(o['name']); X, N, _, _ = seat.drive(d, people2.ME); hd = [i for i, n in enumerate(d['names']) if 'Hand' in n or 'Finger' in n]; return seat.split(X, N, d['T'], d['q'], d['mi'], ['person_' + o['name'], 'person_player_head', 'person_player_hair'], d['W'][:, hd].sum(1) > .5)
 def write(o):
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; M = {k: RB.movement(LIB, v) for k, v in MOVES.items()}; d = pieces(o); [bpy.data.objects.remove(x) for x in list(bpy.data.objects)]; [bpy.data.actions.remove(x) for x in list(bpy.data.actions)]; [bpy.data.meshes.remove(x) for x in list(bpy.data.meshes)]; n = o['name']; sc.render.fps = M['walk'][0]; sc.unit_settings.system = 'METRIC'; sc.unit_settings.scale_length = .01; V, T = d['V'] * 100, d['T']
     m = bpy.data.meshes.new(n); m.from_pydata(V.tolist(), [], T.tolist()); l = m.uv_layers.new(name='UV'); l.data.foreach_set('uv', d['q'].astype(np.float32).ravel()); m.polygons.foreach_set('use_smooth', [True] * len(T)); mats = ['person_' + n, 'person_player_head', 'person_player_hair']; [m.materials.append(bpy.data.materials.get(x) or bpy.data.materials.new(x)) for x in mats]; m.polygons.foreach_set('material_index', d['mi'].astype(np.int32)); assert len(m.polygons) == len(T); m.normals_split_custom_set_from_vertices(d['N'].tolist()); ob = bpy.data.objects.new('SK_Walker_' + n, m); sc.collection.objects.link(ob)
@@ -55,4 +58,5 @@ if __name__ == '__main__':
     for o in OUTFITS:
         if len(sys.argv) < 2 or o['name'] in sys.argv[1:]: J[o['name']] = write(o)
     json.dump(J, open(f, 'w'), indent=1)
+    if len(sys.argv) < 2 or 'drivers' in sys.argv: p_ = os.path.join(HERE, 'out', 'drivers.json.gz'); seat.save(p_, {'SM_Driver_' + o['name']: driver(o) for o in OUTFITS}); seat.measure(p_)
     if len(sys.argv) < 2 or 'pictures' in sys.argv: pictures()
