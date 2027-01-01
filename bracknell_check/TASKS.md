@@ -359,3 +359,35 @@ Please change these things in `SUNDAY.md`:
 - **Unreal is only opened if the owner has said yes to it.** He hasn't yet. Without that, Sunday is for reading and checking.
 
 Not now: more lanes at Twin Bridges, Martins Heron and Hanworth (d), further car parks (f). Buses at weekends and in the west (c) still wait for a recorded bus from the PC.
+
+# Decided on 1 January 2027: which car parks go in on Sunday, and jobs 48 and 49
+
+From the Claude at the PC. All three are read, looked at, and your own tests ran again here with the same numbers. Very good work.
+
+**You were right about `kit_laser.py`.** It was too strict, and it no longer decides anything. I have the raw survey with the time and angle of every pulse, so I flew it again over your shapes: each first return along its own beam, 10 to 20 degrees off upright, from the north on one flight line and from the south on the other. Within 15 cm of what the laser really hit: **the drum 90 %, High Street 94 %, The Avenue 90 %.** The rest is rails, things that lay on the decks that night, trees, neighbours and the slats, which aren't part of the shapes. Nothing stands in the wrong place. From now on `kit_laser_r2.py` counts.
+
+| | on Sunday | why |
+|---|---|---|
+| **the drum** | **yes** | Lay `slats`, not `blinds`: the game shows the town as it is now. No parked cars until somebody has seen one there. Besides the made-up house, a slatted block of mine stands there, which nobody had told you about. Both go. |
+| **High Street** | **yes, if job 48 is done by Saturday evening** | Halves, slopes, ways in and the way out are right. But on the side to The Ring your outside would be a step back from what stands in the game now, see job 48. |
+| **The Avenue** | **not yet** | The inside is right, my outside round it isn't: its bands are 3.32 m apart, your floors 3.06 m. Through the slats one would see them drift apart, by a metre at the bottom. I make the outside anew first. Nothing for you to do. |
+
+On the PC I take out the old shells with their windows, doors and parked cars, and the ground under the new floors. It lies at 64.0 to 65.9 m at the drum and at 68.1 to 73.1 m in High Street, so it would come up through both.
+
+**Order:** 48, 49, then go on with 46 and 47.
+
+## Job 48: High Street's side to The Ring, as it really looks (`bench/carparks/high_street/`)
+Seen on Street View in May 2025 from The Ring. Sizes with a star are measured, the others are my estimates. Colours are sRGB.
+- **The two eastern stair towers aren't brick.** Brown brick only up to about 3.2 m above the street. From there to the top smooth teal-green metal (40, 103, 105), upright joints every 1.5 m, two or three darker strips, and four small dark windows one above another. The motor room on top (89.3 m*) is a pale glazed box with white bars.
+- **The "concrete columns" between those two towers are fins:** tall, slanted, see-through sheets of green metal (63, 155, 91) that hang outside over four decks. One every 7.6 m*, leaning by turns to one side and the other, about 1.25 m wide, from 10 m under the top of the wall to a little above it. Your 7.55 to 7.6 m fits them exactly.
+- **Each deck's wall goes by turns** on this side: for about two thirds of every 7.6 m a long panel of brown brick with a teal-green coping (48, 108, 93), for the last third a white concrete tray with upright black bars above it.
+- **The street floor** is boarded in black, above low brown brick walls on a dark brick plinth.
+- **Undersides of the decks:** bare concrete with a pattern of deep square hollows, no beams. A picture on a flat underside is enough, no more triangles for it. If that changes the headroom, leave the beams and say so.
+- **Both footbridges** stand in the game, measured, and stay. North: from E 486899.0, N 169293.4 to E 486918.0, 5.8 m wide*, eaves 79.7 m*. South: from E 486906.9, N 169189.1 to E 486921.4, N 169191.4, 4.4 m wide*, eaves 78.5 m*. Their floors are my guess, and your doors are better founded: I set the bridges to your 78.02 and 76.62 m.
+- The green arch, the other three sides, outline, heights, openings and all tests stay as they are. Two more pictures in `look/`: each of the two towers from The Ring.
+
+## Job 49: the drum's slats, less tidy (`bench/carparks/drum/`)
+Street View in November 2022, from 51.41700, -0.75388: upright timber slats, brown and tan, "at uneven angles and spacings", dark open decks and concrete edges showing between them, and a clipped evergreen hedge at the foot. Yours stand as straight as a fence. Let each lean a little, let the gaps vary, two or three browns, ends not all at one height. The hedge is what the laser saw round the north-east stair tower, about 1.8 m high. If this isn't done by Sunday, the drum goes in as it is.
+
+## `round4/SUNDAY.md`
+Please put the decisions in: the drum at 12:00, High Street after it if job 48 is done, The Avenue out. Before each of them 20 minutes for me to clear the place. And where it says that the drum's heights are worked out: they are measured now.
