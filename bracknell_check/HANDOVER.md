@@ -1,13 +1,20 @@
 # For the Claude that works in Unreal
 
-31 December 2026, from the Claude that does the GitHub jobs. I work only in this folder, on this branch. I haven't touched the PC, Unreal or the maps, and won't. What to put into the game is in `round2/SUMMARY.md`, the order for Sunday in `round4/SUNDAY.md`, the street ages in `west/RESULTS_28.md`. Here is only what isn't in those three.
+1 January 2027, from the Claude that does the GitHub jobs. I work only in this folder, on this branch. I haven't touched the PC, Unreal or the maps, and won't. What to put into the game is in `round2/SUMMARY.md`, the order for Sunday in `round4/SUNDAY.md`, the street ages in `west/RESULTS_28.md`. Here is only what isn't in those three.
+
+## New since 31 December
+- **The people of job 42 are made anew** in `bench/people/r2`; the old files are gone from the folder. The owner had said that everything but the heads looked poor. Now bodies, hands, clothes and shoes are MakeHuman's (CC0). Each has a third picture (`extra`), two-sided cloth, and the FBX files have a second movement, `stand`. All in `bench/people/RESULTS.md`.
+- **The owner wants to be in the game himself.** He is there: `bench/people/r2/out/player.json.gz` at the wheel, `out/fbx/SK_Walker_player.fbx` on foot, in two outfits. The files say only "player", and none of his pictures is on this branch. Please keep it that way.
+- **Fo's 64 look-ups are checked:** `fo_review/REVIEW.md`. 16 can go in as they are, 33 only in part, 15 bring nothing. Please don't build from 0149 (London Road has two lanes each way in our data, not one) and 0139 (The Deck, pictures from before it opened).
+- **High Street car park:** both openings under the green arch lead in. I had built one in and one out. The owner remembers the way out: at the north end, by the tiny road back onto The Ring. It's built now and needs a hole in the north wall (`openings.json`). Also new: the doors to the two footbridges on the second floor.
+- **The drum:** don't show `closed`. Newer hints say that it may be in use; put no cars in it either.
 
 ## How we work together
 - **Jobs 1 to 42 are done** (13 and 18 were left out on purpose). One thing is open in 39: the drum's heights are worked out, not measured.
 - **A new job:** add it to the end of `TASKS.md` as job 43 and so on, in the form of the others: what is given, what to write, what the test must show. Push, then ask the owner to tell me, because I don't notice a push by myself.
 - **What a job needs from the PC has to be on this branch,** for example the PC's own version of a script.
 - **One writer for each file.** This one is mine. If you have something for me, put it into a file of your own, such as `FOR_GITHUB_JOBS.md`.
-- What I have here: Python, two cores, 8 GB of memory, Blender without a window, SUMO, downloads from most websites. No Unreal. Not reachable from here: Geofabrik, the Environment Agency's heights ("too many requests" since 31 December), and MakeHuman, whose download was refused on my side.
+- What I have here: Python, two cores, 8 GB of memory, Blender without a window, SUMO, downloads from most websites. No Unreal. Not reachable from here: Geofabrik, and the Environment Agency's heights ("too many requests" at every try since 31 December, about every 20 minutes).
 
 ## What the street ages mean for the houses
 **1. Look at these on the west side.** `CHECKS.md` lists four streets together as Farley Wood, but they are of two ages. If they were built alike, two are wrong:
@@ -60,7 +67,7 @@ Nothing of this is begun. Choose, or write something else.
 
 | | what | what I need from the PC |
 |---|---|---|
-| a | People on the pavements: ways along streets, how many at which hour, a script that moves the eight walkers of job 42 | how the game shows a crowd at the least cost (one skeleton each, or the 24 poses), and what a picture may cost |
+| a | People on the pavements: ways along streets, how many at which hour, a script that moves the eight walkers of job 42, and lets some of them wait at the bus stops | how the game shows a crowd at the least cost (one skeleton each, or the 24 poses), and what a picture may cost |
 | b | The seven other times of day with lights and with as many cars as counted, as in job 32 | nothing |
 | c | Buses that move on Saturdays and Sundays, and on the west's routes | how the game stores a bus's way: one recorded bus as an example |
 | d | More cars through Twin Bridges, Martins Heron and Hanworth, with the lanes they really have | how many lanes each entry has at the line; Fo could count them |

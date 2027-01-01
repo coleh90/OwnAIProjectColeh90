@@ -17,7 +17,22 @@
    ]
   },
   {
-   "what": "second way in from The Ring (the cars of the test leave here: where they really left is not known)",
+   "what": "way out to the small road at the north end, and by it back to The Ring",
+   "from": [
+    486866.9,
+    169322.26
+   ],
+   "to": [
+    486870.8,
+    169322.09
+   ],
+   "z": [
+    69.4,
+    72.10000000000001
+   ]
+  },
+  {
+   "what": "second way in from The Ring",
    "from": [
     486911.33,
     169149.71

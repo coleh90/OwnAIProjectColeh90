@@ -26,9 +26,9 @@ Then for every row: close Unreal, `python install_r4.py G T do N`, `python start
 | time | what | in Unreal | look for |
 |---|---|---|---|
 | 11:00 | the old 458 inside: `bench/train458/NOTES_r2.md` | 20 min with the importer that is there; copies of the old folder first | 65 cm of way between the seats, through the open gangway to the next coach; the light in the corners |
-| 11:30 | eight drivers: `bench/people/RESULTS.md`, `out/drivers.json.gz` | new meshes at `steering.middle` of each kind, today's dolls hidden | from the pavement: hands on the wheel, nobody in the seat's back or the roof |
+| 11:30 | eight drivers, and the player in his own car: `bench/people/RESULTS.md`, `r2/out/drivers.json.gz`, `r2/out/player.json.gz` | new meshes at `steering.middle` of each kind, body material two-sided, today's dolls hidden | from the pavement: hands on the wheel, nobody in the seat's back or the roof, no holes at collars and cuffs |
 | 12:00 | the drum: `bench/carparks/drum/RESULTS.md` | the made-up house there goes; 14 pieces, collision from the triangles, `closed` hidden, no cars (corrected on 1 January: it may not be shut) | from the roundabout on Skimped Hill Lane; does it stand on the ground all round? Its heights are worked out, not measured |
-| 12:30 | High Street and The Avenue inside: `high_street`, `avenue` beside it | the outside opened at the places in `openings.json` first; lamps glow, few real lights; parked cars from `cars.json` | drive in, up to the top and out again; walk down a stair tower |
+| 12:30 | High Street and The Avenue inside: `high_street`, `avenue` beside it | the outside opened at the places in `openings.json` first; lamps glow, few real lights; parked cars from `cars.json` | drive in, up to the top and out again; walk down a stair tower. In High Street both openings on The Ring lead in, and one leaves by the small road at the north end. Since October 2023 it's shut: `closed` and `arms_down` |
 
 ## If the screen stays black
 1. Stop playing. In the Output Log look for the first `walk, fault`: it names the script.
@@ -42,7 +42,8 @@ If a script has been changed since 29 December, `do` stops and says in which lin
 The cars cost most. `import traffic_r1 as T; print(T.status())` says how many milliseconds. Above 2 ms it leaves cars out by itself, evenly; `T.share(.6)` shows only six in ten, `T.share()` lets it choose again. If the graphics are the limit instead (more cars on the picture), the same line helps.
 
 ## What is left out on Sunday, and why
-- **People who walk** (`bench/people/out/fbx`): they are ready, but nothing in the game moves anybody along a pavement yet. That is a job of its own.
+- **People who walk** (`bench/people/r2/out/fbx`): they are ready, but nothing in the game moves anybody along a pavement yet. That is a job of its own. Two of them waiting at a bus stop with the movement `stand` would be a quick thing to try.
+- **The player on foot** (`SK_Walker_player.fbx`): as far as I can see in `7_walk_r7.py`, the walking game shows no figure today. If there is time left: his figure under the camera, seen from behind, `walk` while he goes, `stand` while he doesn't.
 - **Moving buses on Saturday, Sunday and in the west:** not begun; the game's buses are recorded for Monday only.
 - `flows_r1.py`, `bus_r2.py`, `walk_route_r2.py`, `place_facts_r2.json`, the weekend's timetables: ready, but nothing in the game asks for them.
 - **The seven other times of day** keep their old number of cars; step 3 only makes them smooth. Lights change at 8:00, 14:00 and 17:30 only.

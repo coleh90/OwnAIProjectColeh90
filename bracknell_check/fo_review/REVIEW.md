@@ -42,7 +42,7 @@ Nothing usable: 0133, 0139, 0142, 0144, 0158, 0166, 0167, 0169, 0470, 0474, 0475
 
 ## Only a look on the spot settles
 - The drum: is the round tower open, as built, or covered? Place 6 says "louvre bands" and "open-sided".
-- High Street: the way out; does it still stand?
+- High Street: does it still stand?
 - Numbers 3 and 4; Station Road's lamp posts, "yellow-cream" (0163) or "black" (0172).
 - 0147's door: "right-hand (east) end", but the picture looks west.
 
@@ -50,7 +50,7 @@ Couldn't check: sizes, colours (searches gave only page titles); whether the cou
 
 ## Next for Fo
 1. Place 6 again, from 51.41787, -0.75474 facing south and from the east: tower open or covered, levels above the brick, brick colour, boards, cars, barriers, month?
-2. Did cars leave High Street car park onto The Ring or Market Street, and does it still stand?
+2. Does High Street car park still stand? (The way out is settled: the owner remembers it at the north end, by the small road onto The Ring.)
 3. Do 0142, 0143, 0144, 0168, 0170, 0177, all signs and all traffic lights again on the live page, zoomed in; "council sign 2085" is only our list's number.
 4. Settle 0151/0152, 0160/0161, 0460/0461, 0162/0164 and 0163/0172, and always say which address left and right belong to.
 5. Then go on from 0480: bare answer first, 40 words at most, month and year, "hidden" if not seen.
