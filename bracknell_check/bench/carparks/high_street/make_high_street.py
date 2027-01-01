@@ -19,7 +19,8 @@ WALL = .27          # inner face of the low walls at the fronts, from the outlin
 W0, W1, C0, CM, C1, E0, E1 = .30, 5.10, 11.55, 16.35, 21.15, 27.60, 32.40          # rows and aisles in F1: bays W0-W1, aisle W1-C0, bays C0-CM and CM-C1, aisle C1-E0, bays E0-E1
 V0, V1, D0, DM, D1, G0, G1 = .62, 5.42, 11.70, 16.50, 21.30, 27.36, 32.16          # the same in F2, which is a little narrower
 BAY = 2.4; RAMP0, RAMP1 = 49.40, 69.56          # the ramps' high and low end
-IN, OUT, STREET_IN, STREET_OUT = 14.0, 19.6, 72.04, 71.87          # the lanes' middle (a in F1) and the ground at the front there
+IN, OUT, STREET_IN, STREET_OUT = 14.0, 19.6, 72.04, 71.87          # the lanes' middle (a in F1) and the ground at the front there.  OUT: seen from the street it's a second way in (corrected on 1 January); where the cars really left isn't known, so they still leave here
+BRIDGES = [(F1, 54.75, 32.7, 'south'), (F2, 53.6, 32.45, 'north')]          # where the two footbridges from Princess Square meet the east front (our map data, ways 33814265 and 33814270), on the second floor: deck 3; the south one moved by a metre, clear of a column
 SLOPE_W, SLOPE_E = (36.1, 40.6), (28.25, 32.75)          # where the aisles climb the half metre from the south part to the main part
 def poly(f, P): return Polygon([f.at(a, b) for a, b in P])
 def area(f, a0, a1, b0, b1): return poly(f, [(a0, b0), (a1, b0), (a1, b1), (a0, b1)])
@@ -108,7 +109,7 @@ def decks():
         slab(p, M, zm - SLAB, zm, top, **m); slab(p, S, zs - SLAB, zs, top, **m); X.along(p, top, F1, W_SLOPE[k], SLAB, W1, C0, dict(bottom='ceiling', side='frame'))
         if k > 1: X.along(p, top, F1, E_SLOPE[k], SLAB, C1, E0, dict(bottom='ceiling', side='frame'))
         # low walls at the fronts, and the edge beams below them
-        gaps = [area(F1, IN - 2.2, IN + 2.2, 30, 36), area(F1, OUT - 2.2, OUT + 2.2, 30, 36)] if k < 2 else []; wall = inset(.15).difference(inset(WALL)).difference(unary_union([area(c.f, .19, 9.41, -1, 1) for c in CORES] + gaps)); beam = inset(.16).difference(inset(.42))
+        gaps = [area(F1, IN - 2.2, IN + 2.2, 30, 36), area(F1, OUT - 2.2, OUT + 2.2, 30, 36)] if k < 2 else [area(f, a - .98, a + .98, 30, 36) for f, a, _, _ in BRIDGES] if k == 2 else []; wall = inset(.15).difference(inset(WALL)).difference(unary_union([area(c.f, .19, 9.41, -1, 1) for c in CORES] + gaps)); beam = inset(.16).difference(inset(.42))
         for g, reg, z in ((wall, M_FLOOR.buffer(.03), zm), (wall, S_FLOOR.buffer(.03), zs)): slab(p, g.intersection(reg), z - .10, z + 1.04, 'frame')
         if k:
             if k == 1: beam = beam.difference(unary_union(gaps))
@@ -182,10 +183,10 @@ def bays():
     for k in range(5):
         zm, zs = MAIN[k], SOUTH[k]; core_w = (89.5, 104.1); core_e = (33.1, 47.7); blue = range(0, 2) if k < 2 else ()
         # main part up to the bend
-        row(k, F1, 'W', W0, W1, 41.6, 30, zm, [core_w, 20, 25] if k < 2 else [core_w, 20]); row(k, F1, 'E', E1, E0, 34.4, 32, zm, [30, 31])
+        row(k, F1, 'W', W0, W1, 41.6, 30, zm, [core_w, 20, 25] if k < 2 else [core_w, 20]); row(k, F1, 'E', E1, E0, 34.4, 32, zm, [30, 31] + ([8] if k == 2 else []))
         row(k, F1, 'C', CM - .02, C0, 84.8, 9, zm); row(k, F1, 'C', CM + .02, C1, 84.8, 9, zm)
         # beyond the bend
-        row(k, F2, 'W', V0, V1, 4.4, 28, zm, [27]); row(k, F2, 'E', G1, G0, 6.8, 27, zm, [core_e, 11, 16, 26]); row(k, F2, 'C', DM - .02, D0, 9.2, 22, zm); row(k, F2, 'C', DM + .02, D1, 9.2, 22, zm); row(k, F2, 'N', 79.85, 75.05, 6.6, 8, zm)
+        row(k, F2, 'W', V0, V1, 4.4, 28, zm, [27]); row(k, F2, 'E', G1, G0, 6.8, 27, zm, [core_e, 11, 16, 26] + ([19] if k == 2 else [])); row(k, F2, 'C', DM - .02, D0, 9.2, 22, zm); row(k, F2, 'C', DM + .02, D1, 9.2, 22, zm); row(k, F2, 'N', 79.85, 75.05, 6.6, 8, zm)
         if k == 4: continue_top = True
         # south part
         if k >= 2: row(k, F1, 'S', .30, 5.10, 12.75, 6, zs); row(k, F1, 'E', E1, E0, 5.6, 9, zs); row(k, F1, 'W', W0, W1, 5.6, 12, zs); row(k, F1, 'C', CM - .02, C0, 12.8, 8, zs); row(k, F1, 'C', CM + .02, C1, 12.8, 6, zs)
@@ -272,14 +273,22 @@ def entrance():
     for b, a, d in ((32.95, 16.50, -1), (30.55, 17.10, 1)):          # the barriers, their arms up; 'arms_down' has them down
         X.box(p, 'yellow', F1, a - .16, a + .16, b - .16, b + .16, STREET_OUT + .10, STREET_OUT + 1.08); z = STREET_OUT + .95; q = (*F1.at(a + d * .1, b + .20), z); r = (*F1.at(a + d * .45, b + .20), z + 3.5); X.bar(p, 'white', q, r, .035, .09); [X.bar(p, 'red', tuple(q[i] + (r[i] - q[i]) * t for i in range(3)), tuple(q[i] + (r[i] - q[i]) * (t + .14) for i in range(3)), .052, .107) for t in (.25, .55, .85)]
         e = (*F1.at(a + d * 3.75, b + .20), z); q = (*F1.at(a, b + .20), z); X.bar('arms_down', 'white', q, e, .035, .09); [X.bar('arms_down', 'red', tuple(q[i] + (e[i] - q[i]) * t for i in range(3)), tuple(q[i] + (e[i] - q[i]) * (t + .14) for i in range(3)), .052, .107) for t in (.25, .55, .85)]
-    for a, z, w in ((IN, STREET_IN, 'IN'), (OUT, STREET_OUT, 'OUT')):
+    for a, z in ((IN, STREET_IN), (OUT, STREET_OUT)):          # seen from The Ring both lead in: a white arrow that points down, a warning below it, a bar that says how high
         X.box(p, 'yellow', F1, a - 2.05, a + 2.05, 32.62, 32.70, z + 2.20, z + 2.32); [X.rod(p, 'dark_steel', (*F1.at(a + s * 1.8, 32.66), z + 2.28), (*F1.at(a + s * 1.8, 32.66), SOUTH[2] - .3), .012, 4) for s in (-1, 1)]
-        X.box(p, 'sign_blue', F1, a - .75, a + .75, 32.60, 32.64, z + 2.38, z + 2.80); out = 1 if w == 'IN' else -1; X.write(p, 'white', (*F1.at(a, 32.60 - .006 if out < 0 else 32.64 + .006), z + 2.59), _dir(F1, out, 0), (0, 0, 1), .26, w + (' v' if out > 0 else ' ^'))
-    X.rod(p, 'red', (*F1.at(OUT, 32.63), STREET_OUT + 2.59), (*F1.at(OUT, 32.665), STREET_OUT + 2.59), .20, 16); X.face(p, 'white', [(*F1.at(OUT + s * .14, 32.671), STREET_OUT + 2.59 + h * .035) for s, h in ((-1, -1), (1, -1), (1, 1), (-1, 1))])          # no way in
+        def wedge(m, h0, w0, h1, w1, b0, b1): C = lambda w, h: [(*F1.at(a + s, b), z + h) for s, b in ((-w, b1), (w, b1), (w, b0), (-w, b0))]; X.hexa(p, m, C(w0, h0), C(w1, h1))
+        wedge('white', 3.10, .075, 3.42, .075, 32.64, 32.67); wedge('white', 2.80, .012, 3.10, .24, 32.64, 32.67); [X.rod(p, 'dark_steel', (*F1.at(a + s, 32.655), z + 3.40), (*F1.at(a + s, 32.655), SOUTH[2] - .3), .008, 4) for s in (-.05, .05)]
+        wedge('black', 2.37, .225, 2.76, .010, 32.705, 32.715); wedge('yellow', 2.41, .155, 2.68, .008, 32.712, 32.722); [X.box(p, 'black', F1, a - .014, a + .014, 32.718, 32.729, z + h0, z + h1) for h0, h1 in ((2.475, 2.60), (2.43, 2.455))]
     X.write(p, 'black', (*F1.at(IN - 1.5, 32.706), STREET_IN + 2.26), _dir(F1, 1, 0), (0, 0, 1), .08, '2.0 M')
-    for a, b, da, db, z in ((IN, 34.6, 0, -1, None), (OUT, 28.0, 0, 1, STREET_OUT)): z and X.arrow(p, 'line', F1, a, b, da, db, z)
     # what stands at the edge of the hole over the way in, one floor up
     z = SOUTH[1]; X.box('level_2', 'frame', F1, 11.62, 32.80, 20.70, 20.90, z - .60, z + 1.04); X.box('level_2', 'frame', F1, 11.50, 11.72, 20.72, 32.32, z - .60, z + 1.04); X.box('level_2', 'frame', F1, 32.60, 32.80, 20.75, 32.32, MAIN[1] - .46, MAIN[1] + 1.04)
+def bridges():
+    """the two gaps in the wall where the footbridges from Princess Square come in, a way kept free of cars, a sign, and boards for the closed car park"""
+    p = PIECE(2); z = MAIN[2]
+    for f, a, b, _ in BRIDGES:
+        for s in (-1, 1): rail(p, f, (a + s * 1.02, b - 4.9), (a + s * 1.02, b - .30), z); X.line(p, 'line', f, (a + s * .88, b - 5.0), (a + s * .88, b - .35), .10, z)
+        for i in range(5): X.up(p, 'line', f, [(a - 1.1, b - 5.9 - i * 1.0), (a + 1.1, b - 5.9 - i * 1.0), (a + 1.1, b - 5.4 - i * 1.0), (a - 1.1, b - 5.4 - i * 1.0)], z)          # across the aisle, as on a zebra crossing
+        X.box(p, 'sign_green', f, a - .92, a + .92, b - .36, b - .32, z + 2.02, z + 2.24); X.write(p, 'white', (*f.at(a, b - .366), z + 2.13), _dir(f, -1, 0), (0, 0, 1), .13, 'TO THE SHOPS')
+        X.box('closed', 'board', f, a - .97, a + .97, b - .26, b - .23, z - .01, z + 2.0)
 def closed():
     """October 2023 and after: fences before the ways in, boards on the doors.  No cars then"""
     for i in range(4):
@@ -288,7 +297,7 @@ def closed():
         X.bar('closed', 'fence', q(a0, 1.05), q(a0 + 3.44, 1.05), .025, .025)
         for j in range(1, 23): X.bar('closed', 'fence', q(a0 + j * .15, .12), q(a0 + j * .15, 2.0), .008, .008, up=(F1.c, F1.s, 0))
         for a in (a0, a0 + 3.44): X.box('closed', 'yellow', F1, a - .10, a + .10, b - .34, b + .34, z - .01, z + .13)
-decks(); columns(); ramps(); [core(c) for c in CORES]; bays(); fittings(); entrance(); closed()
+decks(); columns(); ramps(); [core(c) for c in CORES]; bays(); fittings(); entrance(); bridges(); closed()
 
 # ---------------------------------------------------------------- cars, routes, files
 def arc(P, r=5.2, d=.1):
@@ -323,6 +332,6 @@ if __name__ == '__main__':
     json.dump(dict(what='A place is taken at an hour if its number "take" is below the share of its deck at that hour. The shares are my own guess: council staff and shoppers fill the lower decks first (nobody has published counts). heading: compass, the car stands nose in; E, N the middle of the bay; z the floor. The closed car park has none.', bays=n, share=share, taken={h: sum(p['take'] < s[p['deck'] - 1] for p in L) for h, s in share.items()}, places=L), open(os.path.join(HERE, 'cars.json'), 'w'), indent=0)
     car, foot = routes(); json.dump(dict(car=[[round(float(v), 3) for v in p] for p in car], start_z=STREET_IN, foot=foot), open(os.path.join(HERE, 'routes.json'), 'w')); by = {}
     for p, q in X.P.items(): by[p] = sum(len(m['f']) for m in q.values())
-    P = lambda f, a, b: [round(q, 2) for q in f.at(a, b)]; H = [dict(what='way in from The Ring', from_=P(F1, IN - 2.2, 32.7), to=P(F1, IN + 2.2, 32.7), z=[STREET_IN, STREET_IN + 2.85]), dict(what='way out to The Ring', from_=P(F1, OUT - 2.2, 32.7), to=P(F1, OUT + 2.2, 32.7), z=[STREET_OUT, STREET_OUT + 2.85])]
-    H += [dict(what='door of the stair tower ' + c.name, from_=P(c.f, 3.4, 0), to=P(c.f, 4.6, 0), z=[round(c.street, 2), round(c.street + 2.1, 2)]) for c in CORES]; json.dump(dict(what='Where the outside has to be open, or one stands before a wall.  from and to: E, N of the two sides; z: from, to', openings=[{k.strip('_'): v for k, v in h.items()} for h in H]), open(os.path.join(HERE, 'openings.json'), 'w'), indent=1)
+    P = lambda f, a, b: [round(q, 2) for q in f.at(a, b)]; H = [dict(what='way in from The Ring', from_=P(F1, IN - 2.2, 32.7), to=P(F1, IN + 2.2, 32.7), z=[STREET_IN, STREET_IN + 2.85]), dict(what='second way in from The Ring (the cars of the test leave here: where they really left is not known)', from_=P(F1, OUT - 2.2, 32.7), to=P(F1, OUT + 2.2, 32.7), z=[STREET_OUT, STREET_OUT + 2.85])]
+    H += [dict(what='door of the stair tower ' + c.name, from_=P(c.f, 3.4, 0), to=P(c.f, 4.6, 0), z=[round(c.street, 2), round(c.street + 2.1, 2)]) for c in CORES]; H += [dict(what='footbridge from Princess Square, the %s one, on the second floor' % n, from_=P(f, a - .98, b), to=P(f, a + .98, b), z=[MAIN[2], round(MAIN[2] + 2.0, 2)]) for f, a, b, n in BRIDGES]; json.dump(dict(what='Where the outside has to be open, or one stands before a wall.  from and to: E, N of the two sides; z: from, to', openings=[{k.strip('_'): v for k, v in h.items()} for h in H]), open(os.path.join(HERE, 'openings.json'), 'w'), indent=1)
     print('%d triangles: %s' % (X.n, ', '.join('%s %d' % z for z in by.items()))); print('%d bays: %s' % (sum(n), n)); print('%d metres of driving' % (len(car) // 10))

@@ -14,7 +14,9 @@
 | `routes.json` | what the tests drive and walk |
 | `look/` | 10 pictures from eye height, two of them from the roundabout and the A329; number 10 with `closed` |
 
-**In the model a made-up house stands there now: it has to go.** `closed` is for the car park as it is today: by one account the doors were locked for good in June 2014, and nothing newer was found. Without it the car park looks as if it were in use.
+**In the model a made-up house stands there now: it has to go.**
+
+**Shut or not? Corrected on 1 January 2027.** I had called `closed` (boards, fence, gate) "as it is today", after one account that the doors were locked for good in June 2014. Fo's place 6 has newer hints: somebody wrote in November 2021 that the lifts had just been replaced, and pictures of May 2025 show a private car park's entry gantry near it, and no cars on the decks. Neither proves that it's in use. So for now: **leave `closed` away, and put no cars in it.** `closed` stays for the years after 2014.
 
 ## What is known, and what I made up
 - **Known from OpenStreetMap** (ways 547022905 and 547022906, © OpenStreetMap contributors, ODbL): the outline of the block, and the round part: its middle is E 486686.71, N 169467.22, its radius 11.0 m (the points of the outline lie on that circle within 2 cm). The road comes to its south-east side.
@@ -27,7 +29,8 @@ If the PC still has the 2020 surface model that the other two car parks' heights
 
 ## What the PC has to look at
 - `ground_floor` goes down to 63.9 m, so it stands in the ground on every side; the ramp of `way_in` begins at 66.3 m on the side of Skimped Hill Lane. If the ground of the model is higher or lower there, move `way_in`'s foot, not the building.
-- The lamps' shining side is a material of its own (`lamp`). For today's state it should stay dark.
+- The lamps' shining side is a material of its own (`lamp`). Until we know whether it's in use, it should stay dark.
+- **The brick** is red-brown all round, after a photo of the side towards the roundabout. Fo's look 0132, 12 m from the east side, saw a "low grey brick wall" there. Only a picture of that side can settle it.
 
 ## Tests: `python ../kit_test.py . 60000 0`
 ```

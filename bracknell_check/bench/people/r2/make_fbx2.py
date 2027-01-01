@@ -1,5 +1,6 @@
 """The eight who walk as FBX with a skeleton (job 42, second round), beside out/walkers.json.gz, which holds the same as 24 sets of corners.     python make_fbx2.py [names]   -> out/fbx/SK_Walker_<name>.fbx
 Two materials: person_<name>, and person_<name>_hair (masked, two-sided).  15 bones under one root, at most four bones a corner, made with the arms held 20 degrees away from the body; one animation "walk", 24 pictures and the first again, on the spot: the game moves him by `stride` metres in `seconds` (out/fbx/walk.json).
+A second animation in the same file, "stand": 8 seconds of waiting, to be repeated.
 Centimetres, z up, he looks along +x.  Read back at the end and measured against the 24 sets of corners.   Never imported into Unreal."""
 import gzip, json, math, os, sys
 import bpy, numpy as np
@@ -8,6 +9,24 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path
 WORK = os.environ.get('WORK', '/tmp/people2'); OUT = os.path.join(HERE, 'out', 'fbx'); os.makedirs(OUT, exist_ok=True)
 TREE = dict(hips='root', chest='hips', head='chest', armL='chest', armR='chest', foreL='armL', foreR='armR', thighL='hips', thighR='hips', shinL='thighL', shinR='thighR', footL='shinL', footR='shinR', toesL='footL', toesR='footR'); END = dict(hips='chest', chest='head', armL='foreL', armR='foreR', thighL='shinL', thighR='shinR', shinL='footL', shinR='footR', footL='toesL', footR='toesR')
 def four(W): i = np.argsort(-W, axis=1)[:, 4:]; W = W.copy(); np.put_along_axis(W, i, 0, 1); W[W < .01] = 0; return W / W.sum(1, keepdims=True)
+def at_ease(Z, V, W, J):
+    """where the 15 bones are when he stands at ease: the turn and the shift that bring each bone's corners from the made pose to that one"""
+    E = np.r_[Z['e'].astype(float), Z['he'].astype(float)] if 'hv' in Z.files else Z['e'].astype(float); G, O, p = {}, {}, walk.pivots(J)
+    for i, n in enumerate(walk.BONES):
+        w = np.where(W[:, i] > .55, W[:, i] ** 2, 0); w = w / w.sum(); a, b = w @ V, w @ E; u, _, v = np.linalg.svd(((V - a) * w[:, None]).T @ (E - b)); R = v.T @ np.diag([1, 1, np.sign(np.linalg.det(v.T @ u.T))]) @ u.T; G[n], O[n] = R, R @ (p[n] - a) + b
+    return G, O, E
+def waiting(G, O, t):
+    """t from 0 to 1 in 8 seconds: he breathes twice, looks a little to both sides, the arms hang and move a little; hips and legs stay"""
+    c, s = np.cos, np.sin; ry = lambda a: np.array([[c(a), 0, s(a)], [0, 1, 0], [-s(a), 0, c(a)]]); rz = lambda a: np.array([[c(a), -s(a), 0], [s(a), c(a), 0], [0, 0, 1]]); rx = lambda a: np.array([[1, 0, 0], [0, c(a), -s(a)], [0, s(a), c(a)]]); d = np.radians; G, O = dict(G), dict(O); up = s(4 * np.pi * t)
+    def go(M, at, bones):
+        for n in bones: G[n], O[n] = M @ G[n], M @ (O[n] - at) + at
+    go(ry(d(-.55 * up)) @ rz(d(.8 * s(2 * np.pi * t))), O['chest'].copy(), ['chest', 'head', 'armL', 'armR', 'foreL', 'foreR']); go(rz(d(5. * s(2 * np.pi * t) + 2. * s(4 * np.pi * t + .7))) @ ry(d(.5 * up)), O['head'].copy(), ['head'])
+    for n, q in (('L', 1), ('R', -1)): go(rx(d(q * .45 * up)) @ ry(d(.7 * s(2 * np.pi * t + q))), O['arm' + n].copy(), ['arm' + n, 'fore' + n])
+    return G, O
+def keys(A, a, P, G, O, f):
+    for n in walk.BONES:
+        pb = A.pose.bones[n]; pb.rotation_mode = 'QUATERNION'; R = np.eye(4); R[:3, :3] = G[n]; R[:3, 3] = O[n] * 100 - G[n] @ (P[n] * 100); pb.matrix = Matrix(R.tolist()) @ a.bones[n].matrix_local; bpy.context.view_layer.update(); pb.keyframe_insert('location', frame=f); pb.keyframe_insert('rotation_quaternion', frame=f)
+def write(path): bpy.ops.export_scene.fbx(filepath=path, use_selection=True, object_types={'ARMATURE', 'MESH'}, apply_unit_scale=True, apply_scale_options='FBX_SCALE_NONE', axis_forward='-Y', axis_up='Z', add_leaf_bones=False, bake_anim=True, bake_anim_use_all_actions=True, bake_anim_use_nla_strips=False, bake_anim_simplify_factor=0., mesh_smooth_type='FACE', use_tspace=False, path_mode='STRIP')
 def one(name):
     p = people2.BY[name]; Z = np.load(os.path.join(WORK, name + '.npz')); J = {k: (np.array(v) if isinstance(v, list) else v) for k, v in json.loads(str(Z['J'])).items()}; hair = 'hv' in Z.files; V, N, U, T, W = Z['v'].astype(float), Z['n'].astype(float), Z['uv'], Z['f'], four(Z['w'].astype(float)); nb = len(T); S = .775 * J['H']; P = walk.pivots(J)
     if hair: W = np.r_[W, four(Z['hw'].astype(float))]; T = np.r_[T, Z['hf'] + len(V)]; V, N, U = np.r_[V, Z['hv'].astype(float)], np.r_[N, Z['hn'].astype(float)], np.r_[U, Z['huv']]
@@ -25,15 +44,19 @@ def one(name):
     A.animation_data_create(); A.animation_data.action = bpy.data.actions.new('walk'); sc.frame_start, sc.frame_end = 0, 24; order = ['root'] + walk.BONES
     for f in range(25):
         G, O = walk.turns(J, S, (f % 24) / 24.); sc.frame_set(f)
-        for n in walk.BONES:
-            pb = A.pose.bones[n]; pb.rotation_mode = 'QUATERNION'; R = np.eye(4); R[:3, :3] = G[n]; R[:3, 3] = O[n] * 100 - G[n] @ (P[n] * 100); pb.matrix = Matrix(R.tolist()) @ a.bones[n].matrix_local; bpy.context.view_layer.update(); pb.keyframe_insert('location', frame=f); pb.keyframe_insert('rotation_quaternion', frame=f)
+        keys(A, a, P, G, O, f)
     for q in bpy.data.objects: q.select_set(q in (o, A))
-    path = os.path.join(OUT, 'SK_Walker_%s.fbx' % name); bpy.ops.export_scene.fbx(filepath=path, use_selection=True, object_types={'ARMATURE', 'MESH'}, apply_unit_scale=True, apply_scale_options='FBX_SCALE_NONE', axis_forward='-Y', axis_up='Z', add_leaf_bones=False, bake_anim=True, bake_anim_use_all_actions=False, bake_anim_use_nla_strips=False, bake_anim_simplify_factor=0., mesh_smooth_type='FACE', use_tspace=False, path_mode='STRIP')
+    # standing and waiting
+    G0, O0, E_ = at_ease(Z, V, W, J); far = np.linalg.norm(walk.put(V, N, W, J, G0, O0)[0] - E_, axis=1) * 1e3; A.animation_data.action = bpy.data.actions.new('stand'); sc.frame_end = 192
+    for f in range(0, 193, 4): sc.frame_set(f); keys(A, a, P, *waiting(G0, O0, (f % 192) / 192.), f)
+    path = os.path.join(OUT, 'SK_Walker_%s.fbx' % name); write(path)
     # read it back
-    want = np.array([walk.put(V, N, W, J, *walk.turns(J, S, f / 24.))[0] for f in (0, 5, 11, 18)]); bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.render.fps = 24; bpy.ops.import_scene.fbx(filepath=path); o = next(q for q in bpy.data.objects if q.type == 'MESH'); worst = 0; a = next(q for q in bpy.data.objects if q.type == 'ARMATURE'); bpy.context.view_layer.objects.active = a; bpy.ops.object.mode_set(mode='EDIT')
+    want = [(25, f, walk.put(V, N, W, J, *walk.turns(J, S, f / 24.))[0]) for f in (0, 5, 11, 18)] + [(193, f, walk.put(V, N, W, J, *waiting(G0, O0, f / 192.))[0]) for f in (0, 48, 100, 148)]; bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.render.fps = 24; bpy.ops.import_scene.fbx(filepath=path); o = next(q for q in bpy.data.objects if q.type == 'MESH'); worst = 0; a = next(q for q in bpy.data.objects if q.type == 'ARMATURE'); bpy.context.view_layer.objects.active = a; bpy.ops.object.mode_set(mode='EDIT')
     for b in a.data.edit_bones: b.use_connect = False          # Blender ties bones together when it reads a file; a tied bone can't move
-    bpy.ops.object.mode_set(mode='OBJECT'); first = min(int(x.frame_range[0]) for x in bpy.data.actions)
-    for f, w in zip((0, 5, 11, 18), want):
+    bpy.ops.object.mode_set(mode='OBJECT'); acts = {int(round(x.frame_range[1] - x.frame_range[0])) + 1: x for x in bpy.data.actions}; assert sorted(acts) == [25, 193], sorted(acts)
+    for long, f, w in want:
+        x = acts[long]; first = int(x.frame_range[0]); a.animation_data.action = x
+        if len(x.slots): a.animation_data.action_slot = x.slots[0]
         bpy.context.scene.frame_set(first + f); e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); q = e.to_mesh(); X = np.empty(len(q.vertices) * 3, np.float32); q.vertices.foreach_get('co', X); X = X.reshape(-1, 3); Mx = np.array(e.matrix_world); X = X @ Mx[:3, :3].T + Mx[:3, 3]; k = 1. if abs(X[:, 2]).max() < 10 else .01; worst = max(worst, np.linalg.norm(X * k - w, axis=1).max() if len(X) == len(w) else 9e9)
-    print('SK_Walker_%-9s %5d corners, %5d triangles, %d kB; read back: at most %.2f mm from the 24 sets of corners' % (name, len(V), len(T), os.path.getsize(path) // 1024, worst * 1000), flush=True); return dict(stride=round(S, 3), seconds=round(S / 1.32, 2), tall=p['tall'], materials=['person_%s' % name] + ['person_%s_hair' % name] * hair)
+    print('SK_Walker_%-9s %5d corners, %5d triangles, %d kB; read back: at most %.2f mm from what it should be, walking and standing; at ease: %.0f mm from the shape in walkers.json.gz on average, %.0f at most' % (name, len(V), len(T), os.path.getsize(path) // 1024, worst * 1000, far.mean(), far.max()), flush=True); return dict(stride=round(S, 3), seconds=round(S / 1.32, 2), tall=p['tall'], materials=['person_%s' % name] + ['person_%s_hair' % name] * hair)
 if __name__ == '__main__': R = {n: one(n) for n in sys.argv[1:] or [q['name'] for q in people2.P] if os.path.isfile(os.path.join(WORK, n + '.npz'))}; f = os.path.join(OUT, 'walk.json'); old = json.load(open(f)) if os.path.isfile(f) else {}; old.update(R); json.dump(old, open(f, 'w'), indent=1)

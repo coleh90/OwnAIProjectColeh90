@@ -1,4 +1,4 @@
-"""All pictures in look/ (job 42, second round), from what make2.py left in WORK and from out/walkers.json.gz.     python looks.py [names]     10 minutes"""
+"""All pictures in look/ (job 42, second round), from what make2.py left in WORK and from out/walkers.json.gz.     python looks.py [names]     10 minutes          python looks.py player player_hoodie: player.jpg and player_in_a_car.jpg"""
 import os, subprocess, sys
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); WORK = os.environ.get('WORK', '/tmp/people2'); TMP = '/tmp/looks2'; OUT = os.path.join(HERE, 'look'); os.makedirs(OUT, exist_ok=True); os.makedirs(TMP, exist_ok=True)
@@ -13,6 +13,8 @@ def sheet(rows, name, wide=1900, crop=None):
     f = min(1, wide / S.size[0]); S.resize((int(S.size[0] * f), int(S.size[1] * f)), Image.LANCZOS).save(os.path.join(OUT, name), quality=90)
 cut = lambda L, k: [L[i:i + k] for i in range(0, len(L), k)]
 subprocess.run([sys.executable, '-W', 'ignore', os.path.join(HERE, 'make2.py'), 'ease', *N], check=True)
+if N[0].startswith('player'):          # python looks.py player player_hoodie
+    sheet([shots(n, n + '_ease.npz', 'stand', ['selfie', 'three', 'behind', 'whole'], '--size', '620') + shots(n, n + '_sit.npz', 'sit', ['upper'], '--size', '620') for n in N], 'player.jpg', wide=2000); sheet([[shots(n, n + '_sit.npz', 'sit', ['pavement'], '--car', '--size', '900')[0] for n in N]], 'player_in_a_car.jpg', crop=(0, .05, 1, .85)); sys.exit()
 A = [shots(n, n + '_sit.npz', 'sit', ['face', 'three', 'behind', 'upper'], '--size', '560') for n in N]; sheet(cut([i for a in A for i in a[:3]], 6), 'faces.jpg'); sheet(cut([a[3] for a in A], 4), 'drivers.jpg', crop=(.10, .05, .97, .99))
 sheet(cut([shots(n, n + '_sit.npz', 'sit', ['pavement'], '--car', '--size', '640')[0] for n in N], 4), 'through_a_car.jpg', crop=(0, .05, 1, .85))
 B = [shots(n, n + '_ease.npz', 'stand', ['whole', 'back'], '--size', '620') for n in N]; sheet([[b[0] for b in B], [b[1] for b in B]], 'standing.jpg', crop=(.24, .04, .76, .97))

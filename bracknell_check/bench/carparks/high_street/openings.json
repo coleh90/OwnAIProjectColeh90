@@ -17,7 +17,7 @@
    ]
   },
   {
-   "what": "way out to The Ring",
+   "what": "second way in from The Ring (the cars of the test leave here: where they really left is not known)",
    "from": [
     486911.33,
     169149.71
@@ -74,6 +74,36 @@
    "z": [
     69.3,
     71.4
+   ]
+  },
+  {
+   "what": "footbridge from Princess Square, the south one, on the second floor",
+   "from": [
+    486905.14,
+    169185.55
+   ],
+   "to": [
+    486904.81,
+    169187.48
+   ],
+   "z": [
+    76.79,
+    78.79
+   ]
+  },
+  {
+   "what": "footbridge from Princess Square, the north one, on the second floor",
+   "from": [
+    486896.87,
+    169293.34
+   ],
+   "to": [
+    486896.95,
+    169295.3
+   ],
+   "z": [
+    76.79,
+    78.79
    ]
   }
  ]

@@ -53,7 +53,7 @@ So a detached house in Pyegrove Chase or Warwick is worth a second look, and Pye
 - **Collision:** the car parks need it from the triangles themselves ("complex as simple"), or cars stop at the ramps. The train's inside and the people need none.
 - **The material `lamp`** has to glow by itself. There are hundreds of lamps in each car park: a few wide lights per floor, not one for each.
 - **Before anybody can drive in, the outside must be open** at the places in each `openings.json`. The outside models aren't here, so I couldn't try it.
-- Extras that don't show by themselves: `closed` and `arms_down` (High Street), `closed` (the drum, as it is today), `arms_down` (The Avenue).
+- Extras that don't show by themselves: `closed` and `arms_down` (High Street), `closed` (the drum, as it was after 2014; leave it hidden), `arms_down` (The Avenue).
 
 ## What I could do next, if you want it
 Nothing of this is begun. Choose, or write something else.

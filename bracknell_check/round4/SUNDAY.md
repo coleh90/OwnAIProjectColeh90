@@ -27,7 +27,7 @@ Then for every row: close Unreal, `python install_r4.py G T do N`, `python start
 |---|---|---|---|
 | 11:00 | the old 458 inside: `bench/train458/NOTES_r2.md` | 20 min with the importer that is there; copies of the old folder first | 65 cm of way between the seats, through the open gangway to the next coach; the light in the corners |
 | 11:30 | eight drivers: `bench/people/RESULTS.md`, `out/drivers.json.gz` | new meshes at `steering.middle` of each kind, today's dolls hidden | from the pavement: hands on the wheel, nobody in the seat's back or the roof |
-| 12:00 | the drum: `bench/carparks/drum/RESULTS.md` | the made-up house there goes; 14 pieces, collision from the triangles, `closed` shown, no cars | from the roundabout on Skimped Hill Lane; does it stand on the ground all round? Its heights are worked out, not measured |
+| 12:00 | the drum: `bench/carparks/drum/RESULTS.md` | the made-up house there goes; 14 pieces, collision from the triangles, `closed` hidden, no cars (corrected on 1 January: it may not be shut) | from the roundabout on Skimped Hill Lane; does it stand on the ground all round? Its heights are worked out, not measured |
 | 12:30 | High Street and The Avenue inside: `high_street`, `avenue` beside it | the outside opened at the places in `openings.json` first; lamps glow, few real lights; parked cars from `cars.json` | drive in, up to the top and out again; walk down a stair tower |
 
 ## If the screen stays black
