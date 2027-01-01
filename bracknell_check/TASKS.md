@@ -315,3 +315,47 @@ Moving buses for Saturday, Sunday and the west: that needs a recorded bus from t
 
 ## At the end: `round2/SUMMARY.md` and `round4/SUNDAY.md`
 Bring both up to date after the fourth round, and by Saturday evening in any case; the summary at most 30 lines. As before: what can go into the game, in which order, which file replaces which, what it still needs from someone who has Unreal, and what isn't good enough yet. Then stop.
+
+# The fifth round (jobs 43 to 47), until Sunday 3 January, 9:00
+
+Jobs 36 to 42 are pulled and read, and the tests of 38, 39 and 42 ran again at the PC's side on 1 January: all right, the same numbers as yours. The new people are good. Nothing of them is changed here.
+
+**But the car parks of jobs 38 to 40 are laid out differently from the real ones.** The PC's Claude has a laser survey of January 2020 and hadn't given it to you. Now it's here: read `bench/carparks/in/LASER.md` first, it has all the numbers, and `in/laser_plan.jpg` shows them. What you built well stays useful: `kit.py`, the parts, materials, lamps, signs, tests.
+
+**Order:** 43, 44, 45, then 46 (its simulations may run in the background from the start), then 47. Commit often. Then `round2/SUMMARY.md` and `round4/SUNDAY.md` once more, see the end.
+
+**For 43 to 45 alike**
+- New shapes as new files in the same folders, `out/<name>_r2.json.gz`. When the new one passes, the old one goes, so that nobody lays the wrong one. `RESULTS.md`, `openings.json`, `cars.json`, `routes.json` and `look/` belong to the new one then.
+- `python kit_laser.py <name>/out/<name>_r2.json.gz in/laser_<name>.csv.gz` is a new test beside `kit_test.py`, and it has to say "all right": nine in ten of the laser's points within 15 cm of the model's highest surface. Cells that belong to a neighbour's roof or to a tree may be left out, named one by one in `RESULTS.md`. (`kit_test.py` takes the first file in `out/` by the alphabet, so there the old one has to go first.)
+- All older tests stay: the car's two drives, headroom 2.1 m, the walker, closed bodies, no flicker, the budget of triangles. If a real ramp is steeper or tighter than your test allows, the laser is right and the test gives way: say so.
+- What the laser doesn't show stays your choice, as before, and is named as made up.
+
+## Job 43: the drum again (`bench/carparks/drum/`)
+Five laps of one sloping floor over a brick ground floor, 3.05 m a lap, the round tower with one lane and its foot at the yard on its east side, both stair towers outside the block. The blinds, brick, glass and piers from Fo's place 6 stay as they are, only taller. No `closed`, no cars, as you decided. Which way the cars went in the tower isn't known. Until somebody does: up through the decks, down by the tower, one way, and the lowest quarter turn for both.
+
+## Job 44: High Street again, this time with its outside (`bench/carparks/high_street/`)
+Split-level: two long halves, the east one half a storey lower, short slopes between them, the south end as in `LASER.md`. Your two ways in under the green arch and the way out at the north end stay, they come from people who saw it. The outside that stands in the game rests on my wrong reading, so mine goes and yours takes its place, as one more piece `outside`: brown brick bands 1.15 m high round every deck, a thin white edge below each, dark gaps between with upright metal bars before them (Fo's place 7), the west side half a storey higher than the east side, and the green arch. Then nothing has to be cut open any more. At most 60,000 triangles for the inside and 15,000 for the outside.
+
+## Job 45: The Avenue again, inside (`bench/carparks/avenue/`)
+No ramps in the middle: both are on the north side, outside the big rectangle. Storeys of 3.06 m. Six floors, the council's bays and blue-badge bays stay. The two ramps in the middle took bays away: say how many there are now (1,194 by the council). The outside with its timber slats stays in the game, so `openings.json` has to name every place where the slats or walls must be open for the two ramps, floor by floor.
+
+## Job 46: the seven other times of day (`bench/traffic/full/`)
+0430, 0540, 1127, 2020, 2135, 2210 and 2345 with as many cars as counted and with lights that change, as you offered in `HANDOVER.md` (b), the same files and the same tests as job 32. Late evenings are nearly empty, so those may be quick. Then step 3 of `install_r4.py` puts these in instead of mending the old ones, in its own way: a safety copy first, `undo` as before, and the installer's tests once more.
+
+## Job 47: people on the pavements, as something to try (`bench/walkers/`)
+The owner has asked to hold people back until the details of the town are right. So this is made ready and stays out until he says yes.
+- **Ways:** along pavements, paths, crossings and underpasses (`bench/satnav/paths.json.gz`), never on a road except at a crossing, never through a wall, a parked car or each other.
+- **How many at which hour:** few. An ordinary weekday at 8:00, 14:00, 17:30 and 21:35, most of them in the town centre, at the station, at bus stops and round schools at their times. Write down where the numbers come from, or that they are your guess.
+- **Recorded like the cars,** so that everybody is always where he should be at that second.
+- **In the game:** one skeletal mesh component each with the looped `walk` or `stand`, because Unreal moves skeletons on its own threads and 24 swapped poses would cost time in Python. At most 60 shown, within 150 m. Nobody may appear or disappear where the player can see it: they come round a corner, out of a door, or from further off than one can make them out. That is the owner's oldest rule.
+- **At most 0.4 ms a picture** in Python, measured with the stand-in as in your other tests.
+- **Two at a bus stop** with `stand`, looking up the road, is the first thing to show him.
+
+## At the end: `round2/SUMMARY.md` and `round4/SUNDAY.md` once more
+Please change these things in `SUNDAY.md`:
+- **The seven fixes of 29 December are not in the game yet.** They need Unreal open and come first, before your 9:00 row. My guess is an hour. Move everything back by that, and mark what can wait if the morning gets short: the cars, the lights and Q matter most, then buses and sat-nav, then the rest.
+- **No `pip install` on the PC.** There is a Python with numpy and scipy already, its path goes in with `--python`.
+- **The rows for the three car parks** only with the new shapes, and only those that pass `kit_laser.py`. Until then they stand as "not on Sunday".
+- **Unreal is only opened if the owner has said yes to it.** He hasn't yet. Without that, Sunday is for reading and checking.
+
+Not now: more lanes at Twin Bridges, Martins Heron and Hanworth (d), further car parks (f). Buses at weekends and in the west (c) still wait for a recorded bus from the PC.

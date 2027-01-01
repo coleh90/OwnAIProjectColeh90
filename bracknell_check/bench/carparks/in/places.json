@@ -1,408 +1,409 @@
 {
- "high_street": {
-  "what": "High Street car park, multi-storey of the 1970s, closed since 31 October 2023, to be pulled down",
-  "outlines": {
-   "main": [
-    [
-     486895.05,
-     169244.34
-    ],
-    [
-     486908.7,
-     169164.96
-    ],
-    [
-     486889.27,
-     169161.31
-    ],
-    [
-     486881.55,
-     169168.15
-    ],
-    [
-     486875.15,
-     169166.99
-    ],
-    [
-     486862.15,
-     169242.19
-    ],
-    [
-     486865.96,
-     169322.28
-    ],
-    [
-     486898.12,
-     169320.89
-    ],
-    [
-     486895.05,
-     169244.34
-    ]
-   ],
-   "south": [
-    [
-     486875.15,
-     169166.99
-    ],
-    [
-     486881.55,
-     169168.15
-    ],
-    [
-     486889.25,
-     169161.3
-    ],
-    [
-     486908.7,
-     169164.96
-    ],
-    [
-     486914.29,
-     169132.47
-    ],
-    [
-     486882.06,
-     169127.0
-    ],
-    [
-     486875.15,
-     169166.99
-    ]
-   ]
-  },
-  "ground_m": 69.19,
-  "top_of_parapet_m": {
-   "main": 83.56,
-   "south": 83.06
-  },
-  "deck_floors_in_our_outside_model_m": {
-   "main": [
-    82.51,
-    79.65,
-    76.79,
-    73.93,
-    71.07
-   ],
-   "south": [
-    82.01,
-    79.15,
-    76.29,
-    73.43,
-    70.57
-   ]
-  },
-  "cars_way_in": "east side of the south part, towards The Ring, between the corners (486914.3, 169132.5) and (486908.7, 169165.0): two lanes under a green arch",
-  "spaces": "about 980 by news reports",
-  "outside": "stands already: brown brick bands 1.12 m high, thin white edges below them, dark gaps between; stay 0.15 m inside the outline",
-  "lat_lon": [
-   51.41539,
-   -0.75195
-  ]
- },
- "drum": {
-  "what": "multi-storey car park on Skimped Hill Lane, by the roundabout next to the supermarket; local people call its round tower \"the drum\". In the model a made-up house stands there now",
-  "outline": [
-   [
-    486674.74,
-    169458.2
-   ],
-   [
-    486672.58,
-    169424.73
-   ],
-   [
-    486734.54,
-    169420.75
-   ],
-   [
-    486737.26,
-    169462.68
-   ],
-   [
-    486723.61,
-    169463.56
-   ],
-   [
-    486723.07,
-    169455.09
-   ],
-   [
-    486691.12,
-    169457.15
-   ],
-   [
-    486688.24,
-    169456.34
-   ],
-   [
-    486685.26,
-    169456.33
-   ],
-   [
-    486682.39,
-    169457.12
-   ],
-   [
-    486674.74,
-    169458.2
-   ]
-  ],
-  "source": "OpenStreetMap way 547022905, ODbL",
-  "area_m2": 2189,
-  "middle": [
-   486706.1,
-   169440.4
-  ],
-  "lat_lon": [
-   51.41737,
-   -0.75454
-  ]
- },
- "avenue": {
-  "what": "The Avenue car park at The Lexicon, multi-storey, open",
-  "parts": [
-   {
-    "n": "B133.0 The Avenue Car Park",
-    "t": "flat",
-    "z": 84.18,
-    "b": null,
-    "m": "wall",
-    "bid": 133,
-    "outline": [
-     [
-      487025.73,
-      169499.42
-     ],
-     [
-      487026.0,
-      169500.7
-     ],
-     [
-      487028.9,
-      169510.75
-     ],
-     [
-      487028.31,
-      169511.87
-     ],
-     [
-      487028.52,
-      169512.85
-     ],
-     [
-      487028.52,
-      169512.87
-     ],
-     [
-      487028.5,
-      169512.87
-     ],
-     [
-      487027.74,
-      169512.97
-     ],
-     [
-      487027.25,
-      169513.9
-     ],
-     [
-      486998.25,
-      169517.9
-     ],
-     [
-      486992.19,
-      169517.9
-     ],
-     [
-      486991.78,
-      169517.96
-     ],
-     [
-      486991.77,
-      169517.96
-     ],
-     [
-      486991.77,
-      169517.94
-     ],
-     [
-      486991.76,
-      169517.9
-     ],
-     [
-      486991.75,
-      169517.9
-     ],
-     [
-      486989.5,
-      169515.65
-     ],
-     [
-      486986.9,
-      169518.25
-     ],
-     [
-      486995.9,
-      169560.75
-     ],
-     [
-      486995.34,
-      169561.78
-     ],
-     [
-      486995.76,
-      169563.81
-     ],
-     [
-      486995.76,
-      169563.82
-     ],
-     [
-      486995.75,
-      169563.83
-     ],
-     [
-      486994.11,
-      169564.03
-     ],
-     [
-      486992.9,
-      169566.25
-     ],
-     [
-      486992.9,
-      169573.75
-     ],
-     [
-      486996.5,
-      169577.35
-     ],
-     [
-      486999.75,
-      169575.1
-     ],
-     [
-      487006.25,
-      169575.1
-     ],
-     [
-      487011.25,
-      169580.1
-     ],
-     [
-      487030.5,
-      169580.35
-     ],
-     [
-      487038.5,
-      169573.35
-     ],
-     [
-      487040.25,
-      169575.1
-     ],
-     [
-      487044.5,
-      169573.35
-     ],
-     [
-      487050.25,
-      169579.1
-     ],
-     [
-      487070.75,
-      169579.1
-     ],
-     [
-      487079.5,
-      169572.35
-     ],
-     [
-      487084.25,
-      169574.1
-     ],
-     [
-      487095.75,
-      169573.1
-     ],
-     [
-      487098.1,
-      169570.75
-     ],
-     [
-      487098.1,
-      169565.25
-     ],
-     [
-      487094.1,
-      169563.25
-     ],
-     [
-      487094.35,
-      169555.5
-     ],
-     [
-      487090.1,
-      169542.25
-     ],
-     [
-      487084.1,
-      169508.25
-     ],
-     [
-      487079.25,
-      169505.9
-     ],
-     [
-      487042.5,
-      169511.65
-     ],
-     [
-      487042.36,
-      169510.94
-     ],
-     [
-      487042.32,
-      169510.94
-     ],
-     [
-      487042.31,
-      169510.94
-     ],
-     [
-      487042.31,
-      169510.93
-     ],
-     [
-      487042.19,
-      169510.07
-     ],
-     [
-      487040.1,
-      169499.25
-     ],
-     [
-      487037.75,
-      169496.9
-     ],
-     [
-      487028.25,
-      169496.9
-     ]
-    ]
-   }
-  ],
-  "top_deck_m": 84.2,
-  "stair_heads_m": 87.2,
-  "tiers": "four, 3.32 m apart in our outside model",
-  "outside": "stands already: upright timber slats, black bands between the tiers; stay 0.45 m inside the outline",
-  "bays_by_council": "1,194 general bays; blue-badge bays by floor: lower ground 16, ground 16, level 1 8, level 2 10, level 3 10, level 4 8; 14 motorcycle bays and 4 charging points on the lower ground floor; height limit 2 m; machines in the lobbies on each floor (council page, read 31 December 2026)",
-  "lat_lon": [
-   51.41819,
-   -0.74966
-  ]
- },
- "frame": "E and N in metres on the British National Grid, heights in metres above Ordnance Datum",
- "credits": "Ground heights and outlines of the first and third: Environment Agency LIDAR 2020, Open Government Licence v3.0, and Ordnance Survey open data, (c) Crown copyright. The second: (c) OpenStreetMap contributors, ODbL 1.0."
+"READ_FIRST": "1 January 2027: in here the decks' heights of High Street, the storeys of The Avenue and the drum's outline are wrong. in/LASER.md has the measured ones.",
+"high_street": {
+"what": "High Street car park, multi-storey of the 1970s, closed since 31 October 2023, to be pulled down",
+"outlines": {
+"main": [
+[
+486895.05,
+169244.34
+],
+[
+486908.7,
+169164.96
+],
+[
+486889.27,
+169161.31
+],
+[
+486881.55,
+169168.15
+],
+[
+486875.15,
+169166.99
+],
+[
+486862.15,
+169242.19
+],
+[
+486865.96,
+169322.28
+],
+[
+486898.12,
+169320.89
+],
+[
+486895.05,
+169244.34
+]
+],
+"south": [
+[
+486875.15,
+169166.99
+],
+[
+486881.55,
+169168.15
+],
+[
+486889.25,
+169161.3
+],
+[
+486908.7,
+169164.96
+],
+[
+486914.29,
+169132.47
+],
+[
+486882.06,
+169127.0
+],
+[
+486875.15,
+169166.99
+]
+]
+},
+"ground_m": 69.19,
+"top_of_parapet_m": {
+"main": 83.56,
+"south": 83.06
+},
+"deck_floors_in_our_outside_model_m": {
+"main": [
+82.51,
+79.65,
+76.79,
+73.93,
+71.07
+],
+"south": [
+82.01,
+79.15,
+76.29,
+73.43,
+70.57
+]
+},
+"cars_way_in": "east side of the south part, towards The Ring, between the corners (486914.3, 169132.5) and (486908.7, 169165.0): two lanes under a green arch",
+"spaces": "about 980 by news reports",
+"outside": "stands already: brown brick bands 1.12 m high, thin white edges below them, dark gaps between; stay 0.15 m inside the outline",
+"lat_lon": [
+51.41539,
+-0.75195
+]
+},
+"drum": {
+"what": "multi-storey car park on Skimped Hill Lane, by the roundabout next to the supermarket; local people call its round tower \"the drum\". In the model a made-up house stands there now",
+"outline": [
+[
+486674.74,
+169458.2
+],
+[
+486672.58,
+169424.73
+],
+[
+486734.54,
+169420.75
+],
+[
+486737.26,
+169462.68
+],
+[
+486723.61,
+169463.56
+],
+[
+486723.07,
+169455.09
+],
+[
+486691.12,
+169457.15
+],
+[
+486688.24,
+169456.34
+],
+[
+486685.26,
+169456.33
+],
+[
+486682.39,
+169457.12
+],
+[
+486674.74,
+169458.2
+]
+],
+"source": "OpenStreetMap way 547022905, ODbL",
+"area_m2": 2189,
+"middle": [
+486706.1,
+169440.4
+],
+"lat_lon": [
+51.41737,
+-0.75454
+]
+},
+"avenue": {
+"what": "The Avenue car park at The Lexicon, multi-storey, open",
+"parts": [
+{
+"n": "B133.0 The Avenue Car Park",
+"t": "flat",
+"z": 84.18,
+"b": null,
+"m": "wall",
+"bid": 133,
+"outline": [
+[
+487025.73,
+169499.42
+],
+[
+487026.0,
+169500.7
+],
+[
+487028.9,
+169510.75
+],
+[
+487028.31,
+169511.87
+],
+[
+487028.52,
+169512.85
+],
+[
+487028.52,
+169512.87
+],
+[
+487028.5,
+169512.87
+],
+[
+487027.74,
+169512.97
+],
+[
+487027.25,
+169513.9
+],
+[
+486998.25,
+169517.9
+],
+[
+486992.19,
+169517.9
+],
+[
+486991.78,
+169517.96
+],
+[
+486991.77,
+169517.96
+],
+[
+486991.77,
+169517.94
+],
+[
+486991.76,
+169517.9
+],
+[
+486991.75,
+169517.9
+],
+[
+486989.5,
+169515.65
+],
+[
+486986.9,
+169518.25
+],
+[
+486995.9,
+169560.75
+],
+[
+486995.34,
+169561.78
+],
+[
+486995.76,
+169563.81
+],
+[
+486995.76,
+169563.82
+],
+[
+486995.75,
+169563.83
+],
+[
+486994.11,
+169564.03
+],
+[
+486992.9,
+169566.25
+],
+[
+486992.9,
+169573.75
+],
+[
+486996.5,
+169577.35
+],
+[
+486999.75,
+169575.1
+],
+[
+487006.25,
+169575.1
+],
+[
+487011.25,
+169580.1
+],
+[
+487030.5,
+169580.35
+],
+[
+487038.5,
+169573.35
+],
+[
+487040.25,
+169575.1
+],
+[
+487044.5,
+169573.35
+],
+[
+487050.25,
+169579.1
+],
+[
+487070.75,
+169579.1
+],
+[
+487079.5,
+169572.35
+],
+[
+487084.25,
+169574.1
+],
+[
+487095.75,
+169573.1
+],
+[
+487098.1,
+169570.75
+],
+[
+487098.1,
+169565.25
+],
+[
+487094.1,
+169563.25
+],
+[
+487094.35,
+169555.5
+],
+[
+487090.1,
+169542.25
+],
+[
+487084.1,
+169508.25
+],
+[
+487079.25,
+169505.9
+],
+[
+487042.5,
+169511.65
+],
+[
+487042.36,
+169510.94
+],
+[
+487042.32,
+169510.94
+],
+[
+487042.31,
+169510.94
+],
+[
+487042.31,
+169510.93
+],
+[
+487042.19,
+169510.07
+],
+[
+487040.1,
+169499.25
+],
+[
+487037.75,
+169496.9
+],
+[
+487028.25,
+169496.9
+]
+]
+}
+],
+"top_deck_m": 84.2,
+"stair_heads_m": 87.2,
+"tiers": "four, 3.32 m apart in our outside model",
+"outside": "stands already: upright timber slats, black bands between the tiers; stay 0.45 m inside the outline",
+"bays_by_council": "1,194 general bays; blue-badge bays by floor: lower ground 16, ground 16, level 1 8, level 2 10, level 3 10, level 4 8; 14 motorcycle bays and 4 charging points on the lower ground floor; height limit 2 m; machines in the lobbies on each floor (council page, read 31 December 2026)",
+"lat_lon": [
+51.41819,
+-0.74966
+]
+},
+"frame": "E and N in metres on the British National Grid, heights in metres above Ordnance Datum",
+"credits": "Ground heights and outlines of the first and third: Environment Agency LIDAR 2020, Open Government Licence v3.0, and Ordnance Survey open data, (c) Crown copyright. The second: (c) OpenStreetMap contributors, ODbL 1.0."
 }

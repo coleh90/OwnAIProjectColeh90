@@ -9,32 +9,31 @@ For a walk-round model of the town of Bracknell. Fo looks things up on the web a
 
 ## What to do, from top to bottom
 When one thing is done, go on with the next without asking. "Carry on" after a break means: start with the first one that has no answer yet.
-1. Places 1 to 5 and `LOOKS_01.csv`: done on 31 December, thank you. Two small things to put right:
-   - Place 2: take out the house numbers and the prices. How many homes of which kind is enough.
-   - From look 0141 on, the month says "unknown". This town was rebuilt after 2013, so a picture without a date is worth little. The date stands on the Street View page itself, a still doesn't show it. Please add the months where the page has them.
-2. Places 6 to 10 below.
-3. `LOOKS_02.csv`: town centre, west and north half (72 looks).
-4. `LOOKS_03.csv`: town centre, east half: The Ring, Church Road, east end of the High Street (55).
-5. `LOOKS_04.csv`: Bagshot Road southwards, London Road, Bullbrook, Martins Heron (86).
-6. `LOOKS_05.csv`: Forest Park, Harmans Water, Ralphs Ride (56).
-7. `LOOKS_06.csv`: Twin Bridges, Berkshire Way, Doncastle Road, Mill Park, Western Road, Wokingham Road (75).
+1. Places 1 to 10, `LOOKS_01.csv` and looks 0460 to 0479: done, thank you. Somebody has checked them: `../fo_review/REVIEW.md`, worth reading once.
+2. Places 11 to 13 below. They matter most, because the car parks are being built again these days.
+3. These looks once more, on the live page and zoomed in: 0142, 0143, 0144, 0168, 0170, 0177, and the road signs 0178, 0468, 0471, 0474, 0476, 0478, 0479. "Council sign 2085" and the like are only numbers in our list, nobody will find them on the sign.
+4. These pairs say different things about the same spot. Look again, write which one is right, and always say which address left and right belong to: 0151 and 0152, 0160 and 0161, 0460 and 0461, 0162 and 0164, 0163 and 0172.
+5. Go on with `LOOKS_02.csv` from 0480: town centre, west and north half.
+6. `LOOKS_03.csv`: town centre, east half: The Ring, Church Road, east end of the High Street (55).
+7. `LOOKS_04.csv`: Bagshot Road southwards, London Road, Bullbrook, Martins Heron (86).
+8. `LOOKS_05.csv`: Forest Park, Harmans Water, Ralphs Ride (56).
+9. `LOOKS_06.csv`: Twin Bridges, Berkshire Way, Doncastle Road, Mill Park, Western Road, Wokingham Road (75).
 
 ## Places (`ANSWERS_places.md`)
 Short bullet points, each with where it was found and how old that is. "Not found" is a good answer. Films and visitors' photos may help here.
 
-1 to 5: answered (Brants Bridge, Old Tollgate Close, High Street car park, The Avenue car park, play helicopter and ship).
+1 to 10: answered.
 
-6. **The car park with the round tower, "the drum".** Our mistake in place 4: it isn't The Avenue car park. It's the multi-storey on Skimped Hill Lane, by the roundabout next to the supermarket, about 51.41736, -0.75452. Which corner does the round part stand at, how wide is it, how high beside the decks? Its walls: material, colour, openings, roof. How many levels has the car park, what do the edges of the decks look like, where do cars go in and out? Is it in use?
-7. **High Street car park while it was open** (until October 2023), inside: floor, columns, ceiling, lights; the ramps: where, straight or curved, one-way or both ways; bay lines, arrows, numbers and colours of the levels; stair towers and lifts; the green arch at the way in with its two lanes and barriers.
-8. **High Street car park now**: what does one see in December 2026? Fences, boards, has the demolition begun, how far is it?
-9. **The old Class 458 train inside**, as it ran for South West Trains before it was rebuilt from 2013 on: seats (how many abreast, their shape, colours and pattern in words), tables, poles and grab rails, glass screens by the doors, the doors and their buttons, floor, ceiling, lights, displays, racks, the way through to the next coach.
-10. **The play helicopter and the play ship** (place 5) once more, from pictures: size, parts, colours.
+11. **The drum again, from outside** (the multi-storey on Skimped Hill Lane). Stand on the roundabout at 51.41787, -0.75474 and look south, then on the east side at 51.41733, -0.75386 and look west. Month of each picture. Is the round tower open between its piers, or covered? Which way do arrows or signs at its foot send the cars, up or down (the foot is at the yard, 51.41757, -0.75453)? Brick at the bottom of the east side: red-brown or grey? Boards, a gate, a barrier, cars on the decks?
+12. **High Street car park, how one drove in it.** By laser it was split-level: two long halves, one half a storey higher, with short slopes between them. Any film, photo or story from inside that shows the slopes, the arrows, which ones went up and which down? And the newest picture or report: does it still stand?
+13. **The Avenue car park's two ramps.** They curve along the north side, behind the timber slats, seen from Millennium Way at about 51.41867, -0.74967. Which one goes up, which down? Films of somebody driving in may show it.
 
 ## Looks (`LOOKS_NN.csv`, answers in `ANSWERS_NN.csv`)
 One line for each: `order,seen,month,answer`.
 - `order`: the number of the look. `month`: month and year of the picture.
 - `seen`: `seen`, `partly` (say what hides it), `hidden`, `nopicture`, or `inside` (the picture lies inside a building or at a wrong spot).
-- `answer`: first the bare answer in the form asked for, then two sentences at most.
+- `answer`: first the bare answer in the form asked for, then two sentences at most. 40 words at most.
+- If it isn't to be seen, `seen` says `hidden`, never `seen` with "not visible" behind it.
 - Most addresses open Street View at the right spot, already turned the right way. If the thing is just out of the picture, turn a little. If it can't be seen, try the second address where there is one, then go on. Three pages for one look at most.
 - Stills are fine for a quick look. If one is unclear, too small or lands inside a building, open the page itself.
 
