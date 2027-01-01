@@ -261,7 +261,7 @@ def lanes():
     X.box(p, 'kerb', V, 63.5, 72.0, 87.95, 88.55, z - .05, z + .13); [X.box(p, 'yellow', V, a - .08, a + .08, 88.17, 88.33, z, z + 1.0) for a in (63.8, 71.7)]
     for e, a, d, s in ((90.1, 69.8, -1, 1), (86.35, 66.0, 1, -1)):          # in on the east side, out on the west side: a post with a machine, and a barrier behind it
         q = 88.25; X.box(p, 'galvanised', V, a - .2, a + .2, q - .17, q + .17, z + .10, z + 1.35); f = q + s * .17; X.box(p, 'black', V, a - .13, a + .13, f - .012, f + .012, z + .95, z + 1.22); c = a + d * 1.6; X.box(p, 'yellow', V, c - .16, c + .16, q - .16, q + .16, z + .10, z + 1.05); y = z + .93
-        for piece, u, v in ((p, .45, 1.75), ('arms_down', 3.1, 0.0)):
+        for piece, u, v in (('arms_up', .45, 1.75), ('arms_down', 3.1, 0.0)):
             g, r = (*V.at(c + .20, q + s * .1), y), (*V.at(c + .20, q + s * u), y + v); X.bar(piece, 'white', g, r, .035, .09); [X.bar(piece, 'red', tuple(g[i] + (r[i] - g[i]) * t for i in range(3)), tuple(g[i] + (r[i] - g[i]) * (t + .14) for i in range(3)), .052, .107) for t in (.25, .55, .8)]
         X.box(p, 'yellow', V, 74.45, 74.53, e - 1.6, e + 1.6, STREET + 2.20, STREET + 2.32); [X.rod(p, 'dark_steel', (*V.at(74.49, e + w), STREET + 2.30), (*V.at(74.49, e + w), Z[1] + .6), .012, 4) for w in (-1.3, 1.3)]
         X.up(p, 'line', V, [(68.9, e - .06), (68.9, e + .06), (67.3, e + .06), (67.3, e - .06)], z); h = -1 if s > 0 else 1; X.up(p, 'line', V, [(68.1 + h * .8, e - .37), (68.1 + h * 1.6, e), (68.1 + h * .8, e + .37)], z)

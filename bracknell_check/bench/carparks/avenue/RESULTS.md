@@ -7,7 +7,7 @@
 
 | file | what |
 |---|---|
-| `out/avenue_r2.json.gz` | the inside, 86,760 triangles in 12 pieces (origin E 487040, N 169540, z 0): `level_lg`, `level_g`, `level_1` to `level_4` (each floor with the ramps that leave it, rails, paint, signs, and the beams over it), `columns`, `cores` and `roof_heads` (three stair towers, the lifts, the plant on the top deck), `hall` (glass, to The Avenue), `entrance` (two lanes), and one extra: `arms_down` (barriers shut) |
+| `out/avenue_r2.json.gz` | the inside, 86,760 triangles in 13 pieces (origin E 487040, N 169540, z 0): `level_lg`, `level_g`, `level_1` to `level_4` (each floor with the ramps that leave it, rails, paint, signs, and the beams over it), `columns`, `cores` and `roof_heads` (three stair towers, the lifts, the plant on the top deck), `hall` (glass, to The Avenue), `entrance` (two lanes), and the barriers' arms: **`arms_up` shows, `arms_down` is hidden** (since the evening of 1 January both are pieces of their own) |
 | `out/avenue_outside_r2.json.gz` | **the outside, 50,210 triangles in 11 pieces** (the same origin): `bands`, `slats`, `planting`, `braces`, `shutter`, `sign`, `hedge`, `paving`, `stair_heads`, `east_wall`, `west_wall` |
 | `cars.json` | **1,192 bays; the council says 1,194.** Blue badges exactly as by the council: 16, 16, 8, 10, 10, 8. Taken at 8, 11, 14, 18 and 22 h: 178, 801, 925, 549, 238 |
 | `openings.json` | the three ways in, the room both ramps need, the height of each floor, the ground, **where my top deck ends in the air over the shops**, and the neighbours |
@@ -66,7 +66,7 @@ all right   (2 s)
 ```
 `python ../kit_test.py . 150000 1194 also=avenue_outside_r2.json.gz` (both together; the inside alone passes, too, with 86,760 of 90,000 triangles)
 ```
-136970 triangles in 23 pieces and 44 materials; the smallest 0.5 cm2
+136970 triangles in 24 pieces and 44 materials; the smallest 0.5 cm2
 solid
    5397 bodies, all closed and the right way out; 8756 flat faces, 5 to 13 mm before a body
    two materials in one plane, less than 5 mm apart: 0 places one can see (66 more inside other bodies)

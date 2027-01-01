@@ -77,12 +77,12 @@ except Exception as e: unreal.log_warning('no choosing in the car: %r' % e)
     files=[line('walk_r7.py', """                if not S.get('tidy'):          # Python looks through everything that was loaded only this once, not again and again while he walks
                     import gc; S['tidy'] = True; gc.collect(); gc.freeze()
 """, after="                S['clk'] = None\n", was=WALK)], see='Nothing to see: once, a second after the start, it takes about a tenth of a second.'),
- 12: dict(name='shop lamps by the real opening times (only if the owner wants it: the town centre is dark from 18:45)', jobs='27', needs=(), minutes=2, wish=True,
+ 12: dict(name='shops shut at their real times, and most of their lamps stay on all night (as the owner wants it)', jobs='27', needs=(), minutes=2,
     files=[new('open_r1.py', B + 'open/open_r1.py'), new('open_hours.json', B + 'open/open_hours.json'), line('walk_r7.py', """try: import open_r1 as OPEN; OPEN.load()          # what is open when
 except Exception as e: OPEN = None; unreal.log_warning('no opening times: %r' % e)
-""", after=PLACES, was=WALK), line('walk_r7.py', """                if OPEN: SKY.SHOP_CD = 4.8 * (OPEN.lights('The Avenue, The Lexicon', 0, ((CW.hour() if CW else None) or SKY.TIMES[SKY.S['i']][1] or 14.0) * 3600) is not False)          # the shops of The Lexicon are dark when they are shut
-""", after="                SKY.S['fly'] = bool(S.get('fly')); SKY.tick(w, pc, p, dt, 'T' in new, pc.is_input_key_down(_key('LeftShift')), RAIN.factors() if RAIN else None, wet)\n", was=WALK)], see='At 17:30 the shops of The Lexicon are lit, at 20:20 they are dark.'),
- 13: dict(name='people on the pavements, held back: the step brings the script and its files, and nobody is seen until somebody writes show() (only if the owner wants it)', jobs='47', needs=(3,), minutes=60, wish=True,
+""", after=PLACES, was=WALK), line('walk_r7.py', """                if OPEN: OPEN.shop_lamps(SKY, 0, ((CW.hour() if CW else None) or SKY.TIMES[SKY.S['i']][1] or 14.0) * 3600)          # when the shops of The Lexicon have shut, most rooms stay lit, some at a third, a few go dark
+""", after="                SKY.S['fly'] = bool(S.get('fly')); SKY.tick(w, pc, p, dt, 'T' in new, pc.is_input_key_down(_key('LeftShift')), RAIN.factors() if RAIN else None, wet)\n", was=WALK)], see='At 17:30 all the shops of The Lexicon are lit. At 20:20 and 23:45 they are shut: two in three are lit as before, about one in five at a third, one in eight is dark. Sainsbury\'s and the other insides stay as they are, lit all night.'),
+ 13: dict(name='people on the pavements, the very last step: it brings the script and its files; nobody is seen until somebody writes show(), the two at the bus stop first', jobs='47', needs=(3,), minutes=60,
     files=[new('walkers_r1.py', B + 'walkers/walkers_r1.py', 'traffic')] + [new('walkers_%s.bin' % h, B + 'walkers/walkers_%s.bin' % h, 'data') for h in ('0800', '1400', '1730', '2135')] + [
         line('walk_r7.py', """try: import walkers_r1 as WALKERS          # people on the pavements; nobody until show('two') or show('all')
 except Exception as e: WALKERS = None; unreal.log_warning('nobody walks: %r' % e)
@@ -91,9 +91,9 @@ except Exception as e: WALKERS = None; unreal.log_warning('nobody walks: %r' % e
                 try: WALKERS.tick(w, p, TRAFFIC.S['t'], TRAFFIC.S['label'], dt, bool(globals().get('LIGHTS')))
                 except Exception as e: S['wlk'] = False; unreal.log_warning('the people on the pavements stopped: %r' % e)
 """, after="            except Exception as e: S['traf'] = False; unreal.log_warning('traffic stopped: %r' % e)\n", was=WALK)],
-    unreal=['# only when the owner has said yes.  The town\'s map open, not while playing; about an hour, most of it by itself (bench/walkers/RESULTS.md)', "import sys; sys.path.append(r'{traffic}')", 'import walkers_r1 as W', "W.bring_in(r'{repo}/bench/people')          # the figures; then give them their materials, as for the drivers", 'W.prepare()          # 68 hidden actors; then save the map', 'W.look_over()          # only for everybody: how high the ground is and what stands in the way'],
+    unreal=['# when everything else is in.  The town\'s map open, not while playing; about an hour, most of it by itself (bench/walkers/RESULTS.md)', "import sys; sys.path.append(r'{traffic}')", 'import walkers_r1 as W', "W.bring_in(r'{repo}/bench/people')          # the figures; then give them their materials, as for the drivers", 'W.prepare()          # 68 hidden actors; then save the map', '# the two at the bus stop need no more.  For everybody, on another day, when the three car parks stand, because those change the ground and what is in the way:', 'W.look_over()          # how high the ground is on all their ways and what stands there'],
     before_undo=['# first in Unreal, the town\'s map open, not while playing:', "import sys; sys.path.append(r'{traffic}'); import walkers_r1 as W; W.unprepare()", '# then save the map, close Unreal and go on with undo'],
-    see="Nobody, until somebody writes   import walkers_r1 as W; W.show('two')   while he plays: then press P, two people wait at the bus stop at Crown Wood and look up the road. W.show('all'): everybody, at 8:00, 14:00, 17:30 and 21:35. W.show(None): nobody. For good: SHOW in walkers_r1.py.",
+    see="Nobody, until somebody writes   import walkers_r1 as W; W.show('two')   while he plays: then press P, two people wait at the bus stop at Crown Wood and look up the road. Only when these two look right, W.show('all'): everybody, at 8:00, 14:00, 17:30 and 21:35. W.show(None): nobody. For good: SHOW in walkers_r1.py.",
     ask='import walkers_r1 as W; print(W.status())'),
 }
 ORDER = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13)
@@ -402,7 +402,7 @@ def reached(g, start='walk_r7'):
 def check(g):
     good = True; print('\nSteps that are in:')
     for n in ORDER:
-        if not g.is_in(n): print('   %2d  -    %s%s' % (n, STEPS[n]['name'], '' if not STEPS[n].get('wish') else '')); continue
+        if not g.is_in(n): print('   %2d  -    %s' % (n, STEPS[n]['name'])); continue
         why = []
         for f in g.state[str(n)]['files']:
             p = g.at(f['to'], f['name'])
@@ -431,7 +431,7 @@ def listing(g):
         t = STEPS[n]; print('%2d  %s   [%s]' % (n, t['name'], 'in since ' + g.state[str(n)]['date'] if g.is_in(n) else 'not in')); L = {}
         for f in t['files']: L.setdefault('lines in' if f['kind'] == 'line' else 'made from the game\'s own' if f['kind'] in ('net', 'names') else 'takes the place of' if f['kind'] == 'over' else 'new', []).append(f['name'])
         for k, v in L.items(): print('      %s: %s' % (k, ', '.join(dict.fromkeys(v))))
-        print('      jobs %s; before it: %s%s%s; about %d min%s' % (t['jobs'], ', '.join('step %d' % k for k in t['needs']) or 'nothing', '; needs numpy and scipy' if t.get('numpy') else '', '; then something to do inside Unreal' if t.get('unreal') else '', t['minutes'], '; ONLY IF THE OWNER WANTS IT' if t.get('wish') else '')); print('      in the game: ' + t['see'])
+        print('      jobs %s; before it: %s%s%s; about %d min' % (t['jobs'], ', '.join('step %d' % k for k in t['needs']) or 'nothing', '; needs numpy and scipy' if t.get('numpy') else '', '; then something to do inside Unreal' if t.get('unreal') else '', t['minutes'])); print('      in the game: ' + t['see'])
     return True
 def main(argv=None):
     q = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); q.add_argument('game'); q.add_argument('traffic'); q.add_argument('command', choices=('list', 'do', 'undo', 'check')); q.add_argument('steps', nargs='*', type=int); q.add_argument('--anyway', action='store_true'); q.add_argument('--python'); a = q.parse_args(argv)

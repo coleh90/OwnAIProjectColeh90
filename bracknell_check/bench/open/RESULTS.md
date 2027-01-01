@@ -1,31 +1,55 @@
 # Job 27: what is open when
 
 - `open_hours.json`: 94 entries for 102 names of `places.json`: every shop, pub, petrol station, surgery, library and leisure place in it, and the 12 small parades shop by shop. For each day opening and closing, the source with its address, and the day I read it (all on 30 December 2026).
-- `open_r1.py`: `is_open(name, weekday, seconds)` and `lights(name, weekday, seconds)`. Standard library only.
+- `open_r1.py`: `is_open(name, weekday, seconds)`, `glow(...)` (how much of its light is on, 0 to 1), `lights(...)` (is it at least half lit) and `shop_lamps(...)` for the game. Standard library only.
 - `test_open.py`: the test below.
 
 It is the **usual week in term time**, like the game's Monday, 14 December 2026. Most pages showed the week of New Year; those hours are not in the list. Bank holidays, Christmas and New Year are missing altogether. In the week before Christmas many shops of The Lexicon open longer (M&S from 7 to 21).
+
+## Shut, but lit (1 January 2027)
+The owner has decided: the real opening times, but most lights stay on after closing, above all in supermarkets, where the staff work into the night. So `is_open` keeps to the real hours, and the lamps don't:
+
+| what is left of the light while it is shut | |
+|---|---|
+| all | supermarkets (both Tescos, Sainsbury's, Waitrose, Morrisons, Lidl, both Aldis), the hotel |
+| 0.8 | shops, shops in a row, The Lexicon |
+| 0.6 | pharmacies, hairdressers, laundries, off-licences, petrol stations that shut |
+| 0.3 | restaurants, cafes, takeaways, libraries, surgeries, leisure |
+| 0.1, 0 | pubs; car parks that shut |
+
+These numbers are my reading of his sentence. They stand at the top of `open_hours.json` under `night`, one for each kind of place.
+
+**The Lexicon room by room.** All shops at four fifths would look odd, so each room decides for itself, always the same way: 58 % stay fully lit, 25 % are turned down to a third, 17 % go dark. The staff leave one after the other, 15 to 70 minutes after closing, and the lamps come back 15 to 60 minutes before opening. Lamps in the same field of 11 x 11 m and the same storey belong to one room.
 
 ## In the game
 ```python
 import open_r1 as OPEN; OPEN.load()                                   # once, while loading (3 ms)
 OPEN.lights('The Old Manor, the lounge', 0, hour * 3600)              # 0 is Monday; True, False, or None for a place that is not in the list
+OPEN.shop_lamps(SKY, 0, hour * 3600)                                  # every picture, after SKY.tick(...): the lamps inside The Lexicon's shops
 ```
-One question costs 0.3 microseconds; once a minute is enough. For the lamps in the shops of The Lexicon one line after `SKY.tick(...)` in `walk_r7.py` should do, because `sky_r1._shops` reads `SHOP_CD` anew every 3 s after dark:
-```python
-SKY.SHOP_CD = 4.8 * (OPEN.lights('The Avenue, The Lexicon', 0, ((CW.hour() if CW else None) or SKY.TIMES[SKY.S['i']][1] or 14.0) * 3600) is not False)
-```
-**I couldn't run that in Unreal.** It would also make the town centre dark after 18:45, which is what this job asks for but may not be what you like at night: real shop windows are often left on.
+Step 12 of `round4/install` puts the last one in. It takes the list that `sky_r1._shops` makes every 3 s after dark and lowers the lamps of the dim and dark rooms in it before the picture is drawn; `sky_r1.py` itself isn't changed. At 17:30 everything is lit; at 18:14 the first room goes dark; at 20:20, 22:10 and 23:45 it stays as it is then. The insides of Sainsbury's and the other supermarkets have lamps of their own, which are on at every hour already: that is what he wants, so nothing changes there. **I couldn't run it in Unreal,** only with a stand-in for `sky_r1`.
+
+**What it doesn't touch:** shop windows that glow by their material (not by a lamp) stay as bright as they are, and so do the signs. If one sees from outside that a dark room's window still glows, tell me which material it is.
 
 ## The test
 ```
 ok    every name is one of places.json, none twice: 102 names in 94 entries
 ok    seven days with proper times, a source with its address and the day it was read
       shops, pubs and the like in places.json without an entry: ['Crown Wood shops, the bus stop', 'Forest by The Look Out', 'The Look Out, the boardwalk', 'The Look Out, start of the bike trails', 'The Look Out, the signpost in the wood', 'The Look Out, the old pines', 'The gates of Binfield Manor']
-ok    every minute of the week, 1895040 questions: the same as the plain reading (6 s)
-ok    30 cases by hand
+ok    every kind of place has a number for the night
+ok    every minute of the week, 2842560 questions: the same as the plain reading (4 s)
+ok    34 cases by hand
 ok    over midnight and back
-      the first question with reading the list 3.1 ms, every other one 0.29 microseconds
+ok    14:00, open: every lamp as it was: 320 lamps
+ok    18:00 to 18:14, just shut: still all
+ok    18:14 to 19:15: room after room goes dark or is turned down, each lamp once: 108 of 320 lamps, one change each
+ok    20:20: whole rooms, most of them lit: 80 rooms: 53 fully lit, 17 at a third, 10 dark
+ok    through midnight nothing changes
+ok    7:30 to 9:06: they all come back before the shops open, each once
+ok    lamps that are unloaded: no fault, the others keep their share
+ok    over 4,900 rooms: as many dark and dim ones as they should be: 17.7 % dark, 25.0 % at a third
+      a picture 0.0002 ms, with a new list of 320 lamps (every 3 s, only while the shops are shut) 0.54 ms in Python here
+      the first question with reading the list 2.5 ms, every other one 0.29 microseconds
 OK
 ```
 "By hand" are the awkward ones: The Old Manor on Friday night (open until 1:00 on Saturday, lit until 1:45), the end of the week (its Sunday goes on into Monday), stations that never close, lunch hours, places that aren't in the list.
@@ -46,7 +70,7 @@ Where two sources disagree, the entry says so in its `note`. Nothing at all to b
 
 ## Worth knowing
 - **The Downshire Arms has been closed since July 2024** and is to become hotel rooms; its page still lists the old hours below. John Nike's ski slope has been closed since March 2020. Both are never open and never lit here.
-- The old Red Lion is Blue's Smokehouse and the old White Horse is Don Beni: restaurants, dark at lunchtime from Monday to Thursday.
+- The old Red Lion is Blue's Smokehouse and the old White Horse is Don Beni: restaurants, shut at lunchtime from Monday to Thursday.
 - On a Monday The Jack o'Newbury and the cafe in Mill Park are closed, The Plough and Harrow opens at 17:00, The Boot at 15:00. Coral Reef is closed on Tuesdays and Wednesdays in term time.
 - In the libraries of Whitegrove and Binfield members let themselves in from 8 to 20 when no staff is there: open only with staff, but lit from morning to evening (`"lit"` in the list).
 - The shop in Harmans Water Square is a Budgens now, no longer a Londis; the Co-op in Binfield is the one in Forest Road, the other is closed.

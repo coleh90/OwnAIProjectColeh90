@@ -10,7 +10,7 @@
 ```
 python install_r4.py <folder with the game's scripts> <folder with the traffic> list | do N | undo N | check
 ```
-Thirteen steps, `list` tells what each one is, what it needs before it, what has to be done inside Unreal and what one should see. The order is 1 to 11. Step 3 brings recordings of its own now (job 46) and takes a minute instead of half an hour. Steps 12 (dark shops) and 13 (people on the pavements, job 47) are only for when the owner wants them. Step 13 shows nobody by itself.
+Thirteen steps, `list` tells what each one is, what it needs before it, what has to be done inside Unreal and what one should see. The order is 1 to 13. Step 3 brings recordings of its own now (job 46) and takes a minute instead of half an hour. Since 1 January in the evening none of them waits for the owner any more: step 12 (shop lamps) does what he asked for, shut at the real times, but most of the lamps stay on all night; and step 13 (people on the pavements, job 47) he left to us: last of all, and only the two at the bus stop first. It shows nobody by itself.
 
 **How it protects the game**
 - Before a step it looks at every script it changes: is it the one that was expected? Comments, spaces and line ends may differ, code not; then it stops and says in which line. `--anyway` goes on when somebody knows that the change does no harm.

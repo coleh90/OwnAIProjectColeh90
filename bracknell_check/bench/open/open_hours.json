@@ -1,39 +1,40 @@
 {
  "about": "Opening hours of the shops, pubs, petrol stations, surgeries, libraries and leisure places of places.json: the usual week in term time, not the weeks of Christmas and New Year.",
- "how_to_read": "hours: for each day from-until, two times if closed at lunch; an end that is smaller than the beginning is on the next day; 24:00 is midnight. lit: hours when it is lit though not open to everybody. any_of: open when one of these places is. names: the names in places.json. Read by open_r1.py.",
+ "how_to_read": "hours: for each day from-until, two times if closed at lunch; an end that is smaller than the beginning is on the next day; 24:00 is midnight. lit: hours when it is lit though not open to everybody. any_of: open when one of these places is. names: the names in places.json. night: what is left of the light while a place is shut, by its kind. Read by open_r1.py.",
  "how": {"own page": "read on the page of whoever runs it", "own page, as the search engine shows it": "the page did not open here, came without its hours or showed the holiday week only; its text from the search engine", "Fuel Finder": "the opening times every petrol station has to give the government's Fuel Finder itself; read from the public copy https://github.com/matthewgall/fuelfinder-archive (data.csv)", "CAMRA": "the pub guide of the Campaign for Real Ale", "OpenStreetMap": "opening_hours in OpenStreetMap, state of 29 December 2026", "AccessAble guide": "the access guides made for Bracknell Forest Council", "directory": "a directory, for want of anything better: the weakest", "news": "a newspaper"},
  "credit": ["Contains public sector information licensed under the Open Government Licence v3.0 (Fuel Finder).", "Map data from OpenStreetMap: (c) OpenStreetMap contributors, Open Database Licence."],
+ "night": {"what": "how much of a place's light is left while it is shut: 1 all of it, 0 none.  The owner of the project, who knows the town, 1 January 2027: most lights stay on, above all in supermarkets, where people work into the night.  The numbers are my reading of that", "supermarket": 1.0, "shop": 0.8, "shops": 0.8, "parade": 0.8, "pharmacy": 0.6, "hairdresser": 0.6, "laundry": 0.6, "off-licence": 0.6, "hardware shop": 0.6, "petrol station": 0.6, "takeaway": 0.3, "restaurant": 0.3, "cafe": 0.3, "pub": 0.1, "library": 0.3, "surgery": 0.3, "arts centre": 0.3, "leisure": 0.3, "hotel": 1.0, "car park": 0.0},
  "places": {
   "Tesco, Martins Heron": {
-   "kind": "shop", "names": ["Tesco, Martins Heron", "Tesco, Martins Heron, inside"],
+   "kind": "supermarket", "names": ["Tesco, Martins Heron", "Tesco, Martins Heron, inside"],
    "hours": {"Mon": "07:00-22:00", "Tue": "07:00-22:00", "Wed": "07:00-22:00", "Thu": "07:00-22:00", "Fri": "07:00-22:00", "Sat": "07:30-22:00", "Sun": "10:00-16:00"},
    "how": "own page", "address": "https://www.tesco.com/store-locator/bracknell/whitton-rd", "read": "2026-12-30",
    "note": "The page showed the New Year week: shorter on Thursday and Friday. The usual week is in the same page, with the services."},
   "Tesco, Warfield": {
-   "kind": "shop", "names": ["Tesco, Warfield", "Tesco, Warfield, inside"],
+   "kind": "supermarket", "names": ["Tesco, Warfield", "Tesco, Warfield, inside"],
    "hours": {"Mon": "07:00-22:00", "Tue": "07:00-22:00", "Wed": "07:00-22:00", "Thu": "07:00-22:00", "Fri": "07:00-22:00", "Sat": "07:00-22:00", "Sun": "10:00-16:00"},
    "how": "own page", "address": "https://www.tesco.com/store-locator/bracknell/17-county-lane", "read": "2026-12-30",
    "note": "The page showed the New Year week: shorter on Thursday and Friday. The usual week from the search engine's copy of the same page."},
   "Sainsbury's": {
-   "kind": "shop", "names": ["Sainsbury's", "Sainsbury's, inside"],
+   "kind": "supermarket", "names": ["Sainsbury's", "Sainsbury's, inside"],
    "hours": {"Mon": "07:00-22:00", "Tue": "07:00-22:00", "Wed": "07:00-22:00", "Thu": "07:00-22:00", "Fri": "07:00-22:00", "Sat": "07:00-22:00", "Sun": "10:00-16:00"},
    "how": "own page, as the search engine shows it", "address": "https://stores.sainsburys.co.uk/0673/bagshot-road", "read": "2026-12-30", "also": ["https://www.openstreetmap.org/way/53568972"],
    "note": "The own page gives today only (7 to 22); the week from OpenStreetMap and https://openhours.co.uk/spots/sainsbury-s-bagshot-road-bracknell-ringmead-1eb3ad2733, which agree."},
   "Waitrose": {
-   "kind": "shop", "names": ["Waitrose", "Waitrose, inside"],
+   "kind": "supermarket", "names": ["Waitrose", "Waitrose, inside"],
    "hours": {"Mon": "07:00-21:00", "Tue": "07:00-21:00", "Wed": "07:00-21:00", "Thu": "07:00-21:00", "Fri": "07:00-21:00", "Sat": "07:00-20:00", "Sun": "10:00-16:00"},
    "how": "own page, as the search engine shows it", "address": "https://www.waitrose.com/find-a-store/bracknell", "read": "2026-12-30"},
   "Morrisons": {
-   "kind": "shop", "names": ["Morrisons", "Morrisons, inside"],
+   "kind": "supermarket", "names": ["Morrisons", "Morrisons, inside"],
    "hours": {"Mon": "07:00-23:00", "Tue": "07:00-23:00", "Wed": "07:00-23:00", "Thu": "07:00-23:00", "Fri": "07:00-23:00", "Sat": "07:00-23:00", "Sun": "10:00-16:00"},
    "how": "own page", "address": "https://www.morrisons.com/storefinder/346/bracknell/", "read": "2026-12-30"},
   "Lidl, Crowthorne": {
-   "kind": "shop", "names": ["Lidl, Crowthorne", "Lidl, Crowthorne, inside"],
+   "kind": "supermarket", "names": ["Lidl, Crowthorne", "Lidl, Crowthorne, inside"],
    "hours": {"Mon": "08:00-22:00", "Tue": "08:00-22:00", "Wed": "08:00-22:00", "Thu": "08:00-22:00", "Fri": "08:00-22:00", "Sat": "08:00-22:00", "Sun": "10:00-16:00"},
    "how": "OpenStreetMap", "address": "https://www.openstreetmap.org/way/175968074", "read": "2026-12-30", "also": ["https://lidlnearme.com/store/lidl-crowthorne-high-street"],
    "note": "The own page (https://www.lidl.co.uk/s/en-GB/store-finder/crowthorne/high-street-80/) could not be opened. One directory says 11 to 17 on Sundays."},
   "Aldi, Birch Hill": {
-   "kind": "shop", "names": ["Aldi, Birch Hill", "Aldi, Birch Hill, inside"],
+   "kind": "supermarket", "names": ["Aldi, Birch Hill", "Aldi, Birch Hill, inside"],
    "hours": {"Mon": "08:00-22:00", "Tue": "08:00-22:00", "Wed": "08:00-22:00", "Thu": "08:00-22:00", "Fri": "08:00-22:00", "Sat": "08:00-22:00", "Sun": "10:00-16:00"},
    "how": "own page", "address": "https://www.aldi.co.uk/store-finder/l/bracknell/136-liscombe/c443", "read": "2026-12-30",
    "note": "From the general answer on the page of this shop; its own table showed the New Year week."},
@@ -318,7 +319,7 @@
    "any_of": ["Harmans Water Square, Budgens"],
    "how": "the shops in it", "address": null, "read": "2026-12-30"},
   "Birch Hill Centre, Aldi": {
-   "kind": "shop", "names": [],
+   "kind": "supermarket", "names": [],
    "hours": {"Mon": "08:00-22:00", "Tue": "08:00-22:00", "Wed": "08:00-22:00", "Thu": "08:00-22:00", "Fri": "08:00-22:00", "Sat": "08:00-22:00", "Sun": "10:00-16:00"},
    "how": "own page", "address": "https://www.aldi.co.uk/store-finder/l/bracknell/136-liscombe/c443", "read": "2026-12-30",
    "note": "The same as \"Aldi, Birch Hill\"."},

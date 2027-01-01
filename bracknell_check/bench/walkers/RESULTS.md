@@ -1,6 +1,10 @@
-# Job 47: people on the pavements, ready and held back
+# Job 47: people on the pavements
 
-*1 January 2027. **Nobody is in the game until the owner says yes:** the script shows nobody until somebody writes `show('two')` or `show('all')`. All tests pass with the stand-in. Nothing has run in Unreal.*
+*1 January 2027. The script shows nobody until somebody writes `show('two')` or `show('all')`. All tests pass with the stand-in. Nothing has run in Unreal.*
+
+**When they go in.** The owner left it to us (1 January, evening). I say: yes, but last, in two parts.
+1. **The two at the bus stop in Crown Wood,** once everything else on Sunday's list is in and there is an hour left. One sees at once whether the figures are good enough: their materials, their feet on the ground, which way they look.
+2. **Everybody,** only when these two look right, and after the three car parks stand. The car parks change the ground and what is in the way, so `look_over()` would have to be done twice otherwise (five people walk through The Avenue's hall).
 
 ![where they walk at two o'clock](look/plan_1400.jpg)
 

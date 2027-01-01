@@ -1,19 +1,32 @@
 # Jobs 44 and 48: the High Street car park, inside and outside
 
-*Made anew on 1 January 2027 from the laser survey of January 2020 (job 44). In the afternoon its side to The Ring was made as it really looks (job 48, next section). All tests pass. It replaces job 38; the old files are gone.*
+*Made anew on 1 January 2027 from the laser survey of January 2020 (job 44). In the afternoon its side to The Ring was made as it really looks (job 48, below). In the evening it was shut: barriers down, boarding on the outside, as the owner wants it (next section). All tests pass. It replaces job 38; the old files are gone.*
 
 ![from The Ring](look/1_from_the_ring.jpg)
 
 | file | what |
 |---|---|
-| `out/high_street_r2.json.gz` | inside and outside, 61,009 triangles in 13 pieces (origin E 486888, N 169240, z 0): inside 46,965, outside 14,044. New in the evening: the piece `feet`, a wall under the edge of the lowest floors, down into the ground |
-| | `level_1` to `level_5` (each both halves of a storey, with slopes, rails, paint, signs), `columns`, `cores` and `roof_heads` (four stair towers), `entrance` (both ways in and the way out), `outside`, and two extras: `arms_down` (barriers shut) and `closed` |
+| `out/high_street_r2.json.gz` | inside and outside, 60,653 triangles in 14 pieces (origin E 486888, N 169240, z 0). New in the evening: the piece `feet`, a wall under the edge of the lowest floors, down into the ground; the boarding; the barriers' arms apart from `entrance` |
+| | `level_1` to `level_5` (each both halves of a storey, with slopes, rails, paint, signs), `columns`, `cores` and `roof_heads` (four stair towers), `entrance` (both ways in and the way out), `outside`, `feet`, **`closed` (the boarding) and `arms_down`: these two show. `arms_up` is hidden** |
 | `cars.json` | 965 bays (the council said 980), and which are taken at 8, 11, 14, 18 and 22 h: 198, 488, 457, 137, 26. `roll` is new: at the south end the floor slopes along the rows |
 | `openings.json` | ways in and out, doors, footbridges, how low the ground has to lie, heights of walls and towers |
-| `materials.json`, `pictures/` | 43 materials; three pictures for two of them, reckoned by `make_pictures.py` |
-| `routes.json`, `look/` | what the tests drive and walk; 16 pictures |
+| `materials.json`, `pictures/` | 44 materials; three pictures for two of them, reckoned by `make_pictures.py` |
+| `routes.json`, `look/` | what the tests drive and walk; 16 pictures: those from outside show it shut, those from inside as it was until 2023 |
 
 Credit for the survey: "Environment Agency LIDAR, Open Government Licence v3.0. (c) Environment Agency copyright and/or database right 2020. All rights reserved."
+
+## Shut, as it really is (the owner's decision, 1 January 2027)
+![the boarding before the ways in](look/14_closed_since_2023.jpg)
+![the boarding before the way out in the north](look/3_way_out_at_the_north_end.jpg)
+
+"Close the barriers and have the boarding on the outside." So in the game: **show `closed` and `arms_down`, hide `arms_up`, no parked cars, and `lamp` doesn't glow.** That also saves you the cars and the wide lights.
+- **Before both ways in:** a fence of plywood sheets round the arch, as far as the kerb of The Ring, 2.44 m high, with a gate for the workmen (chain and lock) and a plain white sign, CAR PARK CLOSED.
+- **Before the way out:** sheets from the ground to the deck, 16 m wide. The small road in front of it stays free, the houses need it.
+- **On every door:** all four stair towers, and both doors to the footbridges. Both footbridges themselves stand until the demolition.
+- Known: the council wrote in July 2023 that it would be hoarded off in November; planning permission for the demolition is of 13 August 2026; on 3 December 2026 the work was said to begin early in 2027. **How the boarding looks I found nowhere,** and a press photo of August 2026 shows grey mesh fencing by the way in (Fo's look-up). Bare, weathered plywood is my choice. `closed()` in `make_high_street_r2.py` has every size.
+- `python test_closed.py`: 1,912 rays go at all nine openings from outside, and each one ends on the boards. And all round the building there is no other place where somebody walks in.
+
+**If he wants to drive in one day,** hide `closed` and `arms_down`, show `arms_up`, let `lamp` glow and lay `cars.json`: the tests below drive and walk through it like that.
 
 ## Job 48: the side to The Ring
 ![the south tower from The Ring](look/15_south_tower_from_the_ring.jpg)
@@ -35,7 +48,6 @@ All points of the job are in, with its sizes and colours:
 
 FINISHED: job 48
 
-**Open or closed.** As it is, it is open. For the closed car park (since 31 October 2023) show `closed` as well (fences, boards on the doors), show `arms_down`, and no cars.
 
 ## What the points show beyond LASER.md
 - **The owner was right about the way out.** Along the north front the laser looks in under the lowest decks. Under the west half it sees a floor at the height of the small road (69.45 to 69.85 m), open to the north. From there a slope climbs east along the front wall to the lowest east deck: 69.9 m at 18 m from the west front, 70.2 m at 21, 70.6 m at 24, 70.85 m at 27, with a kerb beside it. So cars came down from E1 and left under W1, at the north-west corner.
@@ -60,14 +72,14 @@ FINISHED: job 48
 - **`grille` needs a mask.** The bars before the dark gaps are thin closed sheets, because real bars would have cost some 200,000 triangles. Solid where (u modulo 0.10) is below 0.018, else see-through; u is in metres along the front.
 - **The ground has to lie at 70.6 m or lower inside the whole outline, and at 69.1 m or lower under the way out** (outlines in `openings.json`). Otherwise it comes up through the lowest floor at the south end: the survey's ground is up to 72.7 m there.
 - **The footbridges aren't in it.** Their doors are, 76.6 m at the south one and 78.0 m at the north one.
-- The lamps' shining side is a material of its own (`lamp`): it should glow. There are 367 lamps, too many for real lights: glow, and a few wide lights per storey.
+- The lamps' shining side is a material of its own (`lamp`). While the car park is shut it stays dark. If it opens: there are 367 lamps, too many for real lights, so let it glow, with a few wide lights per storey.
 
 ## Tests
 `python ../kit_test.py . 75000 980` (60,000 inside and 15,000 outside)
 ```
-61009 triangles in 13 pieces and 43 materials; the smallest 0.3 cm2
+60653 triangles in 14 pieces and 44 materials; the smallest 0.3 cm2
 solid
-   3553 bodies, all closed and the right way out; 8737 flat faces, 5 to 8 mm before a body
+   3509 bodies, all closed and the right way out; 8885 flat faces, 5 to 8 mm before a body
    two materials in one plane, less than 5 mm apart: 0 places one can see (45 more inside other bodies)
 bays
    965 bays (deck 1: 181, deck 2: 187, deck 3: 204, deck 4: 204, deck 5: 189), wanted 980: -1.5 %; a car stands in each without touching anything: True; taken at 8 h: 198, 11 h: 488, 14 h: 457, 18 h: 137, 22 h: 26
@@ -86,6 +98,20 @@ all right   (14 s)
 high_street: 899 places along 449 m of outline
 one looks in under it, over the ground: 0 places
 only where the ground slopes down before the wall: 0 places
+all right
+```
+`python test_closed.py` (new: does anybody still get in?)
+```
+   ok    way in from The Ring, south lane, under the arch                320 rays,  320 would go in, 320 of them stopped by the boards
+   ok    way in from The Ring, north lane, under the arch                320 rays,  320 would go in, 320 of them stopped by the boards
+   ok    way out at the north end to the small road, at ground level     768 rays,  768 would go in, 768 of them stopped by the boards
+   ok    door of the stair tower south_west                               72 rays,   72 would go in, 72 of them stopped by the boards
+   ok    door of the stair tower west                                     56 rays,   56 would go in, 56 of them stopped by the boards
+   ok    door of the stair tower east                                     72 rays,   72 would go in, 72 of them stopped by the boards
+   ok    door of the stair tower north_east                               80 rays,   80 would go in, 80 of them stopped by the boards
+   ok    door to the southern footbridge                                 104 rays,  104 would go in, 104 of them stopped by the boards
+   ok    door to the northern footbridge                                 120 rays,  120 would go in, 120 of them stopped by the boards
+   all round, every 25 cm of 449 m: without the boards one walks in at 80 places, with them at 0
 all right
 ```
 The steepest stretch is the way in, and no real slope is steeper than the test allows, so no test had to give way.

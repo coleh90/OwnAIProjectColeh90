@@ -24,6 +24,7 @@ STUFF.update({'brick': ((116, 80, 62), .88, 'brown brick of the bands round the 
               'pale_glass': ((194, 204, 203), .22, 'the glazed motor rooms on top of these towers: pale glass one cannot see through'), 'white_bar': ((231, 231, 226), .50, 'white bars between its panes'),
               'fin': ((63, 155, 91), .45, 'tall see-through sheets of green metal before the east front.  Thin closed bodies: make them see-through with a mask, round holes of 0.036 m every 0.05 m, each row half a step on (pictures/fin_mask.png, a tile of 0.10 x 0.10 m; white is metal); u and v are in metres'),
               'coping_green': ((48, 108, 93), .45, 'teal-green copings on the brick panels to The Ring'), 'white_tray': ((221, 219, 211), .72, 'white concrete trays between the brick panels to The Ring'), 'bars': ((21, 21, 23), .50, 'upright black bars over the white trays.  The same mask as grille: solid where (u modulo 0.10 m) is below 0.018 m'),
+              'ply': ((171, 146, 108), .82, 'boarding round the closed car park: sheets of plywood, bare, three years in the weather'), 'ply_dark': ((149, 126, 95), .85, 'the same, sheets and battens that went greyer'), 'wood': ((138, 116, 86), .85, 'posts, rails and battens of the boarding, sawn timber'),
               'board_black': ((19, 19, 20), .75, 'black boards before the street floor to The Ring'), 'brick_dark': ((66, 50, 43), .88, 'dark brick of the plinth to The Ring'),
               'waffle': ((160, 158, 152), .88, 'the undersides of the decks: bare concrete with deep square hollows, one every 0.90 m.  Flat here: the picture makes the hollows (pictures/waffle_colour.jpg and waffle_normal.jpg, a tile of 0.90 x 0.90 m); u and v are in metres, along the building')})
 LEVEL = lambda n: 'level_%d' % n; DZ = lambda n: 2.8 * (n - 5); SLAB = .26          # flat undersides: with 0.26 m the headroom is the same as with the beams of job 44
@@ -196,9 +197,9 @@ def entrance():
         i0 = a + LANE - .02; X.box(p, 'kerb', F1, i0, i0 + .75, 34.6, 37.2, st - .15, st + .13); X.box(p, 'galvanised', F1, i0 + .2, i0 + .55, 35.9, 36.3, st + .10, st + 1.32); X.box(p, 'black', F1, i0 + .188, i0 + .212, 35.96, 36.24, st + .92, st + 1.22); X.box(p, 'sign_blue', F1, i0 + .19, i0 + .21, 35.96, 36.24, st + .72, st + .86)
         arm(p, F1, (i0 + .36, 34.95), (-1, 0), 3.9, st)
 def arm(p, f, at, d, long, z):
-    """a barrier with its arm up; the extra piece arms_down has it down"""
+    """a barrier; its arm is in two pieces, arms_up and arms_down: show one of them"""
     X.box(p, 'yellow', f, at[0] - .16, at[0] + .16, at[1] - .16, at[1] + .16, z + .10, z + 1.08); h = z + .95; o = (at[0] + d[1] * .2, at[1] - d[0] * .2)
-    for q, e, g in ((p, .45, 3.5), ('arms_down', long, 0.0)):
+    for q, e, g in (('arms_up', .45, 3.5), ('arms_down', long, 0.0)):
         a, b = (*f.at(*o), h), (*f.at(o[0] + d[0] * e, o[1] + d[1] * e), h + g); X.bar(q, 'white', a, b, .035, .09); [X.bar(q, 'red', tuple(a[i] + (b[i] - a[i]) * t for i in range(3)), tuple(a[i] + (b[i] - a[i]) * (t + .14) for i in range(3)), .052, .107) for t in (.25, .55, .85)]
 def way_out():
     """from the north end of E1 along the front down to the ground, which there lies just under W1, and out at the north-west corner to the small road"""
@@ -211,13 +212,29 @@ def way_out():
     board(X, LEVEL(1), F2, EXM, 24.5, 0, -1, ez(2, 24) - .30, 'WAY OUT', high=.17); board(X, LEVEL(1), F2, 70.0, 24.0, 1, 0, ez(2, 24) - SLAB, '< WAY OUT', high=.17)
     [lamp(X, p, F2, EXM, b, zw(8) + DZ(1) - SLAB - .02 if b < SPL else ez(2, b) - SLAB, 1.5, True) for b in (3.5, 8.5, 13.5, 20.0, 25.0)]
 def closed():
-    """October 2023 and after: fences before the ways in and the way out, boards on the doors.  No cars then"""
-    def fence(f, p, q, z):
-        P = lambda t, h: (*f.at(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t), z + h); C = [P(0, .12), P(1, .12), P(1, 2.0), P(0, 2.0)]; [X.bar('closed', 'fence', a, b, .038, .038) for a, b in zip(C, C[1:] + C[:1])]; X.bar('closed', 'fence', P(0, 1.05), P(1, 1.05), .025, .025); d = (q[0] - p[0], q[1] - p[1]); u = math.hypot(*d); w = dirn(f, -d[1] / u, d[0] / u)
-        [X.bar('closed', 'fence', P(i / 17, .12), P(i / 17, 2.0), .008, .008, up=w) for i in range(1, 17)]; [X.box('closed', 'yellow', f, P0[0] - .2, P0[0] + .2, P0[1] - .2, P0[1] + .2, z - .01, z + .13) for P0 in (p, q)]
-    for i in range(4): fence(F1, (10.0 + 3.55 * i, 38.4 + (i % 2) * .08), (13.45 + 3.55 * i, 38.4 + (i % 2) * .08), ST1 - .02 * i)
-    for i in range(3): fence(F2, (NB + .9 + (i % 2) * .08, .2 + 3.55 * i), (NB + .9 + (i % 2) * .08, 3.65 + 3.55 * i), 69.35)
-    for s in CORES: g, u0, u1 = s.front; X.box('closed', 'board', s.f, u0 - .1, u1 + .1, .06, .09, g, g + 2.15)
+    """since 31 October 2023: boarding before the ways in, in the way out and on every door, all of it outside (the owner's words, 1 January 2027: "close the barriers and have the boarding on the outside").  The council had it hoarded off in November 2023; how it looks I found nowhere: bare plywood, weathered, is my choice"""
+    p = 'closed'; ply = random.Random(2023)
+    def boarding(f, P, foot, out, high=2.44, gate=None, roof=None):
+        """sheets of plywood, 1.22 x 2.44 m, side by side along the line P [(a, b)] in frame f, their outer faces towards 'out' (1: on the right as one walks along P); foot(a, b): the ground.  A batten on every joint, a rail on top, posts and two rails behind.  gate: (from, to) in metres along P: two leaves on hinges.  roof: the boards go up to this height instead"""
+        d = 0.0
+        for (a0, b0), (a1, b1) in zip(P, P[1:]):
+            L = math.hypot(a1 - a0, b1 - b0); u, v = (a1 - a0) / L, (b1 - b0) / L; m = (v * out, -u * out); W = Frame(*f.at(a0, b0), *dirn(f, u, v)[:2]); s = 1 if (W.ab(*f.at(a0 + m[0], b0 + m[1]))[1] > 0) else -1; z = lambda x, _=0, a0=a0, b0=b0, u=u, v=v: foot(a0 + u * x, b0 + v * x); n = max(1, round(L / 1.22)); w = L / n          # W: along the boards; s: which side is out
+            up = lambda x, h: z(x) + h if h < high - .2 else (roof or z(x) + high) + h - high; B = lambda mat, x0, x1, y0, y1, h0, h1: X.box(p, mat, W, x0, x1, *sorted((s * y0, s * y1)), lambda x, y: up(x, h0), lambda x, y: up(x, h1))
+            for i in range(n):
+                B('ply' if ply.random() < .6 else 'ply_dark', i * w + .003, (i + 1) * w - .003, 0.0, .018, -.35, high)
+                if i: B('ply_dark', i * w - .035, i * w + .035, .018, .036, -.30, high - .02)
+                if i % 2 == 0: B('wood', i * w - .05 if i else 0.0, i * w + .05 if i else .10, -.13, -.03, -.35, high - .05)
+            B('wood', 0.0, L, -.03, 0.0, .45, .55); B('wood', .004, L - .004, -.03, 0.0, 1.95, 2.05); B('wood', -.049, L + .049, -.05, .05, high - .01, high + .035)
+            if gate and d <= gate[0] < d + L:
+                g0, g1 = gate[0] - d, gate[1] - d; c = (g0 + g1) / 2; [B('wood', x - .05, x + .05, .018, .045, .10, high - .08) for x in (g0 + .06, c - .06, c + .06, g1 - .06)]; [B('dark_steel', *sorted((x, x + e * .45)), .045, .055, h - .03, h + .03) for x, e in ((g0, 1), (g1, -1)) for h in (.45, 1.95)]; B('dark_steel', c - .16, c + .16, .045, .058, 1.06, 1.12); B('galvanised', c - .035, c + .035, .058, .085, .97, 1.06)
+                x0, x1 = g0 - 1.65, g0 - .35; B('white', x0, x1, .034, .046, 1.25, 1.95); r = dirn(W, float(s), 0); mid = (x0 + x1) / 2
+                for t, h, q in (('CAR PARK', 1.68, .17), ('CLOSED', 1.40, .17)): X.write(p, 'black', (*W.at(mid, s * (.046 + PAINT)), z(mid) + h + q / 2), r, (0, 0, 1), q, t)
+            d += L
+    st = lambda a, b: on([(9.0, 72.20), (IN1, ST1), (IN2, ST2), (26.0, 71.68)], a)
+    boarding(F1, [(9.35, BW + .12), (9.35, 37.7), (24.75, 37.7), (24.75, BW + .12)], st, -1, gate=(37.7 - BW - .12 + 6.1, 37.7 - BW - .12 + 10.98))          # round the arch, as far as the kerb of The Ring
+    boarding(F2, [(NB + .10, .02), (NB + .10, 16.02)], lambda a, b: on(EXIT_L, b) - .02, 1, roof=zw(8) + DZ(1) - .42)          # before the way out, its whole width; the small road stays free for the houses
+    for s in CORES: g, u0, u1 = s.front; X.box(p, 'ply', s.f, u0 - .1, u1 + .1, .06, .09, g, g + 2.15); [X.box(p, 'wood', s.f, u0 - .1, u1 + .1, .09, .11, g + h, g + h + .10) for h in (.35, 1.70)]
+    for f, a0, a1, z in ((F1, 55.75, 57.15, EC[2]), (F2, 51.55, 53.15, EC[2] + 1.4)): X.box(p, 'ply', f, a0 - .1, a1 + .1, 34.02, 34.05, z, z + 2.2); [X.box(p, 'wood', f, a0 - .1, a1 + .1, 34.05, 34.07, z + h, z + h + .10) for h in (.35, 1.70)]          # both doors to the footbridges
 
 # ---------------------------------------------------------------- outside, the side to The Ring (job 48)
 GRID = {id(F1): (5.0, 7.55), id(F2): (10.1, 7.6)}

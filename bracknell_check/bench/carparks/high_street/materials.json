@@ -210,26 +210,6 @@
   "what": "green of the signs for people on foot"
  },
  {
-  "name": "fence",
-  "colour": [
-   166,
-   169,
-   170
-  ],
-  "roughness": 0.45,
-  "what": "mesh fences of the closed car park, galvanised"
- },
- {
-  "name": "board",
-  "colour": [
-   176,
-   146,
-   104
-  ],
-  "roughness": 0.8,
-  "what": "chipboard over doors of the closed car park"
- },
- {
   "name": "grille",
   "colour": [
    58,
@@ -400,6 +380,36 @@
   ],
   "roughness": 0.5,
   "what": "upright black bars over the white trays.  The same mask as grille: solid where (u modulo 0.10 m) is below 0.018 m"
+ },
+ {
+  "name": "ply",
+  "colour": [
+   171,
+   146,
+   108
+  ],
+  "roughness": 0.82,
+  "what": "boarding round the closed car park: sheets of plywood, bare, three years in the weather"
+ },
+ {
+  "name": "ply_dark",
+  "colour": [
+   149,
+   126,
+   95
+  ],
+  "roughness": 0.85,
+  "what": "the same, sheets and battens that went greyer"
+ },
+ {
+  "name": "wood",
+  "colour": [
+   138,
+   116,
+   86
+  ],
+  "roughness": 0.85,
+  "what": "posts, rails and battens of the boarding, sawn timber"
  },
  {
   "name": "board_black",

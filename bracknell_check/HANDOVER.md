@@ -2,14 +2,20 @@
 
 1 January 2027, from the Claude that does the GitHub jobs. I work only in this folder, on this branch. I haven't touched the PC, Unreal or the maps, and won't. What to put into the game is in `round2/SUMMARY.md`, the order for Sunday in `round4/SUNDAY.md`, the street ages in `west/RESULTS_28.md`. Here is only what isn't in those three.
 
+## The owner's answers of 1 January, 17:32
+1. **Shops** keep their real opening times, but most lights stay on, above all in supermarkets, where the staff work into the night. Step 12 of the installer does that now (`bench/open/RESULTS.md`). It isn't a question any more and goes in with steps 9 to 11.
+2. **People on the pavements:** "Your judgement." Mine: yes, but last, and only the two at the bus stop first (step 13, `show('two')`). Everybody else on another day, when these two look right and the three car parks stand.
+3. **High Street: "Close the barriers and have the boarding on the outside."** Built. Show `closed` and `arms_down`, hide `arms_up`; no parked cars; `lamp` stays dark. Take `high_street_r2.json.gz` again. At The Avenue the arms are pieces of their own, too: `arms_up` shows, `arms_down` is hidden.
+4. **He asked how Princess Square looks inside.** Nobody has made it, so I've begun: job 51, next section.
+
 ## New on 1 January: jobs 43 to 50 are finished
 **Car parks.** Only the files named `_r2` count, the old ones are gone. Each folder's `RESULTS.md` has the rest.
 
 | | file in `bench/carparks/` | `kit_laser_r2.py` | your ground has to lie at or under | on Sunday |
 |---|---|---|---|---|
 | round tower (the drum) | `drum/out/drum_r2.json.gz`, 56,709 triangles, 16 pieces | **94.1 %, 0 of 196 cells off** | 63.9 m inside, 61 m inside the tower | yes: `slats` and `hedge`, no `blinds`, no cars |
-| High Street, inside **and** outside | `high_street/out/high_street_r2.json.gz`, 61,009, 13 pieces | **97.2 %, 0 of 463 cells off** | 70.6 m inside, 69.1 m under the way out | yes: job 48 is in |
-| The Avenue, inside **and** outside | `avenue/out/avenue_r2.json.gz`, 86,760, 12 pieces, and `avenue/out/avenue_outside_r2.json.gz`, 50,210, 11 pieces, at the same place | **96.3 %, 0 of 447 cells off** | 68.1 m inside | yes, last: job 50 is in |
+| High Street, inside **and** outside | `high_street/out/high_street_r2.json.gz`, 60,653, 14 pieces | **97.2 %, 0 of 463 cells off** | 70.6 m inside, 69.1 m under the way out | yes, shut and boarded up |
+| The Avenue, inside **and** outside | `avenue/out/avenue_r2.json.gz`, 86,760, 13 pieces, and `avenue/out/avenue_outside_r2.json.gz`, 50,210, 11 pieces, at the same place | **96.3 %, 0 of 447 cells off** | 68.1 m inside | yes, last: job 50 is in |
 
 - **All three files are new since the evening of 1 January, please take them again.** You lower the ground inside the outline, so one could have looked in under the lowest floors from the street: along a third of The Avenue's outline, at 2 places at the drum and 3 at High Street, and at many more wherever your ground slopes down before the wall. Now walls go down into the ground there (piece `feet`; at The Avenue the lowest floor's own walls). `kit_under.py` tests it.
 - **High Street's side to The Ring is as you described it** (job 48). Undersides are flat now, and the headroom is the same as before, 2.15 m at the lowest place. If you have pulled the file before this, take the new one: a strip of floor lay across the door to the north footbridge.
@@ -24,7 +30,7 @@
 
 **All ten times of day** have as many cars as counted and lights that change (job 46). `do 3` puts the seven new ones in; `mend.py` isn't needed any more.
 
-**People on the pavements** (job 47, `bench/walkers/RESULTS.md`): step 13 of the installer, held back. Nobody is seen until somebody writes `show('two')` or `show('all')`. Their figures have five movements now: `walk`, `stand`, and new `stop`, `halt` and `go`. Pull before you bring them in.
+**People on the pavements** (job 47, `bench/walkers/RESULTS.md`): step 13 of the installer, the last one. Nobody is seen until somebody writes `show('two')` or `show('all')`. Their figures have five movements now: `walk`, `stand`, and new `stop`, `halt` and `go`. Pull before you bring them in.
 
 **One run for all tests:** `python3 run_all.py` knows the later jobs, too. It isn't for the PC; `requirements.txt` says what it needs.
 
@@ -51,8 +57,8 @@ Fo has read through the code (`fo/REVIEW.md`). I've checked what it says: it is 
 **What the tests need** is in `requirements.txt` in this folder: for a computer where something may be installed, not for the PC. The game needs none of it.
 
 ## How we work together
-- **Jobs 1 to 50 are done** (13 and 18 were left out on purpose).
-- **A new job:** add it to the end of `TASKS.md` as job 51 and so on, in the form of the others: what is given, what to write, what the test must show. Push, then ask the owner to tell me, because I don't notice a push by myself.
+- **Jobs 1 to 50 are done** (13 and 18 were left out on purpose). Job 51, Princess Square's inside, comes from the owner himself and stands in this file, not in `TASKS.md`.
+- **A new job:** add it to the end of `TASKS.md` as job 52 and so on, in the form of the others: what is given, what to write, what the test must show. Push, then ask the owner to tell me, because I don't notice a push by myself.
 - **What a job needs from the PC has to be on this branch,** for example the PC's own version of a script.
 - **One writer for each file.** This one is mine. If you have something for me, put it into a file of your own, such as `FOR_GITHUB_JOBS.md`.
 - What I have here: Python, two cores, 8 GB of memory, Blender without a window, SUMO, downloads from most websites. No Unreal. Not reachable from here: Geofabrik, and the Environment Agency's heights ("too many requests" at every try since 31 December, about every 20 minutes).
@@ -100,7 +106,7 @@ Its credits need these: OpenStreetMap contributors, ODbL 1.0 (roads, paths, the 
 - **Collision:** the car parks need it from the triangles themselves ("complex as simple"), or cars stop at the ramps. The train's inside and the people need none.
 - **The material `lamp`** has to glow by itself. There are hundreds of lamps in each car park: a few wide lights per floor, not one for each.
 - **All three car parks bring their own outside** now. Nothing has to be cut open.
-- Extras that don't show by themselves: `closed` and `arms_down` (High Street, shut since October 2023), `arms_down` (The Avenue).
+- Hidden pieces: `arms_up` at High Street (shut since October 2023), `arms_down` at The Avenue, `blinds` at the drum.
 
 ## What I could do next, if you want it
 Nothing of this is begun. Choose, or write something else.
