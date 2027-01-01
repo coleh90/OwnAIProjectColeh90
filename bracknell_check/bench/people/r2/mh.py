@@ -60,7 +60,7 @@ def both(d):
 class Human:
     """p['mh']: sex, years, races, muscle, weight, proportions, shape = {shape: how much}; p['tall']: metres"""
     def __init__(s, p, base=None):
-        s.b = b = base or Base(); q = p['mh']; lo, hi = 0., 1.; more = both(q.get('shape', {})); g = lambda h: b.shape(macro(1. if p['sex'] == 'm' else 0., q['years'], q['races'], q.get('muscle', .5), q.get('weight', .5), h, q.get('proportions', .5)) + more)
+        s.b = b = base or Base(); q = p['mh']; lo, hi = 0., 1.; more = both(q.get('shape', {})); mix = q['races'] if 'races' in q else dict(zip(('african', 'asian', 'caucasian'), q['mix'])); g = lambda h: b.shape(macro(1. if p['sex'] == 'm' else 0., q['years'], mix, q.get('muscle', .5), q.get('weight', .5), h, q.get('proportions', .5)) + more)
         for _ in range(12):          # as tall as he should be
             m = (lo + hi) / 2; V = g(m); t = np.ptp(V[:b.nbody, 1]) * .1; lo, hi = (m, hi) if t < p['tall'] else (lo, m)
         s.raw = V; s.height = m; s.low = V[:b.nbody, 1].min(); s.V = ours(V - [0, s.low, 0]); s.J = {k: s.V[i].mean(0) for k, i in b.joint.items()}

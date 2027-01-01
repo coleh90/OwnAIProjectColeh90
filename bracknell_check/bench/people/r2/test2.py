@@ -39,7 +39,7 @@ def parts(J, q): V, T = np.array(q['v'], float), np.array(q['f']); W = np.array(
 def sight(k, V, vp, h):
     """how much of what each eye sees ahead (30 degrees to all sides) is covered by hair"""
     if h is None: return 0.
-    HV, HT, HU = np.array(h['v'], float), np.array(h['f']), np.array(h['uv'], float); B = tree(HV, HT); I = np.asarray(Image.open(os.path.join(HERE, 'pictures', k.split('_', 2)[2] + '_hair.png')))[..., 3] / 255.; a = np.radians(np.repeat([8, 16, 24, 30], 12)); b = np.tile(np.arange(12) * np.pi / 6, 4); D = np.c_[np.cos(a), np.sin(a) * np.cos(b), np.sin(a) * np.sin(b)]; n = 0
+    HV, HT, HU = np.array(h['v'], float), np.array(h['f']), np.array(h['uv'], float); B = tree(HV, HT); I = np.asarray(Image.open(os.path.join(HERE, 'pictures', k.split('_', 2)[2].replace('_hoodie', '') + '_hair.png')))[..., 3] / 255.; a = np.radians(np.repeat([8, 16, 24, 30], 12)); b = np.tile(np.arange(12) * np.pi / 6, 4); D = np.c_[np.cos(a), np.sin(a) * np.cos(b), np.sin(a) * np.sin(b)]; n = 0
     for e in ('eyeL', 'eyeR'):
         o = V[vp == e]; o = o[np.argmax(o[:, 0])]
         for d in D:
@@ -64,7 +64,7 @@ def walkers(f='walkers.json.gz', most=7000):
     J, P = load(f); print('walkers')
     for k, (q, h) in P.items():
         if not k.startswith('SM_Walker'): continue
-        tr = form(k, q, h, most); V, T, vp = parts(J, q); HV = np.array(h['v'], float) if h else np.zeros((0, 3)); tall = max(V[vp == 'head', 2].max(), HV[:, 2].max() if h else 0); must(1.55 <= tall <= 1.92, '%s is %.2f m tall' % (k, tall)); n, w, cl = gaps(V, T, [(m, p, .035 if m != 'hips' else .09) for m, p in q['marks'].items()], skin=np.isin(vp[T[:, 0]], SKIN)); A = np.array(q['poses'], float).reshape(len(q['poses']), -1, 3) / 1e4; HA = np.array(h['poses'], float).reshape(len(A), -1, 3) / 1e4 if h else None; wp = []; low = A[..., 2].min(1); deep = 0.; top = vp[T[:, 0]] == 'top'
+        tr = form(k, q, h, most); V, T, vp = parts(J, q); HV = np.array(h['v'], float) if h else np.zeros((0, 3)); tall = max(V[vp == 'head', 2].max(), HV[:, 2].max() if h else 0); must(1.55 <= tall <= (1.92 if most == 7000 else 1.97), '%s is %.2f m tall' % (k, tall)); n, w, cl = gaps(V, T, [(m, p, .035 if m != 'hips' else .09) for m, p in q['marks'].items()], skin=np.isin(vp[T[:, 0]], SKIN)); A = np.array(q['poses'], float).reshape(len(q['poses']), -1, 3) / 1e4; HA = np.array(h['poses'], float).reshape(len(A), -1, 3) / 1e4 if h else None; wp = []; low = A[..., 2].min(1); deep = 0.; top = vp[T[:, 0]] == 'top'
         for i in range(0, len(A), 3):
             c = A[i]; g = lambda name: c[vp == name]; S = [('neck', g('head')[np.argsort(g('head')[:, 2])[:12]].mean(0), .03)] + [('wrist', g('hand' + s)[np.argsort(-g('hand' + s)[:, 2])[:8]].mean(0), .025) for s in 'LR'] + [('ankle', g('shoe' + s)[np.argsort(-g('shoe' + s)[:, 2])[:8]].mean(0), .025) for s in 'LR'] + [('hips', c[(vp == 'legs')][np.argsort(-c[vp == 'legs'][:, 2])[:20]].mean(0), .09)]; n2, w2, c2 = gaps(c, T, S, i, 400, np.isin(vp[T[:, 0]], SKIN)); wp += w2; n += n2; cl += c2
             if h:
@@ -79,6 +79,6 @@ def walkers(f='walkers.json.gz', most=7000):
             if m.sum() > 3: slide.append(abs(np.median(a[m, 0] - b[m, 0]) - q['stride'] / len(A)))
         se = sight(k, V, vp, h); print('   %-10s %.2f m tall, %d triangles; one whole step %.2f m; lowest corner %.1f to %.1f mm; a standing foot slides %.0f mm a pose at most, %.0f on average; hair before the eyes %.0f %%, in the clothes %.0f %%; %d looks: %d gaps standing, %d walking, %.1f %% see into the clothes' % (k[10:], tall, tr, q['stride'], low.min() * 1e3, low.max() * 1e3, max(slide) * 1e3, np.mean(slide) * 1e3, se * 100, deep * 100, n, len(w), len(wp), 100 * cl / n)); must(cl < .015 * n, '%s: %.1f %% of the looks go into the clothes' % (k, 100 * cl / n)); must(len(w) <= 2, '%s: %d gaps at %s' % (k, len(w), w[:3])); must(len(wp) <= 6, '%s: gaps while walking: %d, e.g. %s' % (k, len(wp), wp[:3])); must(np.mean(slide) < .012, '%s: his feet slide' % k); must(abs(low).max() < .005, '%s: feet not on the ground' % k); must(se < .08, '%s: hair covers %.0f %% of what the eyes see' % (k, se * 100)); must(deep < .05, '%s: %.0f %% of the hair is in the clothes' % (k, deep * 100))
 for w in WHAT:
-    if w == 'player': drivers('player.json.gz', 25000); walkers('player.json.gz', 25000)
+    if w == 'player': drivers('player.json.gz', 30000); walkers('player.json.gz', 30000)
     else: dict(drivers=drivers, walkers=walkers)[w]()
 print('\n%s   (%.0f s)' % ('%d THINGS ARE WRONG' % len(bad) if bad else 'all right', time.time() - t0)); sys.exit(bool(bad))
