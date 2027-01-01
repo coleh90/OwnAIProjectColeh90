@@ -159,11 +159,26 @@ def neckline(x, H, S, tight):
         z = B.find_nearest(Vector(x.V[j]), .05)
         if z[0] is not None: n = np.array(z[1]); s = (x.V[j] - np.array(z[0])) @ n; x.V[j] += n * max(0., .0045 - s)
     fill = lambda l: np.concatenate([x.V[l] * (1 - k) + np.roll(x.V[l], -1, 0) * k for k in np.linspace(0, 1, 12, endpoint=False)]); x.rim = cKDTree(fill(neck)); x.hems = [cKDTree(fill(l)) for l in L if l is not neck]; x.mid = x.V[neck].mean(0)
-def ironed(v, x, n):
-    """without the sharpest folds, which the thin net would only tear"""
-    if n: M = rig.near(np.c_[x.ft, np.full(len(x.ft), -1)], len(v))
-    for _ in range(n): v = v + .55 * (M @ v - v); v = v - .50 * (M @ v - v)
+def ironed(v, x, n, skin):
+    """without the sharpest folds, which the thin net would only tear, and nowhere nearer to the skin than 4 mm.  skin: the body in that position (corners, triangles)"""
+    if not n: return v
+    M = rig.near(np.c_[x.ft, np.full(len(x.ft), -1)], len(v)); B = tree(*skin); nb = normals(*skin)
+    for k in range(n + 2):
+        if k < n: v = v + .55 * (M @ v - v); v = v - .50 * (M @ v - v)
+        go = np.zeros_like(v)
+        for j, q in enumerate(v):
+            z = B.find_nearest(Vector(q), .03)
+            if z[0] is not None: s = (Vector(q) - z[0]).dot(z[1]); go[j] = np.array(z[1]) * max(0., .0042 - s)
+        v = v + go
     return v
+def tucked(v, t, cloths, least=.0065):
+    """skin that lies under cloth sinks a little there, so that the light net of the cloth can't cut through it"""
+    n = normals(v, t); need = np.zeros(len(v))
+    for j in range(len(v)):
+        for B in cloths:
+            z = B.ray_cast(Vector(v[j] - n[j] * .020), Vector(n[j]), .050)
+            if z[0] is not None and z[1].dot(Vector(n[j])) > .2: need[j] = max(need[j], least - (z[3] - .020))
+    return v - n * np.clip(need, 0, .016)[:, None]
 def dressed(H, S, wear):
     """-> pieces of clothes, which corners of the body they cover"""
     P, hide = [], np.zeros(len(H.V), bool); waist = S.head['spine05'][2]
@@ -228,7 +243,7 @@ def make(name):
     for x in P:          # plain cloth falls by itself; where creases are painted it goes with the body
         w = getattr(x, 'look', {}).get('drape')
         if not w: continue
-        u = [by['legs']] if x.name == 'top' and 'legs' in by else []; x.draped = True; x.pose['bind'] = ironed(drape(x, H, S, *way['bind'][:2], w['as'], under=u, ease=w.get('ease', 0), grip=w.get('grip', .18)), x, w.get('iron', 0)); x.pose['sit'] = ironed(drape(x, H, S, *way['sit'][:2], w['as'], under=u, ease=w.get('ease', 0), grip=w.get('grip', .18), cuffs=True, move=40, steps=16), x, w.get('iron', 0)); (A0, t0), (A1, t1) = pose['bind'][:2], pose['idle'][:2]; Rb = np.einsum('bij,bkj->bik', A1, A0); x.pose['idle'] = rig.skin(x.pose['bind'], x.fw, Rb, t1 - np.einsum('bij,bj->bi', Rb, t0))
+        u = [by['legs']] if x.name == 'top' and 'legs' in by else []; x.draped = True; body_ = lambda how: (rig.skin(H.V[:b.nbody], S.W[:b.nbody], *pose[how][:2]), mh.quads(b.F[b.body])[0]); x.pose['bind'] = ironed(drape(x, H, S, *way['bind'][:2], w['as'], under=u, ease=w.get('ease', 0), grip=w.get('grip', .18)), x, w.get('iron', 0), body_('bind')); x.pose['sit'] = ironed(drape(x, H, S, *way['sit'][:2], w['as'], under=u, ease=w.get('ease', 0), grip=w.get('grip', .18), cuffs=True, move=40, steps=16), x, w.get('iron', 0), body_('sit')) if w.get('sit', 1) else ironed(x.pose['sit'], x, 2, body_('sit')); x.draped = bool(w.get('sit', 1)); (A0, t0), (A1, t1) = pose['bind'][:2], pose['idle'][:2]; Rb = np.einsum('bij,bkj->bik', A1, A0); x.pose['idle'] = rig.skin(x.pose['bind'], x.fw, Rb, t1 - np.einsum('bij,bj->bi', Rb, t0))
     if p['wear'].get('hood'):
         for x in hooded(p, S, pose, by): P.append(x); by[x.name] = x
     if 'legs' in by:
@@ -341,8 +356,9 @@ def make(name):
     f_ = os.path.join(d, name + '_sit_normal.jpg'); MP.picture(Q2, f_) if draped else (os.path.isfile(f_) and os.remove(f_))
     # all together: one net, three positions, what follows which bone
     O = pose['bind'][2]; out = {k: [] for k in KEYS}; n0 = 0; f15 = fifteen(S)
+    at = lambda how, x, v, i, bw: v if how == 'bind' else (x.pose[how][x.ft[i]] * bw[..., None]).sum(1); cloths_ = [[tree(at(how, x, v, i, bw), t) for x, v, t, u, i, bw in L if x.kind == 'top'] for how in ('bind', 'sit', 'idle')]
     for x, v, t, u, i, bw in L:
-        c = x.ft[i]; s, e = ((x.pose[how][c] * bw[..., None]).sum(1) for how in ('sit', 'idle')); s = MP.off_rim(s) if x.kind == 'arms' else s; w = (x.fw[c] * bw[..., None]).sum(1) @ f15; name_ = (x.name if x.name in PARTS else 'top') if not getattr(x, 'belt', 0) else np.where((x.pose['rest'][c] * bw[..., None]).sum(1)[t][..., 2].mean(1) > x.belt, 'top', 'legs'); add(out, name_, (v, s, e), [normals(z, t) for z in (v, s, e)], t, u, w)
+        c = x.ft[i]; s, e = ((x.pose[how][c] * bw[..., None]).sum(1) for how in ('sit', 'idle')); s = MP.off_rim(s) if x.kind == 'arms' else s; w = (x.fw[c] * bw[..., None]).sum(1) @ f15; name_ = (x.name if x.name in PARTS else 'top') if not getattr(x, 'belt', 0) else np.where((x.pose['rest'][c] * bw[..., None]).sum(1)[t][..., 2].mean(1) > x.belt, 'top', 'legs'); ns = [normals(z, t) for z in (v, s, e)]; (v, s, e) = (tucked(z, t, cl) for z, cl in zip((v, s, e), cloths_)) if x.kind in ('arms', 'head') else (v, s, e); add(out, name_, (v, s, e), ns, t, u, w)
     hA, ht = [pose[k][0][S.id['head']] for k in ('bind', 'sit', 'idle')], [pose[k][1][S.id['head']] for k in ('bind', 'sit', 'idle')]; top = by['top']
     if p.get('glasses'): v, t, pale = glasses(p, H, S, E, h); v = v + E - EYE0; n = normals(v, t); add(out, 'glasses', [v @ A_.T + t_ for A_, t_ in zip(hA, ht)], [n @ A_.T for A_ in hA], t, np.where(pale[:, None, None], np.array(ex2), np.array(ex)) * np.ones((len(t), 3, 1)), np.tile(np.eye(15)[2], (len(v), 1)))
     Z = {k: np.concatenate(out[k]) for k in KEYS if k != 'part'}; Z['part'] = np.array(out['part']); hz = {}
@@ -376,11 +392,16 @@ def carried(name, v, t, S, pose, bone, top, want, look):
         M = rig.near(x.F, len(w)); e = d.copy()
         for _ in range(8): m = .88 * (M @ e); k = np.linalg.norm(m, axis=1) > np.linalg.norm(d, axis=1); e = np.where(k[:, None], m, d)
         x.pose[how] = w + e
+        if look.get('lies'):          # where it touches the cloth under it when he stands, it goes on touching it; the rest gives way softly
+            v0 = x.pose['bind']; i, bw = nearest(v0, top.pose['bind'], top.ft); c = top.ft[i]; n0, n1 = (normals(top.pose[q], top.ft) for q in ('bind', how)); foot = (top.pose['bind'][c] * bw[..., None]).sum(1); a0 = unit_((n0[c] * bw[..., None]).sum(1)); off = ((v0 - foot) * a0).sum(1); near_ = (np.linalg.norm(v0 - foot, axis=1) < .016); goal = (top.pose[how][c] * bw[..., None]).sum(1) + unit_((n1[c] * bw[..., None]).sum(1)) * np.maximum(off, .002)[:, None]; go = np.where(near_[:, None], goal - w, 0.)
+            for _ in range(400): go = np.where(near_[:, None], goal - w, M @ go)
+            for _ in range(6): go = .5 * go + .5 * (M @ go)
+            x.pose[how] = w + go
     _, x.ft, x.fu, x.ff = read(net(x.V, x.F, x.T, x.FT)); x.fw = x.W.astype(np.float32); return x
 def hooded(p, S, pose, by):
     O, top = pose['bind'][2], by['top']; top.nk, top.ax = O['neck01'], unit(O['neck03'] - O['neck01']); nk = O['neck01'] + [.004, 0, .004]; ax = unit(O['neck03'] - O['neck01']); B = tree(top.pose['bind'], top.ft); v, t = player.hood(nk, ax, B); v, t = MP.biggest(v, t, .05); M = rig.near(np.c_[t, np.full(len(t), -1)], len(v)); f = p['wear']['top']['flat']
     for _ in range(14): v = v + .55 * (M @ v - v); v = v - .565 * (M @ v - v)          # no steps from the grid it was made on
-    out = [carried('hood', v, t, S, pose, 'spine01', top, 5200, dict(flat=f, knit=1, over=.002))]
+    out = [carried('hood', v, t, S, pose, 'spine01', top, 5200, dict(flat=f, knit=1, over=.002, lies=1))]
     # the edge of the collar, in order
     e = np.sort(np.concatenate([top.ft[:, [0, 1]], top.ft[:, [1, 2]], top.ft[:, [2, 0]]]), 1); k, c = np.unique(e, axis=0, return_counts=True); k = k[c == 1]; r = top.pose['rest']; k = k[(r[k][..., 2].mean(1) > S.head['upperarm01.L'][2] - .02) & (np.abs(r[k][..., 1]).max(1) < .13)]; to = {}
     for a, b in k.tolist(): to.setdefault(a, []).append(b); to.setdefault(b, []).append(a)

@@ -34,6 +34,14 @@ def gaps(V, T, spots, seed=0, each=1500, skin=None):
                 if skin is None or skin[i]: wrong.append((name, [round(float(q), 3) for q in h]))
                 else: cloth += 1
     return n, wrong, cloth
+def shines(V, T, vp, seed=1, each=12000):
+    """does skin come through the cloth?  From 12 mm before the top's cloth, 3 cm and more from its edges, straight in: what comes first must be cloth -> where not"""
+    w = vp[T[:, 0]]; top = np.flatnonzero(w == 'top'); q, inv = np.unique(np.round(V, 4), axis=0, return_inverse=True); inv = inv.ravel(); e = np.sort(np.concatenate([inv[T[top]][:, [0, 1]], inv[T[top]][:, [1, 2]], inv[T[top]][:, [2, 0]]]), 1); k, n = np.unique(e, axis=0, return_counts=True); k = k[n == 1]; rim = np.concatenate([q[k[:, 0]] * (1 - f) + q[k[:, 1]] * f for f in (0, .33, .67)]) if len(k) else np.zeros((1, 3)) + 99
+    r = np.random.default_rng(seed); A = V[T[top]]; c = np.cross(A[:, 1] - A[:, 0], A[:, 2] - A[:, 0]); a = np.linalg.norm(c, axis=1); i = r.choice(len(top), each, p=a / a.sum()); b = r.dirichlet([1, 1, 1], each); P = (A[i] * b[..., None]).sum(1); N = c[i] / np.maximum(a[i], 1e-12)[:, None]; far = np.sqrt(((P[:, None] - rim[None, ::4]) ** 2).sum(2)).min(1) > .03; B = tree(V, T); out = []
+    for p, m in zip(P[far], N[far]):
+        h, n_, j, l = B.ray_cast(Vector(p + m * .012), Vector(-m), .030)
+        if h is not None and w[j] in ('head', 'handL', 'handR') and n_.dot(Vector(m)) > .2: out.append([round(float(x), 3) for x in p])
+    return out
 SKIN = ('head', 'handL', 'handR', 'eyeL', 'eyeR')
 def parts(J, q): V, T = np.array(q['v'], float), np.array(q['f']); W = np.array(J['parts'])[np.array(q['part'])]; vp = np.empty(len(V), object); vp[T.ravel()] = np.repeat(W, 3); return V, T, vp
 def sight(k, V, vp, h):
@@ -57,6 +65,7 @@ def drivers(f='drivers.json.gz', most=7000):
     for k, (q, h) in P.items():
         if not k.startswith('SM_Driver'): continue
         tr = form(k, q, h, most); V, T, vp = parts(J, q); A = V if h is None else np.r_[V, np.array(h['v'], float)]; c = A @ np.array([u, y, fw]).T; rim = np.hypot(np.hypot(c[:, 0], c[:, 1]) - .180, c[:, 2]); hand = np.r_[np.isin(vp, ['handL', 'handR']), np.zeros(len(A) - len(V), bool)]; hd = rim[hand].min(); el = rim[~hand].min(); touch = [np.sort(rim[:len(V)][vp == g])[:12].mean() for g in ('handL', 'handR')]; disc = (np.hypot(c[:, 0], c[:, 1]) < .165) & (np.abs(c[:, 2]) < .035) & ~hand; M = q['marks']; n, w, cl = gaps(V, T, [(m, p, .035 if m != 'hips' else .09) for m, p in M.items()], skin=np.isin(vp[T[:, 0]], SKIN)); side = A[:, 1].min(); up = roof[0] / 100 - .045 - A[:, 2].max(); low.append((A[:, 2].min(), V[np.isin(vp, ['top', 'head']), 0].min(), V[(vp == 'legs') & (V[:, 0] < -.25), 2].min(), k)); se = sight(k, V, vp, h)
+        sh_ = shines(V, T, vp); must(len(sh_) <= 2, '%s: skin comes through the cloth at %d of 12,000 places, e.g. %s' % (k, len(sh_), sh_[:3]))
         print('   %-10s %d triangles; hands %.1f and %.1f mm off the rim\'s skin, deepest %.1f mm in it; everything else at least %.0f mm from the rim; to the door %.0f cm, to that roof %.0f; hair before the eyes %.0f %%; %d looks at neck, wrists, hips, ankles: %d gaps, %.1f %% see into a sleeve or a collar' % (k[10:], tr, *[(q_ - .0165) * 1e3 for q_ in touch], max(0, .0165 - hd) * 1e3, (el - .0165) * 1e3, (room + side) * 100, up * 100, se * 100, n, len(w), 100 * cl / n)); must(cl < .015 * n, '%s: %.1f %% of the looks go into the clothes' % (k, 100 * cl / n)); must(up > .04, '%s: %.0f cm to the roof' % (k, up * 100)); must(se < .08, '%s: hair covers %.0f %% of what the eyes see' % (k, se * 100))
         must(hd > .0165 - .0025, '%s: a hand is %.1f mm in the rim' % (k, (.0165 - hd) * 1e3)); must(max(touch) < .0165 + .006, '%s: a hand does not lie on the rim' % k); must(el > .0165 + .008, '%s: something but the hands touches the wheel' % k); must(not disc.any(), '%s: something stands in the wheel' % k); must(side > -room, '%s: %.0f mm through the door' % (k, (-side - room) * 1e3)); must(len(w) <= 2, '%s: %d gaps at %s' % (k, len(w), w[:3]))
     print('   what a seat has to leave free, from the middle of the wheel: the back reaches %.0f cm behind it (%s), the seat of the trousers %.0f cm under it (%s), the soles %.0f cm (%s)' % (-100 * min(q[1] for q in low), min(low, key=lambda q: q[1])[3][10:], -100 * min(q[2] for q in low), min(low, key=lambda q: q[2])[3][10:], -100 * min(q[0] for q in low), min(low)[3][10:]))
@@ -73,6 +82,7 @@ def walkers(f='walkers.json.gz', most=7000):
                     z = B.find_nearest(Vector(x), .06)
                     if z[0] is not None: d.append((Vector(x) - z[0]).dot(z[1]))
                 deep = max(deep, float(np.sum(np.array(d) < -.012)) / len(HA[i][::3]) if d else 0.)
+        sh_ = [shines(X, T, vp) for X in [V] + [A[i] for i in range(0, len(A), 6)]]; must(max(map(len, sh_)) <= 4, '%s: skin comes through the cloth at %s of 12,000 places (standing, and at four moments of the step)' % (k, [len(x) for x in sh_]))
         feet = np.isin(vp, ['shoeL', 'shoeR']); slide = []
         for i in range(len(A)):
             a, b = A[i], A[(i + 1) % len(A)]; m = feet & (a[:, 2] < .012) & (b[:, 2] < .012)
