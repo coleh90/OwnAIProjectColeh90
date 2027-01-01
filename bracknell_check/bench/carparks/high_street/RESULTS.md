@@ -1,61 +1,83 @@
-# Job 38: the High Street car park, inside
+# Job 44: the High Street car park, inside and outside, as the laser saw it
 
-**What is here**
+*Made anew on 1 January 2027 from the survey of January 2020. All tests pass. It replaces job 38; the old files are gone.*
+
+![from The Ring](look/1_from_the_ring.jpg)
 
 | file | what |
 |---|---|
-| `out/high_street.json.gz` | the inside, 38,425 triangles in 11 pieces: `level_1` to `level_5` (each with its walls, rails, paint, signs and the ceiling over it), `columns`, `cores` (three stair towers with lifts' fronts), `roof_heads` (what of them stands above the top deck), `entrance`, and two extras: `arms_down` (the barriers shut) and `closed` |
-| `materials.json` | 25 materials: name, colour, roughness, one line each |
-| `cars.json` | 1,004 places (E, N, z, heading, deck), and which are taken at 8, 11, 14, 18 and 22 h: 199, 493, 462, 137, 25 |
-| `openings.json` | where the outside has to be open: two ways in, the way out, three doors, two footbridges |
-| `routes.json` | what the tests drive and walk |
-| `look/` | 12 pictures, all but one from eye height |
-| `make_high_street.py`, `../kit.py` | make all of this again; `../kit_test.py` and `../kit_look.py` test it and take the pictures |
+| `out/high_street_r2.json.gz` | inside and outside, 56,177 triangles in 12 pieces (origin E 486888, N 169240, z 0): inside 49,417, outside 6,760 |
+| | `level_1` to `level_5` (each both halves of a storey, with slopes, rails, paint, signs, and the beams over it), `columns`, `cores` and `roof_heads` (four stair towers), `entrance` (both ways in and the way out), `outside`, and two extras: `arms_down` (barriers shut) and `closed` |
+| `cars.json` | 965 bays (the council said 980), and which are taken at 8, 11, 14, 18 and 22 h: 198, 488, 457, 137, 26. `roll` is new: at the south end the floor slopes along the rows |
+| `openings.json` | ways in and out, doors, footbridges, how low the ground has to lie, heights of walls and towers |
+| `materials.json`, `routes.json`, `look/` | 31 materials; what the tests drive and walk; 14 pictures |
 
-**Corrected on 1 January 2027**, after a second look at Fo's places 7 and 8:
-- **Both openings under the green arch lead in.** In the photo Fo saw, a white arrow points down over each. I had built one in and one out. Now both have the arrow, a yellow warning triangle and the height bar.
-- **The way out is at the north end.** The owner knew the car park open: cars left there by a tiny road back onto The Ring. That road is on our map (way 33814228), from the north-west corner along the north front to The Ring, which is one way to the north. So now a ramp goes down from deck 1 through the north front, close to the west corner: 14.6 m long, 1.7 m down to the road, 3.9 m wide between two walls. On the lowest deck everybody drives north, in both aisles, and boards say where to. Made up by me: the slope, the barrier, the machine, and the place to the metre. He is looking for photos.
-- **The two footbridges from Princess Square** now have their doors on the second floor (`level_3`, floor at 76.79 m): a gap in the wall, rails, a sign, a crossing over the aisle, and boards in `closed`. Their places come from our own map data (ways 33814265 and 33814270). The bridges themselves belong to the outside. BBC News, 26 October 2026, as Fo read it: they are to come down with the car park.
+Credit for the survey: "Environment Agency LIDAR, Open Government Licence v3.0. (c) Environment Agency copyright and/or database right 2020. All rights reserved."
 
-**Open or closed.** As it is, it is open. For the closed car park (since 31 October 2023) show `closed` as well (fences before the lanes, boards on the doors), show `arms_down`, and no cars.
+**Open or closed.** As it is, it is open. For the closed car park (since 31 October 2023) show `closed` as well (fences, boards on the doors), show `arms_down`, and no cars.
 
-## What is known, and what I made up
-Known: the outline, the heights of all decks, the ground, the two ways in from The Ring, the way out at the north end, about 980 places, and that the bays in the middle were taken out of use at the end to spare the structure (the council's page on the closure). I found no picture of the inside, and neither did Fo (`fo/ANSWERS_places.md`, 3 and 7), so the rest is worked out from what has to fit:
-- **Four rows of bays and two aisles**, because the building is 32.7 m wide and there were bays in the middle. One drives with the clock, up the west aisle and down the east one; on the lowest deck everybody goes north.
-- **Two ramps side by side in the middle** (E 486885, N 169186), up on the east half, down on the west half, so that every turn is one to the right. 20.2 m long, 1 in 6, with 3 m at 1 in 12 at each end.
-- **The south part is half a metre lower**, as in `places.json`; both aisles climb it in 4.5 m.
-- **The two ways in go down** 1.5 m and 0.8 m from The Ring to the lowest deck: the south one leads into the west aisle, the north one into the east aisle. The deck above has a hole there, or a car would hit it: that costs level 2 its east side. South of the lanes is a wall with plant behind it.
-- **Three stair towers**: south-west corner, west front (to the Market Street side, 2.8 m further down), east front. Two lifts' fronts each. They aren't on the outside model, so `roof_heads` is a piece of its own: leave it out if the roof line shouldn't change, but then nobody comes up to the top deck on foot.
-- 1,004 places instead of 980 (+2.4 %).
+## What the points show beyond LASER.md
+- **The owner was right about the way out.** Along the north front the laser looks in under the lowest decks. Under the west half it sees a floor at the height of the small road (69.45 to 69.85 m), open to the north. From there a slope climbs east along the front wall to the lowest east deck: 69.9 m at 18 m from the west front, 70.2 m at 21, 70.6 m at 24, 70.85 m at 27, with a kerb beside it. So cars came down from E1 and left under W1, at the north-west corner.
+- **Every slope has its exact place now.** Measured in metres from the south front (F1) or from the bend (F2): F1 25.5 to 30.1 (dives), F1 50.9 to 57.4 (open), F1 57.7 to 63.5 (dives), F1 109.2 to F2 8.5 (dives, two lanes, right at the bend), F2 49.4 to 60.4 (dives, two lanes), F2 70.8 to 77.1 (open). Open ones fall 1.4 m over 11.4 m, at most 1 in 7. Diving ones fall 1.4 m over 11.8 m: 1 in 8.5 where the laser sees them, and 1 in 6 on the last metres under the west deck, which it can't see. Their sides have only kerbs, about 0.2 m high.
+- **The halves meet 16.1 m from the west front,** not 15.8. On the edge of the west half stands a rail, its top at 84.5 m.
+- **The south end of the top deck was shut off** in 2020: a fence 1.7 m high across the west half and a rail of 1.2 m across the east half, 30 m from the south front. So nobody drove up the first slope to the top, and there one would have had only about 2.0 m over one's head.
+- **Walls round the decks:** 1.15 m over the floor, but 1.65 m along the south front and on the first 28 m of the east front. On the west front they step down with the floor at the south end.
+- **Concrete columns stand outside the east front,** from the east stair tower to the north one, every 7.55 to 7.6 m, 1.1 m deep, up to the top of the wall. That is three bays.
+- **Four stair towers with rims round their roofs.** South-west: 5 x 5.6 m, half of it up to 89.4 m. West, at the bend: 3.8 x 6 m, 87.4 m (mine is 4.3 m long, or the stairs wouldn't fit). East: 14.5 x 7 m, and north-east: 20.5 x 7 m, both 85.5 m with a motor room up to 89.3 m. Both footbridges start at these two.
+- The green arch's top is level at 78.25 m, over both ways in.
 
-## What the PC has to look at
-- The outside must be open at the eight places in `openings.json`. **The way out needs a hole in the north wall down to the small road** (z 69.4 to 72.1), and that road has to be there. The bands of brick and the white edges may run across the two lanes at level 2 (z 73.3 to 74.5): there one has to be able to pass from z 72.0 to 74.3.
-- Fo saw a BBC photo of the way in: a big green arch on thick green pillars, two openings under it, each with a white arrow pointing down. If the arch isn't on the outside model yet, it belongs before my two lanes; the arrows, height bars and barriers behind it are here.
-- My walls stand 0.15 m inside the outline and end 1 cm below the top of the brick bands.
-- The lamps' shining side is a material of its own (`lamp`): it should glow. There are 421 lamps, far too many for real lights: glow and a few wide lights per level.
+## What I made up
+- **The way round.** Nobody knows it. I let everybody drive with the clock, north on the west half and south on the east half, so that every turn is one to the right; up by the southern slopes, down by the northern ones. Only on E1 one drives north, to the way out.
+- **On the lowest storey two things are my own,** because they have to fit: the floor at the north end of E1 tips down to the lane along the front, and the last open slope lies 5 m further south than on the other storeys. Over it E2 has an opening of 5 x 3 m.
+- **The ways in** go down 1.0 m and 0.9 m from The Ring to E1, and E2 has a hole over them, or a car would hit it.
+- Beams, columns inside, lamps, signs, lines, arrows, the bays (2.5 x 4.8 m), stairs and lifts inside the towers, ticket machines, barriers and height bars.
+- **Outside:** the ground floor on the Market Street side (shutters between brick piers; the survey shows only that it is a storey high there), the bars' spacing, the shape of the arch's lower edge, colours after Fo's words.
 
-## Tests: `python ../kit_test.py . 60000 980`
+## For the PC
+- **The outside that stands in the game goes, all of it.** `outside`, `cores`, `roof_heads` and `entrance` take its place, and nothing has to be cut open.
+- **`grille` needs a mask.** The bars before the dark gaps are thin closed sheets, because real bars would have cost some 200,000 triangles. Solid where (u modulo 0.10) is below 0.018, else see-through; u is in metres along the front.
+- **The ground has to lie at 70.6 m or lower inside the whole outline, and at 69.1 m or lower under the way out** (outlines in `openings.json`). Otherwise it comes up through the lowest floor at the south end: the survey's ground is up to 72.7 m there.
+- **The footbridges aren't in it.** Their doors are, 76.6 m at the south one and 78.0 m at the north one.
+- The lamps' shining side is a material of its own (`lamp`): it should glow. There are 367 lamps, too many for real lights: glow, and a few wide lights per storey.
+
+## Tests
+`python ../kit_test.py . 75000 980` (60,000 inside and 15,000 outside)
 ```
-38425 triangles in 11 pieces and 25 materials; the smallest 0.3 cm2
-
+56177 triangles in 12 pieces and 31 materials; the smallest 0.3 cm2
 solid
-   2331 bodies, all closed and the right way out; 7885 flat faces, 5 to 7 mm before a body
-   two materials in one plane, less than 5 mm apart: 0 places one can see (73 more inside other bodies)
-
+   3354 bodies, all closed and the right way out; 8737 flat faces, 5 to 8 mm before a body
+   two materials in one plane, less than 5 mm apart: 0 places one can see (13 more inside other bodies)
 bays
-   1004 bays (deck 1: 173, deck 2: 197, deck 3: 210, deck 4: 212, deck 5: 212), wanted 980: +2.4 %; a car stands in each without touching anything: True; taken at 8 h: 199, 11 h: 493, 14 h: 462, 18 h: 137, 22 h: 25
-
+   965 bays (deck 1: 181, deck 2: 187, deck 3: 204, deck 4: 204, deck 5: 189), wanted 980: -1.5 %; a car stands in each without touching anything: True; taken at 8 h: 198, 11 h: 488, 14 h: 457, 18 h: 137, 22 h: 26
 car
-   up to the top and out at the north end: 1326 m, 13258 places looked at; heights 69.41 to 82.52; tightest bend 4.86 m at the back axle (this car can do 4.04); steepest 1 in 6.0, the slope changes by at most 0.083 within a metre; least headroom 2.12 m; something nearer than 0.2 m: 0 times
-   by the second way in, once along deck 1 and out: 208 m, 2076 places looked at; heights 69.41 to 71.87; tightest bend 4.90 m at the back axle (this car can do 4.04); steepest 1 in 6.1, the slope changes by at most 0.062 within a metre; least headroom 2.13 m; something nearer than 0.2 m: 0 times
-
+   in by the south lane, up to the top, round it, down and out at the north end: 847 m, 8470 places looked at; heights 69.50 to 83.61; tightest bend 4.16 m at the back axle (this car can do 4.04); steepest 1 in 6.2, the slope changes by at most 0.088 within a metre; least headroom 2.14 m; something nearer than 0.2 m: 0 times
+   in by the north lane, along E1 and out: 208 m, 2085 places looked at; heights 69.50 to 71.86; tightest bend 4.13 m at the back axle (this car can do 4.04); steepest 1 in 7.0, the slope changes by at most 0.060 within a metre; least headroom 2.18 m; something nearer than 0.2 m: 0 times
 walk
-   south_west: from the decks 1, 2, 3, 4, 5 to the street at 70.75 m; from the highest 46 m and 73 steps, none higher than 0.18 m
-   west: from the decks 1, 2, 3, 4, 5 to the street at 68.32 m; from the highest 55 m and 89 steps, none higher than 0.17 m
-   east: from the decks 1, 2, 3, 4, 5 to the street at 69.30 m; from the highest 46 m and 83 steps, none higher than 0.17 m
-
-all right   (7 s)
+   south_west: from the decks 1, 2, 3, 4, 5 to the street at 70.86 m; from the highest 45 m and 65 steps, none higher than 0.18 m
+   west: from the decks 1, 2, 3, 4, 5 to the street at 68.02 m; from the highest 66 m and 91 steps, none higher than 0.18 m
+   east: from the decks 1, 2, 3, 4, 5 to the street at 70.87 m; from the highest 46 m and 65 steps, none higher than 0.18 m
+   north_east: from the decks 1, 2, 3, 4, 5 to the street at 69.58 m; from the highest 48 m and 73 steps, none higher than 0.18 m
+all right   (11 s)
 ```
-The car is 4.6 x 1.85 m and turns in 11 m. It makes two drives: in by the south opening, up to the top deck, once round all of it, down again and out at the north end, 1,326 m; and in by the north opening, along the lowest deck and out, 208 m. The height bar says 2.0 m and hangs at 2.2 m; everywhere else there are at least 2.12 m.
+The steepest stretch is the way in, and no real slope is steeper than the test allows, so no test had to give way.
 
-FINISHED: job 38
+`python ../kit_laser_r2.py out/high_street_r2.json.gz ../in/laser_high_street.csv.gz`
+```
+high_street_r2.json.gz
+10315 first returns over the model, 661 of them from the side or from a rim; the middle one 0.020 m off (model minus laser +0.008); within 15 cm 97.5 %, within 50 cm 98.2 %
+those hit: outside coping 220, level_5 galvanised 144, outside brick 63, roof_heads coping 56, outside white_edge 29, level_5 top_deck 24, level_5 kerb 21, level_5 frame 18, roof_heads brick 17
+0 of 462 cells of 4 m more than 30 cm off
+all right
+```
+**Nothing was left out of this test.** The model of job 38 gets 8.4 % in it, with 314 of 446 cells off.
+
+`kit_laser.py`, which looks only at the highest surface, says 91 % within 15 cm and 0.02 m in the middle, both enough. It still says NOT YET, for 13 cells along the north and south fronts, where the beams came in from the side and hit the lower storeys:
+```
+high_street_r2.json.gz
+10315 first returns over the model; the middle one 0.02 m off (model minus laser +0.01); within 15 cm 91 %, within 50 cm 93 %
+13 of 462 cells of 4 m more than 30 cm off: E 486866.0 N 169322.0 +6.05, E 486870.0 N 169322.0 +5.61, E 486874.0 N 169322.0 +7.16, E 486878.0 N 169322.0 +5.61, E 486882.0 ...
+NOT YET
+```
+Why a second laser test was needed is written in `../drum/RESULTS.md`.
+
+FINISHED: job 44

@@ -21,6 +21,8 @@ def material(n, day=True):
         if n == 'brick':
             br = T.nodes.new('ShaderNodeTexBrick'); br.inputs['Scale'].default_value = 1.0; br.inputs['Brick Width'].default_value = .225; br.inputs['Row Height'].default_value = .075; br.inputs['Mortar Size'].default_value = .009; uv = T.nodes.new('ShaderNodeUVMap'); L(uv.outputs['UV'], br.inputs['Vector']); br.inputs['Color1'].default_value = col; br.inputs['Color2'].default_value = [c * .72 for c in col[:3]] + [1]; br.inputs['Mortar'].default_value = [.32, .29, .25, 1]; L(br.outputs['Color'], b.inputs['Base Color'])
     if n in ('galvanised', 'lift_steel', 'fence', 'dark_steel'): b.inputs['Metallic'].default_value = .75
+    if n == 'grille':          # upright bars: solid where (u modulo 0.10) < 0.018, else nothing
+        uv = T.nodes.new('ShaderNodeUVMap'); x = T.nodes.new('ShaderNodeSeparateXYZ'); k = T.nodes.new('ShaderNodeMath'); k.operation = 'MODULO'; k.inputs[1].default_value = .10; c = T.nodes.new('ShaderNodeMath'); c.operation = 'LESS_THAN'; c.inputs[1].default_value = .018; L = T.links.new; L(uv.outputs['UV'], x.inputs[0]); L(x.outputs[0], k.inputs[0]); L(k.outputs[0], c.inputs[0]); L(c.outputs[0], b.inputs['Alpha'])
     if n == 'lamp': b.inputs['Emission Color'].default_value = [1.0, .93, .80, 1]; b.inputs['Emission Strength'].default_value = float(opt.get('lamp', 60))
     if n == 'glass': b.inputs['Transmission Weight'].default_value = .9; b.inputs['Alpha'].default_value = .35
     return m

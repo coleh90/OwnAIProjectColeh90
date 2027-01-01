@@ -60,14 +60,14 @@
   "what": "white paint on the floor, worn"
  },
  {
-  "name": "line_yellow",
+  "name": "line_blue",
   "colour": [
-   212,
-   172,
-   46
+   44,
+   88,
+   150
   ],
   "roughness": 0.6,
-  "what": "yellow paint on the floor"
+  "what": "blue paint on the floor, blue-badge bays"
  },
  {
   "name": "galvanised",
@@ -150,16 +150,6 @@
   "what": "brushed steel of the lift doors"
  },
  {
-  "name": "tiles",
-  "colour": [
-   186,
-   178,
-   160
-  ],
-  "roughness": 0.35,
-  "what": "small glazed tiles in the stair towers"
- },
- {
   "name": "step",
   "colour": [
    132,
@@ -220,16 +210,6 @@
   "what": "green of the signs for people on foot"
  },
  {
-  "name": "pipe",
-  "colour": [
-   120,
-   122,
-   122
-  ],
-  "roughness": 0.6,
-  "what": "rainwater pipes, grey plastic"
- },
- {
   "name": "fence",
   "colour": [
    166,
@@ -248,5 +228,85 @@
   ],
   "roughness": 0.8,
   "what": "chipboard over doors of the closed car park"
+ },
+ {
+  "name": "brick",
+  "colour": [
+   116,
+   80,
+   62
+  ],
+  "roughness": 0.88,
+  "what": "brown brick of the bands round the decks, the ground floor and the stair towers"
+ },
+ {
+  "name": "white_edge",
+  "colour": [
+   206,
+   204,
+   196
+  ],
+  "roughness": 0.7,
+  "what": "the thin white edge below each band, painted concrete"
+ },
+ {
+  "name": "coping",
+  "colour": [
+   150,
+   148,
+   142
+  ],
+  "roughness": 0.8,
+  "what": "concrete copings"
+ },
+ {
+  "name": "arch",
+  "colour": [
+   34,
+   104,
+   66
+  ],
+  "roughness": 0.45,
+  "what": "the green of the arch over the way in"
+ },
+ {
+  "name": "grille",
+  "colour": [
+   58,
+   60,
+   62
+  ],
+  "roughness": 0.5,
+  "what": "upright metal bars before the gaps.  The pieces are thin closed sheets: make them see-through with a mask, solid where (u modulo 0.10 m) is below 0.018 m; u and v are in metres, u runs along the front"
+ },
+ {
+  "name": "shutter",
+  "colour": [
+   140,
+   142,
+   142
+  ],
+  "roughness": 0.55,
+  "what": "roller shutters of the units on the ground floor, grey"
+ },
+ {
+  "name": "roof",
+  "colour": [
+   116,
+   116,
+   114
+  ],
+  "roughness": 0.9,
+  "what": "flat roofs, grey felt"
+ },
+ {
+  "name": "dark",
+  "colour": [
+   34,
+   34,
+   36
+  ],
+  "roughness": 0.7,
+  "what": "dark openings in the ground floor"
  }
 ]
