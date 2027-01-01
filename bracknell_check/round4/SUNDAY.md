@@ -42,7 +42,7 @@ If a script has been changed since 29 December, `do` stops and says in which lin
 The cars cost most. `import traffic_r1 as T; print(T.status())` says how many milliseconds. Above 2 ms it leaves cars out by itself, evenly; `T.share(.6)` shows only six in ten, `T.share()` lets it choose again. If the graphics are the limit instead (more cars on the picture), the same line helps.
 
 ## What is left out on Sunday, and why
-- **People who walk** (`bench/people/r2/out/fbx`): they are ready, but nothing in the game moves anybody along a pavement yet. That is a job of its own. Two of them waiting at a bus stop with the movement `stand` would be a quick thing to try.
+- **People who walk** (`bench/people/rocketbox/out/fbx`, three, the better ones; `bench/people/r2/out/fbx`, eight): they are ready, but nothing in the game moves anybody along a pavement yet. That is a job of its own. Quick to try: the three of `rocketbox` waiting at a bus stop with the movement `stand`.
 - **The player on foot** (`SK_Walker_player.fbx`): as far as I can see in `7_walk_r7.py`, the walking game shows no figure today. If there is time left: his figure under the camera, seen from behind, `walk` while he goes, `stand` while he doesn't.
 - **Moving buses on Saturday, Sunday and in the west:** not begun; the game's buses are recorded for Monday only.
 - `flows_r1.py`, `bus_r2.py`, `walk_route_r2.py`, `place_facts_r2.json`, the weekend's timetables: ready, but nothing in the game asks for them.

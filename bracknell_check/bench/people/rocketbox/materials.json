@@ -1,0 +1,120 @@
+[
+ {
+  "name": "person_rb_woman_40",
+  "colour": [
+   73,
+   62,
+   52
+  ],
+  "picture": "pictures/rb_woman_40_colour.jpg",
+  "normal": "pictures/rb_woman_40_normal.jpg",
+  "extra": "pictures/rb_woman_40_extra.jpg",
+  "roughness": 0.7,
+  "metallic": 0,
+  "two_sided": 1,
+  "what": "clothes, hands and shoes of a woman of about 40, brown hair in a knot, long cardigan, dark trousers"
+ },
+ {
+  "name": "person_rb_woman_40_head",
+  "colour": [
+   94,
+   64,
+   47
+  ],
+  "picture": "pictures/rb_woman_40_head_colour.jpg",
+  "normal": "pictures/rb_woman_40_head_normal.jpg",
+  "extra": "pictures/rb_woman_40_head_extra.jpg",
+  "roughness": 0.7,
+  "metallic": 0,
+  "two_sided": 1,
+  "what": "head, eyes and mouth of a woman of about 40, brown hair in a knot, long cardigan, dark trousers"
+ },
+ {
+  "name": "person_rb_woman_40_hair",
+  "colour": [
+   65,
+   46,
+   32
+  ],
+  "picture": "pictures/rb_woman_40_hair.png",
+  "roughness": 0.7,
+  "metallic": 0,
+  "clip": 0.4,
+  "two_sided": 1,
+  "what": "hair and lashes of a woman of about 40"
+ },
+ {
+  "name": "person_rb_man_60",
+  "colour": [
+   58,
+   50,
+   44
+  ],
+  "picture": "pictures/rb_man_60_colour.jpg",
+  "normal": "pictures/rb_man_60_normal.jpg",
+  "extra": "pictures/rb_man_60_extra.jpg",
+  "roughness": 0.7,
+  "metallic": 0,
+  "two_sided": 1,
+  "what": "clothes, hands and shoes of a man of about 60, thin grey hair, checked jacket, dark red shirt"
+ },
+ {
+  "name": "person_rb_man_60_head",
+  "colour": [
+   102,
+   69,
+   56
+  ],
+  "picture": "pictures/rb_man_60_head_colour.jpg",
+  "normal": "pictures/rb_man_60_head_normal.jpg",
+  "extra": "pictures/rb_man_60_head_extra.jpg",
+  "roughness": 0.7,
+  "metallic": 0,
+  "two_sided": 1,
+  "what": "head, eyes and mouth of a man of about 60, thin grey hair, checked jacket, dark red shirt"
+ },
+ {
+  "name": "person_rb_man_60_hair",
+  "colour": [
+   130,
+   98,
+   81
+  ],
+  "picture": "pictures/rb_man_60_hair.png",
+  "roughness": 0.7,
+  "metallic": 0,
+  "clip": 0.4,
+  "two_sided": 1,
+  "what": "hair and lashes of a man of about 60"
+ },
+ {
+  "name": "person_rb_man_35",
+  "colour": [
+   73,
+   76,
+   80
+  ],
+  "picture": "pictures/rb_man_35_colour.jpg",
+  "normal": "pictures/rb_man_35_normal.jpg",
+  "extra": "pictures/rb_man_35_extra.jpg",
+  "roughness": 0.7,
+  "metallic": 0,
+  "two_sided": 1,
+  "what": "clothes, hands and shoes of a man of about 35, short black hair, denim jacket, white T-shirt, jeans"
+ },
+ {
+  "name": "person_rb_man_35_head",
+  "colour": [
+   42,
+   26,
+   18
+  ],
+  "picture": "pictures/rb_man_35_head_colour.jpg",
+  "normal": "pictures/rb_man_35_head_normal.jpg",
+  "extra": "pictures/rb_man_35_head_extra.jpg",
+  "roughness": 0.7,
+  "metallic": 0,
+  "two_sided": 1,
+  "what": "head, eyes and mouth of a man of about 35, short black hair, denim jacket, white T-shirt, jeans"
+ }
+]
