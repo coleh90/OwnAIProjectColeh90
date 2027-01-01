@@ -100,13 +100,19 @@ def lamps_below():
     for x in np.arange(37.6, LOBBY - .6, 2.5): spot(p, x, .8, LOW)
     for x, y in ((1.2, 1.0), (.9, 23.4), (32.6, 1.0), (31.5, 21.5), (28.0, 23.3), (33.3, 18.5)): spot(p, x, y, LOW)
 # ---------------------------------------------------------------- the band of timber slats, folded in shallow triangles
+def cut(S):
+    """triangles for a small polygon, chosen so that the smallest one is as large as can be (no slivers that vanish when the numbers are rounded)"""
+    n = len(S); B = {(i, i + 1): (9.0, ()) for i in range(n)}; size = lambda a, b, c: (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+    for w in range(2, n):
+        for i in range(n - w): j = i + w; B[i, j] = max(((min(size(S[i], S[k], S[j]), B[i, k][0], B[k, j][0]), B[i, k][1] + B[k, j][1] + ((i, k, j),)) for k in range(i + 1, j)), key=lambda q: q[0])
+    assert B[0, n - 1][0] > 2e-5, S; return B[0, n - 1][1]
 def slat(C, t, n, half, prof, z0, z1, q):
     """one upright slat: prof = [(z, depth)], its back on the line C; t along the edge, n out of it.  Returns corners, triangles, u v"""
     V, T, U = [], [], []; u0, v0 = q.random(), q.random() * 2; K = len(prof) - 1
     def put(P, uv, tri): k = len(V); V.extend(P); U.extend(uv); T.extend([tuple(k + i for i in f) for f in tri])
     P = lambda a, d, z: at(C[0] + t[0] * a * half + n[0] * d, C[1] + t[1] * a * half + n[1] * d, z)
     for (za, da), (zb, db) in zip(prof, prof[1:]): put([P(1, da, za), P(-1, da, za), P(-1, db, zb), P(1, db, zb)], [[u0, za + v0], [u0 + 2 * half, za + v0], [u0 + 2 * half, zb + v0], [u0, zb + v0]], [(0, 1, 2), (0, 2, 3)])
-    put([P(-1, -.012, z0), P(1, -.012, z0), P(1, -.012, z1), P(-1, -.012, z1)], [[0, 0]] * 4, [(0, 1, 2), (0, 2, 3)]); S = [(-.012, z0)] + [(d, z) for z, d in prof] + [(-.012, z1)]; A = np.array(S, float); w = len(S) - 1; cut = lambda m: [(0, i, i + 1) for i in range(1, m)] + [(0, m, w)] + [(w, i, i + 1) for i in range(m, w - 1)]; size = lambda T_: min(float(np.cross(A[b] - A[a], A[c] - A[a])) for a, b, c in T_); tri = max((cut(m) for m in range(1, w)), key=size); assert size(tri) > 1e-5, (S, size(tri))
+    put([P(-1, -.012, z0), P(1, -.012, z0), P(1, -.012, z1), P(-1, -.012, z1)], [[0, 0]] * 4, [(0, 1, 2), (0, 2, 3)]); S = [(-.012, z0)] + [(d, z) for z, d in prof] + [(-.012, z1)]; tri = cut(S)
     put([P(1, d, z) for d, z in S], [[u0 + d, z + v0] for d, z in S], [tuple(map(int, f)) for f in tri]); put([P(-1, d, z) for d, z in S], [[u0 - d, z + v0] for d, z in S], [tuple(map(int, f[::-1])) for f in tri])
     d0, d1 = prof[0][1], prof[-1][1]; put([P(-1, -.012, z1), P(1, -.012, z1), P(1, d1, z1), P(-1, d1, z1)], [[0, 0], [.05, 0], [.05, d1], [0, d1]], [(0, 1, 2), (0, 2, 3)]); put([P(-1, -.012, z0), P(-1, d0, z0), P(1, d0, z0), P(1, -.012, z0)], [[0, 0], [0, d0], [.05, d0], [.05, 0]], [(0, 1, 2), (0, 2, 3)]); return V, T, U
 def many(p, mat, L):
@@ -435,7 +441,7 @@ def furniture():
 def routes():
     e = lambda s, l: es(s, l, 0)[:2]; up = [e(-1.4, .8), e(15.4, .8)]; L = dict(
         from_braccan_walk=(0.0, [(71.0, 20.7), (38.0, 21.3), (31.0, 21.6), (19.0, 18.0), (11.0, 11.0)]), up_the_left_escalator=(0.0, up), up_the_right_escalator=(0.0, [e(-1.4, -.8), e(15.4, -.8)]), round_the_gallery=(UP, [e(15.4, .8), (36.3, 16.4), (36.2, 4.0), (35.6, .6), (31.5, -2.0), (1.6, -2.0), (-2.4, 2.6), (-2.4, 22.4), (-.6, 27.6), (36.4, 27.6), (37.4, 19.0)]), upstairs_to_the_lifts=(UP, [(36.2, 4.0), (36.4, .3), (45.3, .3)]),
-        to_the_deck=(0.0, [(11.0, 11.0), (4.75, 21.5), (4.75, 71.0)]), to_the_ring=(0.0, [(11.0, 11.0), (2.0, 1.0), (-21.0, 1.0)]), to_the_lifts=(0.0, [(20.0, 1.0), (36.0, .9), (45.2, .8)]), into_the_store=(0.0, [(11.0, 1.0), (14.15, .5), (14.15, -5.0)]), into_the_bookshop=(UP, [(-2.4, 21.75), (-9.0, 21.75)]), into_the_nail_bar=(UP, [(2.25, -2.0), (2.25, -4.9)]), into_the_barber=(0.0, [(4.75, 26.0), (4.75, 30.0), (8.9, 30.0)]))
+        to_the_deck=(0.0, [(11.0, 11.0), (10.6, 18.0), (4.75, 22.5), (4.75, 71.0)]), to_the_ring=(0.0, [(11.0, 11.0), (11.0, 2.5), (2.0, 1.0), (-21.0, 1.0)]), to_the_lifts=(0.0, [(20.0, 1.0), (36.0, .9), (45.2, .8)]), into_the_store=(0.0, [(11.0, 1.0), (14.15, .5), (14.15, -4.1)]), into_the_bookshop=(UP, [(-2.4, 21.75), (-7.3, 21.75)]), into_the_nail_bar=(UP, [(2.25, -2.0), (2.25, -4.9)]), into_the_barber=(0.0, [(4.75, 26.0), (4.75, 30.0), (8.9, 30.0)]))
     return [dict(name=k, z=round(z + Z0, 3), way=[[round(v, 3) for v in at(x, y, 0)[:2]] for x, y in w]) for k, (z, w) in L.items()]
 def main():
     floors(); lamps_below(); band(); rails(); columns(); ceiling(); lantern_west(); lantern_east(); escalators(); upstairs(); block(); below(); mall_north(); entrance(); south_west(); furniture()
