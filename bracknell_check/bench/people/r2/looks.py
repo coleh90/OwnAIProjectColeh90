@@ -15,7 +15,7 @@ cut = lambda L, k: [L[i:i + k] for i in range(0, len(L), k)]
 subprocess.run([sys.executable, '-W', 'ignore', os.path.join(HERE, 'make2.py'), 'ease', *N], check=True)
 A = [shots(n, n + '_sit.npz', 'sit', ['face', 'three', 'behind', 'upper'], '--size', '560') for n in N]; sheet(cut([i for a in A for i in a[:3]], 6), 'faces.jpg'); sheet(cut([a[3] for a in A], 4), 'drivers.jpg', crop=(.10, .05, .97, .99))
 sheet(cut([shots(n, n + '_sit.npz', 'sit', ['pavement'], '--car', '--size', '640')[0] for n in N], 4), 'through_a_car.jpg', crop=(0, .05, 1, .85))
-sheet([[shots(n, n + '_ease.npz', 'stand', ['whole'], '--size', '560')[0] for n in N]], 'standing.jpg', crop=(.20, 0, .80, 1))
+B = [shots(n, n + '_ease.npz', 'stand', ['whole', 'back'], '--size', '620') for n in N]; sheet([[b[0] for b in B], [b[1] for b in B]], 'standing.jpg', crop=(.24, .04, .76, .97))
 for v in ('side', 'front', 'behind'): subprocess.run([sys.executable, '-W', 'ignore', os.path.join(HERE, 'look_walk2.py'), os.path.join(HERE, 'out', 'walkers.json.gz'), ','.join(N), os.path.join(OUT, 'walk_%s.jpg' % v), '--from', v, '--size', '1800'], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 subprocess.run([sys.executable, '-W', 'ignore', os.path.join(HERE, 'look_walk2.py'), os.path.join(HERE, 'out', 'walkers.json.gz'), N[0], os.path.join(OUT, 'one_step.jpg'), '--from', 'side', '--size', '1800'], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 print('look/:', sorted(os.listdir(OUT)))

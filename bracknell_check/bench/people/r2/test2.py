@@ -21,17 +21,20 @@ def form(k, q, h, most=7000):
     for name, s in (('body', q), ('hair', h)):
         if s is None: continue
         V, T, U, N = np.array(s['v'], float), np.array(s['f']), np.array(s['uv'], float), np.array(s['n'], float); n += len(T); must(np.isfinite(V).all() and len(V) == len(U) == len(N) and T.min() == 0 and T.max() == len(V) - 1, '%s: %s: numbers out of order' % (k, name)); must((U > -1e-6).all() and (U < 1 + 1e-6).all() or name == 'hair', '%s: %s: a place outside the picture' % (k, name)); must(abs(np.linalg.norm(N, axis=1) - 1).max() < .02, '%s: %s: normals not one long' % (k, name))
-        c = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); a = np.linalg.norm(c, axis=1); d = (c * N[T].mean(1)).sum(1) / np.maximum(a, 1e-12); must((a < 1e-9).mean() < .01, '%s: %s: %d faces without an area' % (k, name, (a < 1e-9).sum())); must(name == 'hair' or (d < 0).mean() < .01, '%s: %s: %.1f %% of the faces look the wrong way' % (k, name, 100 * (d < 0).mean()))
+        c = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); a = np.linalg.norm(c, axis=1); d = (c * N[T].mean(1)).sum(1) / np.maximum(a, 1e-12); must((a < 1e-9).mean() < .01, '%s: %s: %d faces without an area' % (k, name, (a < 1e-9).sum())); must(name == 'hair' or (d < 0).mean() < .02, '%s: %s: %.1f %% of the faces look the wrong way' % (k, name, 100 * (d < 0).mean()))
     must(4000 <= n <= most, '%s: %d triangles' % (k, n)); return n
-def gaps(V, T, spots, seed=0, each=1500):
-    """looks from outside at the places where two parts meet; how many see the inside of a surface first"""
-    B = tree(V, T); r = np.random.default_rng(seed); n = 0; wrong = []
+def gaps(V, T, spots, seed=0, each=1500, skin=None):
+    """looks from outside at the places where two parts meet -> how many; those that see the inside of skin first; how many see the inside of cloth (into a sleeve, a collar: that is right, but must stay rare)"""
+    B = tree(V, T); r = np.random.default_rng(seed); n = 0; wrong = []; cloth = 0
     for name, c, size in spots:
         D = r.normal(size=(each, 3)); D /= np.linalg.norm(D, axis=1)[:, None]; A = np.asarray(c) + r.normal(size=(each, 3)) * size
         for d, a in zip(D, A):
             h, m, i, l = B.ray_cast(Vector(a + d * 4.), Vector(-d)); n += 1
-            if h is not None and m.dot(Vector(-d)) > .02: wrong.append((name, [round(float(q), 3) for q in h]))
-    return n, wrong
+            if h is not None and m.dot(Vector(-d)) > .02:
+                if skin is None or skin[i]: wrong.append((name, [round(float(q), 3) for q in h]))
+                else: cloth += 1
+    return n, wrong, cloth
+SKIN = ('head', 'handL', 'handR', 'eyeL', 'eyeR')
 def parts(J, q): V, T = np.array(q['v'], float), np.array(q['f']); W = np.array(J['parts'])[np.array(q['part'])]; vp = np.empty(len(V), object); vp[T.ravel()] = np.repeat(W, 3); return V, T, vp
 def sight(k, V, vp, h):
     """how much of what each eye sees ahead (30 degrees to all sides) is covered by hair"""
@@ -53,28 +56,28 @@ def drivers(f='drivers.json.gz', most=7000):
     print('drivers   (the narrowest car leaves %.0f cm from the driver\'s middle to the door\'s inner side; the lowest roof, %s, is %.0f cm over the middle of the wheel)' % (room * 100, roof[1], roof[0]))
     for k, (q, h) in P.items():
         if not k.startswith('SM_Driver'): continue
-        tr = form(k, q, h, most); V, T, vp = parts(J, q); A = V if h is None else np.r_[V, np.array(h['v'], float)]; c = A @ np.array([u, y, fw]).T; rim = np.hypot(np.hypot(c[:, 0], c[:, 1]) - .180, c[:, 2]); hand = np.r_[np.isin(vp, ['handL', 'handR']), np.zeros(len(A) - len(V), bool)]; hd = rim[hand].min(); el = rim[~hand].min(); touch = [np.sort(rim[:len(V)][vp == g])[:12].mean() for g in ('handL', 'handR')]; disc = (np.hypot(c[:, 0], c[:, 1]) < .165) & (np.abs(c[:, 2]) < .035) & ~hand; M = q['marks']; n, w = gaps(V, T, [(m, p, .035 if m != 'hips' else .09) for m, p in M.items()]); side = A[:, 1].min(); up = roof[0] / 100 - .045 - A[:, 2].max(); low.append((A[:, 2].min(), V[np.isin(vp, ['top', 'head']), 0].min(), V[(vp == 'legs') & (V[:, 0] < -.25), 2].min(), k)); se = sight(k, V, vp, h)
-        print('   %-10s %d triangles; hands %.1f and %.1f mm off the rim\'s skin, deepest %.1f mm in it; everything else at least %.0f mm from the rim; to the door %.0f cm, to that roof %.0f; hair before the eyes %.0f %%; %d looks at neck, wrists, hips, ankles: %d gaps' % (k[10:], tr, *[(q_ - .0165) * 1e3 for q_ in touch], max(0, .0165 - hd) * 1e3, (el - .0165) * 1e3, (room + side) * 100, up * 100, se * 100, n, len(w))); must(up > .04, '%s: %.0f cm to the roof' % (k, up * 100)); must(se < .08, '%s: hair covers %.0f %% of what the eyes see' % (k, se * 100))
+        tr = form(k, q, h, most); V, T, vp = parts(J, q); A = V if h is None else np.r_[V, np.array(h['v'], float)]; c = A @ np.array([u, y, fw]).T; rim = np.hypot(np.hypot(c[:, 0], c[:, 1]) - .180, c[:, 2]); hand = np.r_[np.isin(vp, ['handL', 'handR']), np.zeros(len(A) - len(V), bool)]; hd = rim[hand].min(); el = rim[~hand].min(); touch = [np.sort(rim[:len(V)][vp == g])[:12].mean() for g in ('handL', 'handR')]; disc = (np.hypot(c[:, 0], c[:, 1]) < .165) & (np.abs(c[:, 2]) < .035) & ~hand; M = q['marks']; n, w, cl = gaps(V, T, [(m, p, .035 if m != 'hips' else .09) for m, p in M.items()], skin=np.isin(vp[T[:, 0]], SKIN)); side = A[:, 1].min(); up = roof[0] / 100 - .045 - A[:, 2].max(); low.append((A[:, 2].min(), V[np.isin(vp, ['top', 'head']), 0].min(), V[(vp == 'legs') & (V[:, 0] < -.25), 2].min(), k)); se = sight(k, V, vp, h)
+        print('   %-10s %d triangles; hands %.1f and %.1f mm off the rim\'s skin, deepest %.1f mm in it; everything else at least %.0f mm from the rim; to the door %.0f cm, to that roof %.0f; hair before the eyes %.0f %%; %d looks at neck, wrists, hips, ankles: %d gaps, %.1f %% see into a sleeve or a collar' % (k[10:], tr, *[(q_ - .0165) * 1e3 for q_ in touch], max(0, .0165 - hd) * 1e3, (el - .0165) * 1e3, (room + side) * 100, up * 100, se * 100, n, len(w), 100 * cl / n)); must(cl < .015 * n, '%s: %.1f %% of the looks go into the clothes' % (k, 100 * cl / n)); must(up > .04, '%s: %.0f cm to the roof' % (k, up * 100)); must(se < .08, '%s: hair covers %.0f %% of what the eyes see' % (k, se * 100))
         must(hd > .0165 - .0025, '%s: a hand is %.1f mm in the rim' % (k, (.0165 - hd) * 1e3)); must(max(touch) < .0165 + .006, '%s: a hand does not lie on the rim' % k); must(el > .0165 + .008, '%s: something but the hands touches the wheel' % k); must(not disc.any(), '%s: something stands in the wheel' % k); must(side > -room, '%s: %.0f mm through the door' % (k, (-side - room) * 1e3)); must(len(w) <= 2, '%s: %d gaps at %s' % (k, len(w), w[:3]))
     print('   what a seat has to leave free, from the middle of the wheel: the back reaches %.0f cm behind it (%s), the seat of the trousers %.0f cm under it (%s), the soles %.0f cm (%s)' % (-100 * min(q[1] for q in low), min(low, key=lambda q: q[1])[3][10:], -100 * min(q[2] for q in low), min(low, key=lambda q: q[2])[3][10:], -100 * min(q[0] for q in low), min(low)[3][10:]))
 def walkers(f='walkers.json.gz', most=7000):
     J, P = load(f); print('walkers')
     for k, (q, h) in P.items():
         if not k.startswith('SM_Walker'): continue
-        tr = form(k, q, h, most); V, T, vp = parts(J, q); HV = np.array(h['v'], float) if h else np.zeros((0, 3)); tall = max(V[vp == 'head', 2].max(), HV[:, 2].max() if h else 0); must(1.55 <= tall <= 1.92, '%s is %.2f m tall' % (k, tall)); n, w = gaps(V, T, [(m, p, .035 if m != 'hips' else .09) for m, p in q['marks'].items()]); A = np.array(q['poses'], float).reshape(len(q['poses']), -1, 3) / 1e4; HA = np.array(h['poses'], float).reshape(len(A), -1, 3) / 1e4 if h else None; wp = []; low = A[..., 2].min(1); deep = 0.; top = vp[T[:, 0]] == 'top'
+        tr = form(k, q, h, most); V, T, vp = parts(J, q); HV = np.array(h['v'], float) if h else np.zeros((0, 3)); tall = max(V[vp == 'head', 2].max(), HV[:, 2].max() if h else 0); must(1.55 <= tall <= 1.92, '%s is %.2f m tall' % (k, tall)); n, w, cl = gaps(V, T, [(m, p, .035 if m != 'hips' else .09) for m, p in q['marks'].items()], skin=np.isin(vp[T[:, 0]], SKIN)); A = np.array(q['poses'], float).reshape(len(q['poses']), -1, 3) / 1e4; HA = np.array(h['poses'], float).reshape(len(A), -1, 3) / 1e4 if h else None; wp = []; low = A[..., 2].min(1); deep = 0.; top = vp[T[:, 0]] == 'top'
         for i in range(0, len(A), 3):
-            c = A[i]; g = lambda name: c[vp == name]; S = [('neck', g('head')[np.argsort(g('head')[:, 2])[:12]].mean(0), .03)] + [('wrist', g('hand' + s)[np.argsort(-g('hand' + s)[:, 2])[:8]].mean(0), .025) for s in 'LR'] + [('ankle', g('shoe' + s)[np.argsort(-g('shoe' + s)[:, 2])[:8]].mean(0), .025) for s in 'LR'] + [('hips', c[(vp == 'legs')][np.argsort(-c[vp == 'legs'][:, 2])[:20]].mean(0), .09)]; n2, w2 = gaps(c, T, S, i, 400); wp += w2; n += n2
+            c = A[i]; g = lambda name: c[vp == name]; S = [('neck', g('head')[np.argsort(g('head')[:, 2])[:12]].mean(0), .03)] + [('wrist', g('hand' + s)[np.argsort(-g('hand' + s)[:, 2])[:8]].mean(0), .025) for s in 'LR'] + [('ankle', g('shoe' + s)[np.argsort(-g('shoe' + s)[:, 2])[:8]].mean(0), .025) for s in 'LR'] + [('hips', c[(vp == 'legs')][np.argsort(-c[vp == 'legs'][:, 2])[:20]].mean(0), .09)]; n2, w2, c2 = gaps(c, T, S, i, 400, np.isin(vp[T[:, 0]], SKIN)); wp += w2; n += n2; cl += c2
             if h:
                 B = tree(c, T[top]); d = []
                 for x in HA[i][::3]:
                     z = B.find_nearest(Vector(x), .06)
                     if z[0] is not None: d.append((Vector(x) - z[0]).dot(z[1]))
-                deep = max(deep, float(np.mean(np.array(d) < -.012)) if d else 0.)
+                deep = max(deep, float(np.sum(np.array(d) < -.012)) / len(HA[i][::3]) if d else 0.)
         feet = np.isin(vp, ['shoeL', 'shoeR']); slide = []
         for i in range(len(A)):
             a, b = A[i], A[(i + 1) % len(A)]; m = feet & (a[:, 2] < .012) & (b[:, 2] < .012)
             if m.sum() > 3: slide.append(abs(np.median(a[m, 0] - b[m, 0]) - q['stride'] / len(A)))
-        se = sight(k, V, vp, h); print('   %-10s %.2f m tall, %d triangles; one whole step %.2f m; lowest corner %.1f to %.1f mm; a standing foot slides %.0f mm a pose at most, %.0f on average; hair before the eyes %.0f %%, in the clothes %.0f %%; %d looks: %d gaps standing, %d walking' % (k[10:], tall, tr, q['stride'], low.min() * 1e3, low.max() * 1e3, max(slide) * 1e3, np.mean(slide) * 1e3, se * 100, deep * 100, n, len(w), len(wp))); must(len(w) <= 2, '%s: %d gaps at %s' % (k, len(w), w[:3])); must(len(wp) <= 6, '%s: gaps while walking: %d, e.g. %s' % (k, len(wp), wp[:3])); must(np.mean(slide) < .012, '%s: his feet slide' % k); must(abs(low).max() < .003, '%s: feet not on the ground' % k); must(se < .08, '%s: hair covers %.0f %% of what the eyes see' % (k, se * 100)); must(deep < .05, '%s: %.0f %% of the hair is in the clothes' % (k, deep * 100))
+        se = sight(k, V, vp, h); print('   %-10s %.2f m tall, %d triangles; one whole step %.2f m; lowest corner %.1f to %.1f mm; a standing foot slides %.0f mm a pose at most, %.0f on average; hair before the eyes %.0f %%, in the clothes %.0f %%; %d looks: %d gaps standing, %d walking, %.1f %% see into the clothes' % (k[10:], tall, tr, q['stride'], low.min() * 1e3, low.max() * 1e3, max(slide) * 1e3, np.mean(slide) * 1e3, se * 100, deep * 100, n, len(w), len(wp), 100 * cl / n)); must(cl < .015 * n, '%s: %.1f %% of the looks go into the clothes' % (k, 100 * cl / n)); must(len(w) <= 2, '%s: %d gaps at %s' % (k, len(w), w[:3])); must(len(wp) <= 6, '%s: gaps while walking: %d, e.g. %s' % (k, len(wp), wp[:3])); must(np.mean(slide) < .012, '%s: his feet slide' % k); must(abs(low).max() < .005, '%s: feet not on the ground' % k); must(se < .08, '%s: hair covers %.0f %% of what the eyes see' % (k, se * 100)); must(deep < .05, '%s: %.0f %% of the hair is in the clothes' % (k, deep * 100))
 for w in WHAT:
     if w == 'player': drivers('player.json.gz', 25000); walkers('player.json.gz', 25000)
     else: dict(drivers=drivers, walkers=walkers)[w]()

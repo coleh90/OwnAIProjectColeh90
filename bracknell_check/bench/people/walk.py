@@ -31,14 +31,16 @@ def weights(V, part, J, long=False, T=None):
         W = np.where(soft[:, None], w[inv], W)
     return W / np.maximum(W.sum(1, keepdims=True), 1e-9)
 # ---------------------------------------------------------------- how the bones lie
-def ball(J): f = J['an' + 'L'][2] / .0822; return .118 * f, .022 * f          # the ball of the foot: metres before the ankle, metres over the ground
+def ball(J):
+    if 'foot' in J: return J['foot']['bx'], J['foot']['bz']
+    f = J['an' + 'L'][2] / .0822; return .118 * f, .022 * f          # the ball of the foot: metres before the ankle, metres over the ground
 PITCH = [(0, 19), (.045, 8), (.085, 0), (.36, 0), (.44, -9), (.52, -28), (.60, -54), (.645, -66), (.70, -58), (.78, -26), (.86, 2), (.93, 17), (1, 19)]          # the foot, degrees, toes up
 def smooth(L, t):
     from scipy.interpolate import PchipInterpolator
     x, y = np.array(L).T; return float(PchipInterpolator(x, y)(t))
 def foot(J, S, f):
     """where the ankle is, seen from the walking body, at the moment f of its own step (0: the heel comes down) -> x, z, degrees of the foot, degrees of the toes"""
-    bx, bz = ball(J); ha = J['anL'][2]; hb = -.0590 * ha / .0822; f = f % 1.; x0 = .245 * S
+    bx, bz = ball(J); ha = J['anL'][2]; hb = J['foot']['heel'] if 'foot' in J else -.0590 * ha / .0822; f = f % 1.; x0 = .245 * S
     def on(f):          # it stands: on the heel, flat, on the ball
         p = smooth(PITCH, f); a = np.radians(p); X = x0 - S * f; r = lambda x, z: (x * np.cos(a) - z * np.sin(a), x * np.sin(a) + z * np.cos(a))
         if p > 0: q = r(-hb, ha); return X + hb + q[0], q[1]
@@ -48,7 +50,7 @@ def foot(J, S, f):
     else:
         e = 1e-3; A, A1 = np.array(on(up)), np.array(on(up - e)); C, C1 = np.array(on(0.)), np.array(on(e)); T = 1 - up; u = (f - up) / T; m0, m1 = (A - A1) / e * T, (C1 - C) / e * T; h = (2 * u ** 3 - 3 * u * u + 1, u ** 3 - 2 * u * u + u, -2 * u ** 3 + 3 * u * u, u ** 3 - u * u); x, z = h[0] * A + h[1] * m0 * [1, .55] + h[2] * C + h[3] * m1 * [1, .3]
         k = ha / .0822; z = smooth([(up, A[1]), (.66, A[1] + .040 * k), (.71, A[1] + .040 * k), (.78, .158 * k), (.86, .122 * k), (.94, .104 * k), (1.0001, C[1])], f); a = np.radians(p); b = np.radians(min(p, 0) * step(f, .615, .72)) if p < 0 else a          # b: the toes
-        tip = bx * np.sin(a) + (bz - ha) * np.cos(a) + .094 * k * np.sin(b) - .9 * bz * np.cos(b); heel = hb * np.sin(a) - ha * np.cos(a); mid = bx * np.sin(a) - ha * np.cos(a); z = max(z, -min(tip, heel, mid) + .012 * np.sin(np.pi * u))          # nothing drags
+        tip = bx * np.sin(a) + (bz - ha) * np.cos(a) + (J['foot']['tip'] - bx if 'foot' in J else .094 * k) * np.sin(b) - .9 * bz * np.cos(b); heel = hb * np.sin(a) - ha * np.cos(a); mid = bx * np.sin(a) - ha * np.cos(a); z = max(z, -min(tip, heel, mid) + .012 * np.sin(np.pi * u))          # nothing drags
     toes = min(p, 0) * (1 - step(f, .615, .72)) if .3 < f < .75 else 0.; return x, z, p, p - toes if toes else p
 def turns(J, S, t):
     """how each bone is turned and where its joint is at the moment t (0 to 1)"""

@@ -6,7 +6,7 @@ A = [a for a in sys.argv[1:]]; opt = {A[i][2:]: A[i + 1] for i in range(len(A)) 
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 def plain(n, c, r=.6): m = bpy.data.materials.new(n); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (*c, 1); b.inputs['Roughness'].default_value = r; return m
 def mat(name):
-    m = plain(name, (1, 1, 1), .62); T_ = m.node_tree; b = T_.nodes['Principled BSDF']; P = os.path.join(HERE, 'pictures', name + '_stand_'); c = T_.nodes.new('ShaderNodeTexImage'); c.image = bpy.data.images.load(P + 'colour.jpg'); T_.links.new(c.outputs[0], b.inputs['Base Color']); return m
+    m = plain(name, (1, 1, 1), .62); T_ = m.node_tree; b = T_.nodes['Principled BSDF']; P = os.path.join(HERE, 'pictures', name + '_'); c = T_.nodes.new('ShaderNodeTexImage'); c.image = bpy.data.images.load(P + 'colour.jpg'); T_.links.new(c.outputs[0], b.inputs['Base Color']); return m
 def hair_mat(name):          # a hole or hair, nothing between: as a masked material does it
     m = plain(name + '_hair', (1, 1, 1), .58); T_ = m.node_tree; b = T_.nodes['Principled BSDF']; b.inputs['Specular IOR Level'].default_value = .3; c = T_.nodes.new('ShaderNodeTexImage'); c.image = bpy.data.images.load(os.path.join(HERE, 'pictures', name + '_hair.png')); T_.links.new(c.outputs[0], b.inputs['Base Color']); g = T_.nodes.new('ShaderNodeMath'); g.operation = 'GREATER_THAN'; g.inputs[1].default_value = .40; T_.links.new(c.outputs[1], g.inputs[0]); T_.links.new(g.outputs[0], b.inputs['Alpha']); return m
 def person(name, i, at):

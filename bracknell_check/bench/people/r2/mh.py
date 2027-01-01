@@ -64,20 +64,29 @@ class Human:
         for _ in range(12):          # as tall as he should be
             m = (lo + hi) / 2; V = g(m); t = np.ptp(V[:b.nbody, 1]) * .1; lo, hi = (m, hi) if t < p['tall'] else (lo, m)
         s.raw = V; s.height = m; s.low = V[:b.nbody, 1].min(); s.V = ours(V - [0, s.low, 0]); s.J = {k: s.V[i].mean(0) for k, i in b.joint.items()}
-    def put_on(s, path):
-        """a thing that is made for the body (hair, brows, eyes: .mhclo), on this body -> corners, its picture places, faces, face picture corners"""
-        d = os.path.dirname(path); R, W, D, sc, of, on = [], [], [], [1, 1, 1], None, False
+    def read(s, path):
+        """a .mhclo: which three corners of the body each of its corners follows, how much, how far off; the size it was made for; its net's file"""
+        if path in s.b.seen: return s.b.seen[path]
+        R, W, D, sc, of, on = [], [], [], [], None, False
         for l in open(path, encoding='utf-8', errors='ignore'):
             w = l.split()
             if not w or w[0].startswith('#'): continue
-            if w[0] in ('x_scale', 'y_scale', 'z_scale'): i = 'xyz'.index(w[0][0]); sc[i] = abs(s.raw[int(w[1]), i] - s.raw[int(w[2]), i]) / float(w[3]); continue
+            if w[0] in ('x_scale', 'y_scale', 'z_scale'): sc.append(('xyz'.index(w[0][0]), int(w[1]), int(w[2]), float(w[3]))); continue
             if w[0] == 'obj_file': of = w[1]; continue
             if w[0] == 'verts': on = True; continue
             if on:
                 if w[0].lstrip('-').isdigit() and len(w) == 1: R.append([int(w[0])] * 3); W.append([1, 0, 0]); D.append([0, 0, 0])
                 elif w[0].isdigit() and len(w) >= 6: R.append([int(x) for x in w[:3]]); W.append([float(x) for x in w[3:6]]); D.append([float(x) for x in w[6:9]] if len(w) >= 9 else [0, 0, 0])
-                elif w[0] in ('delete_verts', 'faces', 'weights', 'vertexboneweights_file'): on = False
-        R, W, D = np.array(R), np.array(W), np.array(D); X = (s.raw[R] * W[..., None]).sum(1) + D * sc; _, T, F, FT, _, _ = obj(os.path.join(d, of)); return ours(X - [0, s.low, 0]), T, F, FT
+                elif w[0] in ('delete_verts', 'faces', 'weights'): on = False
+        s.b.seen[path] = np.array(R), np.array(W), np.array(D), sc, os.path.join(os.path.dirname(path), of); return s.b.seen[path]
+    def put_on(s, path):
+        """a thing that is made for the body (clothes, hair, brows, eyes: .mhclo), on this body -> corners, its picture places, faces, face picture corners"""
+        R, W, D, sc, of = s.read(path); k = np.ones(3)
+        for i, a, b, l in sc: k[i] = abs(s.raw[a, i] - s.raw[b, i]) / l
+        X = (s.raw[R] * W[..., None]).sum(1) + D * k; _, T, F, FT, _, _ = obj(of); return ours(X - [0, s.low, 0]), T, F, FT
+    def follow(s, path):
+        """how much each corner of such a thing follows each bone"""
+        R, W, _, _, _ = s.read(path); _, B = s.weights(); w = np.clip(W, 0, None).astype(float); w /= np.maximum(w.sum(1, keepdims=True), 1e-9); return np.einsum('nk,nkb->nb', w, B[R])
     def weights(s):
         """MakeHuman's skeleton: how much each corner follows each bone -> names, (corners, bones)"""
         f = os.path.join(SAVE, 'weights.npz')
