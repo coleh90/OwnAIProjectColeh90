@@ -4,7 +4,7 @@
   "seconds": 0.99,
   "tall": 1.68,
   "materials": [
-   "person_woman_30_stand",
+   "person_woman_30",
    "person_woman_30_hair"
   ]
  },
@@ -13,7 +13,7 @@
   "seconds": 1.06,
   "tall": 1.8,
   "materials": [
-   "person_man_36_stand",
+   "person_man_36",
    "person_man_36_hair"
   ]
  },
@@ -22,7 +22,7 @@
   "seconds": 1.03,
   "tall": 1.76,
   "materials": [
-   "person_man_55_stand",
+   "person_man_55",
    "person_man_55_hair"
   ]
  },
@@ -31,7 +31,7 @@
   "seconds": 0.95,
   "tall": 1.62,
   "materials": [
-   "person_woman_62_stand",
+   "person_woman_62",
    "person_woman_62_hair"
   ]
  },
@@ -40,8 +40,7 @@
   "seconds": 1.08,
   "tall": 1.84,
   "materials": [
-   "person_man_28_stand",
-   "person_man_28_hair"
+   "person_man_28"
   ]
  },
  "woman_42": {
@@ -49,7 +48,7 @@
   "seconds": 0.96,
   "tall": 1.64,
   "materials": [
-   "person_woman_42_stand",
+   "person_woman_42",
    "person_woman_42_hair"
   ]
  },
@@ -58,7 +57,7 @@
   "seconds": 1.0,
   "tall": 1.71,
   "materials": [
-   "person_man_71_stand"
+   "person_man_71"
   ]
  },
  "woman_25": {
@@ -66,8 +65,26 @@
   "seconds": 0.94,
   "tall": 1.6,
   "materials": [
-   "person_woman_25_stand",
+   "person_woman_25",
    "person_woman_25_hair"
+  ]
+ },
+ "player": {
+  "stride": 1.465,
+  "seconds": 1.11,
+  "tall": 1.89,
+  "materials": [
+   "person_player",
+   "person_player_hair"
+  ]
+ },
+ "player_hoodie": {
+  "stride": 1.465,
+  "seconds": 1.11,
+  "tall": 1.89,
+  "materials": [
+   "person_player_hoodie",
+   "person_player_hoodie_hair"
   ]
  }
 }

@@ -34,13 +34,13 @@ def gaps(V, T, spots, seed=0, each=1500, skin=None):
                 if skin is None or skin[i]: wrong.append((name, [round(float(q), 3) for q in h]))
                 else: cloth += 1
     return n, wrong, cloth
-def shines(V, T, vp, seed=1, each=12000):
-    """does skin come through the cloth?  From 12 mm before the top's cloth, 3 cm and more from its edges, straight in: what comes first must be cloth -> where not"""
+def shines(V, T, vp, quiet=None, seed=1, each=12000):
+    """does skin come through the cloth?  From 12 mm before the top's cloth, 3 cm and more from its edges, straight in: what comes first must be cloth -> where not.  quiet: triangles that don't count"""
     w = vp[T[:, 0]]; top = np.flatnonzero(w == 'top'); q, inv = np.unique(np.round(V, 4), axis=0, return_inverse=True); inv = inv.ravel(); e = np.sort(np.concatenate([inv[T[top]][:, [0, 1]], inv[T[top]][:, [1, 2]], inv[T[top]][:, [2, 0]]]), 1); k, n = np.unique(e, axis=0, return_counts=True); k = k[n == 1]; rim = np.concatenate([q[k[:, 0]] * (1 - f) + q[k[:, 1]] * f for f in (0, .33, .67)]) if len(k) else np.zeros((1, 3)) + 99
-    r = np.random.default_rng(seed); A = V[T[top]]; c = np.cross(A[:, 1] - A[:, 0], A[:, 2] - A[:, 0]); a = np.linalg.norm(c, axis=1); i = r.choice(len(top), each, p=a / a.sum()); b = r.dirichlet([1, 1, 1], each); P = (A[i] * b[..., None]).sum(1); N = c[i] / np.maximum(a[i], 1e-12)[:, None]; far = np.sqrt(((P[:, None] - rim[None, ::4]) ** 2).sum(2)).min(1) > .03; B = tree(V, T); out = []
+    r = np.random.default_rng(seed); A = V[T[top]]; c = np.cross(A[:, 1] - A[:, 0], A[:, 2] - A[:, 0]); a = np.linalg.norm(c, axis=1); i = r.choice(len(top), each, p=a / a.sum()); b = r.dirichlet([1, 1, 1], each); P = (A[i] * b[..., None]).sum(1); N = c[i] / np.maximum(a[i], 1e-12)[:, None]; quiet = np.zeros(len(T), bool) if quiet is None else quiet; far = (np.sqrt(((P[:, None] - rim[None, ::4]) ** 2).sum(2)).min(1) > .03) & ~quiet[top[i]]; B = tree(V, T); out = []
     for p, m in zip(P[far], N[far]):
         h, n_, j, l = B.ray_cast(Vector(p + m * .012), Vector(-m), .030)
-        if h is not None and w[j] in ('head', 'handL', 'handR') and n_.dot(Vector(m)) > .2: out.append([round(float(x), 3) for x in p])
+        if h is not None and not quiet[j] and w[j] in ('head', 'handL', 'handR') and n_.dot(Vector(m)) > .2: out.append([round(float(x), 3) for x in p])
     return out
 SKIN = ('head', 'handL', 'handR', 'eyeL', 'eyeR')
 def parts(J, q): V, T = np.array(q['v'], float), np.array(q['f']); W = np.array(J['parts'])[np.array(q['part'])]; vp = np.empty(len(V), object); vp[T.ravel()] = np.repeat(W, 3); return V, T, vp
@@ -82,7 +82,9 @@ def walkers(f='walkers.json.gz', most=7000):
                     z = B.find_nearest(Vector(x), .06)
                     if z[0] is not None: d.append((Vector(x) - z[0]).dot(z[1]))
                 deep = max(deep, float(np.sum(np.array(d) < -.012)) / len(HA[i][::3]) if d else 0.)
-        sh_ = [shines(X, T, vp) for X in [V] + [A[i] for i in range(0, len(A), 6)]]; must(max(map(len, sh_)) <= 4, '%s: skin comes through the cloth at %s of 12,000 places (standing, and at four moments of the step)' % (k, [len(x) for x in sh_]))
+        mid = V[T].mean(1); w_ = vp[T[:, 0]]; nk = q['marks']['neck']; quiet = (w_ == 'top') & (mid[:, 2] > nk[2] - .22) & (np.abs(mid[:, 1]) < .065) & (mid[:, 0] > nk[0] + .02) if k not in ('SM_Walker_man_28', 'SM_Walker_player', 'SM_Walker_player_hoodie') else np.zeros(len(T), bool)          # behind an open collar cloth goes on behind the skin
+        for s in 'LR': quiet |= (w_ == 'hand' + s) & (mid[:, 2] < q['marks']['wrist' + s][2] + .01)          # a hand that brushes past a jacket is no hole in it
+        sh_ = [shines(X, T, vp, quiet) for X in [V] + [A[i] for i in range(0, len(A), 6)]]; must(max(map(len, sh_)) <= 4, '%s: skin comes through the cloth at %s of 12,000 places (standing, and at four moments of the step)' % (k, [len(x) for x in sh_]))
         feet = np.isin(vp, ['shoeL', 'shoeR']); slide = []
         for i in range(len(A)):
             a, b = A[i], A[(i + 1) % len(A)]; m = feet & (a[:, 2] < .012) & (b[:, 2] < .012)
