@@ -74,4 +74,9 @@
 - From a second point at 51.41846, -0.75003 (Street View, Jun 2019): two curved ramp forms are visible behind the slats, but rising or falling cannot be told; the slats run continuously with no gaps and no sloping deck edge shows. No cars on the decks in either view.
 - Films of somebody driving in: none found; a search of video and review pages brought written reviews only, one of which describes a driver queuing on the ramps when leaving, which does not say which ramp is which. Which one goes up and which down: hidden from the road.
 
+14. **The Avenue car park from Millennium Way.**
+- From 51.41875, -0.74959 looking south (Street View, May 2025): four tiers of vertical timber-look slats run from the roof down, with thin dark horizontal bands between them (the deck edges); the tiers read even, and the lowest is not taller than the rest. Under the lowest band there are no more slats: a dense dark green hedge runs along the base, and the central section between the two slatted faces is a dark grey wall with a closed dark shutter-style opening (a ramp or service entrance), with climbing green plants over a diagonal brace frame.
+- From 51.41867, -0.74967 (Street View, Jun 2019): the same four tiers with the dark bands between; the base is again hedge, with the dark grey louvred panel in the middle; the slats stand straight and evenly spaced, no leaning or out-of-line gaps, and no cars on the decks.
+- Building work: none visible on the front in either picture. The newest imagery found at this front is May 2025, so if work has started since, it does not show in what I can open.
+
 Beside the question: a 980-space car park closed for good because 1970s concrete cannot carry today's heavier cars, and its site is already promised to flats.
