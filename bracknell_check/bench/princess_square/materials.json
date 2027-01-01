@@ -1,0 +1,649 @@
+[
+ {
+  "name": "line_yellow",
+  "colour": [
+   212,
+   172,
+   46
+  ],
+  "roughness": 0.6,
+  "what": "yellow paint on the floor"
+ },
+ {
+  "name": "white",
+  "colour": [
+   226,
+   226,
+   221
+  ],
+  "roughness": 0.45,
+  "what": "white paint on steel"
+ },
+ {
+  "name": "black",
+  "colour": [
+   26,
+   26,
+   27
+  ],
+  "roughness": 0.6,
+  "what": "black rubber and plastic"
+ },
+ {
+  "name": "lift_steel",
+  "colour": [
+   172,
+   174,
+   176
+  ],
+  "roughness": 0.28,
+  "what": "brushed steel of the lift doors",
+  "metal": true
+ },
+ {
+  "name": "lamp",
+  "colour": [
+   255,
+   247,
+   226
+  ],
+  "roughness": 0.4,
+  "what": "the shining part of a strip lamp: it should glow, 4000 K",
+  "glow": 14.0
+ },
+ {
+  "name": "floor_tiles",
+  "colour": [
+   222,
+   220,
+   214
+  ],
+  "roughness": 0.26,
+  "what": "large tiles, white with light and middle grey ones; u along the tiles",
+  "picture": "pictures/floor_colour.jpg",
+  "tile_m": [
+   7.2,
+   7.2
+  ]
+ },
+ {
+  "name": "wall_white",
+  "colour": [
+   238,
+   237,
+   233
+  ],
+  "roughness": 0.78,
+  "what": "white walls and ceilings"
+ },
+ {
+  "name": "slats",
+  "colour": [
+   206,
+   205,
+   201
+  ],
+  "roughness": 0.7,
+  "what": "ceiling of fine white slats, black between them; they run along v",
+  "picture": "pictures/slats_colour.jpg",
+  "normal": "pictures/slats_normal.jpg",
+  "tile_m": [
+   0.4,
+   0.4
+  ]
+ },
+ {
+  "name": "black_slot",
+  "colour": [
+   12,
+   12,
+   13
+  ],
+  "roughness": 0.75,
+  "what": "the black slots in the ceiling, black grilles, the dark behind the timber slats"
+ },
+ {
+  "name": "spot",
+  "colour": [
+   255,
+   246,
+   226
+  ],
+  "roughness": 0.4,
+  "what": "small round lamps: they glow, 3500 K",
+  "glow": 30.0
+ },
+ {
+  "name": "timber",
+  "colour": [
+   150,
+   101,
+   64
+  ],
+  "roughness": 0.55,
+  "what": "slats of the band, the pilasters, the escalators: warm brown timber; grain along v",
+  "picture": "pictures/timber_colour.jpg",
+  "tile_m": [
+   1.0,
+   2.0
+  ]
+ },
+ {
+  "name": "gold",
+  "colour": [
+   205,
+   158,
+   84
+  ],
+  "roughness": 0.42,
+  "what": "the frames hanging in the lanterns: aluminium that looks like golden timber",
+  "metal": true
+ },
+ {
+  "name": "ring_dark",
+  "colour": [
+   72,
+   44,
+   30
+  ],
+  "roughness": 0.45,
+  "what": "the lowest frame, dark brown"
+ },
+ {
+  "name": "led",
+  "colour": [
+   255,
+   190,
+   214
+  ],
+  "roughness": 0.4,
+  "what": "rows of lamps along the frames: they glow in the colour of the hour",
+  "glow": 6.0
+ },
+ {
+  "name": "sheets",
+  "colour": [
+   196,
+   196,
+   196
+  ],
+  "roughness": 0.45,
+  "what": "sloping sheets of the lanterns, white metal with small holes, trees where the holes are missing; they glow in the colour of the hour, strongest at their lower edge (v = 0)",
+  "picture": "pictures/sheets_colour.jpg",
+  "tile_m": [
+   8.6,
+   6.6
+  ],
+  "glow": 1.0
+ },
+ {
+  "name": "sheet_back",
+  "colour": [
+   96,
+   98,
+   102
+  ],
+  "roughness": 0.7,
+  "what": "their backs"
+ },
+ {
+  "name": "steel_tube",
+  "colour": [
+   62,
+   64,
+   70
+  ],
+  "roughness": 0.38,
+  "what": "steel tubes and the bars of the glass roofs, dark",
+  "metal": true
+ },
+ {
+  "name": "lantern_glass",
+  "colour": [
+   176,
+   200,
+   214
+  ],
+  "roughness": 0.08,
+  "what": "glass roof over the lanterns, see-through.  If your outside has a closed roof there, let it glow by day",
+  "see_through": true
+ },
+ {
+  "name": "dark_panel",
+  "colour": [
+   30,
+   32,
+   40
+  ],
+  "roughness": 0.6,
+  "what": "dark triangles at the ends of the eastern lantern"
+ },
+ {
+  "name": "rail_glass",
+  "colour": [
+   206,
+   226,
+   220
+  ],
+  "roughness": 0.05,
+  "what": "glass round the opening, along the escalators, in doors: see-through, a little green",
+  "see_through": true
+ },
+ {
+  "name": "oak_rail",
+  "colour": [
+   170,
+   124,
+   74
+  ],
+  "roughness": 0.4,
+  "what": "handrails, oak"
+ },
+ {
+  "name": "brushed",
+  "colour": [
+   176,
+   178,
+   180
+  ],
+  "roughness": 0.32,
+  "what": "brushed steel: skirtings, feet of the pilasters, escalators",
+  "metal": true
+ },
+ {
+  "name": "esc_step",
+  "colour": [
+   104,
+   106,
+   110
+  ],
+  "roughness": 0.45,
+  "what": "steps of the escalators, grooved metal",
+  "metal": true
+ },
+ {
+  "name": "rubber",
+  "colour": [
+   18,
+   18,
+   19
+  ],
+  "roughness": 0.5,
+  "what": "black handrails of the escalators"
+ },
+ {
+  "name": "mat",
+  "colour": [
+   58,
+   59,
+   62
+  ],
+  "roughness": 0.95,
+  "what": "dark mats"
+ },
+ {
+  "name": "line_light",
+  "colour": [
+   255,
+   250,
+   236
+  ],
+  "roughness": 0.4,
+  "what": "lines of light along the escalators",
+  "glow": 8.0
+ },
+ {
+  "name": "front_dark",
+  "colour": [
+   34,
+   35,
+   38
+  ],
+  "roughness": 0.45,
+  "what": "frames of shop fronts, dark"
+ },
+ {
+  "name": "front_white",
+  "colour": [
+   232,
+   232,
+   230
+  ],
+  "roughness": 0.45,
+  "what": "white frames, posts of windows"
+ },
+ {
+  "name": "shop_glass",
+  "colour": [
+   214,
+   224,
+   224
+  ],
+  "roughness": 0.04,
+  "what": "shop windows, clear glass",
+  "see_through": true
+ },
+ {
+  "name": "dark_glass",
+  "colour": [
+   16,
+   18,
+   22
+  ],
+  "roughness": 0.06,
+  "what": "dark glass one cannot see through: the gym, the lift doors' surrounds"
+ },
+ {
+  "name": "shutter",
+  "colour": [
+   216,
+   216,
+   213
+  ],
+  "roughness": 0.5,
+  "what": "roller shutters, white",
+  "normal": "pictures/shutter_normal.jpg",
+  "tile_m": [
+   0.3,
+   0.3
+  ]
+ },
+ {
+  "name": "shutter_dark",
+  "colour": [
+   44,
+   42,
+   42
+  ],
+  "roughness": 0.5,
+  "what": "roller shutters, dark",
+  "normal": "pictures/shutter_normal.jpg",
+  "tile_m": [
+   0.3,
+   0.3
+  ]
+ },
+ {
+  "name": "shop_wall",
+  "colour": [
+   226,
+   224,
+   219
+  ],
+  "roughness": 0.8,
+  "what": "walls inside the shops"
+ },
+ {
+  "name": "shop_floor",
+  "colour": [
+   168,
+   160,
+   148
+  ],
+  "roughness": 0.55,
+  "what": "floors inside the shops"
+ },
+ {
+  "name": "shelf",
+  "colour": [
+   222,
+   222,
+   218
+  ],
+  "roughness": 0.55,
+  "what": "shelves, counters, white"
+ },
+ {
+  "name": "counter",
+  "colour": [
+   120,
+   84,
+   54
+  ],
+  "roughness": 0.5,
+  "what": "counters and tables, timber"
+ },
+ {
+  "name": "chair",
+  "colour": [
+   40,
+   41,
+   45
+  ],
+  "roughness": 0.6,
+  "what": "chairs, dark"
+ },
+ {
+  "name": "goods",
+  "colour": [
+   150,
+   130,
+   110
+  ],
+  "roughness": 0.55,
+  "what": "shelves with goods",
+  "picture": "pictures/goods_colour.jpg",
+  "tile_m": [
+   2.0,
+   2.0
+  ]
+ },
+ {
+  "name": "clothes",
+  "colour": [
+   130,
+   110,
+   110
+  ],
+  "roughness": 0.85,
+  "what": "clothes on rails",
+  "picture": "pictures/clothes_colour.jpg",
+  "tile_m": [
+   2.0,
+   2.0
+  ]
+ },
+ {
+  "name": "books",
+  "colour": [
+   130,
+   110,
+   90
+  ],
+  "roughness": 0.8,
+  "what": "shelves with books",
+  "picture": "pictures/books_colour.jpg",
+  "tile_m": [
+   2.0,
+   2.0
+  ]
+ },
+ {
+  "name": "cards",
+  "colour": [
+   160,
+   140,
+   130
+  ],
+  "roughness": 0.6,
+  "what": "greeting cards, games",
+  "picture": "pictures/cards_colour.jpg",
+  "tile_m": [
+   2.0,
+   2.0
+  ]
+ },
+ {
+  "name": "keys",
+  "colour": [
+   196,
+   170,
+   50
+  ],
+  "roughness": 0.5,
+  "what": "a yellow board with keys",
+  "picture": "pictures/keys_colour.jpg",
+  "tile_m": [
+   1.0,
+   1.0
+  ]
+ },
+ {
+  "name": "screen",
+  "colour": [
+   24,
+   104,
+   170
+  ],
+  "roughness": 0.25,
+  "what": "the screen with the buses: it glows",
+  "picture": "pictures/screen_colour.jpg",
+  "tile_m": [
+   1.6,
+   0.9
+  ],
+  "glow": 2.0
+ },
+ {
+  "name": "mirror",
+  "colour": [
+   200,
+   206,
+   208
+  ],
+  "roughness": 0.03,
+  "what": "mirrors"
+ },
+ {
+  "name": "poster",
+  "colour": [
+   236,
+   234,
+   228
+  ],
+  "roughness": 0.6,
+  "what": "plain light boards"
+ },
+ {
+  "name": "s_red",
+  "colour": [
+   168,
+   22,
+   40
+  ],
+  "roughness": 0.45,
+  "what": "sign"
+ },
+ {
+  "name": "s_teal",
+  "colour": [
+   12,
+   98,
+   108
+  ],
+  "roughness": 0.45,
+  "what": "sign"
+ },
+ {
+  "name": "s_blue",
+  "colour": [
+   20,
+   74,
+   152
+  ],
+  "roughness": 0.45,
+  "what": "sign"
+ },
+ {
+  "name": "s_black",
+  "colour": [
+   26,
+   24,
+   26
+  ],
+  "roughness": 0.45,
+  "what": "sign"
+ },
+ {
+  "name": "s_plum",
+  "colour": [
+   74,
+   18,
+   46
+  ],
+  "roughness": 0.5,
+  "what": "sign, and the dark wall at the lifts"
+ },
+ {
+  "name": "s_green",
+  "colour": [
+   108,
+   134,
+   30
+  ],
+  "roughness": 0.5,
+  "what": "green signs that hang over the ways"
+ },
+ {
+  "name": "s_lime",
+  "colour": [
+   156,
+   192,
+   36
+  ],
+  "roughness": 0.5,
+  "what": "lime green walls by the lifts upstairs"
+ },
+ {
+  "name": "s_cream",
+  "colour": [
+   232,
+   224,
+   204
+  ],
+  "roughness": 0.5,
+  "what": "sign"
+ },
+ {
+  "name": "s_orange",
+  "colour": [
+   214,
+   104,
+   28
+  ],
+  "roughness": 0.45,
+  "what": "sign"
+ },
+ {
+  "name": "portal_metal",
+  "colour": [
+   170,
+   184,
+   204
+  ],
+  "roughness": 0.35,
+  "what": "light blue-grey metal of the frame over the doors on Braccan Walk",
+  "metal": true
+ },
+ {
+  "name": "larch",
+  "colour": [
+   188,
+   170,
+   144
+  ],
+  "roughness": 0.7,
+  "what": "upright boards over the doors, pale timber; grain along v"
+ },
+ {
+  "name": "violet",
+  "colour": [
+   196,
+   92,
+   232
+  ],
+  "roughness": 0.4,
+  "what": "thin lines of violet light between them: they glow",
+  "glow": 5.0
+ }
+]

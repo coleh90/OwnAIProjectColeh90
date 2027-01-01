@@ -1,6 +1,6 @@
 """Tests for the insides of the car parks (jobs 38 to 40).  They read only the files in out/ and what one drives and walks (routes.json), not the script that made the shapes.
     python kit_test.py <folder> <most triangles> <bays wanted, 0 = not known> [car] [walk] [solid] [bays] [file=<name>] [also=<name>]          Python 3.11, pip install bpy numpy shapely
-file: another file in out/ than the first one that is no 'outside'; also: a second file that is laid over it, for instance the outside over the inside
+file: another file in out/ than the first one that is no 'outside'; also: a second file that is laid over it, for instance the outside over the inside; list=1: every pair of materials that share a plane, with how many places
 
 solid   every body is closed and the right way out; what is flat (paint, letters, the shining side of a lamp) lies 3 to 12 mm before a body; no two materials look the same way in one plane less than 5 mm apart
 bays    2.4 x 4.8 m, on the floor, none in another, and a car of 1.85 x 4.4 m stands in each without touching anything; how many
@@ -70,6 +70,7 @@ def solid():
             m = m + nn * (max(h) + .004)
             if inside(body, m): hidden += 1; continue
             twice.append((PN[PC[g[x]]], MN[MAT[g[x]]], PN[PC[g[y]]], MN[MAT[g[y]]], np.round(m + O, 2).tolist(), round(abs(h[0] - h[1]) * 1e3, 1)))
+    if 'list' in OPT: [print('      %4d x %s, e.g. %s, %.1f mm' % (k, ' / '.join(' '.join(q) for q in (t[:2], t[2:4])), *next(u[4:] for u in twice if u[:4] == t))) for t, k in collections.Counter(u[:4] for u in twice).most_common()]
     must(not same, '%d places painted twice: %s' % (len(same), same[:5]))
     must(not twice, '%d places where two materials lie in one plane: %s' % (len(twice), [t for i, t in enumerate(twice) if t[:4] not in [u[:4] for u in twice[:i]]][:16])); print('   two materials in one plane, less than 5 mm apart: %d places one can see (%d more inside other bodies)' % (len(twice), hidden))
 def inside(t, p):
