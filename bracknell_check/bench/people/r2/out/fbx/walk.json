@@ -1,0 +1,73 @@
+{
+ "woman_30": {
+  "stride": 1.302,
+  "seconds": 0.99,
+  "tall": 1.68,
+  "materials": [
+   "person_woman_30_stand",
+   "person_woman_30_hair"
+  ]
+ },
+ "man_36": {
+  "stride": 1.395,
+  "seconds": 1.06,
+  "tall": 1.8,
+  "materials": [
+   "person_man_36_stand",
+   "person_man_36_hair"
+  ]
+ },
+ "man_55": {
+  "stride": 1.364,
+  "seconds": 1.03,
+  "tall": 1.76,
+  "materials": [
+   "person_man_55_stand",
+   "person_man_55_hair"
+  ]
+ },
+ "woman_62": {
+  "stride": 1.256,
+  "seconds": 0.95,
+  "tall": 1.62,
+  "materials": [
+   "person_woman_62_stand",
+   "person_woman_62_hair"
+  ]
+ },
+ "man_28": {
+  "stride": 1.426,
+  "seconds": 1.08,
+  "tall": 1.84,
+  "materials": [
+   "person_man_28_stand",
+   "person_man_28_hair"
+  ]
+ },
+ "woman_42": {
+  "stride": 1.271,
+  "seconds": 0.96,
+  "tall": 1.64,
+  "materials": [
+   "person_woman_42_stand",
+   "person_woman_42_hair"
+  ]
+ },
+ "man_71": {
+  "stride": 1.325,
+  "seconds": 1.0,
+  "tall": 1.71,
+  "materials": [
+   "person_man_71_stand"
+  ]
+ },
+ "woman_25": {
+  "stride": 1.24,
+  "seconds": 0.94,
+  "tall": 1.6,
+  "materials": [
+   "person_woman_25_stand",
+   "person_woman_25_hair"
+  ]
+ }
+}
