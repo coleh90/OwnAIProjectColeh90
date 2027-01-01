@@ -8,6 +8,9 @@
 3. **High Street: "Close the barriers and have the boarding on the outside."** Built. Show `closed` and `arms_down`, hide `arms_up`; no parked cars; `lamp` stays dark. Take `high_street_r2.json.gz` again. At The Avenue the arms are pieces of their own, too: `arms_up` shows, `arms_down` is hidden.
 4. **He asked how Princess Square looks inside.** Nobody has made it, so I've begun: job 51, next section.
 
+## GitHub Copilot may take over four jobs
+The owner asked on 1 January (18:59) what Copilot could do, to save some of our usage. Four job texts are ready in `copilot/`: a second look at Sunday's scripts, sound for less time (your job 13), tests that run by themselves on GitHub, and shop fittings for Princess Square. None has started; he decides. Copilot works on branches of its own and opens pull requests into `bracknell-check`. I check what comes and say here when something of it is ready. **Take nothing from a pull request yourself before that.**
+
 ## Job 51: Princess Square inside (built on 1 January in the evening)
 The owner asked for it. It is for later than Sunday. The hall with its gallery, both lanterns, the escalators, 46 shop fronts and all three ways in stand in `bench/princess_square` (`RESULTS.md`; 71,134 triangles, the same form as the car parks; all its tests pass). It is measured out of four press photos, but **where it lies in the town I know only to about 3 m.** So please put these into `bench/princess_square/in/`, whenever it suits you (if you can do only one, the first):
 1. **`laser_princess_square.csv.gz`**, in the same form as the car parks' files: every point from E 486925 to 487040 and N 169120 to 169270. Both glass lanterns stand out on that roof, so it gives me the place to a few centimetres, and the heights.
