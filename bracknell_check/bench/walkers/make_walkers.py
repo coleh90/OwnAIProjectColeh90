@@ -17,6 +17,7 @@ from shapely import contains_xy
 from ways import Ways, Edge, uu, E0, N0, HERE, B
 from clear import Traffic, DT, HOUR
 NEAR = .58          # m, the least distance between the middles of two people (two who go together: .55)
+BUS = .45          # m, the least distance between the middle of somebody and a bus that drives by
 STEP = .25          # m between the points of a way
 STOP = .8; GO = .8          # s to come to a stand, s to be at full pace again: the movements 'stop' and 'go' of the figures take as long
 PATIENCE = 100.0          # s that somebody waits at a kerb at most
@@ -90,6 +91,8 @@ class Nobody(Exception): pass
 class Person:
     """one hour of somebody: pieces of way, and when he is how far (at: metres, second; a stand is two entries at one place)"""
     def __init__(s, fig, v, t0=0.0, begin=0): s.fig, s.v, s.t0, s.t = fig, v, t0, t0; s.P = []; s.at = [(0.0, t0)]; s.m = 0.0; s.free = 0.0; s.stands = []; s.cross = []; s.begin, s.end = begin, 0; s.bump = []; s.left = .4; s.side = 0.0; s.what = ''          # free: metres since he had to be somewhere at a given second; begin, end: 0 in the open, 1 at a door; left: how far he keeps to the left; side: where he goes on a square
+    def mark(s): return len(s.P), list(s.at), s.m, s.t, s.free, len(s.stands), len(s.cross), len(s.bump)
+    def back(s, k): del s.P[k[0]:], s.stands[k[5]:], s.cross[k[6]:], s.bump[k[7]:]; s.at = list(k[1]); s.m, s.t, s.free = k[2:5]
     def add(s, pts, kind, edge=None):
         pts = np.asarray(pts, float); L = float(np.hypot(*np.diff(pts, axis=0).T).sum()); s.P.append((pts, kind, s.m, edge)); s.m += L; return L
     def go(s, L, v=None): s.t += L / (v or s.v); s.at.append((s.m, s.t)); s.free += L
@@ -123,22 +126,27 @@ def walk(W, X, p, R, until=HOUR):
 def soft(a, metres):
     """the mean over so many metres either side, nearer ones count more"""
     n = max(1, int(round(metres / STEP))); k = np.r_[np.arange(1, n + 1), np.arange(n + 1, 0, -1)].astype(float); k /= k.sum(); return np.convolve(np.pad(a, (n, n), mode='edge'), k, 'valid')
-def line(p, W):
-    """his way: points every STEP metres, which way is left, how far he may go to either side (lo, hi), and how far he goes by himself (w)"""
-    P = np.vstack([q[0] for q in p.P]); keep = np.r_[True, np.hypot(*np.diff(P, axis=0).T) > 1e-6]; P = P[keep]; c = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; m = np.arange(0.0, c[-1] + STEP, STEP); C = np.c_[np.interp(m, c, P[:, 0]), np.interp(m, c, P[:, 1])]
-    n = len(m); lo = np.zeros(n); hi = np.zeros(n); w = np.zeros(n); wide = np.zeros(n, bool); firm = np.zeros(n, bool); at = [q[2] for q in p.P] + [1e9]
-    for (pts, kind, m0, edge), m1 in zip(p.P, at[1:]):
+def line(p, W, since=0.0):
+    """his way from metre 'since' on: points every STEP metres, which way is left, how far he may go to either side (lo, hi), and how far he goes by himself (w)"""
+    k0 = max(0, next((k for k in range(len(p.P) - 1, -1, -1) if p.P[k][2] <= since), 0)); Q = p.P[k0:]; m_ = Q[0][2]; P = np.vstack([q[0] for q in Q]); keep = np.r_[True, np.hypot(*np.diff(P, axis=0).T) > 1e-6]; P = P[keep]; c = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))] + m_; m = np.arange(m_, c[-1] + STEP, STEP); C = np.c_[np.interp(m, c, P[:, 0]), np.interp(m, c, P[:, 1])]
+    n = len(m); lo = np.zeros(n); hi = np.zeros(n); w = np.zeros(n); wide = np.zeros(n, bool); firm = np.zeros(n, bool); at = [q[2] for q in Q] + [1e9]
+    for (pts, kind, m0, edge), m1 in zip(Q, at[1:]):
         z = slice(*np.searchsorted(m, (m0, m1)))
         if edge is None: firm[z] = True; continue
         R, inside, h = W.room(edge[0]); L = W.edges[edge[0]].L; u = np.linspace(0, L, len(R)); x = m[z] - m0; x = L - x if edge[1] else x; a, b = np.interp(x, u, R[:, 0]), np.interp(x, u, R[:, 1]); lo[z], hi[z] = (-b, -a) if edge[1] else (a, b); w[z] = h; wide[z] = inside
     low, high = lo.copy(), hi.copy(); k = int(2.0 / STEP); lo = maximum_filter1d(lo, 2 * k + 1, mode='nearest'); hi = minimum_filter1d(hi, 2 * k + 1, mode='nearest'); mid = (lo + hi) / 2; x = lo > hi; lo[x] = hi[x] = mid[x]          # the narrowest within 2 m
     S = np.c_[soft(C[:, 0], 1.25), soft(C[:, 1], 1.25)]; S[firm] = C[firm] * .5 + S[firm] * .5; S[0], S[-1] = C[0], C[-1]; d = np.gradient(S, axis=0); l = np.maximum(np.hypot(d[:, 0], d[:, 1]), 1e-6); d = np.c_[soft(d[:, 0] / l, .75), soft(d[:, 1] / l, .75)]; l = np.maximum(np.hypot(d[:, 0], d[:, 1]), .25); return dict(m=m, S=S, left=np.c_[d[:, 1], -d[:, 0]] / l[:, None], lo=lo, hi=hi, low=np.minimum(low, high), high=np.maximum(low, high), w=w, wide=wide)
-def track(p, L):
-    """(first quarter second, x, y, metres) for the time that he is there"""
+def track(p, L, t0=None):
+    """(first quarter second, x, y, metres) for the time that he is there, or from second t0 on"""
     o = np.clip(np.where(L['wide'], p.side, np.minimum(p.left, L['w'])), L['lo'], L['hi']); o = soft(o, 2.0)
     for a, b, h in p.bump: f = np.clip(np.minimum((L['m'] - a) / 3.0 + 1, (b - L['m']) / 3.0 + 1), 0, 1); o = o + h * f * f * (3 - 2 * f)
     o = np.clip(o, L['low'], L['high'])
-    T = L['S'] + L['left'] * o[:, None]; T = np.c_[soft(T[:, 0], .5), soft(T[:, 1], .5)]; A = np.array(p.at); k0 = int(math.ceil(p.t0 / DT)); k1 = min(int(HOUR / DT), int(p.at[-1][1] / DT) + 1); t = np.arange(k0, k1) * DT; u = A[:, 1] + np.arange(len(A)) * 1e-7; m = np.interp(t, u, A[:, 0])
+    T = L['S'] + L['left'] * o[:, None]
+    for _ in range(9):          # where he turns round, left becomes right: nearer to the line there, so that he needn't hurry from one side to the other
+        f = np.hypot(*np.diff(T, axis=0, append=T[-1:]).T) > STEP * 1.3
+        if not f.any(): break
+        o = o * soft(np.where(maximum_filter1d(f, 13, mode='nearest'), .6, 1.0), 1.5); T = L['S'] + L['left'] * o[:, None]
+    T = np.c_[soft(T[:, 0], .5), soft(T[:, 1], .5)]; A = np.array(p.at); k0 = int(math.ceil((p.t0 if t0 is None else max(p.t0, t0)) / DT)); k1 = min(int(HOUR / DT), int(p.at[-1][1] / DT) + 1); t = np.arange(k0, k1) * DT; u = A[:, 1] + np.arange(len(A)) * 1e-7; m = np.interp(t, u, A[:, 0])
     for M, a, b, yaw in p.stands:          # slowing down and setting off
         for z, t0, t1, g in (((t > a - STOP) & (t < a), a - STOP, a, lambda x: -x * x / (2 * STOP) * v), ((t > b) & (t < b + GO), b, b + GO, lambda x: x * x / (2 * GO) * v)):
             if z.any(): e = (t0 if t1 == a else t1); v = abs(M - np.interp(e, u, A[:, 0])) / (STOP / 2 if t1 == a else GO / 2); m[z] = M + g((a - t[z]) if t1 == a else (t[z] - b))
@@ -153,29 +161,48 @@ class Crowd:
     def pace(s, f): F = s.F[f]; return F['stride'] / F['seconds'] * F['slow'] * s.q.uniform(.92, 1.09)
     def person(s, t0=0.0, begin=0, what=''):
         f = s.figure(); p = Person(f, s.pace(f), t0, begin); p.left = s.q.uniform(.25, .55); p.side = s.q.uniform(-3.2, 3.2); p.what = what; p.g = s.q.randrange(6); return p
-    def put(s, p, tries=16):
-        """into the crowd, if he comes near nobody: where he would, he goes round"""
-        L = line(p, s.W); g = NEAR + .09; seen = collections.Counter()
-        for k in range(tries):
-            k0, x, y, m = track(p, L); n = len(x)
-            if n < 8: raise Nobody('too short')
-            z = slice(k0, k0 + n); far = (s.x[:len(s.who), z][:, ::8] - x[::8]) ** 2 + (s.y[:len(s.who), z][:, ::8] - y[::8]) ** 2; I = np.flatnonzero((far < 49.0).any(1)) if len(far) else []; J = np.minimum((m / STEP).astype(int), len(L['m']) - 1); l = L['left'][J]; new = []
-            for i in I:
-                dx, dy = s.x[i, z] - x, s.y[i, z] - y; c = np.flatnonzero(dx * dx + dy * dy < NEAR * NEAR)
-                if not len(c): continue
-                la = dx * l[:, 0] + dy * l[:, 1]; al = -dx * l[:, 1] + dy * l[:, 0]; close = (np.abs(al) < 1.0) & (np.abs(la) < 1.3)
-                for r in np.split(c, np.flatnonzero(np.diff(c) > 6) + 1):          # every time that they meet
-                    a, b = r[0], r[-1]; q = r[int(np.argmin(dx[r] ** 2 + dy[r] ** 2))]
-                    while a > 0 and close[a - 1]: a -= 1
-                    while b < n - 1 and close[b + 1]: b += 1
-                    at = int(m[q]); seen[at // 2] += 1; h = [la[q] - g, la[q] + g]; o = -((x[q] - L['S'][J[q], 0]) * -l[q, 0] + (y[q] - L['S'][J[q], 1]) * -l[q, 1]); h.sort(key=lambda v: abs(v) + 5.0 * max(0.0, o + v - L['hi'][J[q]], L['lo'][J[q]] - o - v)); new.append((float(m[a]) - .3, float(m[b]) + .3, float(h[seen[at // 2] % 4 == 3]), q))
-            if not new:
-                if len(s.who) >= len(s.x): s.x = np.vstack([s.x, np.full((200, s.n), np.nan, np.float32)]); s.y = np.vstack([s.y, np.full((200, s.n), np.nan, np.float32)])
-                i = len(s.who); s.x[i, z] = x; s.y[i, z] = y; p.k0, p.x, p.y, p.met = k0, x, y, m; s.who.append(p); return p
-            new.sort(key=lambda v: v[3]); last = -99          # of those close together only the first: the next round shows whether the others are still in the way
-            for a, b, h, q in new:
-                if q - last > 24: p.bump.append((a, b, h)); last = q
+    def clash(s, p, L, t0, seen):
+        """he walks as he has it in mind, from second t0 on: (where he is, [(from metre, to metre, how far to the left, when)] to go round others)"""
+        k0, x, y, m = track(p, L, t0); n = len(x); g = NEAR + .09; new = []
+        if n < 2: return (k0, x, y, m), []
+        z = slice(k0, k0 + n); N = len(s.who); far = (s.x[:N, z][:, ::8] - x[::8]) ** 2 + (s.y[:N, z][:, ::8] - y[::8]) ** 2; I = np.flatnonzero((far < 49.0).any(1)) if N else []; J = np.clip(((m - L['m'][0]) / STEP).astype(int), 0, len(L['m']) - 1); l = L['left'][J]
+        for i in I:
+            dx, dy = s.x[i, z] - x, s.y[i, z] - y; c = np.flatnonzero(dx * dx + dy * dy < NEAR * NEAR)
+            if not len(c): continue
+            la = dx * l[:, 0] + dy * l[:, 1]; al = -dx * l[:, 1] + dy * l[:, 0]; close = (np.abs(al) < 1.0) & (np.abs(la) < 1.3)
+            for r in np.split(c, np.flatnonzero(np.diff(c) > 6) + 1):          # every time that they meet
+                a, b = r[0], r[-1]; q = r[int(np.argmin(dx[r] ** 2 + dy[r] ** 2))]
+                while a > 0 and close[a - 1]: a -= 1
+                while b < n - 1 and close[b + 1]: b += 1
+                at = int(m[q]) // 2; seen[at] += 1; h = [la[q] - g, la[q] + g]; o = (x[q] - L['S'][J[q], 0]) * l[q, 0] + (y[q] - L['S'][J[q], 1]) * l[q, 1]; h.sort(key=lambda v: abs(v) + 5.0 * max(0.0, o + v - L['hi'][J[q]], L['lo'][J[q]] - o - v)); new.append((float(m[a]) - .3, float(m[b]) + .3, float(h[seen[at] % 4 == 3]), q))
+        if not new:          # and not in the way of a bus that cuts a corner
+            o1, o2 = (16 if p.begin and k0 * DT < p.t0 + 4 else 0), n - (28 if p.end else 0)          # (not while he gets off or on)
+            for a, b, px, py in s.X.beside(k0 + o1, x[o1:o2], y[o1:o2], BUS) if o2 > o1 else ():
+                a += o1; b += o1; q = (a + b) // 2; h = px * l[q, 0] + py * l[q, 1]; seen['bus', (k0 + a) // 8] += 1; new.append((float(m[a]) - .3, float(m[b]) + .3, (-.5 if h > 0 else .5) * (1 if seen['bus', (k0 + a) // 8] % 4 else -1.5), q))
+        new.sort(key=lambda v: v[3]); out = []; last = -99          # of those close together only the first: the next round shows whether the others are still in the way
+        for v in new:
+            if v[3] - last > 24: out.append(v); last = v[3]
+        return (k0, x, y, m), out
+    def settle(s, p, since, tries=7):
+        """the piece of way since then: nobody comes near him there, or he goes round"""
+        m0 = max(0.0, since[2] - (since[4] or 0.0)); A = np.array(since[1]); t0 = float(np.interp(m0, A[:, 0], A[:, 1])) - 3.0; L = line(p, s.W, m0 - 12.0); seen = collections.Counter()
+        for _ in range(tries):
+            _, new = s.clash(p, L, max(t0, p.t0), seen)
+            if not new: return
+            p.bump += [v[:3] for v in new]
         raise Nobody('no way round the others')
+    def put(s, p, tries=16):
+        """into the crowd, if he comes near nobody"""
+        L = line(p, s.W); seen = collections.Counter()
+        for _ in range(tries):
+            (k0, x, y, m), new = s.clash(p, L, None, seen)
+            if len(x) < 8: raise Nobody('too short')
+            if not new: s.keep(p, k0, x, y, m); return p
+            p.bump += [v[:3] for v in new]
+        raise Nobody('no way round the others')
+    def keep(s, p, k0, x, y, m):
+        if len(s.who) >= len(s.x): s.x = np.vstack([s.x, np.full((200, s.n), np.nan, np.float32)]); s.y = np.vstack([s.y, np.full((200, s.n), np.nan, np.float32)])
+        i = len(s.who); s.x[i, k0:k0 + len(x)] = x; s.y[i, k0:k0 + len(x)] = y; p.k0, p.x, p.y, p.met = k0, x, y, m; s.who.append(p)
     # ---- where to
     def goal(s, p, at):
         """the next place he wants to go to, and how long he stays"""
@@ -198,18 +225,27 @@ class Crowd:
     def home(s, part=None):
         """a place where people live (in this part of the net)"""
         H, w = s.T.homes[part] if part in s.T.homes else s.T.homes[None]; return int(H[np.searchsorted(w, s.q.random() * w[-1])])
+    def leg(s, p, at, g, stay, until, yaw=None):
+        """from here to g, and a while there; if that doesn't work out he is as he was -> did it, and is he still under way"""
+        R = s.T.route(at, g, p.g)
+        if R is None: return None
+        if p.P and p.P[-1][3] and R and R[0] == (p.P[-1][3][0], not p.P[-1][3][1]) and not (p.stands and p.stands[-1][0] > p.m - .01): return None          # not straight back the way he came
+        k = p.mark()
+        try:
+            on = walk(s.W, s.X, p, R, until)
+            if stay and on and p.t < until: p.wait(p.t + stay, yaw)
+            s.settle(p, k); return 'on' if on else 'over'
+        except Nobody as e: s.rest[str(e)] += 1; p.back(k); return None
     def roam(s, p, at, until=HOUR, first=None):
         """from place to place until that second -> where he is then"""
         while p.t < until:
-            for n in range(9):          # not straight back the way he came
-                g, stay, what = first if first else s.goal(p, at); first = None; R = s.T.route(at, g, p.g)
-                if R is None: raise Nobody('no way there')
-                if not (p.P and p.P[-1][3] and R and R[0] == (p.P[-1][3][0], not p.P[-1][3][1])): break
-                if p.stands and p.stands[-1][0] > p.m - .01: break          # he has stood here for a while
-            else: p.wait(p.t + s.q.uniform(6, 25), None)
-            if not walk(s.W, s.X, p, R, until if until < HOUR else HOUR): return None
+            for n in range(16):
+                g, stay, what = first if first else s.goal(p, at); first = None; r = s.leg(p, at, g, stay, until)
+                if r: break
+                if n == 10: p.wait(p.t + s.q.uniform(5, 20), None)          # he thinks it over
+            else: raise Nobody('no way on from here')
+            if r == 'over': return None
             at = g
-            if stay and p.t < until: p.wait(p.t + stay, None)
         return at
     # ---- the kinds of people
     def try_(s, n, make, what):
@@ -230,15 +266,16 @@ class Crowd:
         try: s.put(r, 6)
         except Nobody: s.rest['(went alone)'] += 1
     def shopper(s):
-        q = s.q; p = s.person(what='centre'); p.v *= .88; at = q.choice(s.T.shops)
-        while p.t < HOUR:
-            g = q.choice(s.T.shops if q.random() < .85 else s.T.centre)
-            if g == at: continue
-            R = s.T.route(at, g, p.g)
-            if R is None: continue
-            if not walk(s.W, s.X, p, R): break
+        q = s.q; p = s.person(what='centre'); p.v *= .88; at = q.choice(s.T.shops); r = 'on'
+        while p.t < HOUR and r != 'over':
+            for n in range(24):
+                g = q.choice(s.T.shops if q.random() < .85 else s.T.centre)
+                if g == at or not np.isfinite(s.T.to(g, p.g)[0][at]): continue
+                r = s.leg(p, at, g, q.uniform(8, 50) if g in s.T.window and q.random() < .6 else 0.0, HOUR, s.wall(g) if g in s.T.window else None)          # looks into a window
+                if r: break
+                if n == 12: p.wait(p.t + q.uniform(4, 15), None)
+            else: raise Nobody('no way on from here')
             at = g
-            if g in s.T.window and q.random() < .6: p.wait(p.t + q.uniform(8, 50), s.wall(g))          # looks into a window
         s.put(p)
         if q.random() < .35: s.with_him(p)
     def wall(s, i):
@@ -257,8 +294,7 @@ class Crowd:
         raise Nobody('no room to stand')
     def stand(s, x, y, yaw, what):
         p = s.person(what=what); p.k0 = 0; p.x = np.full(s.n, x); p.y = np.full(s.n, y); p.met = np.zeros(s.n); p.P = [(np.array([[x, y], [x, y]]), 'free', 0.0)]; p.stands = [(0.0, 0.0, HOUR + 1, yaw)]; p.at = [(0.0, 0.0), (0.0, HOUR)]
-        if len(s.who) >= len(s.x): s.x = np.vstack([s.x, np.full((200, s.n), np.nan, np.float32)]); s.y = np.vstack([s.y, np.full((200, s.n), np.nan, np.float32)])
-        i = len(s.who); s.x[i] = x; s.y[i] = y; s.who.append(p)
+        s.keep(p, 0, p.x, p.y, p.met)
     # ---- buses and trains
     def stops(s):
         """for every bus stop with a mapped pavement beside it: where its buses' doors are, the pavement there, where one waits"""
@@ -274,7 +310,7 @@ class Crowd:
         s.say('   %d of %d stops with buses in this hour have a pavement in the map' % (len(s.stop), len(C)))
     def spot(s, z, k):
         """the k-th place to wait at a stop: along the pavement, half a step back from its middle, off the road"""
-        e = s.W.edges[z['edge']]; d = (1.1, -.9, 2.1, -1.9, 3.1, -2.9, 4.2, -4.0)[k % 8]; m = min(max(z['m'] + d, 0.0), e.L); p = e.line.interpolate(m); Q = np.array([p.x, p.y]) + z['nl'] * (.45 + .25 * (k // 8)); return m, Q
+        e = s.W.edges[z['edge']]; d = (1.1, -.9, 2.1, -1.9, 3.1, -2.9, 4.2, -4.0)[k % 8]; m = min(max(z['m'] + d, 0.0), e.L); p = e.line.interpolate(m); Q = np.array([p.x, p.y]) + z['nl'] * (.45 + .25 * (k // 8)); Q = Q + z['nl'] * max(0.0, .9 - float(np.dot(Q - z['D'], z['nl']))); return m, Q
     def rider(s):
         """walks about, comes to a stop, waits for the next bus and gets on"""
         q = s.q; o = q.choices(list(s.stop), [len(z['calls']) for z in s.stop.values()])[0]; z = s.stop[o]; c = q.choice(z['calls']); t = c['t0'] - min(q.expovariate(1 / 150.0) + 25.0, 560.0); e = s.W.edges[z['edge']]; a = e.a if q.random() < .5 else e.b
@@ -345,7 +381,8 @@ def keys(p, fig, mv):
         if yaw is not None or t1 - t0 > 3:
             w = b0 if yaw is None else b0 + (yaw - b0 + math.pi) % (2 * math.pi) - math.pi
             if t0 <= t[0] + .01 and yaw is not None: b0 = w          # he stood there from the beginning
-            e = w + (b1 - w + math.pi) % (2 * math.pi) - math.pi if t1 < t[-1] - .3 else w; a[z] = np.interp(t[z], [t0, min(t0 + 1.4, (t0 + t1) / 2), max(t1 - 1.0, (t0 + t1) / 2 + .01), t1], [b0, w, w, e]); rest = t > t1; a[rest] += round((e - a[rest][0]) / (2 * math.pi)) * 2 * math.pi if rest.any() else 0
+            e = w + (b1 - w + math.pi) % (2 * math.pi) - math.pi if t1 < t[-1] - .3 else w; a[z] = np.interp(t[z], [t0, min(t0 + 1.4, (t0 + t1) / 2), max(t1 - 1.0, (t0 + t1) / 2 + .01), t1], [b0, w, w, e]);
+            if t1 < t[-1] - .3: q = int(np.argmax(t > t1)); a[q:] += round((e - b1) / (2 * math.pi)) * 2 * math.pi; a[q:max(q, j1)] = e          # when he sets off he looks where he goes
         st[(t >= t0) & (t < t1)] = STAND; st[(t >= t0 - STOP) & (t < t0) & (st == 0)] = STOPS; st[(t >= t1) & (t < t1 + GO)] = SETS_OFF; T += [u for u in (t0 - STOP, t0, t0 + 1.4, t1 - 1.0, t1, t1 + GO) if t[0] < u < t[-1]]
     a = np.unwrap(a); s = np.r_[0, np.cumsum(np.hypot(np.diff(x), np.diff(y)))]
     # his steps: where he comes to a stand or sets off, the movements begin and end at a certain moment of a step; in between the steps get a little longer or shorter
@@ -353,7 +390,7 @@ def keys(p, fig, mv):
     for i, j in zip(z, np.r_[z[1:], n]):
         if i >= n or st[i] != WALK: continue
         j = min(j, n - 1); D = s[j] - s[i]; k = D / fig['stride']; f0 = m['go_to'] if i > 0 and st[i - 1] == SETS_OFF else p.at0
-        if st[j] == STOPS: k2 = m['stop_from'] - f0; k = max(k2 % 1.0, k2 % 1.0 + round(k - k2 % 1.0))
+        if st[j] == STOPS: k2 = m['stop_from'] - f0; k1 = max(k2 % 1.0, k2 % 1.0 + round(k - k2 % 1.0)); k = k1 if abs(k1 - k) < .12 * k else k          # (on a short way he can't be at that moment of a step)
         ph[i:j + 1] = f0 + k * (s[i:j + 1] - s[i]) / max(D, 1e-6)
     # as few keys as possible: nowhere more than 3 cm or 4 degrees beside the truth, and one every 8 m at least
     keep = np.zeros(n, bool); keep[[0, n - 1]] = True; keep[np.clip(np.round((np.array(T) - t[0]) / DT).astype(int), 0, n - 1)] = True; keep[1:] |= st[1:] != st[:-1]; todo = list(zip(np.flatnonzero(keep)[:-1], np.flatnonzero(keep)[1:]))

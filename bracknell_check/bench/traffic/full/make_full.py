@@ -1,4 +1,4 @@
-"""The fuller recordings, all in one (job 32).   python3 make_full.py [1730 0800 1400]   -> traffic_<time>.bin and lights_<time>.bin in this folder
+"""The fuller recordings, all in one (jobs 32 and 46).   python3 make_full.py [1730 0800 1400 0430 0540 1127 2020 2135 2210 2345]   -> traffic_<time>.bin and lights_<time>.bin in this folder
 
 Lays the changed scripts of this folder over a copy of ../lights and runs them one after the other: the net with its new ways, the lights' programmes, the buses, SUMO, what the lights show, the cars as the game wants them; smooth_links.py mends those that slide to the side; at the end thin_out.py leaves out those that brush against others most often.
 settings.json says for every time which share of the journeys drives (share), what the full junctions get at most (cap), how the lights react (how), which greens and offsets they have where that differs from l3_plan.py (plan), and the seed.
@@ -25,6 +25,7 @@ def main(labels):
     run('l2_net.py'); run('l3_plan.py'); run('l3_buses.py')
     for l in labels:
         q = Q[l]; f = os.path.join(F, 'plan_%s.json' % l); P = json.load(open(f)); [P['controllers'][c].update(v) for c, v in q['plan'].items()]; json.dump(P, open(f, 'w'))
-        run('l4_run.py', l, 3600, q['share'], q['seed'], LESS='{}', SLOW='1.0', HOW=json.dumps(q['how']), CAP=json.dumps(q['cap']), LC=q['lc']); run('l6_lights.py', l); run('l5_export.py', l); import thin_out as TH; f = os.path.join(F, 'traffic_%s.bin' % l); os.rename(f, f + '.all'); import smooth_links as SL; SL.main(f + '.all', f + '.even'); TH.main(f + '.even', f, os.path.join(TR, 'lights', 'traffic_%s.bin' % l)); run('l5_export.py', 'ranks', f)
+        run('l4_run.py', l, 3600, q['share'], q['seed'], LESS='{}', SLOW='1.0', HOW=json.dumps(q['how']), CAP=json.dumps(q['cap']), LC=q['lc']); run('l6_lights.py', l); run('l5_export.py', l); import thin_out as TH; f = os.path.join(F, 'traffic_%s.bin' % l); os.rename(f, f + '.all'); import smooth_links as SL; SL.main(f + '.all', f + '.even'); Y = os.path.join(TR, 'lights', 'traffic_%s.bin'); TH.main(f + '.even', f, Y % (l if os.path.exists(Y % l) else '1400'));          # how often two may be in one place: as in job 30's file, or as in its two o'clock for the seven times without one
+        run('l5_export.py', 'ranks', f)
         for n in ('traffic_%s.bin' % l, 'lights_%s.bin' % l): shutil.copy(os.path.join(F, n), HERE); print('   %s %.2f MB' % (n, os.path.getsize(os.path.join(HERE, n)) / 1e6), flush=True)
 if __name__ == '__main__': main(sys.argv[1:] or ['1730', '0800', '1400'])

@@ -32,13 +32,13 @@ class Traffic:
                 s.busy[i, k] = B_
     def _buses(s):
         """when a bus is on a crossing; and every place where one stands at a stop: dict(stop, t0, t1, door (x, y), u: the way the bus looks, kind)"""
-        BT = RC.Buses(); S = json.load(open(os.path.join(B, 'next', 'next_times.json'), encoding='utf-8'))['stops']; at = np.array([q['at'] for q in S], float) / 100; s.stops = S; s.calls = []; s.bus = {}
+        BT = RC.Buses(); S = json.load(open(os.path.join(B, 'next', 'next_times.json'), encoding='utf-8'))['stops']; at = np.array([q['at'] for q in S], float) / 100; s.stops = S; s.calls = []; s.bus = {}; s.way = []          # way: every bus of the hour, (first quarter second, middle x, y, the way it looks u, v, half length, half width)
         mid = [(i, e.line.interpolate(.5, normalized=True)) for i, e in enumerate(s.W.edges) if e.kind == 'crossing']; I = np.array([i for i, _ in mid]); M = np.array([(p.x, p.y) for _, p in mid]); g = np.arange(s.n) * DT + s.start
         for b, T in zip(BT.B, BT.T):
             if T[-1, 0] < s.start - 60 or T[0, 0] > s.start + HOUR + 60: continue
             k = (g >= T[0, 0]) & (g <= T[-1, 0]); t = g[k]
             if not len(t): continue
-            x, y, h = (np.interp(t, T[:, 0], T[:, q]) for q in (1, 2, 3)); x = x - 3000.0; y = 3000.0 - y; a = np.radians(90 - h); u, v = np.cos(a), -np.sin(a); cx, cy = x - u * b['len'] / 2, y - v * b['len'] / 2
+            x, y, h = (np.interp(t, T[:, 0], T[:, q]) for q in (1, 2, 3)); x = x - 3000.0; y = 3000.0 - y; a = np.radians(90 - h); u, v = np.cos(a), -np.sin(a); cx, cy = x - u * b['len'] / 2, y - v * b['len'] / 2; s.way.append((int(np.flatnonzero(k)[0]), cx, cy, u, v, b['len'] / 2, b['wid'] / 2))
             for i, (mx, my) in zip(I, M):
                 near = (np.abs(cx - mx) < 30) & (np.abs(cy - my) < 30)
                 if not near.any(): continue
@@ -53,6 +53,20 @@ class Traffic:
                 if (q - p) * DT < 5.0: continue
                 c = (p + q) // 2; X = x[c] - u[c] * 1.0 + v[c] * b['wid'] / 2, y[c] - v[c] * 1.0 - u[c] * b['wid'] / 2; D = np.hypot(at[:, 0] - X[0], at[:, 1] - X[1]); o = int(np.argmin(D))
                 if D[o] < 15.0: s.calls.append(dict(stop=o, t0=float(t[p] - s.start), t1=float(t[min(q, len(t) - 1)] - s.start), door=X, u=(float(u[c]), float(v[c])), kind=b['kind'], bus=b['id'], off=float(D[o])))
+    def beside(s, k0, x, y, least):
+        """is a bus nearer than that to somebody who is at x, y from the quarter second k0 on?  -> [(first, last quarter second from k0, x and y from him to the nearest point of the bus)]"""
+        out = []; n = len(x)
+        for j0, cx, cy, u, v, hl, hw in s.way:
+            a, b = max(k0, j0), min(k0 + n, j0 + len(cx))
+            if b <= a: continue
+            i, j = slice(a - k0, b - k0), slice(a - j0, b - j0); dx, dy = x[i] - cx[j], y[i] - cy[j]; z = np.flatnonzero(dx * dx + dy * dy < (hl + 2.0) ** 2)
+            if not len(z): continue
+            U, V = u[j][z], v[j][z]; A, L = dx[z] * U + dy[z] * V, -dx[z] * V + dy[z] * U; ca, cl = np.clip(A, -hl, hl), np.clip(L, -hw, hw); d = np.hypot(A - ca, L - cl); near = z[d < least]
+            if not len(near): continue
+            q = int(np.argmin(d)); px, py = (ca - A)[q], (cl - L)[q]
+            if d[q] < .02: px, py = 0.0, -np.sign(L[q]) or 1.0          # inside it: out to the nearer side
+            out.append((int(near[0]) + a - k0, int(near[-1]) + a - k0, float(px * U[q] - py * V[q]), float(px * V[q] + py * U[q])))
+        return out
     def _lights(s, f):
         h, A = RC.read(f); num = {g['id']: i for i, g in enumerate(h['groups'])}; s.go = {}
         for g in {e.men for e in s.W.edges if e.men}:
