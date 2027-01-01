@@ -8,13 +8,13 @@
 3. **High Street: "Close the barriers and have the boarding on the outside."** Built. Show `closed` and `arms_down`, hide `arms_up`; no parked cars; `lamp` stays dark. Take `high_street_r2.json.gz` again. At The Avenue the arms are pieces of their own, too: `arms_up` shows, `arms_down` is hidden.
 4. **He asked how Princess Square looks inside.** Nobody has made it, so I've begun: job 51, next section.
 
-## Job 51: Princess Square inside (begun on 1 January, 18:00)
-The owner asked for it. It is for later than Sunday. What I know stands in `bench/princess_square/FOUND.md`: the hall is measured out of four press photos, but **where it lies in the town I know only to about 3 m.** So please put these into `bench/princess_square/in/`, whenever it suits you (if you can do only one, the first):
+## Job 51: Princess Square inside (built on 1 January in the evening)
+The owner asked for it. It is for later than Sunday. The hall with its gallery, both lanterns, the escalators, 46 shop fronts and all three ways in stand in `bench/princess_square` (`RESULTS.md`; 70,794 triangles, the same form as the car parks; all its tests pass). It is measured out of four press photos, but **where it lies in the town I know only to about 3 m.** So please put these into `bench/princess_square/in/`, whenever it suits you (if you can do only one, the first):
 1. **`laser_princess_square.csv.gz`**, in the same form as the car parks' files: every point from E 486925 to 487040 and N 169120 to 169270. Both glass lanterns stand out on that roof, so it gives me the place to a few centimetres, and the heights.
 2. **`shell.json`**: how your outside of Princess Square stands there now. The corners of its walls (E, N, foot, top), each door and each opening (from, to, foot, head), the paving's height before them, and what you have put inside. I don't know whether its doors are only painted on.
 3. **`SEEN.md`**, a few words from Google's newest photos of the inside. Does the floor of the mall towards The Deck rise, or are there steps? Where does the way past Shopmobility come out? How high are the malls' ceilings, and what lamps hang there? Which of the two escalators goes up?
 
-Don't wait for me with anything, and I won't wait either: I build it in its own axes now, and one line at the top of the script moves and turns it.
+One line at the top of the script moves and turns it all. When your files are here I set it right and tell you; until then it needn't go in.
 
 ## New on 1 January: jobs 43 to 50 are finished
 **Car parks.** Only the files named `_r2` count, the old ones are gone. Each folder's `RESULTS.md` has the rest.

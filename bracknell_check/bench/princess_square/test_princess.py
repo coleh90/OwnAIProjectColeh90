@@ -2,7 +2,7 @@
     python test_princess.py [solid] [floor] [glass] [walk] [size]          Python 3.11, pip install bpy numpy shapely
 
 solid   every body closed and the right way out, no two materials in one plane (../carparks/kit_test.py does it)
-floor   every half metre of the hall, the malls and the gallery there is a floor where it should be, and at least 2.4 m of room over it where nothing stands
+floor   every half metre of the hall, the malls and the gallery there is a floor where it should be, at least 2.4 m of room over it where nothing stands, and a ceiling or a glass roof above
 glass   nobody steps from the gallery into the hall: all round the opening something stands in the way at 0.9 m, but for the escalators' mouth
 walk    a person of 0.6 m in width and 1.8 m in height goes every way in routes.json, steps of 0.2 m at most
 size    the sizes of FOUND.md, measured in the finished shapes"""
@@ -31,15 +31,15 @@ def floor():
     def rise(y): return float(np.interp(y, [28, 32, 66, 70], [0, .05, 1.55, 1.6]))
     parts = [('hall', box(.3, -2.0, 36.0, 24.1), lambda x, y: 0.0), ('to Braccan Walk', box(36.3, 17.3, 66.7, 24.1), lambda x, y: 0.0), ('to The Ring', box(-21.7, -2.0, 0, 4.1), lambda x, y: 0.0), ('to the lifts', box(36.3, -2.0, 45.7, 3.6), lambda x, y: 0.0), ('to The Deck', box(2.0, 24.4, 7.5, 71.7), lambda x, y: rise(y)), ('gallery', box(-5.2, -3.7, 37.7, 30.1).difference(Polygon(OPEN).buffer(.1)), lambda x, y: 5.4), ('to the lifts upstairs', box(38.3, -2.6, 45.7, 3.1), lambda x, y: 5.4)]
     for n, g, z in parts:
-        k = holes = off = low = stands = 0; least = 99.0; x0, y0, x1, y1 = g.bounds
+        k = holes = low = stands = sky = 0; least = 99.0; x0, y0, x1, y1 = g.bounds
         for x in np.arange(x0, x1, .5):
             for y in np.arange(y0, y1, .5):
                 if not g.contains(Point(x, y)): continue
                 h = z(x, y); a = ALL.ray_cast(w(x, y, h + 2.3), DOWN, 4.0); k += 1
                 if a[0] is None or a[0][2] - PL['floor'] < h - .03: holes += 1; continue
                 if a[0][2] - PL['floor'] > h + .03: stands += 1; continue          # something stands there
-                u = ALL.ray_cast(a[0] + Vector((0, 0, .02)), UPW, 30.0); r = u[3] if u[0] is not None else 99.0; least = min(least, r); low += r < 2.4
-        must(not holes, '%s: %d places without a floor' % (n, holes)); print('   %-22s %5d places, no floor at %d, something stands at %d; least room overhead %.2f m' % (n, k, holes, stands, least)); must(low <= k * .02, '%s: less than 2.4 m of room at %d places' % (n, low))
+                u = ALL.ray_cast(a[0] + Vector((0, 0, .02)), UPW, 30.0); r = u[3] if u[0] is not None else 99.0; least = min(least, r); low += r < 2.4; sky += r > 90
+        must(not holes, '%s: %d places without a floor' % (n, holes)); print('   %-22s %5d places, no floor at %d, something stands at %d, nothing overhead at %d; least room overhead %.2f m' % (n, k, holes, stands, sky, least)); must(not sky, '%s: one sees the sky through a hole at %d places' % (n, sky)); must(low <= k * .02, '%s: less than 2.4 m of room at %d places' % (n, low))
 def glass():
     print('\nglass'); R = [(1.9, 0.0), (30.4, 0.0), (34.0, 3.2), (34.0, 12.8), (22.4, 24.4), (2.8, 24.4), (0.0, 21.2), (0.0, 3.7)]; free = []; n = 0
     for (ax, ay), (bx, by) in zip(R, R[1:] + R[:1]):

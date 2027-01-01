@@ -290,7 +290,7 @@
   ],
   "roughness": 0.4,
   "what": "lines of light along the escalators",
-  "glow": 8.0
+  "glow": 4.0
  },
  {
   "name": "front_dark",

@@ -39,7 +39,7 @@ STUFF.update({
  'portal_metal': ((170, 184, 204), .35, 'light blue-grey metal of the frame over the doors on Braccan Walk'), 'larch': ((188, 170, 144), .7, 'upright boards over the doors, pale timber; grain along v'), 'violet': ((196, 92, 232), .4, 'thin lines of violet light between them: they glow'),
 })
 PICTURES = dict(floor_tiles=dict(picture='pictures/floor_colour.jpg', tile_m=[7.2, 7.2]), slats=dict(picture='pictures/slats_colour.jpg', normal='pictures/slats_normal.jpg', tile_m=[.4, .4]), timber=dict(picture='pictures/timber_colour.jpg', tile_m=[1.0, 2.0]), sheets=dict(picture='pictures/sheets_colour.jpg', tile_m=[8.6, 6.6]), goods=dict(picture='pictures/goods_colour.jpg', tile_m=[2.0, 2.0]), clothes=dict(picture='pictures/clothes_colour.jpg', tile_m=[2.0, 2.0]), books=dict(picture='pictures/books_colour.jpg', tile_m=[2.0, 2.0]), cards=dict(picture='pictures/cards_colour.jpg', tile_m=[2.0, 2.0]), keys=dict(picture='pictures/keys_colour.jpg', tile_m=[1.0, 1.0]), screen=dict(picture='pictures/screen_colour.jpg', tile_m=[1.6, .9]), shutter=dict(normal='pictures/shutter_normal.jpg', tile_m=[.3, .3]), shutter_dark=dict(normal='pictures/shutter_normal.jpg', tile_m=[.3, .3]))
-GLOW = dict(lamp=14.0, spot=30.0, led=6.0, sheets=1.0, screen=2.0, line_light=8.0, violet=5.0)          # how strongly, compared with a white wall in the hall; the look script uses these
+GLOW = dict(lamp=14.0, spot=30.0, led=6.0, sheets=1.0, screen=2.0, line_light=4.0, violet=5.0)          # how strongly, compared with a white wall in the hall; the look script uses these
 # ---------------------------------------------------------------- shapes in the hall's own axes
 def at(x, y, z): return (*F.at(x, -y), z + Z0)
 def dirn(x, y): return x * F.c - y * F.s, x * F.s + y * F.c, 0.0
@@ -89,7 +89,7 @@ def floors():
     flat(p, hall, -.25, 0.0, 'floor_tiles', 1, side='wall_white', bottom='sheet_back'); X.along(p, 'floor_tiles', GY, [(y, z + Z0) for y, z in ZN[1:]], .25, *MALL_N, dict(bottom='sheet_back', side='wall_white'))
     p = 'gallery'; flat(p, UPPER.difference(OP), LOW, UP, 'wall_white', 1, top='floor_tiles'); edge = grow(.25).difference(OP).difference(GAP); flat(p, edge, UP - .02, EDGE, 'wall_white'); flat(p, grow(.22).difference(OP), LOW - .10, LOW + .01, 'wall_white')
     flat(p, grow(.03).difference(grow(-.025)).difference(GAP), BAND + .012, EDGE - .03, 'black_slot')
-    ceil = unary_union([BOX(E_LO - .05, MALL_E[0] - .2, DOOR_E + .1, MALL_E[1] + .2), BOX(SW_END, S_LO - .2, W_UP + .05, 4.55), BOX(39.0, S_LO - .2, LOBBY + .12, 4.0)]).difference(UPPER.buffer(-.03)); flat('malls', ceil, LOW + .001, LOW + .2, 'wall_white')
+    ceil = unary_union([BOX(E_LO - .05, MALL_E[0] - .2, DOOR_E + .1, MALL_E[1] + .2), BOX(SW_END, S_LO - .2, W_UP + .05, 4.55), BOX(37.9, S_LO - .2, LOBBY + .12, 4.0)]).difference(UPPER.buffer(-.03)); flat('malls', ceil, LOW + .001, LOW + .2, 'wall_white')
 def lamps_below():
     """round lamps under the gallery and in the malls"""
     p = 'malls'
@@ -233,7 +233,7 @@ def escalators():
     X.along(p, 'brushed', G, [(.62, Z0 - .20), (s0 + .02, Z0 - .20), (s1 - .15, Z0 + UP - .34), (12.9, Z0 + UP - .34)], .62, -W + .02, W - .02)          # the girder under both
     for c in (-.80, .80):
         for e in (-1, 1): X.along(p, 'brushed', G, [(a, z + Z0) for a, z in deck], .97, c + e * .505, c + e * .77)
-        for i in range(n): a = s0 + i * run; z = (i + 1) * rise; B('esc_step', a, a + run + .03, c - .5, c + .5, z - .34, z); [X.up(p, 'line_yellow', G, [(a + .01, c + u), (a + run - .01, c + u), (a + run - .01, c + u + .035), (a + .01, c + u + .035)], z + Z0) for u in (-.494, .46)]
+        for i in range(n): a = s0 + i * run; z = (i + 1) * rise; B('esc_step', a, a + run + .03, c - .5, c + .5, z - .34, z); B('brushed', a - .006, a + .012, c - .492, c + .492, z - .030, z - .006); [X.up(p, 'line_yellow', G, [(a + .01, c + u), (a + run - .01, c + u), (a + run - .01, c + u + .035), (a + .01, c + u + .035)], z + Z0) for u in (-.494, .46)]
         B('brushed', .40, s0 + .01, c - .492, c + .492, -.03, .012); B('brushed', s1, 14.05, c - .492, c + .492, UP - .37, UP + .012); [B('esc_step', a0, a1, c - .47, c + .47, z, z + .012) for a0, a1, z in ((e0, s0 - .01, .007), (s1 + .05, e1, UP + .007))]; [X.up(p, 'line_yellow', G, [(a - .04, c - .47), (a, c - .47), (a, c + .47), (a - .04, c + .47)], z + Z0 + .012) for a, z in ((e0 - .01, 0.0), (e1 + .07, UP))]
         for e in (-1, 1):
             b = c + e * .64; T, lo, hi = path(.40); P = [(.80, .07), (s0 - .15, .07), (s1 + .12, UP + .07), (13.55, UP + .07)] + [q for q in hi[::-1] if q[1] > UP + .12] + T[::-1] + [q for q in lo if q[1] > .12]; pull(p, 'rail_glass', G, P, b - .007, b + .007)
@@ -293,14 +293,14 @@ class Unit:
     def in_clothes(s):
         w, D = s.w, s.deep; s.walls_('clothes', 2.0, d=.50); s.B('mirror', w * .5 - .4, w * .5 + .4, D - .68, D - .60, .3, 2.0)
         for i, a in enumerate(np.linspace(1.5, w - 1.5, max(2, int(w / 2.0)))): s.pic('clothes', a - .55, a + .55, 2.0 + (i % 2) * 1.5, 2.5 + (i % 2) * 1.5, .25, 1.25, (0, 2)); s.B('brushed', a - .5, a + .5, 2.2 + (i % 2) * 1.5, 2.3 + (i % 2) * 1.5, .0, .26)
-        s.B('counter', w / 2 - .9, w / 2 + .9, D - 1.9, D - 1.35, .0, .98)
+        s.B('counter', w / 2 - .9, w / 2 + .9, D - 1.9, D - 1.35, .0, .98); a = (w / 2 - .95) / 2; s.B('s_red', a - .42, a + .42, .14, .16, .9, 2.0); s.T('white', a, .14, 1.62, .24, 'SALE'); s.T('white', a, .14, 1.25, .12, 'THIS WEEK')
     def in_books(s): s.in_store('books', 2.1, 1.35)
     def in_cards(s): s.in_store('cards', 2.0, 1.45)
     def in_hair(s):
         w, D = s.w, s.deep
         for a, e in ((.08, 1), (w - .08, -1)):
             for b in np.arange(1.9, D - 1.2, 1.45): s.B('mirror', a, a + e * .03, b - .38, b + .38, .95, 2.0); s.B('shelf', a, a + e * .34, b - .45, b + .45, .74, .79); s.B('lamp', a, a + e * .05, b - .38, b + .38, 2.05, 2.11); s.chair(a + e * .95, b, 1)
-        s.B('counter', w / 2 - .8, w / 2 + .8, 1.5, 2.0, .0, 1.02); s.pic('cards', w / 2 - 1.0, w / 2 + 1.0, D - .40, D - .09, .3, 1.9)
+        s.B('counter', w / 2 - .8, w / 2 + .8, 1.5, 2.0, .0, 1.02); s.pic('goods', w / 2 - 1.2, w / 2 + 1.2, D - .40, D - .09, .0, 2.05); s.B('s_plum', .3, w / 2 - 1.5, D - .75, D - .12, .0, .45) if w > 6 else None; [s.B('shelf', a - .28, a + .28, D - 1.0, D - .45, .0, .84) for a in np.arange(w / 2 + 1.7, w - .6, .85)]
     def in_nails(s):
         w, D = s.w, s.deep
         for a in np.arange(1.3, w - 1.0, 1.7):
@@ -389,7 +389,7 @@ def below():
     Unit(p, E_LO, 4.2, E, 6.3, z, 'keys', 's_red', 'KEYS AND REPAIRS', deep=4.6); Unit(p, E_LO, 10.95, E, 5.8, z, 'store', 's_cream', 'PERFUME', 'black', deep=4.6); wall(w, 'wall_white', E_LO, E_LO + .25, 10.45, 11.0, -.05, LOW + .05); wall(w, 'wall_white', E_LO, E_LO + .25, 3.91, 4.25, -.05, LOW + .05); wall(w, 'wall_white', E_LO, E_LO + .25, 16.7, 16.99, -.05, LOW + .05); pilaster(E_LO, 10.72, (-1, 0), 0.0, LOW - .02); pilaster(E_LO, 4.05, (-1, 0), 0.0, LOW - .02, w=.34)
     wall(w, 's_plum', E_LO + .2, LOBBY + .1, 3.9, 4.05, -.04, LOW + .05); wall(w, 's_plum', E_LO - .1, LOBBY + .1, S_LO - .21, S_LO, -.04, LOW + .05); wall(w, 's_plum', LOBBY, LOBBY + .15, S_LO - .1, 4.0, -.03, LOW + .04); lifts(LOBBY, -.1, 0.0, w); words('signs', 'white', LOBBY - PAINT, 2.95, 1.9, (-1, 0), .95, 'G'); words('signs', 'white', LOBBY - PAINT, 2.95, 1.05, (-1, 0), .13, 'CAR PARK ^'); hang(38.6, .8, 2.85, (-1, 0), 'LIFTS  CAR PARK')
     # west side: a hoarding, a dark shutter, the slanting kiosk; the way to the south-west
-    Unit(p, W_LO, 23.75, W, 9.6, z, 'dark', 's_red', ''); Unit(p, W_LO, 13.7, W, 4.5, z, 'hoard'); wall(w, 'wall_white', -.2, W_LO, 13.68, 14.17, -.05, LOW + .05); pilaster(W_LO, 13.93, (1, 0), 0.0, LOW - .02); wall(w, 'wall_white', -.25, W_LO, 23.73, N_LO + .1, -.05, LOW + .05); d = math.dist((0, 9.1), (-6.0, 4.4)); Unit(p, 0.0, 9.15, (-6.0 / d, -4.7 / d), d + .05, z, 'shut', 's_teal', 'KIOSK', head=2.72, fas=.64)
+    Unit(p, W_LO, 23.75, W, 9.6, z, 'dark', 's_red', ''); Unit(p, W_LO, 13.7, W, 4.5, z, 'hoard'); wall(w, 'wall_white', -.2, W_LO, 13.68, 14.17, -.05, LOW + .05); pilaster(W_LO, 13.93, (1, 0), 0.0, LOW - .02); wall(w, 'wall_white', -.25, W_LO, 23.73, N_LO + .1, -.05, LOW + .05); d = math.dist((0, 9.1), (-6.0, 4.4)); Unit(p, 0.0, 9.15, (-6.0 / d, -4.7 / d), d + .05, z, 'shut', 's_teal', 'KIOSK', head=2.72, fas=.60, more=.0)
     wall('signs', 's_plum', W_LO, W_LO + .03, 9.6, 13.3, .35, 2.6); wall(w, 'wall_white', SW_END, -5.9, 4.4, 4.6, -.05, LOW + .05); [wall('signs', m, x0, x0 + 1.1, 4.37, 4.4, .9, 2.5) for x0, m in ((-9.2, 's_teal'), (-12.0, 's_orange'), (-16.5, 's_blue'))]
     wall(w, 'wall_white', W_LO - .1, MALL_N[0], N_LO, N_LO + .2, -.05, LOW + .05); pilaster(.85, N_LO, (0, -1), 0.0, LOW - .10)
 def leaves_on(x, y, wide, z0, high, s=1):

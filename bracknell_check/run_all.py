@@ -55,6 +55,7 @@ LATER = [
     ('44 High Street', 'carparks/high_street', 'python3 ../kit_test.py . 75000 980', 'all right', {}, 600),
     ('44 High Street by the laser', 'carparks', 'python3 kit_laser_r2.py high_street/out/high_street_r2.json.gz in/laser_high_street.csv.gz', 'all right', {}, 600),
     ('43 to 50 feet, drum', 'carparks', 'python3 kit_under.py drum in/ground_drum.csv.gz', 'all right', {}, 600),
+    ('51 Princess Square inside', 'princess_square', 'python3 test_princess.py', 'all right', {}, 600),
     ('High Street shut: nobody gets in', 'carparks/high_street', 'python3 test_closed.py', 'all right', {}, 600),
     ('43 to 50 feet, High Street', 'carparks', 'python3 kit_under.py high_street in/ground_high_street.csv.gz', 'all right', {}, 600),
     ('43 to 50 feet, The Avenue', 'carparks', 'python3 kit_under.py avenue in/ground_avenue.csv.gz also=avenue_outside_r2.json.gz', 'all right', {}, 600),
