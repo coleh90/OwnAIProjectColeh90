@@ -17,7 +17,7 @@ E0, N0 = 488000.0, 168000.0
 RECTS = ((485000.0, 165000.0, 490000.0, 172000.0), (482000.0, 163000.0, 487000.0, 165000.0), (484000.0, 165000.0, 485000.0, 166000.0))          # what is drawn: the town, Crowthorne, the piece between them
 HALF = dict(service=2.2, residential=2.75, living_street=2.5, unclassified=3.0, tertiary=3.4, tertiary_link=3.0, secondary=3.6, secondary_link=3.2, primary=3.8, primary_link=3.4, trunk=4.0, trunk_link=3.6, busway=3.2)          # m, half the width of a road that no recorded lane covers (my guess)
 MAIN = ('trunk', 'trunk_link', 'primary', 'primary_link', 'secondary', 'secondary_link')
-KERB = .35          # m that people keep from the edge of a road where a path ends at it
+KERB = .6          # m that people keep from the edge of a road where a path ends at it
 FAR = 26.0          # m, the longest way over a road in one go
 HALFWAY = dict(footway=.55, path=.5, cycleway=.9, pedestrian=1.2, track=1.0, bridleway=.8, crossing=.9)          # m from the middle of a way that one keeps to (half its usual width without the shoulders)
 def uu(p): return p[0] - E0, N0 - p[1]
@@ -123,7 +123,7 @@ class Ways:
         for i, (a, b, L, w, _) in enumerate(off):
             t = w['tags']; u = KERB if a in road and not apart(t) else 0.0; v = KERB if b in road and not apart(t) else 0.0
             if L.length < u + v + .1: u = v = 0.0
-            M = substring(L, u, L.length - v) if u or v else L; x, y = node(a, i), node(b, i); s.nodes[x] = M.coords[0]; s.nodes[y] = M.coords[-1]; s.edges.append(Edge(x, y, M, t['highway'], under=apart(t) and not t.get('square') and t['highway'] != 'pedestrian', square=bool(t.get('square')), name=t.get('name')))
+            M = substring(L, u, L.length - v) if u or v else L; x, y = node(a, i), node(b, i); s.nodes[x] = M.coords[0]; s.nodes[y] = M.coords[-1]; s.edges.append(Edge(x, y, M, t['highway'], under=bool(t.get('tunnel') or t.get('bridge') or apart(t) and t['highway'] != 'pedestrian'), square=bool(t.get('square')), name=t.get('name')))
         # the pieces on the road that hang together, and everything beside it that touches them
         nb = collections.defaultdict(list); [(nb[a].append((b, j)), nb[b].append((a, j))) for j, (a, b, *_) in enumerate(on)]; seen = set()
         for k0 in sorted(road, key=str):
@@ -139,7 +139,7 @@ class Ways:
                 W = s._over(k, m, nb, on, at)
                 if W is None: continue
                 P, ways, lanes = W; x, y = node(k, i), node(m, j); P = [s.nodes[x]] + P + [s.nodes[y]]; L = LineString([p for p, q in zip(P, P[1:] + [None]) if q is None or math.dist(p, q) > .02])
-                e = s._crossing(x, y, L, ways, lanes, known)
+                e = s._beside(x, y, ways) or s._crossing(x, y, L, ways, lanes, known)
                 if e: s.edges.append(e)
     def _over(s, a, b, nb, on, at):
         """the shortest way on the road between two places at its edge: (points, ways, lanes)"""
@@ -155,6 +155,13 @@ class Ways:
         P = []; ways = []; lanes = set(); k = b
         while k != a: m, j = back[k]; C = list(on[j][2].coords); C = C if on[j][1] == k else C[::-1]; P = C + P[1:] if P else C; ways.append(on[j][3]); lanes |= on[j][4]; k = m
         return P or [at[a]], ways, lanes
+    def _beside(s, x, y, ways):
+        """a pavement that the map draws so near to the road that it touches it: straight on along the kerb"""
+        C = LineString([s.nodes[x], s.nodes[y]])
+        if not .05 < C.length < 40.0: return None
+        G = unary_union([T[k] for t, T in ((s.lane_tree, s.lane_poly), (s.road_tree, s.road_poly)) for k in t.query(C.buffer(1.0), predicate='intersects')]).buffer(-.5)
+        if C.intersection(G).length > .2: return None
+        s.count['along the kerb'] += 1; return Edge(x, y, C, ways[0]['tags']['highway'] if ways else 'footway')
     def _crossing(s, x, y, L, ways, lanes, known):
         """an edge over the road, if it leads from one side to the other and not along it; None if not"""
         if not known: s.count['not known whether at the same height'] += 1; return None
@@ -166,7 +173,9 @@ class Ways:
             if apart(t): continue
             m = r.project(C.interpolate(.5, normalized=True) if not C.intersects(r) else C.intersection(r).centroid); a, b = r.interpolate(max(0, m - 2)), r.interpolate(min(r.length, m + 2)); l = math.hypot(b.x - a.x, b.y - a.y)
             if l < .1: continue
-            if abs(ux * (b.y - a.y) - uy * (b.x - a.x)) / l < .5: s.count['too slanting'] += 1; return None          # less than 30 degrees to the road
+            f = abs(ux * (b.y - a.y) - uy * (b.x - a.x)) / l
+            if f < .5: s.count['too slanting'] += 1; return None          # less than 30 degrees to the road
+            if C.intersects(r) and L.length > 1.5 * d * f + 2.0: s.count['too far along the road'] += 1; return None
             middle += C.intersects(r); h = t.get('highway'); big = h if big is None or (h in MAIN, h in ('tertiary', 'unclassified')) > (big in MAIN, big in ('tertiary', 'unclassified')) else big
         Q = []
         for k in lanes:
@@ -206,6 +215,9 @@ class Ways:
                         if A: R[j] = (o, o + .3) if A[0] == 1 else (-o - .3, -o); break          # here both are on the same side: from, to
             s.rooms[i] = np.c_[np.where(R[:, 0] > 0, -R[:, 0], R[:, 0]) if not (G is not None and not inside and c.any()) else np.where(c, R[:, 0], -np.abs(R[:, 0])), R[:, 1]], inside, w
         return s.rooms[i]
+    def kerb(s, x, y, r=1.6):
+        """is a road nearer than r metres?"""
+        q = Point(x, y); return len(s.lane_tree.query(q, predicate='dwithin', distance=r)) > 0 or len(s.road_tree.query(q, predicate='dwithin', distance=r)) > 0
     def _index(s):
         s.at = collections.defaultdict(list); [(s.at[e.a].append(i), s.at[e.b].append(i)) for i, e in enumerate(s.edges)]; s.tree = STRtree([e.line for e in s.edges])
 if __name__ == '__main__': Ways()

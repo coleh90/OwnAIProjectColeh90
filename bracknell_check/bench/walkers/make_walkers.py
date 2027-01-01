@@ -53,7 +53,7 @@ class Town:
         for g in range(6):          # not everybody takes the same way: six opinions of what is short
             r = np.random.default_rng(g); c = s.cost[I] * (r.uniform(.85, 1.3, len(I)) if g else 1.0); s.graphs.append(coo_matrix((np.r_[c, c], (np.r_[a[I], b[I]], np.r_[b[I], a[I]])), shape=(n, n)).tocsr())
         from scipy.sparse.csgraph import connected_components
-        _, s.part = connected_components(s.graphs[0]); km = np.zeros(s.part.max() + 1); np.add.at(km, s.part[a], [e.L / 1000 for e in W.edges]); s.good = km[s.part] > 1.5; s.main = s.part == np.argmax(km); s.memo = {}
+        _, s.part = connected_components(s.graphs[0]); km = np.zeros(s.part.max() + 1); np.add.at(km, s.part[a], [e.L / 1000 for e in W.edges]); s.good = km[s.part] > 1.5; s.main = s.part == np.argmax(km); s.memo = {}; s.ok = np.array([not W.kerb(*q) for q in s.xy])
         # where people live: every 25 m of street, to the nearest path
         home = np.zeros(n); near = [i for i in range(n) if s.good[i]]; from scipy.spatial import cKDTree; K = cKDTree(s.xy[near])
         for L, t in W.road:
@@ -61,14 +61,19 @@ class Town:
                 for m in np.arange(5, L.length, 25.0):
                     p = L.interpolate(m); d, j = K.query((p.x, p.y), distance_upper_bound=90.0)
                     if np.isfinite(d): home[near[j]] += 1
-        s.home = np.flatnonzero(home); s.home_w = np.cumsum(home[s.home]); s.areas = [A for A, w in W.areas]; c = [s.near(uu((x, y))) for x, y in ()]
+        calm = s.ok; home *= calm; s.home = np.flatnonzero(home); s.homes = {}
+        for c in [None, *set(s.part[s.home].tolist())]:          # where there are only few, nobody lives: he couldn't go anywhere
+            H = s.home if c is None else s.home[s.part[s.home] == c]
+            if c is None or len(H) >= 12: s.homes[c] = (H, np.cumsum(home[H]))
+        keep = np.isin(s.part[s.home], [c for c in s.homes if c is not None]); s.home = s.home[keep]; s.homes[None] = (s.home, np.cumsum(home[s.home])); s.areas = [A for A, w in W.areas]; c = [s.near(uu((x, y))) for x, y in ()]
         x0, y1 = uu((CENTRE[0], CENTRE[1])); x1, y0 = uu((CENTRE[2], CENTRE[3])); In = prep(unary_union([A.buffer(1.0) for A in s.areas]))
-        s.centre = [i for i in range(n) if s.main[i] and x0 < s.xy[i, 0] < x1 and y0 < s.xy[i, 1] < y1]; s.shops = [i for i in s.centre if In.contains(Point(s.xy[i]))]; window = {(round(uu((a / 100, b / 100))[0], 2), round(uu((a / 100, b / 100))[1], 2)) for a, b in W.windows}; s.window = {i for i in s.centre if (round(s.xy[i, 0], 2), round(s.xy[i, 1], 2)) in window}
+        s.centre = [i for i in range(n) if s.main[i] and calm[i] and x0 < s.xy[i, 0] < x1 and y0 < s.xy[i, 1] < y1]; s.shops = [i for i in s.centre if In.contains(Point(s.xy[i]))]; window = {(round(uu((a / 100, b / 100))[0], 2), round(uu((a / 100, b / 100))[1], 2)) for a, b in W.windows}; s.window = {i for i in s.centre if (round(s.xy[i, 0], 2), round(s.xy[i, 1], 2)) in window}
         s.station = s.near(uu(STATION)); P = {p['name']: (p['east'], p['north']) for p in json.load(open(os.path.join(B, 'satnav', 'places.json'), encoding='utf-8'))}; s.schools = {k: s.near(uu(q)) for k, q in [(k, P[k]) for k in SCHOOLS if k in P] + list(MORE_SCHOOLS.items())}
-        s.busstation = [i for i in range(n) if s.main[i] and math.hypot(s.xy[i, 0] - uu((486968, 169045))[0], s.xy[i, 1] - uu((486968, 169045))[1]) < 45]
-        s.round = [i for i in range(n) if s.good[i] and any(W.edges[j].kind in ('track', 'path', 'bridleway') for j in W.at[i])]
+        s.calm = calm; s.busstation = [i for i in range(n) if s.main[i] and calm[i] and math.hypot(s.xy[i, 0] - uu((486968, 169045))[0], s.xy[i, 1] - uu((486968, 169045))[1]) < 45]
+        s.round = [i for i in range(n) if s.good[i] and calm[i] and any(W.edges[j].kind in ('track', 'path', 'bridleway') for j in W.at[i])]
+        s.rounds = collections.defaultdict(list); [s.rounds[s.part[i]].append(i) for i in s.round]
     def near(s, p, only=None):
-        d = away(s.xy, *p) + np.where(s.good, 0, 1e9); return int(np.argmin(d))
+        d = away(s.xy, *p) + np.where(s.good & s.ok, 0, 1e9); return int(np.argmin(d))
     def to(s, goal, g):
         """from every node the next one on the way to goal, and how far"""
         if (goal, g) not in s.memo:
@@ -126,13 +131,13 @@ def line(p, W):
         z = slice(*np.searchsorted(m, (m0, m1)))
         if edge is None: firm[z] = True; continue
         R, inside, h = W.room(edge[0]); L = W.edges[edge[0]].L; u = np.linspace(0, L, len(R)); x = m[z] - m0; x = L - x if edge[1] else x; a, b = np.interp(x, u, R[:, 0]), np.interp(x, u, R[:, 1]); lo[z], hi[z] = (-b, -a) if edge[1] else (a, b); w[z] = h; wide[z] = inside
-    k = int(2.0 / STEP); lo = maximum_filter1d(lo, 2 * k + 1, mode='nearest'); hi = minimum_filter1d(hi, 2 * k + 1, mode='nearest'); mid = (lo + hi) / 2; x = lo > hi; lo[x] = hi[x] = mid[x]          # the narrowest within 2 m
-    S = np.c_[soft(C[:, 0], 1.25), soft(C[:, 1], 1.25)]; S[firm] = C[firm] * .5 + S[firm] * .5; S[0], S[-1] = C[0], C[-1]; d = np.gradient(S, axis=0); l = np.maximum(np.hypot(d[:, 0], d[:, 1]), 1e-6); d = np.c_[soft(d[:, 0] / l, .75), soft(d[:, 1] / l, .75)]; l = np.maximum(np.hypot(d[:, 0], d[:, 1]), .25); return dict(m=m, S=S, left=np.c_[d[:, 1], -d[:, 0]] / l[:, None], lo=lo, hi=hi, w=w, wide=wide)
+    low, high = lo.copy(), hi.copy(); k = int(2.0 / STEP); lo = maximum_filter1d(lo, 2 * k + 1, mode='nearest'); hi = minimum_filter1d(hi, 2 * k + 1, mode='nearest'); mid = (lo + hi) / 2; x = lo > hi; lo[x] = hi[x] = mid[x]          # the narrowest within 2 m
+    S = np.c_[soft(C[:, 0], 1.25), soft(C[:, 1], 1.25)]; S[firm] = C[firm] * .5 + S[firm] * .5; S[0], S[-1] = C[0], C[-1]; d = np.gradient(S, axis=0); l = np.maximum(np.hypot(d[:, 0], d[:, 1]), 1e-6); d = np.c_[soft(d[:, 0] / l, .75), soft(d[:, 1] / l, .75)]; l = np.maximum(np.hypot(d[:, 0], d[:, 1]), .25); return dict(m=m, S=S, left=np.c_[d[:, 1], -d[:, 0]] / l[:, None], lo=lo, hi=hi, low=np.minimum(low, high), high=np.maximum(low, high), w=w, wide=wide)
 def track(p, L):
     """(first quarter second, x, y, metres) for the time that he is there"""
     o = np.clip(np.where(L['wide'], p.side, np.minimum(p.left, L['w'])), L['lo'], L['hi']); o = soft(o, 2.0)
     for a, b, h in p.bump: f = np.clip(np.minimum((L['m'] - a) / 3.0 + 1, (b - L['m']) / 3.0 + 1), 0, 1); o = o + h * f * f * (3 - 2 * f)
-    if p.bump: o = np.clip(o, L['lo'], L['hi'])
+    o = np.clip(o, L['low'], L['high'])
     T = L['S'] + L['left'] * o[:, None]; T = np.c_[soft(T[:, 0], .5), soft(T[:, 1], .5)]; A = np.array(p.at); k0 = int(math.ceil(p.t0 / DT)); k1 = min(int(HOUR / DT), int(p.at[-1][1] / DT) + 1); t = np.arange(k0, k1) * DT; u = A[:, 1] + np.arange(len(A)) * 1e-7; m = np.interp(t, u, A[:, 0])
     for M, a, b, yaw in p.stands:          # slowing down and setting off
         for z, t0, t1, g in (((t > a - STOP) & (t < a), a - STOP, a, lambda x: -x * x / (2 * STOP) * v), ((t > b) & (t < b + GO), b, b + GO, lambda x: x * x / (2 * GO) * v)):
@@ -148,25 +153,28 @@ class Crowd:
     def pace(s, f): F = s.F[f]; return F['stride'] / F['seconds'] * F['slow'] * s.q.uniform(.92, 1.09)
     def person(s, t0=0.0, begin=0, what=''):
         f = s.figure(); p = Person(f, s.pace(f), t0, begin); p.left = s.q.uniform(.25, .55); p.side = s.q.uniform(-3.2, 3.2); p.what = what; p.g = s.q.randrange(6); return p
-    def put(s, p, tries=14):
+    def put(s, p, tries=16):
         """into the crowd, if he comes near nobody: where he would, he goes round"""
-        L = line(p, s.W)
+        L = line(p, s.W); g = NEAR + .09; seen = collections.Counter()
         for k in range(tries):
             k0, x, y, m = track(p, L); n = len(x)
             if n < 8: raise Nobody('too short')
-            z = slice(k0, k0 + n); far = (s.x[:, z][:, ::8] - x[::8]) ** 2 + (s.y[:, z][:, ::8] - y[::8]) ** 2; I = np.flatnonzero(np.nanmin(np.where(np.isnan(far), 1e9, far), axis=1) < 49.0) if len(s.x) else []
-            hit = None
+            z = slice(k0, k0 + n); far = (s.x[:len(s.who), z][:, ::8] - x[::8]) ** 2 + (s.y[:len(s.who), z][:, ::8] - y[::8]) ** 2; I = np.flatnonzero((far < 49.0).any(1)) if len(far) else []; J = np.minimum((m / STEP).astype(int), len(L['m']) - 1); l = L['left'][J]; new = []
             for i in I:
-                dx, dy = s.x[i, z] - x, s.y[i, z] - y; d = dx * dx + dy * dy; c = np.flatnonzero(d < NEAR * NEAR)
-                if len(c) and (hit is None or c[0] < hit[1]): hit = (i, c[0], dx, dy)
-            if hit is None:
+                dx, dy = s.x[i, z] - x, s.y[i, z] - y; c = np.flatnonzero(dx * dx + dy * dy < NEAR * NEAR)
+                if not len(c): continue
+                la = dx * l[:, 0] + dy * l[:, 1]; al = -dx * l[:, 1] + dy * l[:, 0]; close = (np.abs(al) < 1.0) & (np.abs(la) < 1.3)
+                for r in np.split(c, np.flatnonzero(np.diff(c) > 6) + 1):          # every time that they meet
+                    a, b = r[0], r[-1]; q = r[int(np.argmin(dx[r] ** 2 + dy[r] ** 2))]
+                    while a > 0 and close[a - 1]: a -= 1
+                    while b < n - 1 and close[b + 1]: b += 1
+                    at = int(m[q]); seen[at // 2] += 1; h = [la[q] - g, la[q] + g]; o = -((x[q] - L['S'][J[q], 0]) * -l[q, 0] + (y[q] - L['S'][J[q], 1]) * -l[q, 1]); h.sort(key=lambda v: abs(v) + 5.0 * max(0.0, o + v - L['hi'][J[q]], L['lo'][J[q]] - o - v)); new.append((float(m[a]) - .3, float(m[b]) + .3, float(h[seen[at // 2] % 4 == 3]), q))
+            if not new:
                 if len(s.who) >= len(s.x): s.x = np.vstack([s.x, np.full((200, s.n), np.nan, np.float32)]); s.y = np.vstack([s.y, np.full((200, s.n), np.nan, np.float32)])
                 i = len(s.who); s.x[i, z] = x; s.y[i, z] = y; p.k0, p.x, p.y, p.met = k0, x, y, m; s.who.append(p); return p
-            i, c, dx, dy = hit; j = min(int(m[c] / STEP), len(L['m']) - 1); l = L['left'][j]; lat = dx[c] * l[0] + dy[c] * l[1]; a = b = c          # as long as they are beside each other
-            J = np.minimum((m / STEP).astype(int), len(L['m']) - 1); al = -dx * L['left'][J, 1] + dy * L['left'][J, 0]; la = dx * L['left'][J, 0] + dy * L['left'][J, 1]; close = (np.abs(al) < 1.0) & (np.abs(la) < 1.3)
-            while a > 0 and close[a - 1]: a -= 1
-            while b < n - 1 and close[b + 1]: b += 1
-            g = NEAR + .09; h = [lat - g, lat + g]; h.sort(key=abs); p.bump.append((float(m[a]) - .3, float(m[b]) + .3, float(h[k % 5 == 4])))
+            new.sort(key=lambda v: v[3]); last = -99          # of those close together only the first: the next round shows whether the others are still in the way
+            for a, b, h, q in new:
+                if q - last > 24: p.bump.append((a, b, h)); last = q
         raise Nobody('no way round the others')
     # ---- where to
     def goal(s, p, at):
@@ -180,19 +188,25 @@ class Crowd:
             elif what == 'station': g = T.station; stay = q.uniform(20, 120)
             elif what == 'centre': g = q.choice(T.centre)
             elif what == 'bus': g = q.choice(T.busstation or [T.station]); stay = q.uniform(60, 400)
-            elif what == 'home': g = s.home()
-            else: g = q.choice(T.round)
+            elif what == 'home': g = s.home(T.part[at])
+            else: g = q.choice(T.rounds.get(T.part[at]) or T.round)
             if g == at or not np.isfinite(T.to(g, p.g)[0][at]): continue
             far = T.to(g, p.g)[0][at]
             if far > (1500 if what != 'round' else 2500) or far < 40: continue
             return g, stay, what
         raise Nobody('nowhere to go')
-    def home(s): return int(s.T.home[np.searchsorted(s.T.home_w, s.q.random() * s.T.home_w[-1])])
+    def home(s, part=None):
+        """a place where people live (in this part of the net)"""
+        H, w = s.T.homes[part] if part in s.T.homes else s.T.homes[None]; return int(H[np.searchsorted(w, s.q.random() * w[-1])])
     def roam(s, p, at, until=HOUR, first=None):
         """from place to place until that second -> where he is then"""
         while p.t < until:
-            g, stay, what = first if first else s.goal(p, at); first = None; R = s.T.route(at, g, p.g)
-            if R is None: raise Nobody('no way there')
+            for n in range(9):          # not straight back the way he came
+                g, stay, what = first if first else s.goal(p, at); first = None; R = s.T.route(at, g, p.g)
+                if R is None: raise Nobody('no way there')
+                if not (p.P and p.P[-1][3] and R and R[0] == (p.P[-1][3][0], not p.P[-1][3][1])): break
+                if p.stands and p.stands[-1][0] > p.m - .01: break          # he has stood here for a while
+            else: p.wait(p.t + s.q.uniform(6, 25), None)
             if not walk(s.W, s.X, p, R, until if until < HOUR else HOUR): return None
             at = g
             if stay and p.t < until: p.wait(p.t + stay, None)
@@ -313,3 +327,56 @@ class Crowd:
         n = sum(0 < t[0] < HOUR - 200 for t in L); k = sum(200 < t[1] < HOUR + 200 for t in L); s.try_(in_ * n, come, 'come by train'); s.try_(out * k, leave, 'leave by train')
     def make(s):
         N = PEOPLE[s.label]; s.stops(); calls = sum(len(z['calls']) for z in s.stop.values()); s.try_(N['talk'], s.talkers, 'pairs who stand and talk'); s.try_(round(calls * N['alight']), s.off, 'get off a bus'); s.try_(round(calls * N['board']), s.rider, 'wait for a bus and get on'); s.trains(); s.try_(N['centre'], s.shopper, 'in the shopping streets'); s.try_(N['town'], s.someone, 'about in the town'); s.say('   %d people; tries that led to nothing: %s' % (len(s.who), dict(s.rest.most_common(12)))); return s
+# ------------------------------------------------ the file
+"""walkers_<time>.bin:  'BRKTWLK1', length of the head (I), head (json), then everything packed with zlib, one array after the other (names, kinds and lengths in the head).
+  for everybody   fig: which figure; k0: his first key (one more at the end); x0, y0: where that is, cm; rank: who is left out first; door: 1 comes out of one at the beginning, 2 goes into one at the end, 3 both; tall: per cent of his figure's height; tint: a number by chance
+  for every key   t: sixteenths of a second; dx, dy: cm from the key before; yaw: 256 to a full turn; ph: how many of his steps he has made, in 256ths (goes round at 65536); st: what he does from here on: 0 walks, 1 stands, 2 comes to a stand, 3 sets off"""
+TT = 16.0; WALK, STAND, STOPS, SETS_OFF = 0, 1, 2, 3
+def moves():
+    f = os.path.join(HERE, 'moves.json'); J = json.load(open(f)) if os.path.exists(f) else {}; return lambda n: J.get(n, dict(stop_from=.79, go_to=.29))
+def keys(p, fig, mv):
+    """(seconds, x, y, yaw, steps made, what he does) at as few moments as will do"""
+    n = len(p.x); t = (p.k0 + np.arange(n)) * DT; x = p.x.astype(float); y = p.y.astype(float); st = np.zeros(n, np.int8); vx, vy = np.gradient(x, DT), np.gradient(y, DT); v = np.hypot(vx, vy); go = v > .25; a = np.arctan2(vy, vx); T = [t[0], t[-1]]
+    if go.any(): i = np.where(go, np.arange(n), 0); i = np.maximum.accumulate(i); first = int(np.argmax(go)); i[:first] = first; a = np.unwrap(a[i]); k = np.ones(5) / 5; a = np.convolve(np.pad(a, 2, mode='edge'), k, 'valid')
+    else: a = np.zeros(n)
+    S = [(max(t0, t[0]), min(t1, t[-1]), yaw) for M, t0, t1, yaw in p.stands if t0 < t[-1] - .2]
+    for t0, t1, yaw in S:
+        z = (t >= t0) & (t <= t1); b0 = a[max(0, int((t0 - t[0]) / DT) - 1)]; j1 = min(n - 1, int((t1 - t[0]) / DT) + 3); b1 = a[j1]
+        if yaw is not None or t1 - t0 > 3:
+            w = b0 if yaw is None else b0 + (yaw - b0 + math.pi) % (2 * math.pi) - math.pi
+            if t0 <= t[0] + .01 and yaw is not None: b0 = w          # he stood there from the beginning
+            e = w + (b1 - w + math.pi) % (2 * math.pi) - math.pi if t1 < t[-1] - .3 else w; a[z] = np.interp(t[z], [t0, min(t0 + 1.4, (t0 + t1) / 2), max(t1 - 1.0, (t0 + t1) / 2 + .01), t1], [b0, w, w, e]); rest = t > t1; a[rest] += round((e - a[rest][0]) / (2 * math.pi)) * 2 * math.pi if rest.any() else 0
+        st[(t >= t0) & (t < t1)] = STAND; st[(t >= t0 - STOP) & (t < t0) & (st == 0)] = STOPS; st[(t >= t1) & (t < t1 + GO)] = SETS_OFF; T += [u for u in (t0 - STOP, t0, t0 + 1.4, t1 - 1.0, t1, t1 + GO) if t[0] < u < t[-1]]
+    a = np.unwrap(a); s = np.r_[0, np.cumsum(np.hypot(np.diff(x), np.diff(y)))]
+    # his steps: where he comes to a stand or sets off, the movements begin and end at a certain moment of a step; in between the steps get a little longer or shorter
+    m = mv(fig['name']); ph = np.zeros(n); z = np.flatnonzero(np.diff(np.r_[-1, (st == WALK).astype(int), -1])); w0 = None
+    for i, j in zip(z, np.r_[z[1:], n]):
+        if i >= n or st[i] != WALK: continue
+        j = min(j, n - 1); D = s[j] - s[i]; k = D / fig['stride']; f0 = m['go_to'] if i > 0 and st[i - 1] == SETS_OFF else p.at0
+        if st[j] == STOPS: k2 = m['stop_from'] - f0; k = max(k2 % 1.0, k2 % 1.0 + round(k - k2 % 1.0))
+        ph[i:j + 1] = f0 + k * (s[i:j + 1] - s[i]) / max(D, 1e-6)
+    # as few keys as possible: nowhere more than 3 cm or 4 degrees beside the truth, and one every 8 m at least
+    keep = np.zeros(n, bool); keep[[0, n - 1]] = True; keep[np.clip(np.round((np.array(T) - t[0]) / DT).astype(int), 0, n - 1)] = True; keep[1:] |= st[1:] != st[:-1]; todo = list(zip(np.flatnonzero(keep)[:-1], np.flatnonzero(keep)[1:]))
+    while todo:
+        i, j = todo.pop()
+        if j <= i + 1: continue
+        f = (t[i + 1:j] - t[i]) / (t[j] - t[i]); e = np.maximum(np.hypot(x[i + 1:j] - x[i] - f * (x[j] - x[i]), y[i + 1:j] - y[i] - f * (y[j] - y[i])) / .03, np.abs(a[i + 1:j] - a[i] - f * (a[j] - a[i])) / math.radians(4)); q = i + 1 + int(np.argmax(e))
+        if e[q - i - 1] <= 1.0:
+            if s[j] - s[i] <= 8.0: continue
+            q = (i + j) // 2
+        keep[q] = True; todo += [(i, q), (q, j)]
+    k = np.flatnonzero(keep); return t[k], x[k], y[k], a[k], ph[k], st[k]
+def save(C, path):
+    q = random.Random(C.label); mv = moves(); N = len(C.who); out = collections.defaultdict(list); k0 = [0]; rank = (np.argsort(np.argsort([q.random() for _ in range(N)])) * 256 // max(N, 1)).tolist()
+    for i, p in enumerate(C.who):
+        p.at0 = q.random(); t, x, y, a, ph, st = keys(p, C.F[p.fig], mv); X, Y = np.round(x * 100).astype(int), np.round(y * 100).astype(int); ti = np.round(t * TT).astype(int); ok = np.r_[True, np.diff(ti) > 0]; X, Y, ti, a, ph, st = X[ok], Y[ok], ti[ok], a[ok], ph[ok], st[ok]
+        if getattr(p, 'two', False): rank[i] = rank[i - 1]          # two who go together are left out together
+        for n, v in (('t', ti), ('dx', np.r_[0, np.diff(X)]), ('dy', np.r_[0, np.diff(Y)]), ('yaw', np.round(a * 128 / math.pi).astype(int) % 256), ('ph', np.round(ph * 256).astype(int) % 65536), ('st', st)): out[n].append(v)
+        k0.append(k0[-1] + len(ti)); [out[n].append(v) for n, v in (('fig', p.fig), ('x0', X[0]), ('y0', Y[0]), ('door', p.begin + 2 * p.end), ('tall', q.randint(96, 104)), ('tint', q.randrange(256)))]
+    A = [('fig', 'B', out['fig']), ('k0', 'I', k0), ('x0', 'i', out['x0']), ('y0', 'i', out['y0']), ('rank', 'B', rank), ('door', 'B', out['door']), ('tall', 'B', out['tall']), ('tint', 'B', out['tint'])] + [(n, c, np.concatenate(out[n])) for n, c in (('t', 'H'), ('dx', 'h'), ('dy', 'h'), ('yaw', 'B'), ('ph', 'H'), ('st', 'B'))]
+    code = dict(B='u1', I='<u4', i='<i4', H='<u2', h='<i2'); blob = b''.join(np.asarray(v).astype(code[c]).tobytes() for _, c, v in A); what = collections.Counter(p.what for p in C.who); h = json.dumps(dict(what='people on foot in Bracknell, one hour, in step with traffic_%s.bin (job 47); ways (c) OpenStreetMap contributors, ODbL 1.0' % C.label, label=C.label, clock=C.X.start, seconds=HOUR, people=N, kinds=dict(what), figures=[f['name'] for f in C.F], stride=[f['stride'] for f in C.F], step_s=[f['seconds'] for f in C.F], stop_s=STOP, go_s=GO, arrays=[[n, c, int(np.size(v))] for n, c, v in A])).encode()
+    open(path, 'wb').write(b'BRKTWLK1' + struct.pack('<I', len(h)) + h + zlib.compress(blob, 9)); print('   %s: %d people, %d keys, %.2f MB' % (os.path.basename(path), N, k0[-1], os.path.getsize(path) / 1e6), flush=True)
+def main(labels, folder=None):
+    T = Town()
+    for l in labels: t = time.time(); print('%s:%s' % (l[:2], l[2:])); save(Crowd(T, l, folder).make(), os.path.join(HERE, 'walkers_%s.bin' % l)); print('   %.0f s' % (time.time() - t), flush=True)
+if __name__ == '__main__': main([a for a in sys.argv[1:] if a.isdigit()] or ['0800', '1400', '1730', '2135'], os.environ.get('TRAFFIC_FILES'))
