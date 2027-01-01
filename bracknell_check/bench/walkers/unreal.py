@@ -70,7 +70,7 @@ class AnimSequence:
     def get_play_length(s): return s.seconds
 class ComponentMobility: MOVABLE = 2
 class CollisionEnabled: NO_COLLISION = 0
-class VisibilityBasedAnimTickOption: ONLY_TICK_POSE_WHEN_RENDERED = 3
+class VisibilityBasedAnimTickOption: ALWAYS_TICK_POSE = 1; ONLY_TICK_POSE_WHEN_RENDERED = 3
 class SkeletalMeshComponent:
     def __init__(s, mesh): s.mesh = mesh; s.loc = Vector(); s.rot = Rotator(); s.anim = None; s.loop = True; s.at = 0.0; s.since = 0.0; s.rate = 1.0; s.ticks = True; s.prop = {}; s.moves = 0
     def _now(s):

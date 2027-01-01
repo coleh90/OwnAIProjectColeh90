@@ -31,8 +31,10 @@ EVERY = ((2500.0, 1), (6000.0, 2), (1e9, 3))          # cm: nearer than this he 
 LOOK = 16                         # people looked at in one picture: is he near?  (900 are through in a second)
 RAYS = 3                          # looks for the ground in one picture at most
 STRIDE = 70.0                     # cm of way between two looks for the ground
-ROOM = 75.0                       # cm a walker leaves between his middle and the player
-ASIDE = 180.0                     # cm a second: no faster does he step aside
+ROOM = 75.0                       # cm a walker leaves between his middle and the player, when he goes past him
+CLOSE = 64.0                      # cm: nobody who walks comes nearer, whatever his way does there
+ASIDE = 170.0                     # cm a second: no faster does he step aside
+FRONT = 0.0                       # degrees: the figures look along +X in their files.  If they walk sideways after the import: 90.0 or -90.0
 RAMP = 1.6                        # s before something in his way that he begins to go round it, and after it to come back
 HIDE_Z = -200000.0
 CROWN = dict(spot=(8890.0, 83380.0), up=106.0, z=8687.0)          # the stop at the Crown Wood shops: where the player is put by the key P (crownwood_r1.SPOT, its eye height taken off) and the way he looks there, back along the road
@@ -139,16 +141,19 @@ def _move(m, t):
             elif al < 250.0 and abs(la) < ROOM:
                 if not m.side: m.side = -1.0 if la > 0.0 else 1.0
                 f = min(1.0, (250.0 - al) / 130.0); o = m.side * max(0.0, ROOM + m.side * la) * f * f * (3.0 - 2.0 * f)
-            ex = -s * o - m.ox; ey = c * o - m.oy; q = math.sqrt(ex * ex + ey * ey)
-            if q > 0.0 and m.tm is not None: q = min(1.0, ASIDE * min(.1, max(0.0, t - m.tm)) / q); ex *= q; ey *= q
+            ex = -s * o - m.ox; ey = c * o - m.oy; q = math.sqrt(ex * ex + ey * ey); far = 1e3 if m.tm is None else ASIDE * min(.1, max(0.0, t - m.tm))
+            if q > far: ex *= far / q; ey *= far / q
             m.ox += ex; m.oy += ey
+            if d2 < 62500.0:
+                ex = m.ox - dx; ey = m.oy - dy; q = math.sqrt(ex * ex + ey * ey)
+                if 1.0 < q < CLOSE: q = min(CLOSE - q, 1.4 * far) / q; m.ox += ex * q; m.oy += ey * q
             if -.01 < m.ox < .01 and -.01 < m.oy < .01: m.ox = m.oy = 0.0
         x += m.ox; y += m.oy
     m.tm = t
     if t > m.ra:          # something stands in his way: he goes round it
         if t > m.rb: _round(m, S['now'], t)
         if t > m.ra: f = (t - m.ra) / (m.rb - m.ra); f = m.r0 + (m.r1 - m.r0) * f * f * (3.0 - 2.0 * f); a = yaw / R2D; x -= math.sin(a) * f; y += math.cos(a) * f
-    m.wx = x; m.wy = y; m.c.set_world_location_and_rotation(unreal.Vector(x, y, m.z + m.vz * (t - m.tz)), unreal.Rotator(0.0, 0.0, yaw), False, True)
+    m.wx = x; m.wy = y; m.c.set_world_location_and_rotation(unreal.Vector(x, y, m.z + m.vz * (t - m.tz)), unreal.Rotator(0.0, 0.0, yaw + FRONT), False, True)
 def _round(m, R, t):
     """how he goes round the next thing in his way: from second ra to rb he moves from r0 to r1 cm to the right"""
     m.ra = m.rb = 1e9
@@ -325,7 +330,7 @@ def _two(w, p):
             if z is None or abs(z - c['z']) > 60.0 or not _free(w, p, x, y, z): continue
             m = _new(len(S['two']), figs.pop(0), 1.0)
             if m is None: continue
-            _film(m, STAND, 11.0 * len(S['two']), 1.0); m.c.set_world_location_and_rotation(unreal.Vector(x, y, z), unreal.Rotator(0.0, 0.0, c['up'] + turn), False, True); m.c.set_component_tick_enabled(True); m.a.set_actor_hidden_in_game(False); S['two'].append(m)
+            _film(m, STAND, 11.0 * len(S['two']), 1.0); m.c.set_world_location_and_rotation(unreal.Vector(x, y, z), unreal.Rotator(0.0, 0.0, c['up'] + turn + FRONT), False, True); m.c.set_component_tick_enabled(True); m.a.set_actor_hidden_in_game(False); S['two'].append(m)
         if figs: _tell('two', 'only %d of the two found room at the stop: change TWO or CROWN' % len(S['two']))
     return len(S['two'])
 def _free(w, p, x, y, z, r=32.0):
@@ -377,10 +382,10 @@ def prepare(again=False):
         mesh = unreal.load_asset(J[fig]['mesh']); stand = unreal.load_asset(J[fig]['moves']['stand']['path'])
         for _ in range(k):
             n += 1; a = eas.spawn_actor_from_object(mesh, unreal.Vector(0.0, 0.0, HIDE_Z), unreal.Rotator(0.0, 0.0, 0.0)); a.set_actor_label('%s %02d %s' % (LABEL, n, fig)); a.set_folder_path(FOLDER); a.set_editor_property('is_spatially_loaded', False); a.set_editor_property('tags', [TAG, fig]); a.set_actor_hidden_in_game(True); c = a.get_editor_property('skeletal_mesh_component'); c.set_mobility(unreal.ComponentMobility.MOVABLE); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION); c.play_animation(stand, True)
-            for q, v in (('visibility_based_anim_tick_option', unreal.VisibilityBasedAnimTickOption.ONLY_TICK_POSE_WHEN_RENDERED), ('enable_update_rate_optimizations', True), ('generate_overlap_events', False), ('can_ever_affect_navigation', False)):
+            for q, v in (('visibility_based_anim_tick_option', unreal.VisibilityBasedAnimTickOption.ALWAYS_TICK_POSE), ('enable_update_rate_optimizations', True), ('generate_overlap_events', False), ('can_ever_affect_navigation', False)):
                 try: c.set_editor_property(q, v)
                 except Exception as e: print('walkers_r1: could not set %s: %s' % (q, str(e)[:80]))
-    print('walkers_r1: %d actors stand ready and hidden; save the map now' % n); return n
+    print('walkers_r1: %d actors stand ready and hidden; save the map now' % n); return n          # (ALWAYS_TICK_POSE: their steps go on while he looks the other way, or their feet would be out of step when he looks back; the bones are only moved for who is in the picture)
 def unprepare():
     eas = _editor(); L = [a for a in eas.get_all_level_actors() if a.get_actor_label().startswith(LABEL)]; [eas.destroy_actor(a) for a in L]; print('walkers_r1: %d actors taken out; save the map' % len(L)); return len(L)
 
