@@ -5,8 +5,9 @@ import math
 import numpy as np
 from shapely.geometry import Point
 from shapely.ops import unary_union
-from kit import PAINT
+from kit import PAINT, STUFF
 from kit_parts import area, lamp, plate, slab
+STUFF.setdefault('grille', ((128, 131, 133), .45, 'guard rails in the round stair towers: upright thin bars of galvanised steel.  The pieces are thin closed sheets: make them see-through with a mask, solid where (u modulo 0.10 m) is below 0.018 m; u and v are in metres'))
 GO, FIRST, IN, WALL, FACE = .28, .10, 2.46, 2.62, 2.80          # depth of a step; where the landing begins (a = -FIRST); the floors reach to IN; the wall by the decks has its outer face at WALL, the closed white part of the outer side at FACE
 
 

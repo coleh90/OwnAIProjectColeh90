@@ -146,4 +146,6 @@ STUFF = {          # name: (colour 0-255, roughness, what it is)
  'fence': ((166, 169, 170), .45, 'mesh fences of the closed car park, galvanised'),
  'board': ((176, 146, 104), .80, 'chipboard over doors of the closed car park'),
 }
-def materials(used): return [dict(name=k, colour=list(STUFF[k][0]), roughness=STUFF[k][1], what=STUFF[k][2]) for k in STUFF if k in used]
+def materials(used):
+    assert not set(used) - set(STUFF), 'no entry in STUFF for %s' % (set(used) - set(STUFF))
+    return [dict(name=k, colour=list(STUFF[k][0]), roughness=STUFF[k][1], what=STUFF[k][2]) for k in STUFF if k in used]

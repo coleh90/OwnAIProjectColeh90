@@ -230,6 +230,16 @@
   "what": "green of the signs for people on foot"
  },
  {
+  "name": "grille",
+  "colour": [
+   128,
+   131,
+   133
+  ],
+  "roughness": 0.45,
+  "what": "guard rails in the round stair towers: upright thin bars of galvanised steel.  The pieces are thin closed sheets: make them see-through with a mask, solid where (u modulo 0.10 m) is below 0.018 m; u and v are in metres"
+ },
+ {
   "name": "aisle",
   "colour": [
    118,

@@ -273,7 +273,9 @@
    "shutter",
    "sign",
    "hedge",
-   "stair_heads"
+   "stair_heads",
+   "east_wall",
+   "west_wall"
   ]
  },
  "3_up_the_east_ramp": {
