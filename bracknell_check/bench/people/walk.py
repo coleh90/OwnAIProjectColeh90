@@ -15,7 +15,7 @@ def weights(V, part, J, long=False, T=None):
     """how much each corner follows each bone -> (corners, bones).  long: a coat, which goes with the thighs"""
     W = np.zeros((len(V), len(BONES))); B = {b: i for i, b in enumerate(BONES)}; z = V[:, 2]; y = V[:, 1]; P = np.asarray(part); hz = J['hip'][2]
     def put(m, b, w): W[m, B[b]] += w if np.ndim(w) == 0 else w[m]
-    m = np.isin(P, ['hair', 'glasses']); put(m, 'head', 1.); m = P == 'head'; t = step(z, J['neck'][2] - .01, J['neck'][2] + .07); put(m, 'head', t); put(m, 'chest', 1 - t)
+    m = np.isin(P, ['hair', 'glasses', 'eyeL', 'eyeR']); put(m, 'head', 1.); m = P == 'head'; t = step(z, J['neck'][2] - .01, J['neck'][2] + .07); put(m, 'head', t); put(m, 'chest', 1 - t)
     for n in 'LR':
         put(P == 'hand' + n, 'fore' + n, 1.); an, toe = J['an' + n], J['toe' + n]; d = unit((toe - an) * [1, 1, 0]); u = (V - an) @ d; t = step(u, ball(J)[0] - .012, ball(J)[0] + .014) * step(-z, -.075, -.050); m = P == 'shoe' + n; put(m, 'toes' + n, t); put(m, 'foot' + n, 1 - t)
     m = P == 'legs'; left = step(y, -.026, .026); pel = step(z, hz - .125, hz + .03)

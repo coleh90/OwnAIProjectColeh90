@@ -21,13 +21,13 @@ class Part:
     def into(s, P): return (np.asarray(P) - s.o) @ s.R.T / s.k
     def turn(s, N): return np.asarray(N) @ s.R
     def at(s, P): return s.f.at(s.into(P)) * s.k
-def thinner(V, T, want, weight=None):
+def thinner(V, T, want, weight=None, fine=10, factor=1.):
     """fewer triangles, the shape kept as well as it goes (Blender's decimate)"""
     bpy.ops.wm.read_factory_settings(use_empty=True); m = bpy.data.meshes.new('m'); m.vertices.add(len(V)); m.vertices.foreach_set('co', np.asarray(V, np.float32).ravel()); m.loops.add(len(T) * 3); m.loops.foreach_set('vertex_index', np.asarray(T, np.int32).ravel()); m.polygons.add(len(T)); m.polygons.foreach_set('loop_start', np.arange(0, len(T) * 3, 3, dtype=np.int32)); m.update(calc_edges=True); o = bpy.data.objects.new('o', m); bpy.context.scene.collection.objects.link(o); d = o.modifiers.new('d', 'DECIMATE'); d.ratio = min(1., want / len(T)); d.use_collapse_triangulate = True
     if weight is not None:
-        g = o.vertex_groups.new(name='w'); q = np.round(np.clip(weight, 0, 1) * 10).astype(int)
-        for v in np.unique(q): g.add(np.flatnonzero(q == v).tolist(), float(v) / 10, 'REPLACE')
-        d.vertex_group = 'w'; d.vertex_group_factor = 1.
+        g = o.vertex_groups.new(name='w'); q = np.round(np.clip(weight, 0, 1) * fine).astype(int)
+        for v in np.unique(q): g.add(np.flatnonzero(q == v).tolist(), float(v) / fine, 'REPLACE')
+        d.vertex_group = 'w'; d.vertex_group_factor = factor
     e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); e.calc_loop_triangles(); v = np.empty(len(e.vertices) * 3); e.vertices.foreach_get('co', v); t = np.empty(len(e.loop_triangles) * 3, np.int32); e.loop_triangles.foreach_get('vertices', t); return v.reshape(-1, 3), t.reshape(-1, 3)
 def tidy(V, T):
     """without the corners nobody uses"""
@@ -95,7 +95,7 @@ def bake(L, H, parts, size=SIZE):
     col = np.zeros((size, size, 3), np.float32); nor = np.zeros((size, size, 3), np.float32); nor[...] = (.5, .5, 1); rough = np.full((size, size), .7, np.float32); full = np.zeros((size, size), bool); order = np.full((size, size), -9., np.float32)
     for part, V, T, U, off, painter in L:
         N = normals(V, T); I, J, K, W = raster(U, size); P = (V[T[K]] * W[..., None]).sum(1); n = unit_(((N[T[K]]) * W[..., None]).sum(1)); tan, hand = tangents(V, T, U, N); t = (tan[K] * W[..., None]).sum(1); t = unit_(t - n * (t * n).sum(1)[:, None]); b = np.cross(n, t) * hand[K][:, None]
-        hv, ht = H[part.name]; tree = BVHTree.FromPolygons([tuple(q) for q in hv.tolist()], [tuple(q) for q in ht.tolist()], all_triangles=True); Q = P.copy(); M = n.copy(); reach = .022 / part.k
+        hv, ht = H[part.name]; tree = BVHTree.FromPolygons([tuple(q) for q in hv.tolist()], [tuple(q) for q in ht.tolist()], all_triangles=True); Q = P.copy(); M = n.copy(); reach = getattr(part, 'reach', .022) / part.k
         for i in range(len(P)):
             o = Vector(P[i] + n[i] * reach * .6); h = tree.ray_cast(o, Vector(-n[i]), reach * 1.7); c = tree.find_nearest(Vector(P[i])) if h[0] is None else None; h = c if h[0] is None else h
             if h[0] is None: continue

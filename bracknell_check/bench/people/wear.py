@@ -58,8 +58,9 @@ def top(p, J, h=.0036):
     else: B.do(lambda P: .015 - ((P - J['hip']) @ st) - .25 * np.maximum((P - J['hip']) @ fw, 0) * 0, None, None, 'both', .006)
     # the neck's hole and what stands round it.  lev: how high the edge lies round the neck, low in front (0), high behind
     wide = dict(jumper=.0600, sweat=.0600, hoodie=.0625, shirt=.0570, cardigan=.0640, coat=.0640, jacket=.0610, puffer=.0630)[kind] * (.93 if p['sex'] == 'f' else 1.03); wide += .006 * p['face'].get('neck', 0) * (p['face'].get('neck', 0) > 0); low = dict(cardigan=-.012, coat=-.012).get(kind, .006)
-    def around(P): q = P - nk; u = q @ ax; v = q - u[:, None] * ax; return u, np.hypot(v[:, 0] * .92, v[:, 1]), np.arctan2(v[:, 1], v[:, 0])
-    lev = lambda ph: (low + .050) / 2 - (.050 - low) / 2 * np.cos(ph)
+    nl = p.get('neckline')          # where a neck that is known begins and how thick it is there, from the front (0) to the back (pi): the collar follows it
+    def around(P): q = P - nk; u = q @ ax; v = q - u[:, None] * ax; ph = np.arctan2(v[:, 1], v[:, 0]); r = np.hypot(v[:, 0] * .92, v[:, 1]); return u, r - np.interp(np.abs(ph), nl['a'], nl['add']) if nl else r, ph
+    lev = lambda ph: np.interp(np.abs(ph), nl['a'], nl['lev']) + (low - .006) * (1 + np.cos(ph)) / 2 if nl else (low + .050) / 2 - (.050 - low) / 2 * np.cos(ph)
     def hole(P): u, r, ph = around(P); return np.minimum(np.maximum(r - wide, -(u + .06)), np.maximum(np.maximum(r - wide - .030, -(u - lev(ph) - .35 * np.maximum(r - wide, 0))), r - .11))
     B.do(hole, nk - .16, nk + .18, 'cut', .005); marks = dict(nk=nk, ax=ax, wide=wide, at=at, fw=fw, st=st, E=E, seed=seed, lev=lev, around=around)
     if kind in ('jumper', 'sweat', 'hoodie', 'cardigan'):          # a knitted band
