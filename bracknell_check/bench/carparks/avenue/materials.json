@@ -230,16 +230,6 @@
   "what": "green of the signs for people on foot"
  },
  {
-  "name": "pipe",
-  "colour": [
-   120,
-   122,
-   122
-  ],
-  "roughness": 0.6,
-  "what": "rainwater pipes, grey plastic"
- },
- {
   "name": "aisle",
   "colour": [
    118,
@@ -247,7 +237,7 @@
    124
   ],
   "roughness": 0.5,
-  "what": "the aisles, the same coating in a darker grey"
+  "what": "the aisles and the ramps, the same coating in a darker grey"
  },
  {
   "name": "walk",
@@ -287,7 +277,7 @@
    122
   ],
   "roughness": 0.35,
-  "what": "large floor tiles in the halls"
+  "what": "large floor tiles in the hall"
  },
  {
   "name": "charger",
@@ -298,6 +288,16 @@
   ],
   "roughness": 0.4,
   "what": "charging posts for electric cars"
+ },
+ {
+  "name": "screen",
+  "colour": [
+   120,
+   124,
+   126
+  ],
+  "roughness": 0.55,
+  "what": "screens round the plant on the top deck, grey steel"
  },
  {
   "name": "band_lg",
