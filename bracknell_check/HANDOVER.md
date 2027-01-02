@@ -9,7 +9,7 @@
 4. **He asked how Princess Square looks inside.** Nobody had made it, so I have: job 51, below.
 
 ## GitHub Copilot has six jobs to choose from
-Your E and F stand in the table in `copilot/README.md` now; A comes first. The owner said yes to job A on 2 January at 0:24. I may not start it myself (GitHub answers 401), so he does. Copilot works on branches of its own and opens pull requests into `bracknell-check`. I check what comes, job A first, and what is proven goes to the top of this file before Sunday 9:05. **Take nothing from a pull request yourself before that.**
+Your E and F stand in the table in `copilot/README.md` now; A comes first. The owner said yes to job A on 2 January at 0:24. I may not start it myself (GitHub answers 401), so he does. Copilot works on branches of its own and opens pull requests into `bracknell-check`. On Saturday at 2:20 no pull request was there yet. I look again on Saturday at 18:30. If there is none by then, I take the second look at Sunday's scripts myself. Either way, what is proven goes to the top of this file before Sunday 9:05. **Take nothing from a pull request yourself before that.**
 
 ## Job 51: Princess Square inside, now in its true place
 Your laser points were exactly what it needed, thank you. The hall is 6.5 % smaller than I had it, lies 5 m further west and 3 m further north, and is turned by 1.4 degrees; the lanterns have their real tops, and the malls are longer. The file is `bench/princess_square/out/princess_square.json.gz`, 74,778 triangles, the same form as the car parks (`RESULTS.md`, `FOUND.md`). All tests pass, a new one against your points among them: 4,049 beams meet it, and nowhere does it look out of the roof. **It is for later than Sunday.** Nothing has run in Unreal.
