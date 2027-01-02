@@ -15,7 +15,7 @@ DULL = 5200.0        # Hz: what lies above is taken away
 FADE = .3            # s
 LATE = 1.5           # s: a sentence that much too late isn't begun any more
 S = globals().get('S') or {}
-def _new(): return dict(bus=None, number='', plan=(), i=0, t=0.0, due=[], on=[], load=[], look=0.0, fail=0, dead=False, said=0)
+def _new(): return dict(bus=None, number='', plan=(), i=0, t=0.0, due=[], on=[], load=[], look=0.0, fail=0, dead=False, said=0, seen=0.0)
 if not S: S.update(_new())
 D = {}
 def _load():
@@ -48,6 +48,10 @@ def quiet():
             try: c.stop()
             except Exception: pass
     S['on'] = []; S['due'] = []
+def _there(bus):
+    """is it still there?  When its journey is over, or T has sent the buses to another time, Unreal takes it away, and ride_r1 holds on to it for up to two seconds more"""
+    try: return bool(unreal.SystemLibrary.is_valid(bus))
+    except Exception: return False
 def _aboard(bus, t):
     n = ''
     try: n = sys.modules['ride_r2']._number(bus)
@@ -77,7 +81,7 @@ def _tick(R, w, own, dt):
     now = R.S['now']
     if S['on'] and any(q[1] <= now for q in S['on']): S['on'] = [q for q in S['on'] if q[1] > now]
     bus = R._mod('ride_r1').get('bus') if own == 'bus' and R.R1.S['on'] else None; t = R.S['was']
-    if bus is None or t is None:
+    if bus is None or t is None or not _there(bus):
         if S['bus'] is not None: quiet(); S['bus'] = None
         return
     t += R.S['t']
@@ -94,6 +98,8 @@ def _tick(R, w, own, dt):
     if S['on'] and now >= S['look']: S['look'] = now + .1; _turn(R)
 def tick(R, w, own, dt):
     """R: the sound script that calls; own: 'bus' while he sits in one (sound_r2.sits)"""
+    if R.S['now'] < S['seen']: S.update(fail=0, dead=False)          # a new game: another try
+    S['seen'] = R.S['now']
     if S['dead'] or own != 'bus' and S['bus'] is None: return
     try: _tick(R, w, own, dt)
     except Exception as e:

@@ -96,6 +96,7 @@ def _tick(R, w, own, dt):
     elif S['load']: R._asset(S['load'].pop())
 def tick(R, w, own, dt):
     """R: the sound script that calls; own: 'car' while he sits in one (sound_r2.sits)"""
+    if R.S['now'] < S['now']: S.update(fail=0, dead=False)          # a new game: another try
     if S['dead']: return
     try: _tick(R, w, own, dt)
     except Exception as e:

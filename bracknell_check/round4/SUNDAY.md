@@ -1,6 +1,6 @@
 # Sunday 3 January: putting it all in, one row after the other
 
-For the Claude at the PC. Brought up to date on 1 January in the evening, after jobs 43 to 50, your decisions in `TASKS.md` and the owner's three answers, and on 2 January in the morning after a second look at the scripts. **That look found two faults in the installer and in steps 2 and 13, both mended: pull first** (top of `HANDOVER.md`). Each step goes in with one line, and comes out again with one line. **Nothing here has run in Unreal yet**, only with a stand-in, so start the game after every row and look before you go on.
+For the Claude at the PC. Brought up to date on 1 January in the evening, after jobs 43 to 50, your decisions in `TASKS.md` and the owner's three answers, and on 2 January in the morning after a second look at the scripts. **That look found three faults, in the installer and in steps 2, 8 and 13, all mended: pull first** (top of `HANDOVER.md`). Each step goes in with one line, and comes out again with one line. **Nothing here has run in Unreal yet**, only with a stand-in, so start the game after every row and look before you go on.
 
 **Sunday is on:** the owner has said yes to the seven fixes, to this list and to the car parks that are ready, provided his PC is on. "Before Sunday" below is worth doing on Saturday.
 
@@ -28,7 +28,7 @@ Then for every row: close Unreal, `python install_r4.py G T do N`, `python start
 | 10:45 | A | `do 4` Q at stops | nothing | Q on a platform, twice: the train comes in |
 | 10:55 | B | `do 5` walking about in buses | nothing | B at a stop, W: do his feet stand on the bus's floor, on the stairs, too? |
 | 11:05 | B | `do 6` where to? | nothing | in a car, Tab, Coral Reef: the way on the screen in the dashboard |
-| 11:15 | B | `do 7 8` voices | `prepare()` twice, as printed: 1,720 short sounds, 10 to 15 minutes | drive with the sat-nav, then ride a bus: does one hear both over the motor? |
+| 11:15 | B | `do 7 8` voices | `prepare()` twice, as printed: 1,720 short sounds, 10 to 15 minutes | drive with the sat-nav, then ride a bus: does one hear both over the motor? T while the bus speaks: does the next bus speak again? |
 | 11:40 | A | **the drum's place:** the made-up house and your slatted block go, and the ground under the new floors (20 min) | the outline in `openings.json`: 63.9 m or lower, 61 m inside the round tower | |
 | 12:00 | A | **the drum,** `bench/carparks/drum/RESULTS.md` | 16 pieces, with `slats`, `hedge` and `feet`, without `blinds`; collision from the triangles; lamps glow; no parked cars | from the roundabout on Skimped Hill Lane: does it stand on the ground all round? Its heights are measured now, by the laser survey of 2020. Drive up through the decks and down by the tower |
 | 12:30 | A | **High Street's place:** the old outside with its windows, doors and parked cars, and the ground under it (20 min) | 70.6 m or lower inside the outline, 69.1 m under the way out; the footbridges stay, at 78.02 and 76.62 m | |
@@ -43,7 +43,7 @@ Then for every row: close Unreal, `python install_r4.py G T do N`, `python start
 The times of the three car parks are guesses: nobody has laid shapes of this size yet. The Avenue is the largest, 136,970 triangles with its outside. If the morning is over after High Street, it stands on its own another day: nothing else waits for it. Best on a copy of the map, because they touch no script.
 
 ## Before Sunday, without Unreal
-1. **Try the whole installation on copies.** Copy both folders to a new place and let `G2` and `T2` be those: `check`, then `do 1 2 3 4 5 6 7 8 9 10 11 12 13 --python ...`, `check`, `start_game.py G2 T2`, and `rough.py G2 T2`: fifty minutes of play in half a minute, with long pictures, any key, every time of day, and Play stopped and pressed again; it must say "given up: nothing". It takes ten minutes, touches neither the game nor the map, and shows whether your own scripts still are the ones I built on. Every line with STOPPED goes into `FOR_GITHUB_JOBS.md`, and I mend it.
+1. **Try the whole installation on copies.** Copy both folders to a new place and let `G2` and `T2` be those: `check`, then `do 1 2 3 4 5 6 7 8 9 10 11 12 13 --python ...`, `check`, `start_game.py G2 T2`, and `rough.py G2 T2`: fifty minutes of play in one minute, with long pictures, any key, every time of day, and Play stopped and pressed again; it must say "given up: nothing" and "faults ...: none". It takes ten minutes, touches neither the game nor the map, and shows whether your own scripts still are the ones I built on. Every line with STOPPED goes into `FOR_GITHUB_JOBS.md`, and I mend it.
 2. **Look at the pictures** in `carparks/drum/look`, `carparks/high_street/look` and `carparks/avenue/look` beside what you have seen on Street View. What is wrong there costs a line from you, and no hour on Sunday.
 3. **Princess Square's inside** is job 51, begun on 1 January in the evening because he asked for it. It isn't for Sunday. What I need from you for it stands in `HANDOVER.md`.
 

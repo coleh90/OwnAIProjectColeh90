@@ -107,7 +107,7 @@ def sha(b): return hashlib.sha256(b).hexdigest()
 def read(p):
     with open(p, 'rb') as f: return f.read()
 def write(p, b):
-    with open(p + '.r4new', 'wb') as f: f.write(b)
+    with open(p + '.r4new', 'wb') as f: f.write(b); f.flush(); os.fsync(f.fileno())          # on the disk before it gets its name: else a power cut could leave an empty file
     os.replace(p + '.r4new', p)
 def _bare(src):
     """the code without comments and the texts at the beginning of functions: names of people in them are others here than on the PC"""

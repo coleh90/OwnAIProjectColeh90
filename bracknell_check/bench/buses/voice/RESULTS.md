@@ -31,6 +31,7 @@ OK
 ```
 
 - Two hundred other rides (`test_bus_voice.py 200 2`): no fault either.
+- **The bus goes away while it speaks** (new on 2 January), because its journey is over or he presses T: it is quiet at once, and the next bus speaks. Until then three such moments in one session made the announcements silent for good: 1, 1, 1, 0, 0, 0, 0, 0 pieces heard on eight buses, now one on each. A new game also gives the voice another try.
 - Made wrong on purpose it notices: every sentence 40 s later; every ninth with another stop; one in twelve left out.
 - One call costs 0.002 ms on average, 99 of 100 stay under 0.01 ms.
 - All 354 pieces read back by a speech recogniser behind "The next stop is": 37 were written otherwise. I went through them: 35 are other spellings of the same sound (Pewsey, Rackstraws, Iveagh ...). Two were real and are mended: "one fifty to Hanworth" was understood as "152", so the 150 is "one five oh" now, and Layby was "LAY-bee".

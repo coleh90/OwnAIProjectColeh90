@@ -29,7 +29,7 @@ def spawn_at(w, a, l, r, v, p, start, att, conc, auto): assert isinstance(l, Vec
 HAVE = set()
 def load_asset(path): n = path.rsplit('/', 1)[1]; CALLS['load'] += 1; return Asset(n[3:]) if n == 'T5_direction' or n[3:] in HAVE else None
 U = types.ModuleType('unreal'); U.Vector, U.Rotator = Vector, Rotator; U.load_asset = load_asset; U.log_warning = WARN.append
-U.GameplayStatics = types.SimpleNamespace(spawn_sound2d=spawn2d, spawn_sound_at_location=spawn_at); U.SystemLibrary = types.SimpleNamespace(line_trace_single=lambda *a: None, print_string=lambda *a: None); U.TraceTypeQuery = types.SimpleNamespace(TRACE_TYPE_QUERY1=1); U.DrawDebugTrace = types.SimpleNamespace(NONE=0); sys.modules['unreal'] = U
+U.GameplayStatics = types.SimpleNamespace(spawn_sound2d=spawn2d, spawn_sound_at_location=spawn_at); U.SystemLibrary = types.SimpleNamespace(line_trace_single=lambda *a: None, print_string=lambda *a: None, is_valid=lambda a: type(a) is not Gone); U.TraceTypeQuery = types.SimpleNamespace(TRACE_TYPE_QUERY1=1); U.DrawDebugTrace = types.SimpleNamespace(NONE=0); sys.modules['unreal'] = U
 R1 = types.ModuleType('sound_r1'); R1.DEST = '/Game/Sound'; R1.S = dict(on=True, c={}, v={}); R1.LOUD = 1.0; R1._here = lambda x, y: (.3, .3); R1.tick = lambda *a: None; R1.forget = lambda: None; sys.modules['sound_r1'] = R1
 RIDE = types.ModuleType('ride_r1'); RIDE.S = dict(bus=None, kind='lion', seat=0, v=0.0, bell=False, mesh=''); RIDE.OUTSIDE = (-900.0, 0.0, 400.0, 'outside'); SEATS = {'low': (380.0, -98.0, 157.5, 'downstairs, by the window'), 'up': (772.0, -95.5, 360.0, 'upstairs, front seat')}; RIDE._seats = lambda: (SEATS['low'], SEATS['up'], RIDE.OUTSIDE); sys.modules['ride_r1'] = RIDE
 RIDE2 = types.ModuleType('ride_r2'); RIDE2._clock = lambda w: DAY[0]; RIDE2._number = lambda b: b.number; sys.modules['ride_r2'] = RIDE2
@@ -44,6 +44,9 @@ class Bus:
     def __init__(s, number): s.number = number; s.at = (0.0, 0.0, 0.0); s.yaw = 0.0
     def get_actor_location(s): return Vector(*s.at)
     def get_actor_rotation(s): return Rotator(0.0, 0.0, s.yaw)
+class Gone:
+    """a bus that Unreal has taken away: its journey is over, or T has sent the buses to another time"""
+    def __getattribute__(s, n): raise Exception('this bus is not there any more')
 class Him:
     def __init__(s): s.p = Vector(); s.yaw = 0.0
     def get_actor_location(s): return s.p
@@ -82,6 +85,20 @@ def ride(q, day, P, C, S, seg, first, off, number, burst):
             if G and c.t - (G[-1][-1][2] + SEC[G[-1][-1][0]]) < .35 and not TEXT[i].startswith(('The next', 'This is')): G[-1].append((i, c.day, c.t, [c]))
             else: G.append([(i, c.day, c.t, [c])])
     return G, sorted(stands.items()), left, mid, loud
+def vanish(n=8):
+    """the bus goes away while it speaks, and ride_r1 holds on to it for two seconds more.  Then it must be quiet, and the next bus must speak"""
+    q = random.Random(9); talk = sorted((e[0], b) for b, L in J['buses'].items() for e in L if len(e) > 2); heard = []; late = 0; was = len(WARN); dt = 1 / 30.0
+    for _ in range(n):
+        t, number = q.choice(talk); bus = Bus(number); him = Him(); RIDE.S.update(bus=None, kind='lion', seat=0); DAY[0] = t - 3.0; del LOG[:]; gone = None
+        for i in range(int(14 / dt)):
+            DAY[0] += dt; NOW[0] += dt
+            if i == 15: RIDE.S['bus'] = bus
+            L = [c for c in LOG if c.name.startswith('bv_')]
+            if gone is None and L and NOW[0] - L[0].t > .4: gone = NOW[0]; bus.__class__ = Gone
+            if gone is not None and NOW[0] - gone > 2.0: RIDE.S['bus'] = None
+            R.tick(WORLD, him, dt, 0.0, i >= 15 and RIDE.S['bus'] is not None, DAY[0] / 3600.0, None, False)
+        L = [c for c in LOG if c.name.startswith('bv_')]; heard.append(len(L) // 3); late += sum(c.t > (gone or 9e9) + .05 for c in L) + sum(c.gone is None or c.gone > (gone or 9e9) + .1 for c in L if gone and c.t + SEC[int(c.name[3:])] > gone)
+    ok = min(heard) > 0 and not late and len(WARN) == was and not BV.S['dead']; print('the bus goes away while it speaks, %d times: pieces heard on each %s, %d of them too long, %d warnings, %s' % (n, heard, late, len(WARN) - was, 'silent for good' if BV.S['dead'] else 'the next one speaks')); del WARN[was:]; return ok
 def main(n=200, seed=1):
     q = random.Random(seed); P = MK.places(); day = MK.Day(); H = MK.heads('game'); by = collections.defaultdict(list); bad = collections.defaultdict(list); N = collections.Counter(); routes = collections.Counter(); lead = []; gaps = []; again = []; ratio = []; took = time.time()
     for key, rows in MK.journeys(MK.DAYS['game']).items(): by[key.split()[0], rows[0]['stop'] if key.split()[0] in ('4', '53', '194', '701', '703', 'X94') else rows[0]['table']].append((key, rows))
@@ -135,4 +152,4 @@ def main(n=200, seed=1):
     for b in J['buses'].values():
         if any(i >= len(TEXT) for e in b for i in e[1:]) or any(x[0] > y[0] for x, y in zip(b, b[1:])): bad['the schedule names pieces that are not there, or goes back in time'].append('')
     [print('FAULT', k, len(v), *v[:4], sep='\n    ') for k, v in bad.items()]; print('OK' if not bad else 'FAULTS'); return not bad
-if __name__ == '__main__': sys.exit(not main(int(sys.argv[1]) if len(sys.argv) > 1 else 200, int(sys.argv[2]) if len(sys.argv) > 2 else 1))
+if __name__ == '__main__': ok = vanish(); print('' if ok else 'FAULT: what happens when the bus goes away'); BV.forget(); sys.exit(not (main(int(sys.argv[1]) if len(sys.argv) > 1 else 200, int(sys.argv[2]) if len(sys.argv) > 2 else 1) and ok))

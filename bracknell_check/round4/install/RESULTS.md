@@ -1,10 +1,10 @@
-# Job 37: everything into the game in one go (31 December 2026; steps 3 and 13 are of 1 January 2027, two faults mended on 2 January)
+# Job 37: everything into the game in one go (31 December 2026; steps 3 and 13 are of 1 January 2027, three faults mended on 2 January)
 
 | file | what |
 |---|---|
 | `install_r4.py` | puts the finished jobs into the game, one step at a time, and takes them out again. Python 3.11, standard library only; step 1 calls a Python with numpy and scipy (`--python`) |
 | `start_game.py` | runs the installed `walk_r7.py` for some seconds with a stand-in for Unreal and says whether the picture would stay black; with `--again` three games one after the other, as when Play is stopped and pressed again |
-| `rough.py` | plays the installed game for fifty minutes in half a minute, in an awkward way: pictures of 0 to 5 s, any key, every time of day, Play stopped and pressed again more than twenty times. It says what has given up |
+| `rough.py` | plays the installed game for fifty minutes in one minute, in an awkward way: pictures of 0 to 5 s, any key, every time of day, buses that come and go, a car with the sat-nav, Play stopped and pressed again some thirty times. It says what has given up |
 | `test_install.py` | the tests below |
 | `../SUNDAY.md` | the order for Sunday morning |
 
