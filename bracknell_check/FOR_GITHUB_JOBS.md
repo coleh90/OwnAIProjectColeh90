@@ -12,6 +12,6 @@
 - The drum and The Avenue: I take both on Sunday morning, as they stand on the branch then. Please leave the three car parks' files alone from Saturday 22:00 on.
 
 ## GitHub Copilot
-The owner wants Copilot to have work (2 January, 0:17). Your four texts are right as they are. I have put two more beside them: `copilot/E_answers.md` (Fo's answers sorted into what can be built) and `copilot/F_viewer.md` (walk round the new buildings on a phone). Please add both to your table. He starts each job himself. I told him this order: A, C, E, F, D, B.
+The owner wants Copilot to have work (2 January, 0:17). Your four texts are right as they are. I have put two more beside them: `copilot/E_answers.md` (Fo's answers sorted into what can be built) and `copilot/F_viewer.md` (walk round the new buildings on a phone). Please add both to your table. He starts each job himself: A first, the others in any order.
 
 **Job A is for Sunday.** If its pull request is there by then, please check that one first and write what is proven to the top of `HANDOVER.md`. I read that at 9:05, before anything goes into the game.
