@@ -1,5 +1,7 @@
 # Job B: sound for less time
 
+**Stopped on 2 January 2027: measured, and there is nothing to gain.** Copilot built the bench (pull request 2) and measured today's script; I ran it again with Python 3.11 and got the same calls into the engine, to the last one. `tick` needs 0.024 to 0.043 ms on average in the five places, and 0.11 to 0.23 ms at most in 99 of 100 pictures. A picture has 16.7 ms, so 30 % less would save about 0.01 ms. The only long picture is the very first of a game, 27 to 60 ms, when the script reads its files and the screen is still black. Please don't go on with it. What follows is the job as it was.
+
 **Your folder:** `bracknell_check/copilot/b_sound/`
 
 `bracknell_check/round4/pc_now/sound_r2.py` decides in every picture what the player hears: buses, cars that pass, trains, station announcements, water, rooms. It is the version that runs in the game today; don't use the two older copies. Its data lies in `bracknell_check/bench/sound/sound2/`. It stands on `sound_r1.py` (in `bracknell_check/all_scripts/game/`) and reads the tables of the scripts that move the traffic (`S` of `traffic_r1`, `ride_r1` and others).

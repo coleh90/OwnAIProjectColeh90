@@ -11,7 +11,7 @@ These are jobs that need no eyes: pure code, where a test says whether the resul
 | 3 | [E: Fo's answers sorted](E_answers.md) | 378 answers about real places, sorted into what can be built | correcting the town | not started |
 | 4 | [F: a viewer](F_viewer.md) | one page on which one walks through the new buildings on a phone | the owner | not started |
 | 5 | [D: shop fittings](D_fittings.md) | 16 counters, rails and shelves for Princess Square | later | not started |
-| 6 | [B: sound for less time](B_sound.md) | `sound_fast.py`, the same sounds for 30 % less time (job 13 of `TASKS.md`, left out so far) | later | not started |
+| 6 | [B: sound for less time](B_sound.md) | `sound_fast.py`, the same sounds for 30 % less time (job 13 of `TASKS.md`, left out so far) | later | **stopped on 2 January** (pull request 2, a draft: only the measuring is done). It shows that there is nothing to gain: 0.02 to 0.04 ms a picture today, so 30 % would be 0.01 ms |
 
 E and F were written by the Claude on the PC. A was first; the others in any order.
 
