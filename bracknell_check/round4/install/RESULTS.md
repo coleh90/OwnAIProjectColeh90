@@ -18,7 +18,8 @@ Thirteen steps, `list` tells what each one is, what it needs before it, what has
 - A line goes in only where its place is found exactly once, between two marks. `undo` takes the marked lines out and leaves later changes of others alone.
 - Every file that it replaces or changes is kept first, with the date, in the folder `install_r4_kept` beside the game's scripts. If one file of a step can't be written, all of them go back.
 - If a step is cut off half-way (the PC goes off, the window is closed), `list` and `check` say so, and `do N` once more takes out what is there and puts the step in from the start. The same for `undo`. Until 2 January `do` took such a step for finished; GitHub Copilot found that.
-- A step that went in with an older version of this installer and lacks a line is named by `check`, too: `undo`, then `do`.
+- The recordings of the cars (steps 2 and 3) are stored unpacked on the PC, in the same format and the same to the last byte: T reads a whole one, and unpacking took 190 to 260 ms. Now it is 12 to 100 ms. They need 354 MB there instead of 160.
+- `check` also names a step that is older than the branch: it lacks a line that it brings now, or one of its files has a newer version. `undo`, then `do`.
 - After a step all scripts are read by Python, all names that they use of each other are looked up, and a name that is given twice in `walk_r7.py` is refused: that made the black screen on 29 December.
 
 **What it can't know:** the PC's folder. The test folder is built from `all_scripts/game` and the six scripts of `round4/pc_now`. If the PC has other versions, `check` and `do` say so before anything is changed. Nothing here ran in Unreal.

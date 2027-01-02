@@ -23,7 +23,7 @@ Then for every row: close Unreal, `python install_r4.py G T do N`, `python start
 | time | | steps | in Unreal | look for |
 |---|---|---|---|---|
 | 10:10 | A | `do 1 --python ...` cars drive smoothly and stop for buses (makes the net anew, 1 min) | nothing | Twin Bridges by day, 2 minutes: no car in another, none slides sideways at a merge, cars wait behind a bus at its stop |
-| 10:20 | A | `do 2` lights that change, fuller roads at 8:00, 14:00 and 17:30 | `prepare()` as printed, save the map | T until 17:30, Twin Bridges: cars stop at red and go at green. **Then Esc, and play again: do the lights still change?** T halts the picture for 0.2 to 0.3 s, once a press. Is it still 60 pictures a second? If not: "If it is too slow" below |
+| 10:20 | A | `do 2` lights that change, fuller roads at 8:00, 14:00 and 17:30 | `prepare()` as printed, save the map | T until 17:30, Twin Bridges: cars stop at red and go at green. **Then Esc, and play again: do the lights still change?** Is it still 60 pictures a second? If not: "If it is too slow" below |
 | 10:40 | A | `do 3` the seven other times of day, now with as many cars as counted and with lights, too (job 46; only copies files) | nothing | T until 21:35, Twin Bridges: the lights change, the few cars stop at red |
 | 10:45 | A | `do 4` Q at stops | nothing | Q on a platform, twice: the train comes in |
 | 10:55 | B | `do 5` walking about in buses | nothing | B at a stop, W: do his feet stand on the bus's floor, on the stairs, too? |

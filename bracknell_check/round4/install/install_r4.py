@@ -193,6 +193,11 @@ def names_in(g):
             except Exception as e: print('   %s is left as it is: %s' % (f, e)); continue
             if x != b: out.append((to, f, b, x))
     return out
+def unpacked(b):
+    """a recording of the cars in the same format, but stored without being packed.  The game reads the whole of it when T is pressed, and nearly all of that time goes into unpacking: 50 ms instead of 250, for twice the room on the disk"""
+    n = 12 + struct.unpack('<I', b[8:12])[0]; raw = zlib.decompress(b[n:]); c = b[:n] + zlib.compress(raw, 0)
+    if zlib.decompress(c[n:]) != raw: raise No('a recording of the cars could not be unpacked')
+    return c
 def plan(g, n):
     """everything that step n would write, worked out before anything is written: [(record, folder, name, old bytes or None, new bytes)]"""
     out = {}; order = []; t = STEPS[n]
@@ -211,15 +216,16 @@ def plan(g, n):
             b = read(source(f['src'])); old = now(to, name)
             if old is not None and old != b and (not name.endswith('.py') or not same_code(old, b)[0]):
                 if not g.anyway: raise No('there is another %s in %s already' % (name, g.dir[to]))
-            put(to, name, old, b, dict(kind='new' if old is None else 'over'))
+            put(to, name, old, b, dict(kind='new' if old is None else 'over', of=sha(b)))
         elif f['kind'] == 'over':
-            b = read(source(f['src'])); old = now(to, name)
+            b = read(source(f['src'])); old = now(to, name); of = sha(b)
+            if f['look'] == b'BRKTVEH1': b = unpacked(b)
             if old is None and not f['or_new']: raise No('%s is not in %s' % (name, g.dir[to]))
             if old is not None and f['look'] and old[:8] != f['look']: raise No('%s is another kind of file than expected' % name)
             if f['was'] and not g.anyway:
                 R = [same_code(old, read(source(w))) for w in f['was']]
                 if not any(r[0] for r in R): raise No('%s is not the one that was expected: %s.  Has somebody changed it?  Then the change has to go into the new one, too (--anyway puts the new one in as it is)' % (name, R[0][1]))
-            put(to, name, old, b, dict(kind='new' if old is None else 'over'))
+            put(to, name, old, b, dict(kind='new' if old is None else 'over', of=of))          # of: the file on the branch that it comes from
         elif f['kind'] == 'line':
             old = now(to, name)
             if old is None: raise No('%s is not in %s' % (name, g.dir[to]))
@@ -424,6 +430,10 @@ def wrong(g, n):
         if f['kind'] != 'line' and sha(b) != f['sha'] and _others(g, n, f, b) is None: why.append('%s has been changed since' % f['name'])
     there = ''.join(f['block'] for f in g.state[str(n)]['files'] if f['kind'] == 'line').replace('\r\n', '\n')
     if any(f['kind'] == 'line' and f['text'] not in there for f in STEPS[n]['files']): why.append('it lacks a line that it brings now: it went in with an older version of this installer')
+    had = {(f['to'], f['name']): f.get('of', f['sha']) for f in g.state[str(n)]['files'] if f['kind'] != 'line'}
+    for f in STEPS[n]['files']:
+        p = os.path.join(ROOT, *f['src'].split('/')) if f['kind'] in ('new', 'over') else ''
+        if (f['to'], f['name']) in had and os.path.isfile(p) and sha(read(p)) != had[f['to'], f['name']]: why.append('there is a newer %s on the branch' % f['name'])
     return sorted(set(why))
 def check(g):
     good = True; print('\nSteps that are in:')

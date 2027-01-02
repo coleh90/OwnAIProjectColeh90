@@ -14,7 +14,7 @@
 | everything at once: pictures of 0 s to 5 s, any key at any moment, T through all times of day, buses that come and go, a car with the sat-nav | `round4/install/rough.py`, new: 8 sessions, 247 games, 140,000 pictures | **another fault of mine: the announcements in the buses could fall silent for good** when a bus went away while it spoke. Mended, and in `test_bus_voice.py`, too. Since then nothing gives up, no warning |
 | files that are missing, empty or cut in half | 14 data files, each in three ways | the game goes on each time; only the part that needs the file stops, mostly with a warning |
 | lists, sounds or actors that are never given back | 40 games one after the other, everything the scripts hold counted | nothing grows |
-| more than 2 ms in one picture | the times of `rough.py` | one: **T reads the cars of another time of day in one go**, 0.2 to 0.3 s here instead of 0.1 s, because the files have six times as many cars. A short halt when T is pressed, nothing more. Not changed so shortly before Sunday |
+| more than 2 ms in one picture | the times of `rough.py` | one: **T reads the cars of another time of day in one go**, and with six times as many cars that took 190 to 260 ms here instead of 25. Nearly all of it was unpacking, so the installer now stores these files unpacked: 12 to 100 ms, no script changed |
 | `next_r1`, `aboard_bus_r3`, `choose_r1`, `nav_r3`, both voices, the grass's part in the game | read line by line | nothing found |
 
 **What this can't show:** the real Unreal. The stand-in has no trains and no grass, its buses drive straight on, and its car simply rolls along the way that the sat-nav shows. Those parts are tested one by one in their own folders.

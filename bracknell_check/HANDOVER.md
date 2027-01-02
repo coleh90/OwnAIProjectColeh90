@@ -9,9 +9,11 @@
 2. **The announcements in the buses could fall silent for good** (mine; step 8, `bus_voice_r1.py`). When a journey is over, or he presses T, Unreal takes the bus away, but `ride_r1` holds on to it for up to two seconds. If the voice was just speaking, it asked the missing bus where it was, and after three such errors it kept quiet until Unreal was closed. In the test the third bus was the last one that spoke; now every one does.
 3. **An installation that was cut off half-way passed for finished** (Copilot found it; `round4/install/install_r4.py`, `do`). Now `do N` once more puts the step in from the start, and `check` says so.
 
-**If you have tried the installer on copies before this, throw the copies away and make new ones.** Should a step already be in the game itself, `check` names it ("it lacks a line that it brings now"); then `undo 13 3 2` and `do 2 3 13`, leaving out what isn't in.
+**If you have tried the installer on copies before this, throw the copies away and make new ones.** Should some steps already be in the game itself, `check` names those that are older than the branch (2, 7, 8 and 13 can be meant). Then `undo 13 8 7 3 2` and `do 2 3 7 8 13`, leaving out what isn't in. What `prepare()` has put into the map and the sounds stays; it needn't run again.
 
-**In Unreal, please look at this once:** after step 2 play, press Esc, play again. Do the lights still change? After step 8, press T while a bus speaks: does the next one speak again? And T now halts the picture for a moment (0.2 to 0.3 s here, 0.1 s before), because it reads six times as many cars. If that disturbs, tell me and I'll spread it over some pictures.
+**In Unreal, please look at this once:** after step 2 play, press Esc, play again. Do the lights still change? After step 8, press T while a bus speaks: does the next one speak again?
+
+**The recordings of the cars are now stored unpacked on the PC** (the installer does that, 354 MB instead of 160; the files here stay small). T reads the whole of one, and with six times as many cars the picture would have stood still for a quarter of a second. Now it is 12 to 100 ms here, 25 before. The contents are the same to the last byte, and no script has changed for it.
 
 **New, for before Sunday:** `python rough.py G2 T2` in `round4/install` plays the installed copies for fifty minutes in one minute, in an awkward way: long pictures, any key, every time of day, buses that come to an end, a car with the sat-nav, Play stopped and pressed again some thirty times. At the end it says what has given up; it should be "nothing" and "none". Here eight such sessions went through, 247 games, without a fault. With your real files it sees more than I can here (grass, all lamps).
 

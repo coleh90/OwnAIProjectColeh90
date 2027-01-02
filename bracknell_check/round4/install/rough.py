@@ -9,7 +9,7 @@ Some parts lack something of Unreal here and say so in every game.  Whoever want
 import bisect, collections, json, math, os, random, re, shutil, subprocess, sys, tempfile, time, types
 sys.dont_write_bytecode = True; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import start_game as SG
 PICTURES = [1 / 60] * 40 + [1 / 30] * 6 + [.1] * 3 + [.3, .9, 2.0, 5.0, 0.0, 1e-4]          # how long one takes
-KEYS = ['T'] * 5 + ['Q'] * 3 + ['B'] * 5 + ['F'] * 3 + ['Tab'] * 3 + ['W'] * 4 + ['E', 'V'] * 2 + 'H Tab C N L P K J X R B V F I Y U O M G E Enter BackSpace Escape W A S D Z One Two Three Four Five Six Seven Eight Nine Zero'.split()
+KEYS = ['T'] * 5 + ['Q'] * 3 + ['B'] * 5 + ['F'] * 3 + ['Tab'] * 3 + ['P', 'Seven'] * 2 + ['W'] * 4 + ['E', 'V'] * 2 + 'H Tab C N L P K J X R B V F I Y U O M G E Enter BackSpace Escape W A S D Z One Two Three Four Five Six Seven Eight Nine Zero'.split()
 OURS = ('walk, fault', 'walk stopped', 'traffic_r#', 'traffic stopped', 'lights_r#', 'the traffic lights stopped', 'walkers_r#', 'the people on', 'no skipping of waits', 'walking about in buses', 'no more choosing', 'nav_r#', 'nav_voice_r#', 'bus_voice_r#', 'sound_r#', 'sound stopped', 'bus ride stopped', 'the buses are not', 'light inside stopped')          # how their warnings begin
 STOP = .0015          # so often, in each picture, Play is stopped
 
@@ -124,12 +124,14 @@ def world(U):
 def play(game, traffic, seed, secs):
     q = random.Random(seed); U, pc, now, text, Pawn, W = SG.stand_in(); sky(U); sys.path[:0] = [p for p in (os.path.join(game, 'drive_new'), game) if os.path.isdir(p)]; import walk_r7 as W7
     BU = Buses(U, W7, Pawn, q); told = car(U, W7, Pawn) if W7.CAR else dict(n=0, guided=0); W7.on(); A, L = world(U); BU.begin(); rode = said = 0; t = hold = 0.0; keys = set(); last = []; seen = collections.Counter(); first = {}; ms = []; times = collections.Counter(); games = 1; changes = 0; T = sys.modules.get('traffic_r1'); t0 = time.time(); gone = lambda o: setattr(o, '__class__', SG.Gone)
+    NX = sys.modules.get('next_r1'); waits = lambda p: NX is not None and p.bus is None and not (W7.CAR and W7.CAR.S.get('car')) and bool(NX.platform(p.loc.x, p.loc.y, p.loc.z) or NX.stops(p.loc.x, p.loc.y))
     lamps = lambda: sum(getattr(c, 'n', 0) for a in A for c in a._comps)
     while t < secs:
         dt = q.choice(PICTURES); t += dt; now[0] += dt; hold -= dt; pc.just = set()
         off = [k for k, m, n in (('C', T, 'on'), ('N', sys.modules.get('sound_r1'), 'on')) if m and not m.S[n]] if hold <= 0.0 else ()
         if off and q.random() < .3: was = keys; keys = {off[0]}; hold = .1; last = last[-2:] + off[:1]; pc.just = keys - was          # the cars and the sounds come back after some seconds
         elif hold <= 0.0 and W7.PLACES and W7.PLACES.S.get('open') and q.random() < .8: was = keys; keys = set() if was else {q.choice(KEYS[-10:])}; hold = .1; last = last[-2:] + ['+'.join(keys) or '-']; pc.just = keys - was          # the list of places is open: he picks something
+        elif hold <= 0.0 and waits(pc.pawn) and q.random() < .6: was = keys; keys = set() if was else {'Q'}; hold = .1; last = last[-2:] + ['+'.join(keys) or '-']; pc.just = keys - was          # he stands at a stop or on a platform: Q, and Q again
         elif hold <= 0.0: was = keys; keys = set(q.sample(KEYS, q.choice((0, 1, 1, 1, 2)))) | {k for k, p in (('LeftShift', .15), ('LeftControl', .1)) if q.random() < p} - ({'B'} if pc.pawn.bus and q.random() < .8 else set()) - ({'F'} if W7.CAR and W7.CAR.S.get('car') and q.random() < .8 else set()); hold = q.uniform(.05, 1.2); last = last[-2:] + ['+'.join(sorted(keys)) or '-']; pc.just = keys - was
         pc.keys = set(keys); n = len(U.LOG); BU.go(dt, pc.pawn); a = time.perf_counter(); W7._tick(dt); rode += pc.pawn.bus is not None; ms.append((time.perf_counter() - a) * 1000.0); times[T.S.get('label') if T else None] += 1
         for l in U.LOG[n:]: k = re.sub(r'\d+', '#', l)[:110]; seen[k] += 1; first.setdefault(k, 'game %d, %.1f s in all, a picture of %.4f s, keys %s: %s' % (games, t, dt, ' then '.join(last), l[:200]))
@@ -142,7 +144,7 @@ def play(game, traffic, seed, secs):
         if M(n) and bad(M(n)): off.append(n)
     print('seed %d: %d pictures, %d games, %.0f minutes of play in %.0f s; %d changes of a traffic light; pictures at each time of day: %s' % (seed, len(ms), games, t / 60, time.time() - t0, changes, ', '.join('%s %d' % (k or 'without cars', v) for k, v in sorted(times.items(), key=str))))
     if BU.tmp: shutil.rmtree(BU.tmp)
-    V, N = M('bus_voice_r1'), M('nav_voice_r1'); print('   he sat or walked in a bus in %d pictures, %d journeys went by; he got into a car %d times and was guided in %d pictures; pieces of announcements in the bus %d, of the sat-nav %d' % (rode, BU.trips, told['n'], told['guided'], V.S['said'] if V else 0, N.S['said'] if N else 0))
+    V, N = M('bus_voice_r1'), M('nav_voice_r1'); print('   he sat or walked in a bus in %d pictures, %d journeys went by; he got into a car %d times and was guided in %d pictures; pieces of announcements in the bus %d, of the sat-nav %d; Q told him %d times what comes next and skipped the wait %d times' % (rode, BU.trips, told['n'], told['guided'], V.S['said'] if V else 0, N.S['said'] if N else 0, sum(k == 'walknext' and s.startswith('Next ') for _, k, s in text), sum(k == 'walknext' and s.endswith('is coming') for _, k, s in text)))
     print('   the scripts need %.2f ms in half of the pictures, %.0f ms at most in 99 of 100, %.0f ms in the longest (T reads the cars of another time of day)' % (ms[len(ms) // 2], ms[int(len(ms) * .99)], ms[-1])); print('   given up: %s%s' % (', '.join(off) or 'nothing', '' if W7.S.get('sky') else '; the sky, and with it T and the shops')); [print('   %4d x  %s' % (v, first[k])) for k, v in seen.most_common()]; bad = [k for k in seen if k.startswith(OURS) and not re.search('no actor|no "Live', k)]; print('   faults in what install_r4.py brings: %s' % ('; '.join(bad) or 'none')); return not off and not bad
 def pretend(to):
     """the two folders of the PC as they will be with every step in"""
