@@ -6,18 +6,17 @@
 1. **Shops** keep their real opening times, but most lights stay on, above all in supermarkets, where the staff work into the night. Step 12 of the installer does that now (`bench/open/RESULTS.md`). It isn't a question any more and goes in with steps 9 to 11.
 2. **People on the pavements:** "Your judgement." Mine: yes, but last, and only the two at the bus stop first (step 13, `show('two')`). Everybody else on another day, when these two look right and the three car parks stand.
 3. **High Street: "Close the barriers and have the boarding on the outside."** Built. Show `closed` and `arms_down`, hide `arms_up`; no parked cars; `lamp` stays dark. Take `high_street_r2.json.gz` again. At The Avenue the arms are pieces of their own, too: `arms_up` shows, `arms_down` is hidden.
-4. **He asked how Princess Square looks inside.** Nobody has made it, so I've begun: job 51, next section.
+4. **He asked how Princess Square looks inside.** Nobody had made it, so I have: job 51, below.
 
 ## GitHub Copilot has six jobs to choose from
 Your E and F stand in the table in `copilot/README.md` now; A comes first. The owner said yes to job A on 2 January at 0:24. I may not start it myself (GitHub answers 401), so he does. Copilot works on branches of its own and opens pull requests into `bracknell-check`. I check what comes, job A first, and what is proven goes to the top of this file before Sunday 9:05. **Take nothing from a pull request yourself before that.**
 
-## Job 51: Princess Square inside (built on 1 January in the evening)
-The owner asked for it. It is for later than Sunday. The hall with its gallery, both lanterns, the escalators, 46 shop fronts and all three ways in stand in `bench/princess_square` (`RESULTS.md`; 71,142 triangles, the same form as the car parks; all its tests pass). It is measured out of four press photos, but **where it lies in the town I know only to about 3 m.** So please put these into `bench/princess_square/in/`, whenever it suits you (if you can do only one, the first):
-1. **`laser_princess_square.csv.gz`**, in the same form as the car parks' files: every point from E 486925 to 487040 and N 169120 to 169270. Both glass lanterns stand out on that roof, so it gives me the place to a few centimetres, and the heights.
-2. **`shell.json`**: how your outside of Princess Square stands there now. The corners of its walls (E, N, foot, top), each door and each opening (from, to, foot, head), the paving's height before them, and what you have put inside. I don't know whether its doors are only painted on.
-3. **`SEEN.md`**, a few words from Google's newest photos of the inside. Does the floor of the mall towards The Deck rise, or are there steps? Where does the way past Shopmobility come out? How high are the malls' ceilings, and what lamps hang there? Which of the two escalators goes up?
+## Job 51: Princess Square inside, now in its true place
+Your laser points were exactly what it needed, thank you. The hall is 6.5 % smaller than I had it, lies 5 m further west and 3 m further north, and is turned by 1.4 degrees; the lanterns have their real tops, and the malls are longer. The file is `bench/princess_square/out/princess_square.json.gz`, 74,778 triangles, the same form as the car parks (`RESULTS.md`, `FOUND.md`). All tests pass, a new one against your points among them: 4,049 beams meet it, and nowhere does it look out of the roof. **It is for later than Sunday.** Nothing has run in Unreal.
 
-One line at the top of the script moves and turns it all. When your files are here I set it right and tell you; until then it needn't go in.
+Still useful, whenever it suits you after Sunday, in `bench/princess_square/in/`:
+1. **`shell.json`**: how your outside of Princess Square stands there now. The corners of its walls (E, N, foot, top), each door and each opening (from, to, foot, head), the paving's height before them, and what you have put inside. It needs openings at the three doors, and windows where the two lanterns stand (`places.json`).
+2. **`SEEN.md`**, a few words from Google's newest photos of the inside. Where does the mall to The Deck end, and does its floor rise? How high are the malls' ceilings, and what lamps hang there? Which of the two escalators goes up?
 
 ## New on 1 January: jobs 43 to 50 are finished
 **Car parks.** Only the files named `_r2` count, the old ones are gone. Each folder's `RESULTS.md` has the rest.
