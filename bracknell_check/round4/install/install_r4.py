@@ -25,6 +25,7 @@ def over(name, src, to='game', was=(), look=None, or_new=False): return dict(kin
 def line(name, text, after=None, before=None, was=(), to='game'): return dict(kind='line', name=name, text=text, after=after, before=before, was=was, to=to)          # after = None and before = None: at the end
 WALK = ('round4/pc_now/walk_r7.py',); SOUND = ('round4/pc_now/sound_r2.py',); RIDE = (B + 'aboard/ride_r2.py', 'all_scripts/game/ride_r2.py')
 PLACES = "except Exception as e: PLACES = None; unreal.log_warning('no list of places: %r' % e)\n"
+NEW_GAME = "            if sp: sp.set_sphere_radius(SLIM, True)\n"          # the line in walk_r7 after the one that runs once when a game begins
 OTHERS = ('0430', '0540', '1127', '2020', '2135', '2210', '2345')          # the times of day besides 8:00, 14:00 and 17:30
 STEPS = {
  1: dict(name='cars drive smoothly, keep their distance and stop for buses', jobs='29, 31, 32', needs=(), numpy=True, minutes=3,
@@ -37,6 +38,7 @@ STEPS = {
         line('walk_r7.py', """try: import lights_r1 as LIGHTS          # the town's traffic lights change with the cars
 except Exception as e: LIGHTS = None; unreal.log_warning('the traffic lights stand still: %r' % e)
 """, after="except Exception as e: TRAFFIC = None; unreal.log_warning('no moving traffic: %r' % e)\n", was=WALK),
+        line('walk_r7.py', "            if LIGHTS: LIGHTS.reset(); S['lig'] = True          # each Play has lights of its own, in a world with the same name as the last one's\n", before=NEW_GAME, was=WALK),
         line('walk_r7.py', """            if LIGHTS and S.get('lig', True):
                 try:
                     if RIDE: LIGHTS.in_step(w, TRAFFIC, RIDE._clock, dt)          # the cars on the second of the moving buses
@@ -87,6 +89,7 @@ except Exception as e: OPEN = None; unreal.log_warning('no opening times: %r' % 
         line('walk_r7.py', """try: import walkers_r1 as WALKERS          # people on the pavements; nobody until show('two') or show('all')
 except Exception as e: WALKERS = None; unreal.log_warning('nobody walks: %r' % e)
 """, after="except Exception as e: TRAFFIC = None; unreal.log_warning('no moving traffic: %r' % e)\n", was=WALK),
+        line('walk_r7.py', "            if WALKERS: WALKERS.reset(); S['wlk'] = True          # each Play has people of its own\n", before=NEW_GAME, was=WALK),
         line('walk_r7.py', """            if WALKERS and S.get('wlk', True):
                 try: WALKERS.tick(w, p, TRAFFIC.S['t'], TRAFFIC.S['label'], dt, bool(globals().get('LIGHTS')))
                 except Exception as e: S['wlk'] = False; unreal.log_warning('the people on the pavements stopped: %r' % e)
@@ -131,6 +134,7 @@ class Game:
     def save(s): os.makedirs(s.kept, exist_ok=True); write(s.file, json.dumps(s.state, indent=1).encode())
     def at(s, to, name): return os.path.join(s.dir[to], name)
     def is_in(s, n): return str(n) in s.state
+    def half(s, n): return bool(s.state.get(str(n), {}).get('half'))          # cut off in the middle of 'do' or 'undo'
     def folders(s): return [k for k in ('drive', 'game', 'traffic') if k in s.dir]
     def find(s, name): return next((p for p in (s.at(k, name) for k in s.folders()) if os.path.isfile(p)), None)
 def eol(b): return b'\r\n' if b.count(b'\r\n') * 2 > b.count(b'\n') else b'\n'
@@ -237,10 +241,15 @@ def plan(g, n):
     return P
 def do(g, n):
     t = STEPS[n]; print('\nStep %d: %s' % (n, t['name']))
-    if g.is_in(n): print('   is in already (since %s). Nothing to do.' % g.state[str(n)]['date']); return True
+    if g.half(n): print('   was cut off half-way on %s. What is there of it goes out first, then it goes in from the start.' % g.state[str(n)]['date']); undo(g, n, quiet=True)
+    if g.is_in(n):
+        why = wrong(g, n)
+        if why: raise No('step %d is in since %s, but %s.  undo %d takes it out, then do %d puts it in again' % (n, g.state[str(n)]['date'], '; '.join(why), n, n))
+        print('   is in already (since %s). Nothing to do.' % g.state[str(n)]['date']); return True
     for k in t['needs']:
         if not g.is_in(k): raise No('step %d has to be in before it: %s' % (k, STEPS[k]['name']))
-    P = plan(g, n); stamp = datetime.datetime.now().strftime('%Y-%m-%d_%H%M%S'); safe = 'step%02d_%s' % (n, stamp); rec = dict(date=stamp, safe=safe, files=[])
+        if g.half(k): raise No('step %d has to be in before it, and it was cut off half-way: do %d first' % (k, k))
+    P = plan(g, n); stamp = datetime.datetime.now().strftime('%Y-%m-%d_%H%M%S'); safe = 'step%02d_%s' % (n, stamp); rec = dict(date=stamp, safe=safe, half=True, files=[])
     for to, name, old, b, recs in P:
         if old is not None: d = os.path.join(g.kept, safe, to); os.makedirs(d, exist_ok=True); write(os.path.join(d, name), old)
         L = [r for r in recs if r['kind'] == 'line'] or recs[:1]; rec['files'] += [dict(r, to=to, name=name, sha=sha(b)) for r in L]
@@ -248,6 +257,7 @@ def do(g, n):
     try:
         for to, name, old, b, recs in P: write(g.at(to, name), b)
     except OSError as e: undo(g, n, quiet=True); raise No('%s could not be written (is Unreal still open?): %s.  Everything is as it was' % (name, e))
+    del rec['half']; g.save()
     for to, name, old, b, recs in P: print('   %-9s %s' % ('changed' if any(r['kind'] == 'line' for r in recs) else 'replaced' if old is not None else 'new', os.path.join(os.path.basename(g.dir[to]), name)))
     if not P: print('   nothing had to be changed')
     e = [x for x in (compiles(read(g.at(to, name)), name) for to, name, *_ in P if name.endswith('.py')) if x]
@@ -289,6 +299,10 @@ def undo(g, n, quiet=False):
                     d = os.path.join(g.kept, 'changed_since'); os.makedirs(d, exist_ok=True); write(os.path.join(d, f['name']), b)
                 else: raise No('step %d has put lines into %s and has to go first: undo %d' % (y, f['name'], y))
             todo.append((p, old, 'the old one'))
+    rec['half'] = True; g.save()          # if this is cut off, 'undo' or 'do' goes on from here
+    for f in rec['files']:
+        p = g.at(f['to'], f['name']) + '.r4new'
+        if os.path.isfile(p): os.remove(p)          # left behind by a cut in the middle of writing
     for p, b, what in todo:
         if b is None: os.remove(p)
         else: write(p, b)
@@ -399,18 +413,24 @@ def reached(g, start='walk_r7'):
             elif isinstance(w, ast.ImportFrom) and w.module: todo.append(w.module)
             k = _module_of(w); k and isinstance(k, str) and todo.append(k)
     return out
+def wrong(g, n):
+    """what of step n isn't as it was put in"""
+    why = []
+    for f in g.state[str(n)]['files']:
+        p = g.at(f['to'], f['name'])
+        if not os.path.isfile(p): why.append('%s is gone' % f['name']); continue
+        b = read(p)
+        if f['kind'] == 'line' and b.count(f['block'].encode('latin-1')) != 1: why.append('its lines in %s have been changed' % f['name'])
+        if f['kind'] != 'line' and sha(b) != f['sha'] and _others(g, n, f, b) is None: why.append('%s has been changed since' % f['name'])
+    there = ''.join(f['block'] for f in g.state[str(n)]['files'] if f['kind'] == 'line').replace('\r\n', '\n')
+    if any(f['kind'] == 'line' and f['text'] not in there for f in STEPS[n]['files']): why.append('it lacks a line that it brings now: it went in with an older version of this installer')
+    return sorted(set(why))
 def check(g):
     good = True; print('\nSteps that are in:')
     for n in ORDER:
         if not g.is_in(n): print('   %2d  -    %s' % (n, STEPS[n]['name'])); continue
-        why = []
-        for f in g.state[str(n)]['files']:
-            p = g.at(f['to'], f['name'])
-            if not os.path.isfile(p): why.append('%s is gone' % f['name']); continue
-            b = read(p)
-            if f['kind'] == 'line' and b.count(f['block'].encode('latin-1')) != 1: why.append('its lines in %s have been changed' % f['name'])
-            if f['kind'] != 'line' and sha(b) != f['sha'] and _others(g, n, f, b) is None: why.append('%s has been changed since' % f['name'])
-        good &= not why; print('   %2d  in   %s%s' % (n, STEPS[n]['name'], '   BUT: ' + '; '.join(sorted(set(why))) if why else ''))
+        why = (['it was cut off half-way: do %d puts it in from the start, undo %d takes it out' % (n, n)] if g.half(n) else []) + wrong(g, n)
+        good &= not why; print('   %2d  in   %s%s' % (n, STEPS[n]['name'], '   BUT: ' + '; '.join(why) if why else ''))
     n = 0; bad = []
     for k in g.folders():
         for f in sorted(os.listdir(g.dir[k])):
@@ -428,7 +448,7 @@ def check(g):
 def listing(g):
     print(__doc__.split('\n')[0]); print('Game: %s\nTraffic: %s, its files in %s\n' % (g.dir['game'], g.dir['traffic'], g.dir['data']))
     for n in ORDER:
-        t = STEPS[n]; print('%2d  %s   [%s]' % (n, t['name'], 'in since ' + g.state[str(n)]['date'] if g.is_in(n) else 'not in')); L = {}
+        t = STEPS[n]; print('%2d  %s   [%s]' % (n, t['name'], 'not in' if not g.is_in(n) else 'CUT OFF HALF-WAY on ' + g.state[str(n)]['date'] if g.half(n) else 'in since ' + g.state[str(n)]['date'])); L = {}
         for f in t['files']: L.setdefault('lines in' if f['kind'] == 'line' else 'made from the game\'s own' if f['kind'] in ('net', 'names') else 'takes the place of' if f['kind'] == 'over' else 'new', []).append(f['name'])
         for k, v in L.items(): print('      %s: %s' % (k, ', '.join(dict.fromkeys(v))))
         print('      jobs %s; before it: %s%s%s; about %d min' % (t['jobs'], ', '.join('step %d' % k for k in t['needs']) or 'nothing', '; needs numpy and scipy' if t.get('numpy') else '', '; then something to do inside Unreal' if t.get('unreal') else '', t['minutes'])); print('      in the game: ' + t['see'])

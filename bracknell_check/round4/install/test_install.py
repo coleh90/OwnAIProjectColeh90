@@ -8,7 +8,9 @@ A make-believe PC is built from what is here: all_scripts/game with the six scri
 4  80 times in and out at random, in any order that the steps allow, with Windows' line ends in half of the runs: check stays right, and in the end every file is as it was
 5  what it must refuse: a script that somebody has changed, a place that is there twice or not at all, a step whose base is missing, a second file of the same name, a name given twice in walk_r7.py (29 December), a file that can't be written (then everything goes back)
 6  the older tests once more, on the installed scripts
-7  each of the ten times of day in the installed game: a minute at Twin Bridges with the cars and the lights of that hour; nobody passes at red, no fault"""
+7  each of the ten times of day in the installed game: a minute at Twin Bridges with the cars and the lights of that hour; nobody passes at red, no fault
+8  'do' and 'undo' are cut off at many places, as if the power went: the same order once more ends exactly where it would have ended (found by GitHub Copilot's second look, 2 January)
+9  Play is stopped and pressed again, twice, without closing Unreal: cars, lights and people as in the first game, and no warning that wasn't there then"""
 import contextlib, gzip, hashlib, io, json, os, random, re, shutil, subprocess, sys, tempfile, time, zlib
 sys.dont_write_bytecode = True; HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); sys.path.insert(0, HERE); import install_r4 as I
 QUICK = 'quick' in sys.argv; PY = os.environ.get('PYTHON', sys.executable); bad = []; T = tempfile.mkdtemp(prefix='r4_'); R = lambda *p: os.path.join(ROOT, *p)
@@ -168,8 +170,49 @@ def refuses():
         if s: must(s['faults'] or s['moved'] < 100, 'the game with KEYS twice should not start'); print('          the game itself then: %s' % (s['faults'] or 'he is not moved')[:1])
         open(p, 'w', encoding='utf-8').write(t)
     shutil.rmtree(os.path.join(T, 'z'))
+# ---------------------------------------------------------------- 8
+def cut_off(chosen, most):
+    print("8. cut off half-way, then the same order once more", flush=True); G, C = pc(os.path.join(T, 'c')); net = I.read(R('bench', 'traffic', 'odd', 'traffic_net_r2.bin')); keep = I.make_net; I.make_net = lambda g, p: net; real, gone = I.write, os.remove; cuts = halves = 0
+    def at(k, order, n):
+        """runs an order and cuts it off when it writes or removes its k-th file, every second time in the middle of that file; gives back whether it was cut off, and how many files it had touched"""
+        c = [0]
+        def w(p, b):
+            c[0] += 1
+            if c[0] == k:
+                if k % 2: open(p + '.r4new', 'wb').write(b[:len(b) // 2])
+                raise KeyboardInterrupt
+            real(p, b)
+        def rm(p):
+            c[0] += not p.endswith('.r4new')
+            if c[0] == k: raise KeyboardInterrupt
+            gone(p)
+        I.write, os.remove = w, rm
+        try: cmd(G, C, order, n); return False, c[0]
+        except KeyboardInterrupt: return True, c[0]
+        finally: I.write, os.remove = real, gone
+    some = lambda m: sorted({1 + round(i * (m - 1) / max(1, min(most, m) - 1)) for i in range(min(most, m))})
+    for n in I.ORDER:
+        if n not in chosen: r, o = cmd(G, C, 'do', n); must(r == 0, 'do %d: %s' % (n, o[-300:])); continue
+        before = shot(G, C); m = at(0, 'do', n)[1]; want = shot(G, C); u = at(0, 'undo', n)[1]; must(shot(G, C) == before, 'undo %d' % n)
+        for k in some(m):
+            stopped = at(k, 'do', n)[0]; must(stopped, 'step %d: no cut at %d of %d' % (n, k, m)); cuts += 1; halves += shot(G, C) not in (before, want); r, o = cmd(G, C, 'do', n); must(r == 0 and shot(G, C) == want and not I.Game(G, C).half(n), 'do %d cut off at %d of %d, then do: %s' % (n, k, m, o[-300:])); r, o = cmd(G, C, 'undo', n); must(r == 0 and shot(G, C) == before, 'do %d cut off at %d of %d, then do and undo' % (n, k, m))
+        for i, k in enumerate(some(u)):
+            r, o = cmd(G, C, 'do', n); at(k, 'undo', n); cuts += 1; halves += shot(G, C) not in (before, want); again = ('undo', 'do')[i % 2]; r, o = cmd(G, C, again, n); must(r == 0 and shot(G, C) == (before if again == 'undo' else want), 'undo %d cut off at %d of %d, then %s: %s' % (n, k, u, again, o[-300:])); cmd(G, C, 'undo', n); must(shot(G, C) == before, 'undo %d cut off at %d of %d, then %s and undo' % (n, k, u, again))
+        r, o = cmd(G, C, 'do', n); must(r == 0, 'do %d in the end' % n)
+    at(3, 'undo', I.ORDER[-1]); r, o = cmd(G, C, 'check'); must(r == 1 and 'cut off half-way' in o, 'check does not say that a step was cut off'); r, o = cmd(G, C, 'do', I.ORDER[-1]); r, o = cmd(G, C, 'check'); must(r == 0, 'check after all cuts: ' + o[-300:])
+    was = I.STEPS[12]['files']; cmd(G, C, 'undo', 12); I.STEPS[12]['files'] = was[:-1]; cmd(G, C, 'do', 12); ok = cmd(G, C, 'check')[0] == 0; I.STEPS[12]['files'] = was; r, o = cmd(G, C, 'check'); r2, o2 = cmd(G, C, 'do', 12); must(ok and r == 1 and r2 == 2 and 'older version' in o and 'older version' in o2, 'a step from an older installer: ' + o2[-300:]); cmd(G, C, 'undo', 12); cmd(G, C, 'do', 12); must(cmd(G, C, 'check')[0] == 0, 'check after the older step has been put in anew')
+    p = os.path.join(G, 'next_r1.py'); os.remove(p); r, o = cmd(G, C, 'do', 4); must(r == 2 and 'next_r1.py is gone' in o, 'do on a step that lacks a file says: ' + o[-200:]); I.make_net = keep; shutil.rmtree(os.path.join(T, 'c'))
+    print('   %d cuts in %d steps, %d of them left the scripts half old and half new; afterwards every file was as it should be; check says so, too' % (cuts, len(chosen), halves))
+# ---------------------------------------------------------------- 9
+def again(G, C):
+    print('9. Play once more, and once more, without closing Unreal; the lights are put into the map after the first', flush=True); f = os.path.join(C, 'walkers_r1.py'); b = open(f, 'rb').read(); k = re.subn(rb"(?m)^SHOW = None", b"SHOW = 'all'", b); open(f, 'wb').write(k[0])          # (the people's files from the editor are missing here: the script says so in every game, if it knows that there is a new one)
+    r = subprocess.run([sys.executable, os.path.join(HERE, 'start_game.py'), G, C, '20', '--keys', '--again', '--json'], capture_output=True, text=True); open(f, 'wb').write(b)
+    try: g = json.loads(r.stdout.strip().split('\n')[-1])['games']
+    except (ValueError, KeyError): must(False, 'the second Play: ' + (r.stdout + r.stderr)[-500:]); return
+    for i, q in enumerate(g): print('   Play no. %d: %d cars round him, %d changes of a traffic light; %s' % (i + 1, q['cars'], q['lamps'], '; '.join(sorted(l[:70] for l in plain(q['log'])))))
+    must(k[1] == 1 and len(g) == 3 and g[0]['lamps'] == 0 and g[1]['lamps'] == g[2]['lamps'] > 20 and min(q['cars'] for q in g) > 20 and min(q['moved'] for q in g) > 900, 'a second Play is not like the first'); must(all(plain(q['log']) <= plain(g[0]['log']) and any('walkers_r1' in l for l in q['log']) for q in g), 'a second Play has other warnings than the first')
 if __name__ == '__main__':
-    t0 = time.time(); NET.append(levelled()); G, C, was, steps = all_in(); INST = (G, C)
+    t0 = time.time(); NET.append(levelled()); G, C, was, steps = all_in(); INST = (G, C); again(G, C)
     if 'older' in sys.argv or not QUICK: older(G, C)
-    if 'older' not in sys.argv: all_out(G, C, was, steps); at_random(8 if QUICK else 80); refuses()
+    if 'older' not in sys.argv: all_out(G, C, was, steps); at_random(8 if QUICK else 80); refuses(); cut_off((4, 6, 9, 12) if QUICK else tuple(I.ORDER), 4 if QUICK else 6)
     shutil.rmtree(T); print('\n%s   (%.0f s)' % ('all right' if not bad else '%d WRONG: %s' % (len(bad), '; '.join(bad[:6])), time.time() - t0)); sys.exit(bool(bad))

@@ -92,6 +92,8 @@ hour(22.0, 22.01); t0 = time.perf_counter(); [OP.shop_lamps(SKY, 0, 22 * 3600 + 
 for l in SKY.there[:12]: l.gone = True          # he walks on, twelve lamps are unloaded
 OP.shop_lamps(SKY, 0, 22 * 3600 + 120); SKY._shops(None, True); OP.shop_lamps(SKY, 0, 22 * 3600 + 123); J_ = share([l.i for l in SKY.there])
 check('lamps that are unloaded: no fault, the others keep their share', J_[12:] == N[12:] and OP.R['off'] == 0)
+old = SKY.there; SKY.there = [Lamp(l.p.x, l.p.y, l.p.z) for l in old]; [setattr(l, 'gone', True) for l in old]; SKY.S['shops'] = None          # Play is pressed again: new lamps, and sky_r1 begins without a list
+j, I = hour(14.0, 14.01); two = share(I); j, I = hour(22.2, 22.21); check('a second Play: the new lamps all lit at 14:00, and shared out at 22:12 as in the first', two == [1.0] * len(I) and share(I) == N and OP.R['off'] == 0)
 B = [room(l) for l in SKY.there]; rnd = [OP._chance(a * 1100.0 + 1, b * 1100.0 + 1, 7800.0, 1) for a in range(-130, -60) for b in range(-170, -100)]; check('over 4,900 rooms: as many dark and dim ones as they should be', abs(sum(r < OP.DARK for r in rnd) / 4900 - OP.DARK) < .02 and abs(sum(r < OP.DIM for r in rnd) / 4900 - OP.DIM) < .02, '%.1f %% dark, %.1f %% at a third' % (sum(r < OP.DARK for r in rnd) / 49, sum(OP.DARK <= r < OP.DIM for r in rnd) / 49))
 print('      a picture %.4f ms, with a new list of 320 lamps (every 3 s, only while the shops are shut) %.2f ms in Python here' % (a, b))
 # 5. what it costs

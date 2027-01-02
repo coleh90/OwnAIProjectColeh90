@@ -48,6 +48,7 @@ LATER = [
     ('35 voice of the buses', 'buses/voice', 'python3 test_bus_voice.py 80 1', None, {}, 600),
     ('36 eight street names', '../round4/names', 'python3 test_names.py', 'all right', {}, 900),
     ('37 installer (part: quick)', '../round4/install', 'python3 test_install.py quick', 'all right', {}, 1800),
+    ('37 the whole game, roughly', '../round4/install', 'python3 rough.py', 'all right', {}, 900),
     ('41 the old 458 *', 'train458', 'python3 test_r2.py', 'all right', {}, 1200),
     ('42 three walkers read back *', 'people/rocketbox', 'python3 test_rb.py', 'ALL RIGHT', {}, 600),
     ('43 drum', 'carparks/drum', 'python3 ../kit_test.py . 60000 0', 'all right', {}, 600),

@@ -31,6 +31,12 @@ except Exception as e: LIGHTS = None; unreal.log_warning('the traffic lights sta
                 if RIDE: LIGHTS.in_step(w, TRAFFIC, RIDE._clock, dt)          # the cars on the second of the moving buses
                 LIGHTS.tick(w, p, TRAFFIC.S['t'], TRAFFIC.S['label'])
 ```
+   and, since 2 January, in the block that runs once when a game begins, before `if sp: sp.set_sphere_radius(SLIM, True)`:
+```python
+            if LIGHTS: LIGHTS.reset()
+```
+   Without it the lights stand still from the second Play on: every Play has a world of the same name, and the script went on with the lamps of the last one. `round4/install` puts all three places in.
+
    `in_step` matters: the game sets the buses to their time a second after the cars have begun. Then the buses would come a second too late for their green, and cars would drive through them.
 
 At a time without a file of lights (0430, 0540, 1127, 2020, 2135, 2210, 2345) the lights stand as they were built, as today.

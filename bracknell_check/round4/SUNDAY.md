@@ -1,6 +1,6 @@
 # Sunday 3 January: putting it all in, one row after the other
 
-For the Claude at the PC. Brought up to date on 1 January in the evening, after jobs 43 to 50, your decisions in `TASKS.md` and the owner's three answers. Each step goes in with one line, and comes out again with one line. **Nothing here has run in Unreal yet**, only with a stand-in, so start the game after every row and look before you go on.
+For the Claude at the PC. Brought up to date on 1 January in the evening, after jobs 43 to 50, your decisions in `TASKS.md` and the owner's three answers, and on 2 January in the morning after a second look at the scripts. **That look found two faults in the installer and in steps 2 and 13, both mended: pull first** (top of `HANDOVER.md`). Each step goes in with one line, and comes out again with one line. **Nothing here has run in Unreal yet**, only with a stand-in, so start the game after every row and look before you go on.
 
 **Sunday is on:** the owner has said yes to the seven fixes, to this list and to the car parks that are ready, provided his PC is on. "Before Sunday" below is worth doing on Saturday.
 
@@ -23,7 +23,7 @@ Then for every row: close Unreal, `python install_r4.py G T do N`, `python start
 | time | | steps | in Unreal | look for |
 |---|---|---|---|---|
 | 10:10 | A | `do 1 --python ...` cars drive smoothly and stop for buses (makes the net anew, 1 min) | nothing | Twin Bridges by day, 2 minutes: no car in another, none slides sideways at a merge, cars wait behind a bus at its stop |
-| 10:20 | A | `do 2` lights that change, fuller roads at 8:00, 14:00 and 17:30 | `prepare()` as printed, save the map | T until 17:30, Twin Bridges: cars stop at red and go at green. Is it still 60 pictures a second? If not: "If it is too slow" below |
+| 10:20 | A | `do 2` lights that change, fuller roads at 8:00, 14:00 and 17:30 | `prepare()` as printed, save the map | T until 17:30, Twin Bridges: cars stop at red and go at green. **Then Esc, and play again: do the lights still change?** T halts the picture for 0.2 to 0.3 s, once a press. Is it still 60 pictures a second? If not: "If it is too slow" below |
 | 10:40 | A | `do 3` the seven other times of day, now with as many cars as counted and with lights, too (job 46; only copies files) | nothing | T until 21:35, Twin Bridges: the lights change, the few cars stop at red |
 | 10:45 | A | `do 4` Q at stops | nothing | Q on a platform, twice: the train comes in |
 | 10:55 | B | `do 5` walking about in buses | nothing | B at a stop, W: do his feet stand on the bus's floor, on the stairs, too? |
@@ -43,7 +43,7 @@ Then for every row: close Unreal, `python install_r4.py G T do N`, `python start
 The times of the three car parks are guesses: nobody has laid shapes of this size yet. The Avenue is the largest, 136,970 triangles with its outside. If the morning is over after High Street, it stands on its own another day: nothing else waits for it. Best on a copy of the map, because they touch no script.
 
 ## Before Sunday, without Unreal
-1. **Try the whole installation on copies.** Copy both folders to a new place and let `G2` and `T2` be those: `check`, then `do 1 2 3 4 5 6 7 8 9 10 11 12 13 --python ...`, `check`, `start_game.py G2 T2`. It takes ten minutes, touches neither the game nor the map, and shows whether your own scripts still are the ones I built on. Every line with STOPPED goes into `FOR_GITHUB_JOBS.md`, and I mend it.
+1. **Try the whole installation on copies.** Copy both folders to a new place and let `G2` and `T2` be those: `check`, then `do 1 2 3 4 5 6 7 8 9 10 11 12 13 --python ...`, `check`, `start_game.py G2 T2`, and `rough.py G2 T2`: fifty minutes of play in half a minute, with long pictures, any key, every time of day, and Play stopped and pressed again; it must say "given up: nothing". It takes ten minutes, touches neither the game nor the map, and shows whether your own scripts still are the ones I built on. Every line with STOPPED goes into `FOR_GITHUB_JOBS.md`, and I mend it.
 2. **Look at the pictures** in `carparks/drum/look`, `carparks/high_street/look` and `carparks/avenue/look` beside what you have seen on Street View. What is wrong there costs a line from you, and no hour on Sunday.
 3. **Princess Square's inside** is job 51, begun on 1 January in the evening because he asked for it. It isn't for Sunday. What I need from you for it stands in `HANDOVER.md`.
 

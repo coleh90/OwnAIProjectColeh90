@@ -3,7 +3,8 @@
 2  look_over(): a made-up town with hills, houses, bridges over the underpasses and lamp posts in the middle of some pavements: is the ground right, and is everybody left out who would walk into something, and nobody else
 3  'two' at the stop: they stand there, free of a shelter, and cost nothing
 4  'all': on foot in the shopping streets, looking round; down a street; by car; jumps; another time of day; the hour ends and begins again.  Picture after picture: is everybody where the file says, on the ground, with the right movement; does anybody appear or go where the player can see it; never more than 60; nobody walks through the player
-5  the time a picture takes"""
+5  Play is stopped and pressed again, in a world of the same name
+6  the time a picture takes"""
 import collections, json, math, os, random, shutil, statistics, sys, tempfile, time
 sys.dont_write_bytecode = True; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import numpy as np, unreal as U
@@ -131,8 +132,25 @@ def game(R):
     for l in ('2345', None): n = W.tick(w, p, 100.0, l, 1 / FPS); must(n == 0 and not W.S['shown'], 'people at a time without a file'); U.TOLD.clear()
     W.show(None); n = W.tick(w, p, 100.0, LAB, 1 / FPS); must(n == 0 and all(a.hidden for a in U.ACTORS if W.TAG in a.tags), 'show(None) leaves somebody'); print("   a time without a file, show(None): nobody; free actors %d of %d" % (sum(map(len, W.S['pool']['free'].values())) if W.S['pool'] else -1, sum(W.FIGURES.values())))
 # ---------------------------------------------------------------- 5
+class Gone:
+    """an actor, or a part of one, whose game is over"""
+    def __getattribute__(s, n): raise Exception('this object belonged to a game that is over')
+def again():
+    """the world has the same name in every Play, so the script can't notice it by itself: walk_r7 calls reset() (step 13 of round4/install/install_r4.py)"""
+    print('5. Play once more', flush=True)
+    for told in (False, True):
+        W.reset(); U.TOLD.clear(); W.show('all'); W.share(1.0); w, p = U.World(), U.Actor('player'); p.loc = U.Vector(-93150.0, -135200.0, 7765.0); n = [0, 0]
+        for g in (0, 1):
+            for k in range(600): U.NOW[0] += 1 / FPS; n[g] = max(n[g], W.tick(w, p, 1100.0 + k / FPS, LAB, 1 / FPS))
+            if g: break
+            for i, a in enumerate(U.ACTORS):
+                b = U.ACTORS[i] = U.SkeletalMeshActor(a.c.mesh); b.tags = list(a.tags); b.hidden = True; a.c.__class__ = Gone; a.__class__ = Gone
+            w = U.World()
+            if told: W.reset()
+        print('   %s reset(): %d people in the first game, %d in the second; %s' % ('with' if told else 'without', *n, U.TOLD[-1] if U.TOLD else 'no warning')); must(n[0] > 20 and (n[1] == n[0] and not U.TOLD if told else n[1] < n[0]), 'people in the second game')
+# ---------------------------------------------------------------- 6
 def timing(R):
-    print('5. the time in Python, ms a picture (this machine; what Unreal needs for its own calls is not in it)'); U.FLAT[0] = True; U.CHECK = False; Z = W.S['rec'][LAB]['Z']
+    print('6. the time in Python, ms a picture (this machine; what Unreal needs for its own calls is not in it)'); U.FLAT[0] = True; U.CHECK = False; Z = W.S['rec'][LAB]['Z']
     for q in range(len(Z)): Z[q] = 7600.0          # the stand-in's rays say 7600 everywhere now
     for share, name in ((1.0, 'all of the file'), (.5, 'half of them, as set')):
         for what, x, y, v in (('Union Square', -931.5, -1352.0, 0.0), ('The Avenue, walking', -1080.0, -1500.0, 1.7), ('bus station', -1040.0, -1030.0, 1.0), ('by car past the centre', -1100.0, -1380.0, 13.4), ('a quiet street', -1100.0, 1600.0, 1.7)):
@@ -143,4 +161,4 @@ def timing(R):
             ms.sort(); print('   %-22s %-24s %2.0f shown: %.3f on average, %.3f in 95 of 100 at most, %.2f the slowest' % (name, what, statistics.mean(n), statistics.mean(ms), ms[int(len(ms) * .95)], ms[-1]), flush=True); must(statistics.mean(ms) < .4, '%s: %.2f ms' % (what, statistics.mean(ms)))
     a = time.perf_counter(); W.S['rec'].clear(); W.load(LAB); print('   reading the file, once: %.0f ms' % ((time.perf_counter() - a) * 1000)); U.FLAT[0] = False
 if __name__ == '__main__':
-    t0 = time.time(); editor(); R = look_over(*town()); two(); game(R); timing(R); shutil.rmtree(T); print('\n%s   (%.0f s)' % ('all right' if not bad else '%d WRONG: %s' % (len(bad), '; '.join(bad[:8])), time.time() - t0)); sys.exit(bool(bad))
+    t0 = time.time(); editor(); R = look_over(*town()); two(); game(R); again(); timing(R); shutil.rmtree(T); print('\n%s   (%.0f s)' % ('all right' if not bad else '%d WRONG: %s' % (len(bad), '; '.join(bad[:8])), time.time() - t0)); sys.exit(bool(bad))

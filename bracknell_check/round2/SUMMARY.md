@@ -1,6 +1,6 @@
 # What can go into the game (1 January 2027, after jobs 31 to 51)
 
-Everything here is tested, but **nothing has ever run in Unreal.** `round4/install/install_r4.py` puts the scripts in, one step at a time in this order, and takes each one out again byte for byte; `round4/SUNDAY.md` says when, and what to look for. First the seven fixes of 29 December.
+Everything here is tested, but **nothing has ever run in Unreal.** `round4/install/install_r4.py` puts the scripts in, one step at a time in this order, and takes each one out again byte for byte; `round4/SUNDAY.md` says when, and what to look for. First the seven fixes of 29 December. On 2 January a second look found two faults in the installer and its steps 2 and 13; both are mended (top of `HANDOVER.md`).
 
 | step | what (job) | what it replaces or brings (`round4/install` knows every file) | what it needs in Unreal |
 |---|---|---|---|

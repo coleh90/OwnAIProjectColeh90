@@ -19,7 +19,7 @@
 The figures are the eleven of job 42: `../people/rocketbox` (three, they come most often) and `../people/r2` (eight). They have new movements: `stop`, `halt` and `go`, so that nobody freezes in the middle of a step.
 
 ## Putting it in
-`install_r4.py G T do 13` brings the script, the files and two places in `walk_r7.py`. Then once in the editor, the whole town loaded as for `walk_all.py`, not while playing:
+`install_r4.py G T do 13` brings the script, the files and three places in `walk_r7.py` (the third since 2 January: `WALKERS.reset()` when a game begins; without it nobody was there from the second Play on, 43 people in the first game and 0 in the second, now 43 in both). Then once in the editor, the whole town loaded as for `walk_all.py`, not while playing:
 ```
 import walkers_r1 as W
 W.bring_in(r'...\bracknell_check\bench\people')      the eleven figures with their movements

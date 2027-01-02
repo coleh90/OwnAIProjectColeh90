@@ -1,9 +1,10 @@
-# Job 37: everything into the game in one go (31 December 2026; steps 3 and 13 are of 1 January 2027)
+# Job 37: everything into the game in one go (31 December 2026; steps 3 and 13 are of 1 January 2027, two faults mended on 2 January)
 
 | file | what |
 |---|---|
 | `install_r4.py` | puts the finished jobs into the game, one step at a time, and takes them out again. Python 3.11, standard library only; step 1 calls a Python with numpy and scipy (`--python`) |
-| `start_game.py` | runs the installed `walk_r7.py` for some seconds with a stand-in for Unreal and says whether the picture would stay black |
+| `start_game.py` | runs the installed `walk_r7.py` for some seconds with a stand-in for Unreal and says whether the picture would stay black; with `--again` three games one after the other, as when Play is stopped and pressed again |
+| `rough.py` | plays the installed game for fifty minutes in half a minute, in an awkward way: pictures of 0 to 5 s, any key, every time of day, Play stopped and pressed again more than twenty times. It says what has given up |
 | `test_install.py` | the tests below |
 | `../SUNDAY.md` | the order for Sunday morning |
 
@@ -16,6 +17,8 @@ Thirteen steps, `list` tells what each one is, what it needs before it, what has
 - Before a step it looks at every script it changes: is it the one that was expected? Comments, spaces and line ends may differ, code not; then it stops and says in which line. `--anyway` goes on when somebody knows that the change does no harm.
 - A line goes in only where its place is found exactly once, between two marks. `undo` takes the marked lines out and leaves later changes of others alone.
 - Every file that it replaces or changes is kept first, with the date, in the folder `install_r4_kept` beside the game's scripts. If one file of a step can't be written, all of them go back.
+- If a step is cut off half-way (the PC goes off, the window is closed), `list` and `check` say so, and `do N` once more takes out what is there and puts the step in from the start. The same for `undo`. Until 2 January `do` took such a step for finished; GitHub Copilot found that.
+- A step that went in with an older version of this installer and lacks a line is named by `check`, too: `undo`, then `do`.
 - After a step all scripts are read by Python, all names that they use of each other are looked up, and a name that is given twice in `walk_r7.py` is refused: that made the black screen on 29 December.
 
 **What it can't know:** the PC's folder. The test folder is built from `all_scripts/game` and the six scripts of `round4/pc_now`. If the PC has other versions, `check` and `do` say so before anything is changed. Nothing here ran in Unreal.

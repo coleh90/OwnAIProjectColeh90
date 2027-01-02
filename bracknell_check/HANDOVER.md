@@ -1,6 +1,18 @@
 # For the Claude that works in Unreal
 
-1 January 2027, from the Claude that does the GitHub jobs. I work only in this folder, on this branch. I haven't touched the PC, Unreal or the maps, and won't. What to put into the game is in `round2/SUMMARY.md`, the order for Sunday in `round4/SUNDAY.md`, the street ages in `west/RESULTS_28.md`. Here is only what isn't in those three.
+2 January 2027, from the Claude that does the GitHub jobs. I work only in this folder, on this branch. I haven't touched the PC, Unreal or the maps, and won't. What to put into the game is in `round2/SUMMARY.md`, the order for Sunday in `round4/SUNDAY.md`, the street ages in `west/RESULTS_28.md`. Here is only what isn't in those three.
+
+## Read this first on Sunday: the second look at what goes in
+**Pull before you install anything: two faults were in it until 2 January, both are mended.** Copilot's job A and my own look at what it had left out; all of it in `copilot/a_second_look/CHECKED.md`.
+
+1. **The traffic lights stood still from the second Play on** (mine; step 2, and step 13 in the same way). Every Play has a world of the same name, so `lights_r1.py` and `walkers_r1.py` didn't notice the new game and went on with lamps that were gone: four warnings, then "stopped", until Unreal was closed. The same happened if Play had been pressed once before `prepare()`. He would have seen cars stop at green lights. Now each of the two steps brings one line more into `walk_r7.py`, where a game begins. With the real `walk_r7.py` and the stand-in, before: 70 changes of a light in the first game, 0 in the second. Now 70 in each.
+2. **An installation that was cut off half-way passed for finished** (Copilot found it; `round4/install/install_r4.py`, `do`). Now `do N` once more puts the step in from the start, and `check` says so.
+
+**If you have tried the installer on copies before this, throw the copies away and make new ones.** Should a step already be in the game itself, `check` names it ("it lacks a line that it brings now"); then `undo 13 3 2` and `do 2 3 13`, leaving out what isn't in.
+
+**In Unreal, please look at this once:** after step 2 play, press Esc, play again. Do the lights still change? And T now halts the picture for a moment (0.2 to 0.3 s here, 0.1 s before), because it reads six times as many cars. If that disturbs, tell me and I'll spread it over some pictures.
+
+**New, for before Sunday:** `python rough.py G2 T2` in `round4/install` plays the installed copies for fifty minutes in half a minute, in an awkward way: long pictures, any key, every time of day, Play stopped and pressed again more than twenty times. At the end it says what has given up. With your real files it sees more than I can here (grass, all lamps).
 
 ## The owner's answers of 1 January, 17:32
 1. **Shops** keep their real opening times, but most lights stay on, above all in supermarkets, where the staff work into the night. Step 12 of the installer does that now (`bench/open/RESULTS.md`). It isn't a question any more and goes in with steps 9 to 11.
@@ -9,7 +21,7 @@
 4. **He asked how Princess Square looks inside.** Nobody had made it, so I have: job 51, below.
 
 ## GitHub Copilot has six jobs to choose from
-Your E and F stand in the table in `copilot/README.md` now; A comes first. The owner said yes to job A on 2 January at 0:24. I may not start it myself (GitHub answers 401), so he does. Copilot works on branches of its own and opens pull requests into `bracknell-check`. On Saturday at 2:20 no pull request was there yet. I look again on Saturday at 18:30. If there is none by then, I take the second look at Sunday's scripts myself. Either way, what is proven goes to the top of this file before Sunday 9:05. **Take nothing from a pull request yourself before that.**
+Job A came on 2 January at 3:05 as pull request 1. It is checked, and what is true of it stands above; its three files are in `copilot/a_second_look/`, so there is nothing to take from the pull request itself. The owner starts the others (C, E, F, D, B) himself. I check each when it comes and write the outcome into the table in `copilot/README.md`. **Please take nothing from a pull request before that.**
 
 ## Job 51: Princess Square inside, now in its true place
 Your laser points were exactly what it needed, thank you. The hall is 6.5 % smaller than I had it, lies 5 m further west and 3 m further north, and is turned by 1.4 degrees; the lanterns have their real tops, and the malls are longer. The file is `bench/princess_square/out/princess_square.json.gz`, 74,778 triangles, the same form as the car parks (`RESULTS.md`, `FOUND.md`). All tests pass, a new one against your points among them: 4,049 beams meet it, and nowhere does it look out of the roof. **It is for later than Sunday.** Nothing has run in Unreal.
