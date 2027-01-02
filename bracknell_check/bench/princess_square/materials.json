@@ -62,8 +62,8 @@
   "what": "large tiles, white with light and middle grey ones; u along the tiles",
   "picture": "pictures/floor_colour.jpg",
   "tile_m": [
-   7.2,
-   7.2
+   7.701,
+   7.701
   ]
  },
  {
@@ -205,18 +205,28 @@
    214
   ],
   "roughness": 0.08,
-  "what": "glass roof over the lanterns, see-through.  If your outside has a closed roof there, let it glow by day",
+  "what": "windows and glass strips of the lanterns, see-through.  If your outside is closed there, let them glow by day",
   "see_through": true
  },
  {
   "name": "dark_panel",
   "colour": [
-   30,
-   32,
-   40
+   40,
+   40,
+   52
   ],
   "roughness": 0.6,
-  "what": "dark triangles at the ends of the eastern lantern"
+  "what": "dark walls at the south and east end of the eastern lantern"
+ },
+ {
+  "name": "cap_dark",
+  "colour": [
+   64,
+   68,
+   76
+  ],
+  "roughness": 0.7,
+  "what": "underside of the roofs over the lanterns, dark boards"
  },
  {
   "name": "rail_glass",

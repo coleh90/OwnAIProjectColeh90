@@ -1,163 +1,191 @@
 {
  "what": "what your outside has to have for it: E, N, z in metres",
- "placed": "good to about 3 m; PLACE at the top of make_princess.py moves and turns everything",
+ "placed": "by the laser: the western lantern good to 0.05 m, everything else in the hall to about 0.3 m, the doors on Braccan Walk to 0.5 m, those to The Ring to 1 m, those to The Deck to about 5 m along their mall",
  "axes": {
-  "E": 486949.5,
-  "N": 169194.1,
-  "turn": 101.58,
-  "floor": 75.4
+  "E": 486945.41,
+  "N": 169197.26,
+  "turn": 100.23,
+  "floor": 76.28,
+  "scale": 0.935
  },
- "floor": 75.4,
+ "floor": 76.28,
  "doors": [
   {
    "what": "Braccan Walk",
    "a": [
-    487018.77,
-    169198.38
+    487017.61,
+    169201.43
    ],
    "b": [
-    487019.81,
-    169203.48
+    487018.47,
+    169206.21
    ],
-   "floor": 75.4,
-   "head": 77.65,
+   "floor": 76.28,
+   "head": 78.38,
    "open": true
   },
   {
    "what": "The Deck",
    "a": [
-    486965.86,
-    169264.24
+    486961.42,
+    169275.7
    ],
    "b": [
-    486971.35,
-    169263.12
+    486966.57,
+    169274.77
    ],
-   "floor": 77.0,
-   "head": 79.25,
+   "floor": 77.12,
+   "head": 79.23,
    "open": false
   },
   {
    "what": "The Ring, past Shopmobility",
    "a": [
-    486927.56,
-    169196.61
+    486926.13,
+    169198.89
    ],
    "b": [
-    486928.76,
-    169202.48
+    486927.13,
+    169204.41
    ],
-   "floor": 75.4,
-   "head": 77.65,
+   "floor": 76.28,
+   "head": 78.38,
    "open": false
   }
  ],
  "keep_free": {
   "what": "nothing of yours inside these outlines, from floor to top",
   "ground": {
-   "floor": 75.1,
-   "top": 79.0,
+   "floor": 75.95,
+   "top": 79.65,
    "outline": [
     [
-     486925.64,
-     169187.25
+     486924.55,
+     169190.1
     ],
     [
-     486992.45,
-     169173.56
+     486986.01,
+     169179.01
     ],
     [
-     486996.57,
-     169193.64
+     486989.41,
+     169197.87
     ],
     [
-     487017.14,
-     169189.43
+     487016.28,
+     169193.02
     ],
     [
-     487021.68,
-     169211.57
+     487020.04,
+     169213.82
     ],
     [
-     486970.54,
-     169222.05
+     486964.46,
+     169223.85
     ],
     [
-     486978.69,
-     169261.82
+     486973.46,
+     169273.72
     ],
     [
-     486958.61,
-     169265.93
+     486954.6,
+     169277.12
     ],
     [
-     486949.05,
-     169219.3
+     486944.43,
+     169220.81
     ],
     [
-     486945.08,
-     169199.91
+     486941.15,
+     169202.59
     ],
     [
-     486928.91,
-     169203.22
+     486927.25,
+     169205.1
     ]
    ]
   },
   "upper": {
-   "floor": 78.7,
-   "top": 87.0,
+   "floor": 79.37,
+   "top": 87.13,
    "outline": [
     [
-     486934.91,
-     169185.66
+     486931.96,
+     169189.05
     ],
     [
-     486992.61,
-     169173.83
+     486986.15,
+     169179.27
     ],
     [
-     487001.04,
-     169214.98
+     486993.13,
+     169217.91
     ],
     [
-     486943.34,
-     169226.8
+     486938.93,
+     169227.69
     ]
    ]
   }
  },
- "glass_roofs": [
+ "front": {
+  "what": "outer face of the frame over the doors on Braccan Walk: your front wall ends at its two sides",
+  "a": [
+   487021.0,
+   169198.35
+  ],
+  "b": [
+   487021.94,
+   169206.54
+  ],
+  "top": 87.57
+ },
+ "lanterns": [
   {
-   "what": "western lantern, a pyramid",
+   "what": "western one: windows on four sides under a low roof",
    "middle": [
-    486957.83,
-    169203.37
+    486952.99,
+    169206.11
    ],
-   "side_at_the_ceiling": 18.5,
-   "top": 98.3
+   "windows_out": 4.29,
+   "sill": 91.52,
+   "eaves": 94.65,
+   "eaves_out": 5.15,
+   "top": 97.35
   },
   {
-   "what": "eastern lantern",
-   "corners": [
+   "what": "eastern one: a strip of glass in the roof on its west and north side, then windows to the west and north under a higher roof",
+   "glass_outer": [
     [
-     486976.33,
-     169186.05
+     486975.08,
+     169189.53
     ],
     [
-     486987.79,
-     169183.7
+     486978.01,
+     169205.72
     ],
     [
-     486992.39,
-     169206.14
-    ],
-    [
-     486980.93,
-     169208.48
+     486984.35,
+     169204.58
     ]
    ],
-   "top": 93.5
+   "windows": [
+    [
+     486976.74,
+     169189.23
+    ],
+    [
+     486979.06,
+     169202.11
+    ],
+    [
+     486983.76,
+     169201.27
+    ]
+   ],
+   "sill": 93.2,
+   "eaves": 97.1,
+   "top": 102.0
   }
  ]
 }

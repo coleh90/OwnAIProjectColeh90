@@ -15,14 +15,14 @@ def noise(shape, step, q, loops=3):
     for i in range(loops):
         g = q.normal(size=(max(2, shape[0] // (step >> i) or 2), max(2, shape[1] // (step >> i) or 2))); y, x = np.arange(shape[0]) * g.shape[0] / shape[0], np.arange(shape[1]) * g.shape[1] / shape[1]; i0, j0 = y.astype(int), x.astype(int); fy, fx = (y - i0)[:, None], (x - j0)[None]; fy, fx = fy * fy * (3 - 2 * fy), fx * fx * (3 - 2 * fx); i1, j1 = (i0 + 1) % g.shape[0], (j0 + 1) % g.shape[1]; a += ((g[i0][:, j0] * (1 - fx) + g[i0][:, j1] * fx) * (1 - fy) + (g[i1][:, j0] * (1 - fx) + g[i1][:, j1] * fx) * fy) / 2 ** i
     return a / a.std()
-# ---------------------------------------------------------------- the floor: 7.2 x 7.2 m, tiles of 0.9 x 0.3 m in rows, each row shifted
+# ---------------------------------------------------------------- the floor: 7.2 x 7.2 m, tiles of 0.6 x 0.3 m in rows, every second row shifted by half a tile; grey ones lie closer together in some places
 def floor(W=2048):
-    q = np.random.default_rng(11); a = np.zeros((W, W, 3)); rows = 24; h = W / rows; L = W / 8; white, light, mid, dark = np.array([236, 234, 229.]), np.array([206, 203, 197.]), np.array([168, 166, 162.]), np.array([140, 138, 136.]); rough = noise((W, W), 96, q)
+    q = np.random.default_rng(11); a = np.zeros((W, W, 3)); rows = 24; h = W / rows; L = W / 12; white, light, mid, dark = np.array([236, 234, 229.]), np.array([207, 204, 198.]), np.array([170, 168, 164.]), np.array([143, 141, 139.]); rough = noise((W, W), 96, q); thick = noise((rows, 12), 6, q, 1)
     for r in range(rows):
-        y0, y1 = int(r * h), int((r + 1) * h); off = [0, 3, 1, 4, 2][r % 5] / 5 * L if r < 20 else q.integers(5) / 5 * L
-        for c in range(8):
-            t = q.random(); col = white if t < .60 else light if t < .80 else mid if t < .94 else dark; col = col + q.normal(0, 2.2); xs = np.arange(int(off + c * L), int(off + (c + 1) * L)) % W; a[y0:y1, xs] = col; a[y0:y1, xs[:2]] = 176
-        a[y0:y0 + 2] = 176
+        y0, y1 = round(r * h), round((r + 1) * h); off = (r % 2) * L / 2
+        for c in range(12):
+            t = q.random() / max(.25, 1 + .75 * thick[r, c]); col = light if t < .11 else mid if t < .21 else dark if t < .24 else white; col = col + q.normal(0, 2.2); xs = np.arange(round(off + c * L), round(off + (c + 1) * L)) % W; a[y0:y1, xs] = col; a[y0:y1, xs[:1]] = 188
+        a[y0:y0 + 1] = 188
     save('floor_colour.jpg', a * (1 + .012 * rough[..., None]))
 # ---------------------------------------------------------------- the slatted ceiling: 0.4 x 0.4 m, four slats along v
 def slats(W=512):

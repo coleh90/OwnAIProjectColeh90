@@ -1,6 +1,6 @@
 """Pictures of Princess Square's inside with Blender's Cycles (job 51).     Claude, 1 January 2027, for Project Bracknell.     Python 3.11, pip install bpy
     python look_princess.py [names of views] [--size 1200] [--samples 96] [--to folder]
-views.json: {name: {"eye": [x, y, z], "to": [x, y, z], "fov": 80, "time": "day" or "dusk", "exposure": 0, "hide": [pieces]}}, in the hall's own axes (x east along the building, y north, z over the hall's floor).  The pictures go into look/<name>.jpg.
+views.json: {name: {"eye": [x, y, z], "to": [x, y, z], "fov": 80, "time": "day" or "dusk", "exposure": 0, "hide": [pieces]}}, in the hall's own axes and units of 0.935 m (x east along the building, y north, z over the hall's floor).  The pictures go into look/<name>.jpg.
 The light here is this script's own; the game has its own.  What glows, and how strongly, stands in materials.json."""
 import gzip, json, math, os, sys
 import bpy
@@ -11,8 +11,8 @@ while A:
     if a.startswith('--'): OPT[a[2:]] = A.pop(0) if A and not A[0].startswith('--') else '1'
     else: NAMES.append(a)
 V = json.load(open(os.path.join(HERE, 'views.json'))); SIZE, SAMPLES, TO = int(OPT.get('size', 1200)), int(OPT.get('samples', 96)), OPT.get('to', os.path.join(HERE, 'look')); os.makedirs(TO, exist_ok=True)
-bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; M = {m['name']: m for m in json.load(open(os.path.join(HERE, 'materials.json')))}; PL = json.load(open(os.path.join(HERE, 'places.json')))['axes']; T = math.radians(PL['turn']); C, S = math.sin(T), math.cos(T)
-def world(x, y, z): return PL['E'] + x * C - y * S, PL['N'] + x * S + y * C, PL['floor'] + z
+bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; M = {m['name']: m for m in json.load(open(os.path.join(HERE, 'materials.json')))}; PL = json.load(open(os.path.join(HERE, 'places.json')))['axes']; T = math.radians(PL['turn']); C, S = math.sin(T), math.cos(T); K = PL.get('scale', 1.0)
+def world(x, y, z): return PL['E'] + K * (x * C - y * S), PL['N'] + K * (x * S + y * C), PL['floor'] + K * z
 def lin(c): c /= 255.0; return c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4
 TINT = dict(day=((.66, .84, 1.0), (.92, .96, 1.0)), dusk=((1.0, .05, .36), (.24, .14, 1.0)), amber=((1.0, .22, .03), (1.0, .46, .14)))          # colour of the sheets at their lower edge, and further up
 def material(n, time):
@@ -41,7 +41,7 @@ for p, q in J['pieces'].items():
 def area(at, size, power, colour=(1, 1, 1)): d = bpy.data.lights.new('a', 'AREA'); d.shape = 'RECTANGLE'; d.size, d.size_y = size; d.energy = power; d.color = colour; o = bpy.data.objects.new('a', d); o.location = Vector(at) - O; o.rotation_euler = (0, 0, math.pi / 2 - T); sc.collection.objects.link(o); o.visible_camera = False; o.visible_glossy = False; return o
 LAMPS = json.load(open(os.path.join(HERE, 'lights.json')))['lights']; w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
 sc.render.engine = 'CYCLES'; c = sc.cycles; c.device = 'CPU'; c.samples = SAMPLES; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 7; c.diffuse_bounces = 4; c.glossy_bounces = 3; c.transparent_max_bounces = 16; c.sample_clamp_indirect = 3.0; c.caustics_reflective = c.caustics_refractive = False; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'; sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 88; now = None; lit = []
-bpy.ops.mesh.primitive_plane_add(size=160, location=Vector(world(150, 20, -.03)) - O, rotation=(0, 0, math.pi / 2 - T)); GROUND = bpy.context.object; g = bpy.data.materials.new('ground'); g.use_nodes = True; g.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.33, .31, .29, 1); g.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .85; GROUND.data.materials.append(g)          # only so that the front doesn't float: the street is the game's
+bpy.ops.mesh.primitive_plane_add(size=160, location=Vector(world(164, 20, -.03)) - O, rotation=(0, 0, math.pi / 2 - T)); GROUND = bpy.context.object; g = bpy.data.materials.new('ground'); g.use_nodes = True; g.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.33, .31, .29, 1); g.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .85; GROUND.data.materials.append(g)          # only so that the front doesn't float: the street is the game's
 for n in NAMES or [k for k in V if k[0] != '_']:
     v = V[n]; time = v.get('time', 'day')
     if time != now:
@@ -51,7 +51,7 @@ for n in NAMES or [k for k in V if k[0] != '_']:
         for l in LAMPS:
             if l['kind'] == 'lantern': k = l['size'][0] * l['size'][1]; lit.append(area(l['at'], l['size'], k * (38 if day else 10), (.95, .98, 1.0) if day else (1.0, .62, .78)))
             elif l['kind'] == 'shop': lit.append(area(l['at'], (l['size'][0] * .7, l['size'][1] * .6), 16 * l['size'][0] * l['size'][1] * .42, (1.0, .97, .92)))
-        for x, y, sx, sy, z, e in ((18, -1.1, 30, 1.6, 3.3, 9), (35.2, 11, 1.8, 20, 3.3, 9), (52, 20.7, 28, 5, 3.3, 7), (-11, 1, 20, 4.5, 3.3, 7), (41, .8, 8, 4, 3.3, 7), (4.75, 50, 4.5, 40, 4.2, 7), (17, 27.6, 40, 4, 8.6, 7), (7.5, -2, 19, 2.5, 10.9, 9), (30, -2, 10, 2.5, 10.9, 9), (-2.8, 10, 4, 24, 10.9, 9), (42, .2, 7, 5, 7.85, 8), (8, 10.7, 12, 16, 11.0, 2)): lit.append(area(world(x, y, z), (sx, sy), sx * sy * e, (1.0, .97, .92)))
+        for x, y, sx, sy, z, e in ((18, -1.1, 30, 1.6, 3.3, 9), (35.2, 11, 1.8, 20, 3.3, 9), (56, 20.7, 36, 5, 3.3, 7), (-11, 1, 20, 4.5, 3.3, 7), (41, .8, 8, 4, 3.3, 7), (4.75, 57, 4.5, 54, 4.0, 7), (17, 27.6, 40, 4, 8.6, 7), (7.5, -2, 19, 2.5, 10.9, 9), (30, -2, 10, 2.5, 10.9, 9), (-2.8, 10, 4, 24, 10.9, 9), (42, .2, 7, 5, 7.85, 8), (8, 10.7, 12, 16, 11.0, 2)): lit.append(area(world(x, y, z), (sx * K, sy * K), sx * sy * e * K * K, (1.0, .97, .92)))
         now = time
     for (p, m), o in OBJ.items(): o.hide_render = p in v.get('hide', [])
     GROUND.hide_render = not v.get('ground')

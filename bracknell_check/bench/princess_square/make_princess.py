@@ -11,10 +11,10 @@ from scipy.spatial import Delaunay
 from shapely.affinity import translate
 from shapely.geometry import LineString, Point, Polygon, box as BOX
 from shapely.ops import unary_union
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'carparks')); from kit import GLYPH, Frame, PAINT, Shape, STUFF, _g, materials
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'carparks')); from kit import GLYPH, Frame, PAINT, Shape, STUFF, _g, materials; PAINT = .0068          # in this file's units: 6 mm
 GLYPH.update(J=_g(3, '36 31 20 10 01'), Q=_g(3, '10 01 05 16 26 35 31 20 10,22 30'), Z=_g(3, '06 36 00 30'))
-PLACE = dict(E=486949.5, N=169194.1, turn=101.58, floor=75.4)          # good to about 3 m until the laser's points are here; turn: compass bearing of x
-RISE = 1.6          # so much the mall to The Deck climbs (the council's drawing: The Deck's floor is at 77.12 m); a guess how
+PLACE = dict(E=486945.41, N=169197.26, turn=100.23, floor=76.28, scale=.935)          # by the laser's points, good to 0.2 m: FOUND.md, "Measured again".  turn: compass bearing of x.  Every number below counts in units of 0.935 m, as the photos gave them; Metres makes them true
+RISE = .90          # so much the mall to The Deck climbs (the council's drawing: The Deck's floor is at 77.12 m); a guess how
 # ---------------------------------------------------------------- sizes, all in metres over the hall's floor
 UP = 5.4; EDGE = 5.5; BAND = 4.0; LOW = 3.35; CEIL = 11.1; NCEIL = 8.7
 OPEN = [(1.9, 0.0), (30.4, 0.0), (34.0, 3.2), (34.0, 12.8), (22.4, 24.4), (2.8, 24.4), (0.0, 21.2), (0.0, 3.7)]          # the opening in the upper floor, counter-clockwise
@@ -25,13 +25,18 @@ BEAM = (18.5, 24.0, 10.3)          # the wide white beam from south to north: we
 LW = (6.3, 10.75, 9.25); RINGS = (12, 10.42, .82, 4.75, .23)          # western lantern: middle, half the slot's side; rings: how many, the lowest one's height, steps, half its side, how much each next one is smaller
 LE = (27.9, 39.6, -2.5, 20.4)          # eastern lantern's slot
 ESC = dict(x=21.7, y=7.0, half=1.60, flat0=1.7, slope0=2.5, slope1=2.5 + UP / math.tan(math.radians(30)), flat1=12.65, end=14.3)          # the pair of escalators: the middle of its lower end; it runs to the north-east
-DOOR_E = 67.0; MALL_E = (17.0, 24.4); MALL_N = (1.7, 7.8); MALL_N_END = 72.0; LOBBY = 46.0; SW_END = -22.0
-Z0 = PLACE['floor']; F = Frame(PLACE['E'], PLACE['N'], math.sin(math.radians(PLACE['turn'])), math.cos(math.radians(PLACE['turn']))); X = Shape((round(PLACE['E']), round(PLACE['N']))); R = random.Random(51)
+DOOR_E = 75.2; MALL_E = (17.0, 24.4); MALL_N = (1.7, 7.8); MALL_N_END = 85.6; LOBBY = 46.0; SW_END = -20.6; FRONT = ((79.35, 15.5), (78.79, 24.3))          # FRONT: outer face of the frame over the doors on Braccan Walk, its south and north end; the laser has it 4 degrees askew
+Z0 = PLACE['floor']; F = Frame(PLACE['E'], PLACE['N'], math.sin(math.radians(PLACE['turn'])), math.cos(math.radians(PLACE['turn']))); R = random.Random(51); K = PLACE['scale']
+def true(p): return [c + K * (q - c) for q, c in zip(p, (PLACE['E'], PLACE['N'], PLACE['floor']))]
+class Metres(Shape):
+    """what is drawn in units of the photos is written down in metres; u and v stay as they are"""
+    def add(s, piece, mat, V, F, UV): super().add(piece, mat, [true(p) for p in V], F, UV)
+X = Metres((round(PLACE['E']), round(PLACE['N'])))
 STUFF.update({
  'floor_tiles': ((222, 220, 214), .26, 'large tiles, white with light and middle grey ones; u along the tiles'), 'wall_white': ((238, 237, 233), .78, 'white walls and ceilings'), 'slats': ((206, 205, 201), .70, 'ceiling of fine white slats, black between them; they run along v'),
  'black_slot': ((12, 12, 13), .75, 'the black slots in the ceiling, black grilles, the dark behind the timber slats'), 'spot': ((255, 246, 226), .4, 'small round lamps: they glow, 3500 K'), 'timber': ((172, 127, 74), .55, 'slats of the band, the pilasters, the escalators: warm brown timber; grain along v'),
  'gold': ((205, 158, 84), .42, 'the frames hanging in the lanterns: aluminium that looks like golden timber'), 'ring_dark': ((72, 44, 30), .45, 'the lowest frame, dark brown'), 'led': ((255, 190, 214), .4, 'rows of lamps along the frames: they glow in the colour of the hour'), 'sheets': ((196, 196, 196), .45, 'sloping sheets of the lanterns, white metal with small holes, trees where the holes are missing; they glow in the colour of the hour, strongest at their lower edge (v = 0)'),
- 'sheet_back': ((96, 98, 102), .7, 'their backs'), 'steel_tube': ((62, 64, 70), .38, 'steel tubes and the bars of the glass roofs, dark'), 'lantern_glass': ((176, 200, 214), .08, 'glass roof over the lanterns, see-through.  If your outside has a closed roof there, let it glow by day'), 'dark_panel': ((30, 32, 40), .6, 'dark triangles at the ends of the eastern lantern'),
+ 'sheet_back': ((96, 98, 102), .7, 'their backs'), 'steel_tube': ((62, 64, 70), .38, 'steel tubes and the bars of the glass roofs, dark'), 'lantern_glass': ((176, 200, 214), .08, 'windows and glass strips of the lanterns, see-through.  If your outside is closed there, let them glow by day'), 'dark_panel': ((40, 40, 52), .6, 'dark walls at the south and east end of the eastern lantern'), 'cap_dark': ((64, 68, 76), .7, 'underside of the roofs over the lanterns, dark boards'),
  'rail_glass': ((206, 226, 220), .05, 'glass round the opening, along the escalators, in doors: see-through, a little green'), 'oak_rail': ((170, 124, 74), .40, 'handrails, oak'), 'brushed': ((176, 178, 180), .32, 'brushed steel: skirtings, feet of the pilasters, escalators'), 'esc_step': ((104, 106, 110), .45, 'steps of the escalators, grooved metal'), 'rubber': ((18, 18, 19), .5, 'black handrails of the escalators'), 'mat': ((58, 59, 62), .95, 'dark mats'), 'line_light': ((255, 250, 236), .4, 'lines of light along the escalators'),
  'front_dark': ((34, 35, 38), .45, 'frames of shop fronts, dark'), 'front_white': ((232, 232, 230), .45, 'white frames, posts of windows'), 'shop_glass': ((214, 224, 224), .04, 'shop windows, clear glass'), 'dark_glass': ((16, 18, 22), .06, 'dark glass one cannot see through: the gym, the lift doors\' surrounds'), 'shutter': ((216, 216, 213), .5, 'roller shutters, white'), 'shutter_dark': ((44, 42, 42), .5, 'roller shutters, dark'),
  'shop_wall': ((226, 224, 219), .8, 'walls inside the shops'), 'shop_floor': ((168, 160, 148), .55, 'floors inside the shops'), 'wood_floor': ((158, 122, 84), .5, 'timber floors inside the shops'), 'shelf': ((222, 222, 218), .55, 'shelves, counters, white'), 'counter': ((120, 84, 54), .5, 'counters and tables, timber'), 'chair': ((40, 41, 45), .6, 'chairs, dark'),
@@ -39,7 +44,7 @@ STUFF.update({
  's_red': ((168, 22, 40), .45, 'sign'), 's_teal': ((12, 98, 108), .45, 'sign'), 's_blue': ((20, 74, 152), .45, 'sign'), 's_black': ((26, 24, 26), .45, 'sign'), 's_plum': ((74, 18, 46), .5, 'sign, and the dark wall at the lifts'), 's_green': ((108, 134, 30), .5, 'green signs that hang over the ways'), 's_lime': ((156, 192, 36), .5, 'lime green walls by the lifts upstairs'), 's_cream': ((232, 224, 204), .5, 'sign'), 's_orange': ((214, 104, 28), .45, 'sign'),
  'portal_metal': ((170, 184, 204), .35, 'light blue-grey metal of the frame over the doors on Braccan Walk'), 'larch': ((188, 170, 144), .7, 'upright boards over the doors, pale timber; grain along v'), 'violet': ((196, 92, 232), .4, 'thin lines of violet light between them: they glow'),
 })
-PICTURES = dict(floor_tiles=dict(picture='pictures/floor_colour.jpg', tile_m=[7.2, 7.2]), slats=dict(picture='pictures/slats_colour.jpg', normal='pictures/slats_normal.jpg', tile_m=[.4, .4]), timber=dict(picture='pictures/timber_colour.jpg', tile_m=[1.0, 2.0]), sheets=dict(picture='pictures/sheets_colour.jpg', tile_m=[8.6, 6.6]), goods=dict(picture='pictures/goods_colour.jpg', tile_m=[2.0, 2.0]), clothes=dict(picture='pictures/clothes_colour.jpg', tile_m=[2.0, 2.0]), books=dict(picture='pictures/books_colour.jpg', tile_m=[2.0, 2.0]), cards=dict(picture='pictures/cards_colour.jpg', tile_m=[2.0, 2.0]), keys=dict(picture='pictures/keys_colour.jpg', tile_m=[1.0, 1.0]), screen=dict(picture='pictures/screen_colour.jpg', tile_m=[1.6, .9]), shutter=dict(normal='pictures/shutter_normal.jpg', tile_m=[.3, .3]), shutter_dark=dict(normal='pictures/shutter_normal.jpg', tile_m=[.3, .3]))
+PICTURES = dict(floor_tiles=dict(picture='pictures/floor_colour.jpg', tile_m=[round(7.2 / PLACE['scale'], 3)] * 2), slats=dict(picture='pictures/slats_colour.jpg', normal='pictures/slats_normal.jpg', tile_m=[.4, .4]), timber=dict(picture='pictures/timber_colour.jpg', tile_m=[1.0, 2.0]), sheets=dict(picture='pictures/sheets_colour.jpg', tile_m=[8.6, 6.6]), goods=dict(picture='pictures/goods_colour.jpg', tile_m=[2.0, 2.0]), clothes=dict(picture='pictures/clothes_colour.jpg', tile_m=[2.0, 2.0]), books=dict(picture='pictures/books_colour.jpg', tile_m=[2.0, 2.0]), cards=dict(picture='pictures/cards_colour.jpg', tile_m=[2.0, 2.0]), keys=dict(picture='pictures/keys_colour.jpg', tile_m=[1.0, 1.0]), screen=dict(picture='pictures/screen_colour.jpg', tile_m=[1.6, .9]), shutter=dict(normal='pictures/shutter_normal.jpg', tile_m=[.3, .3]), shutter_dark=dict(normal='pictures/shutter_normal.jpg', tile_m=[.3, .3]))
 GLOW = dict(lamp=14.0, spot=30.0, led=6.0, sheets=1.0, screen=2.0, line_light=4.0, violet=5.0)          # how strongly, compared with a white wall in the hall; the look script uses these
 # ---------------------------------------------------------------- shapes in the hall's own axes
 def at(x, y, z): return (*F.at(x, -y), z + Z0)
@@ -80,7 +85,7 @@ AX = (math.sqrt(.5), math.sqrt(.5)); SD = (-AX[1], AX[0])          # along them,
 def es(s, l, z): return ESC['x'] + AX[0] * s + SD[0] * l, ESC['y'] + AX[1] * s + SD[1] * l, z
 GAP = Polygon([es(s, l, 0)[:2] for s, l in ((6.0, -ESC['half']), (15.0, -ESC['half']), (15.0, ESC['half']), (6.0, ESC['half']))])
 OP = Polygon(OPEN)
-ZN = [(24.4, 0.0), (28.0, 0.0), (32.0, .05), (66.0, RISE - .05), (70.0, RISE), (MALL_N_END + .2, RISE)]          # the floor of the mall to the north
+ZN = [(24.4, 0.0), (28.0, 0.0), (32.0, .03), (74.0, RISE - .03), (78.0, RISE), (MALL_N_END + .2, RISE)]          # the floor of the mall to the north
 def zn(y): return float(np.interp(y, [q[0] for q in ZN], [q[1] for q in ZN]))
 UPPER = unary_union([Polygon([(W_UP, S_UP), (E_UP, S_UP), (E_UP, 11.2), (NE_UP, 11.2), (NE_UP, N_UP), (W_UP, N_UP)]), BOX(E_UP - .1, -3.08, 46.0, 3.4)])
 def grow(d): return OP.buffer(d, join_style=2, mitre_limit=9)
@@ -184,10 +189,10 @@ def ceiling():
     for k in range(7):
         t = -h + .9 + (2 * h - 1.8) * k / 6
         for a, b in ((t, h - .175), (t, -h + .175), (h - .175, t), (-h + .175, t)): spot(p, x + a, y + b, CEIL + .19, .05)
-    x0, x1, y0, y1 = LE; slot = BOX(x0, y0, x1 + .5, y1); bay = BOX(BEAM[1] - .1, S_UP - .1, x1 + .1, 24.56); e = BEAM[1] + .30; L = [('W', Polygon([(e, S_UP + .45), (x0 - .32, y0 - .32), (x0 - .32, y1 + .32), (e, 24.1)])), ('N', Polygon([(e, 24.1), (x0 - .32, y1 + .32), (x1, y1 + .32), (x1, 24.1)]))]; lay(bay, slot, L)
-    U = lambda a, b: BOX(x0 + a, y0 + a, x1 + .05, y1 - a).difference(BOX(x0 + b, y0 + b, x1 + 1, y1 - b)); flat(p, U(-.1, .40), CEIL + .19, CEIL + .25, 'black_slot'); flat(p, U(.35, .80), CEIL - .07, CEIL + .26, 'wall_white', side='black_slot')
+    x0, x1, y0, y1 = LE; slot = BOX(x0, y0, x1 + .5, y1); bay = BOX(BEAM[1] - .1, S_UP - .1, x1 + .1, 24.56); e = BEAM[1] + .30; L = [('W', Polygon([(e, S_UP + .45), (x0 - .32, y0 - .32), (x0 - .32, y1 + .32), (e, 24.1)])), ('N', Polygon([(e, 24.1), (x0 - .32, y1 + .32), (x1 + .1, y1 + .32), (x1 + .1, 24.1)]))]; lay(bay, slot, L)
+    U = lambda a, b: BOX(x0 + a, y0 - .02, x1 + .05, y1 - a).difference(BOX(x0 + b, y0 - 1, x1 + 1, y1 - b)); flat(p, U(-.1, .40), CEIL + .19, CEIL + .25, 'black_slot'); flat(p, U(.35, .80), CEIL - .07, CEIL + .26, 'wall_white', side='black_slot')
     for k in range(9): spot(p, x0 + .175, y0 + .9 + (y1 - y0 - 1.8) * k / 8, CEIL + .19, .05)
-    for k in range(5): [spot(p, x0 + 1.6 + 2.35 * k, b, CEIL + .19, .05) for b in (y0 + .175, y1 - .175)]
+    for k in range(5): spot(p, x0 + 1.6 + 2.35 * k, y1 - .175, CEIL + .19, .05)
     b0, b1, bz = BEAM; pull(p, 'wall_white', F, [(b0, CEIL + .1), (b0, bz), (b0 + 1.45, bz), (b0 + 1.60, bz - .10), (b1 - 1.60, bz - .10), (b1 - 1.45, bz), (b1, bz), (b1, CEIL + .1)], -24.54, -S_UP + .1)          # the great beam, its middle a little lower
 # ---------------------------------------------------------------- the lanterns
 def pane(p, P, mat, back, thick=.03, uv=None):
@@ -198,34 +203,50 @@ def sheets(p, a, b, c, d, u0=0.0):
     """a sloping sheet with trees, seen from inside: a to b its lower edge from left to right, c above b, d above a"""
     a, b, c, d = (np.array(q, float) for q in (a, b, c, d)); e = (b - a) / np.linalg.norm(b - a); w = np.cross(np.cross(e, c - b), e); w /= np.linalg.norm(w); w = w if w[2] > 0 else -w; pane(p, [a, b, c, d], 'sheets', 'sheet_back', .03, [[float((q - a) @ e) + u0, float((q - a) @ w)] for q in (a, b, c, d)])
 def ring(h, w=.09): return square((0, 0), h).difference(square((0, 0), h - w))
+def boards(p, P, mat='cap_dark'):
+    """a flat field of boards seen from below: P counter-clockwise as one sees it from there"""
+    P = [np.array(q, float) for q in P]; e = P[1] - P[0]; e /= np.linalg.norm(e); n = np.cross(P[1] - P[0], P[2] - P[0]); w = np.cross(n / np.linalg.norm(n), e); pane(p, P, mat, mat, .05, [[float((q - P[0]) @ e), float((q - P[0]) @ w)] for q in P])
+def windows(p, A, B, z0, z1, n, out, glass=.02):
+    """an upright wall of glass from A to B (x, y), z0 to z1: n fields, a rail half-way, dark steel; out: where outside is"""
+    (ax, ay), (bx_, by) = A, B; d = math.dist(A, B); t = ((bx_ - ax) / d, (by - ay) / d); Q = lambda s, z, o=0.0: (ax + t[0] * s + out[0] * o, ay + t[1] * s + out[1] * o, z); pane(p, [Q(0, z0, glass), Q(d, z0, glass), Q(d, z1, glass), Q(0, z1, glass)], 'lantern_glass', 'lantern_glass', .02)
+    for i in range(1, n): bar(p, 'steel_tube', Q(d * i / n, z0 - .01), Q(d * i / n, z1 + .01), .13 if 2 * i == n else .06, .11, dirn(*out))
+    for z, h in ((z0 - .14, .30), ((z0 + z1) / 2, .07), (z1 + .04, .16)): bar(p, 'steel_tube', Q(-.02, z), Q(d + .02, z), .14, h)
 def lantern_west():
-    p = 'lantern_west'; x, y, h = LW; b, t, z0, z1 = h - .80, 4.45, CEIL + .02, 16.1; C = lambda k, s, z: (x + (-1, 1, 1, -1)[k] * s, y + (-1, -1, 1, 1)[k] * s, z)
+    """sloping sheets up to 16.1, over them upright windows all round, over those a dark roof: the laser saw its top at 97.35 m and its eaves at 94.65 m"""
+    p = 'lantern_west'; x, y, h = LW; b, t, z0, z1 = h - .80, 4.45, CEIL + .02, 16.1; C = lambda k, s, z: (x + (-1, 1, 1, -1)[k] * s, y + (-1, -1, 1, 1)[k] * s, z); roof = lambda d: 23.14 - .716 * d
     for k in range(4): j = (k + 1) % 4; sheets(p, C(j, b, z0), C(k, b, z0), C(k, t, z1), C(j, t, z1), (0.0, 5.1, 2.2, 7.3)[k])          # from inside one sees the corner j on the left
-    flat(p, square((x, y), 5.85).difference(square((x, y), t - .05)), z1 - .01, z1 + .10, 'steel_tube'); H = 6.7; g = lambda f: 5.75 * (1 - f)          # the glass roof above: a pyramid
+    flat(p, square((x, y), t + .30).difference(square((x, y), t - .04)), z1 - .01, z1 + .09, 'steel_tube'); top = roof(1.34); lo = z1 + .38; hi = roof(t + .08) - .13
     for k in range(4):
-        j = (k + 1) % 4; pane(p, [C(j, 5.72, z1 + .1), C(k, 5.72, z1 + .1), (x, y, z1 + .1 + H)], 'lantern_glass', 'lantern_glass', .02); bar(p, 'steel_tube', C(k, 5.75, z1 + .1), (x, y, z1 + .1 + H), .10, .14)
-        for f in (.2, .4, .6, .8): bar(p, 'steel_tube', C(k, g(f), z1 + .08 + H * f), C(j, g(f), z1 + .08 + H * f), .06, .10)
-        for u in (-.75, -.5, -.25, 0.0, .25, .5, .75): A, B = np.array(C(k, 5.75, z1 + .07)), np.array(C(j, 5.75, z1 + .07)); m = (A + B) / 2; e = (B - A) / 2; inw = np.array([x, y, z1 + .07 + H]) - m; bar(p, 'steel_tube', m + e * u, m + e * u + inw * (1 - abs(u)), .05, .09)
+        j = (k + 1) % 4; n = [(0, -1), (1, 0), (0, 1), (-1, 0)][k]; windows(p, C(j, t + .08, 0)[:2], C(k, t + .08, 0)[:2], lo, hi, 12, n); bar(p, 'steel_tube', C(k, t + .08, z1 + .05), C(k, t + .08, hi + .1), .17, .17, dirn(1, 0))
+        for a, b_ in ((k, j), (j, k)): A, B = np.array(C(a, t + .03, lo)), np.array(C(b_, t + .03, hi)); rod(p, 'steel_tube', A, (A[0] + (B[0] - A[0]) * .25, A[1] + (B[1] - A[1]) * .25, hi), .014, 4)
+        boards(p, [C(j, t + .22, roof(t + .22)), C(k, t + .22, roof(t + .22)), C(k, 1.34, top), C(j, 1.34, top)])
+    boards(p, [C(k, 1.36, top - .006) for k in (3, 2, 1, 0)])
     n, z, step, half, less = RINGS; p = 'frames'
     for k in range(n):
         q = half - less * k; zz = z + step * k; flat(p, translate(ring(q), x, y), zz, zz + .20, 'ring_dark' if k == 0 else 'gold'); flat(p, translate(ring(q + .006, .016), x, y), zz + .165, zz + .187, 'led'); flat(p, translate(ring(q - .080, .016), x, y), zz + .165, zz + .187, 'led')
     q0, q1 = half - .045, half - less * (n - 1) - .045; zt = z + step * (n - 1)
-    for k in range(4): j = (k + 1) % 4; rod(p, 'steel_tube', C(k, q0, z + .1), C(k, q1, zt + .1), .042, 8); A, B = (np.array(C(k, q0, z + .1)) + C(j, q0, z + .1)) / 2, (np.array(C(k, q1, zt + .1)) + C(j, q1, zt + .1)) / 2; rod(p, 'steel_tube', A, B, .008, 4); rod(p, 'steel_tube', C(k, q1, zt + .1), C(k, q1 - .02, zt + .95), .03, 6)
-    pane(p, [C(k, q1 + .0, zt + .12) for k in (3, 2, 1, 0)], 'sheets', 'sheet_back', .02, [[1.5, 2.0], [1.5 + 2 * q1, 2.0], [1.5 + 2 * q1, 2.0 + 2 * q1], [1.5, 2.0 + 2 * q1]])
+    for k in range(4): j = (k + 1) % 4; rod(p, 'steel_tube', C(k, q0, z + .1), C(k, q1, zt + .1), .042, 8); A, B = (np.array(C(k, q0, z + .1)) + C(j, q0, z + .1)) / 2, (np.array(C(k, q1, zt + .1)) + C(j, q1, zt + .1)) / 2; rod(p, 'steel_tube', A, B, .008, 4); rod(p, 'steel_tube', C(k, q1, zt + .1), C(k, q1 - .02, roof(q1 - .02) + .02), .03, 6)
 def lantern_east():
-    p = 'lantern_east'; x0, x1, y0, y1 = LE; a, z0, z1, i = .80, CEIL + .02, 16.1, 4.0; X0, Y0, Y1, E = x0 + a, y0 + a, y1 - a, x1 + .08
-    sheets(p, (X0, Y0, z0), (X0, Y1, z0), (X0 + i, Y1 - i, z1), (X0 + i, Y0 + i, z1), 1.3); sheets(p, (X0, Y1, z0), (E, Y1, z0), (E, Y1 - i, z1), (X0 + i, Y1 - i, z1), 4.0); sheets(p, (E, Y0, z0), (X0, Y0, z0), (X0 + i, Y0 + i, z1), (E, Y0 + i, z1), 6.4)
-    u = X0 + i; g = lambda d, z: [(u - d, Y0 + i - d, z), (u - d, Y1 - i + d, z), (E, Y1 - i + d, z), (E, Y0 + i - d, z)]; B, T = g(1.3, z1 + .092), g(-.3, 18.0); flat(p, BOX(u - 1.4, Y0 + i - 1.4, E - .012, Y1 - i + 1.4).difference(BOX(u - .05, Y0 + i - .05, E + 1, Y1 - i + .05)), z1 - .01, z1 + .085, 'steel_tube')
-    BG, TG = g(1.37, z1 + .092), g(-.23, 18.07)
-    for q in ([BG[0], BG[1], TG[1], TG[0]], [BG[1], BG[2], TG[2], TG[1]], [BG[3], BG[0], TG[0], TG[3]], [TG[0], TG[1], TG[2], TG[3]]): pane(p, q, 'lantern_glass', 'lantern_glass', .02)
-    E -= .02; B, T = g(1.3, z1 + .092), g(-.3, 18.0)
-    for s in np.linspace(0, 1, 9): L = lambda P, Q: tuple(P[k] + (Q[k] - P[k]) * s for k in range(3)); bar(p, 'steel_tube', L(B[0], B[1]), L(T[0], T[1]), .06, .10); bar(p, 'steel_tube', L(T[0], T[1]), L(T[3], T[2]), .06, .10)
-    for s in (.33, .66): L = lambda P, Q: tuple(P[k] + (Q[k] - P[k]) * s for k in range(3)); [bar(p, 'steel_tube', L(B[m], B[n]), L(T[m], T[n]), .06, .10) for m, n in ((1, 2), (0, 3))]; bar(p, 'steel_tube', L(T[0], T[3]), L(T[1], T[2]), .06, .10)
-    pull(p, 'dark_panel', GY, [(Y0 - .3, CEIL - .02), (Y1 + .3, CEIL - .02), (Y1 - i + .1, z1), (Y1 - i + 1.3, z1 + .05), (T[1][1] + .13, 18.10), (T[0][1] - .13, 18.10), (Y0 + i - 1.3, z1 + .05), (Y0 + i - .1, z1)], x1 + .06, x1 + .16)
-    p = 'frames'; n, z, step, half, less = RINGS
+    """sheets in the west and north, a dark wall in the south; over them strips of glass that lie in the roof, then upright windows under the higher roof the laser saw: eaves at 97.1 m, top at 102.0 m, its middle at x 42.4, y 4.07"""
+    p = 'lantern_east'; x0, x1, y0, y1 = LE; a, z0, z1 = .80, CEIL + .02, 16.1; X0, Y1, E = x0 + a, y1 - a, x1 + .08; u, YN = X0 + 4.0, Y1 - 4.5; xw, yn = 34.5, 11.5; cap = lambda x, y: 27.20 - .6249 * max(abs(x - 42.40), 1.125 * abs(y - 4.07)); gw = lambda x: 17.20 + .389 * (x - u); gn = lambda y: 16.28 + .45 * (YN - y); yh = YN - (gw(u) - 16.28) / .45          # yh: where the two strips of glass meet at the outer edge
+    sheets(p, (X0, y0 + .01, z0), (X0, Y1, z0), (u, YN, z1), (u, y0 + .01, z1), 1.3); sheets(p, (X0, Y1, z0), (E, Y1, z0), (E, YN, z1), (u, YN, z1), 4.0)
+    flat(p, BOX(u - .30, y0 + .02, E - .012, YN + .30).difference(BOX(u + .05, y0 - 1, E + 1, YN - .05)), z1 - .01, z1 + .085, 'steel_tube'); bar(p, 'line_light', (u + .02, y0 + .05, z1 + .115), (u + .02, YN - .1, z1 + .115), .05, .05); bar(p, 'line_light', (u + .1, YN - .02, z1 + .115), (E - .03, YN - .02, z1 + .115), .05, .05)
+    pull(p, 'steel_tube', GY, [(y0 + .02, z1 + .05), (YN + .02, z1 + .05), (YN + .02, gn(YN)), (yh, gw(u) + .02), (y0 + .02, gw(u) + .02)], u - .16, u - .04); pull(p, 'steel_tube', F, [(u - .1, z1 + .05), (E - .02, z1 + .05), (E - .02, gn(YN) + .01), (u - .1, gn(YN) + .01)], -YN - .14, -YN - .03)          # what stands between the sheets and the glass
+    pane(p, [(u - .05, y0 + .02, gw(u - .05)), (xw, y0 + .02, gw(xw)), (xw, yn, gw(xw)), (u - .05, yh, gw(u - .05))], 'lantern_glass', 'lantern_glass', .02); pane(p, [(u - .05, yh, gn(yh)), (xw, yn, gn(yn)), (E - .01, yn, gn(yn)), (E - .01, YN + .05, gn(YN + .05)), (u - .05, YN + .05, gn(YN + .05))], 'lantern_glass', 'lantern_glass', .02)
+    for s in np.linspace(y0 + .09, yn, 15): bar(p, 'steel_tube', (u - .04, s, gw(u - .04) - .07), (xw, s, gw(xw) - .07), .06, .11)
+    for s in np.linspace(xw, E - .08, 6): bar(p, 'steel_tube', (s, YN + .01, gn(YN) - .07), (s, yn, gn(yn) - .07), .06, .11)
+    for y in (YN - (YN - yh) * .35, YN - (YN - yh) * .70, (yh + yn) / 2): bar(p, 'steel_tube', (u + .02 if y > yh else xw - (y - yn) * (xw - u) / (yh - yn), y, gn(y) - .07), (E - .03, y, gn(y) - .07), .05, .09)
+    bar(p, 'steel_tube', (u, yh, gw(u) - .07), (xw, yn, gw(xw) - .07), .09, .14)
+    lo, hi = gw(xw) + .20, cap(xw, yn) - .14; windows(p, (xw, y0 + .02), (xw, yn), lo, hi, 15, (-1, 0)); windows(p, (xw, yn), (E - .02, yn), lo, hi, 6, (0, 1)); bar(p, 'steel_tube', (xw, yn, lo - .25), (xw, yn, hi + .12), .18, .18, dirn(1, 0))
+    xs, ys, yt = 42.40 - 1.125 * (4.07 - y0), 4.07 - (42.40 - E) / 1.125, 4.07 + (42.40 - E) / 1.125; W_, N_ = xw - .12, yn + .12; yb = 4.07 + (42.40 - W_) / 1.125; Q = lambda x, y: (x, y, cap(x, y))          # the underside of the roof: west, south, north
+    boards(p, [Q(W_, y0), Q(W_, yb), Q(E, yt), Q(E, ys), Q(xs, y0)]); boards(p, [Q(xs, y0), Q(E, ys), Q(E, y0)]); boards(p, [Q(W_, yb), Q(W_, N_), Q(E, N_), Q(E, yt)]) if yb < N_ else None
+    pull(p, 'dark_panel', F, [(X0 - .42, CEIL - .03), (E + .05, CEIL - .03), (E + .05, cap(E, y0) + .03), (xs, cap(xs, y0) + .03), (W_, cap(W_, y0) + .03), (W_, gw(W_) + .03), (u - .10, gw(u - .10) + .03), (u - .10, z1), (X0 - .10, z0 + .10)], -y0 - .012, -y0 + .10)
+    pull(p, 'dark_panel', GY, [(y0 - .05, CEIL - .02), (Y1 + .3, CEIL - .02), (YN + .10, z1), (YN + .10, gn(YN + .1) + .03), (yn + .1, gn(yn + .1) + .03), (yn + .1, cap(E, yn + .1) + .03), (yt, cap(E, yt) + .03), (ys, cap(E, ys) + .03), (y0 - .05, cap(E, y0 - .05) + .03)], x1 + .06, x1 + .16)
+    p = 'frames'; n, z, step, half, less = RINGS; s0 = y0 + .16
     for k in range(6):
-        a0, b1, zz = 34.0 + less * k, 16.1 - less * k, 10.5 + step * k; g = unary_union([BOX(a0, -.6, a0 + .09, b1), BOX(a0, b1 - .09, 39.4, b1)]); flat(p, g, zz, zz + .20, 'ring_dark' if k == 0 else 'gold'); flat(p, BOX(a0 - .006, -.6, a0 + .01, b1 + .006), zz + .165, zz + .187, 'led'); flat(p, BOX(a0 + .02, b1 - .01, 39.4, b1 + .006), zz + .165, zz + .187, 'led')
-    for (xa, ya), (xb, yb) in (((34.045, 16.055), (34.045 + less * 5, 16.055 - less * 5)), ((34.045, -.45), (34.045 + less * 5, -.45)), ((39.2, 16.055), (39.2, 16.055 - less * 5)), ((34.045, 7.7), (34.045 + less * 5, 7.7))): rod(p, 'steel_tube', (xa, ya, 10.6), (xb, yb, 10.6 + step * 5), .042 if ya != 7.7 else .008, 8)
+        a0, b1, zz = 34.0 + less * k, 16.1 - less * k, 10.5 + step * k; g = unary_union([BOX(a0, s0, a0 + .09, b1), BOX(a0, b1 - .09, 39.4, b1)]); flat(p, g, zz, zz + .20, 'ring_dark' if k == 0 else 'gold'); flat(p, BOX(a0 - .006, s0, a0 + .01, b1 + .006), zz + .165, zz + .187, 'led'); flat(p, BOX(a0 + .02, b1 - .01, 39.4, b1 + .006), zz + .165, zz + .187, 'led')
+    for (xa, ya), (xb, yb) in (((34.045, 16.055), (34.045 + less * 5, 16.055 - less * 5)), ((34.045, s0 + .15), (34.045 + less * 5, s0 + .15)), ((39.2, 16.055), (39.2, 16.055 - less * 5)), ((34.045, 7.7), (34.045 + less * 5, 7.7))): rod(p, 'steel_tube', (xa, ya, 10.6), (xb, yb, 10.6 + step * 5), .042 if ya != 7.7 else .008, 8)
+    for xa, ya in ((34.045 + less * 5, 16.055 - less * 5), (34.045 + less * 5, s0 + .15)): rod(p, 'steel_tube', (xa, ya, 10.6 + step * 5), (xa + .02, ya, gn(ya) - .05 if ya > yn else cap(xa, ya) + .02), .03, 6)
 # ---------------------------------------------------------------- the pair of escalators
 def escalators():
     p = 'escalators'; G = along(ESC['x'], ESC['y'], *AX); s0, s1, e0, e1, W = ESC['slope0'], ESC['slope1'], ESC['flat0'], ESC['flat1'], ESC['half']; n = 28; run, rise = (s1 - s0) / n, UP / n; B = lambda m, a0, a1, b0, b1, z0, z1, **k: X.box(p, m, G, a0, a1, b0, b1, z0 + Z0, z1 + Z0, k or None)
@@ -234,11 +255,11 @@ def escalators():
     X.along(p, 'brushed', G, [(.62, Z0 - .20), (s0 + .02, Z0 - .20), (s1 - .15, Z0 + UP - .34), (12.9, Z0 + UP - .34)], .62, -W + .02, W - .02)          # the girder under both
     for c in (-.80, .80):
         for e in (-1, 1): X.along(p, 'brushed', G, [(a, z + Z0) for a, z in deck], .97, c + e * .505, c + e * .77)
-        for i in range(n): a = s0 + i * run; z = (i + 1) * rise; B('esc_step', a, a + run + .03, c - .5, c + .5, z - .34, z); B('brushed', a - .006, a + .012, c - .492, c + .492, z - .030, z - .006); [X.up(p, 'line_yellow', G, [(a + .01, c + u), (a + run - .01, c + u), (a + run - .01, c + u + .035), (a + .01, c + u + .035)], z + Z0) for u in (-.494, .46)]
+        for i in range(n): a = s0 + i * run; z = (i + 1) * rise; B('esc_step', a, a + run + .03, c - .5, c + .5, z - .34, z); B('brushed', a - .008, a + .012, c - .492, c + .492, z - .032, z - .008); [X.up(p, 'line_yellow', G, [(a + .01, c + u), (a + run - .01, c + u), (a + run - .01, c + u + .035), (a + .01, c + u + .035)], z + Z0) for u in (-.494, .46)]
         B('brushed', .40, s0 + .01, c - .492, c + .492, -.03, .012); B('brushed', s1, 14.05, c - .492, c + .492, UP - .37, UP + .012); [B('esc_step', a0, a1, c - .47, c + .47, z, z + .012) for a0, a1, z in ((e0, s0 - .01, .007), (s1 + .05, e1, UP + .007))]; [X.up(p, 'line_yellow', G, [(a - .04, c - .47), (a, c - .47), (a, c + .47), (a - .04, c + .47)], z + Z0 + .012) for a, z in ((e0 - .01, 0.0), (e1 + .07, UP))]
         for e in (-1, 1):
             b = c + e * .64; T, lo, hi = path(.40); P = [(.80, .07), (s0 - .15, .07), (s1 + .12, UP + .07), (13.55, UP + .07)] + [q for q in hi[::-1] if q[1] > UP + .12] + T[::-1] + [q for q in lo if q[1] > .12]; pull(p, 'rail_glass', G, P, b - .007, b + .007)
-            a, c_ = ([q for q in lo[::-1]] + T + hi for T, lo, hi in (path(.45), path(.405))); pull(p, 'rubber', G, a + c_[::-1], b - .038, b + .038); pull(p, 'line_light', G, [(1.1, .115), (s0 - .15, .125), (s1 + .12, UP + .125), (13.3, UP + .115), (13.3, UP + .145), (s1 + .11, UP + .155), (s0 - .16, .155), (1.1, .145)], b - e * .045, b - e * .020)
+            a, c_ = ([q for q in lo[::-1]] + T + hi for T, lo, hi in (path(.45), path(.402))); pull(p, 'rubber', G, a + c_[::-1], b - .038, b + .038); pull(p, 'line_light', G, [(1.1, .115), (s0 - .15, .125), (s1 + .12, UP + .125), (13.3, UP + .115), (13.3, UP + .145), (s1 + .11, UP + .155), (s0 - .16, .155), (1.1, .145)], b - e * .045, b - e * .020)
     end = 8.7; low = lambda s: zd(s) - 1.03; q = random.Random(12); L = []          # both sides in timber slats, closed down to the floor as far as 'end'
     for e in (-1, 1):
         b = -e * (W - .012); pull(p, 'black_slot', G, [(1.95, .08), (end, .08), (end, low(end)), (s1 + .12, UP + .11 - 1.03), (12.84, low(12.84)), (12.84, zd(12.84) - .05), (s1 + .12, UP + .06), (s0 - .15, .09), (1.95, .09)], b, b + e * .03); n_ = (SD[0] * e, SD[1] * e); t = (AX[0] * e, AX[1] * e)
@@ -260,10 +281,11 @@ def hang(x, y, z, face, text, mat='s_green', w=None, top=LOW, h=.30):
     for s in (1, -1): X.write(p, 'white', at(x + face[0] * s * (.03 + PAINT), y + face[1] * s * (.03 + PAINT), z), dirn(-face[1] * s, face[0] * s), (0, 0, 1), .15, text if s == 1 else text.translate(str.maketrans('<>', '><')))
     for a in (-w * .35, w * .35): q = (x - face[1] * a, y + face[0] * a); rod(p, 'brushed', (*q, z + h / 2 - .01), (*q, top + .01), .008, 5)
 # ---------------------------------------------------------------- shops
+COUNT = [0, 0]          # fronts that are shut, fronts one can go in by
 class Unit:
     """a shop: (x, y) where its front begins, d where a runs (the shop lies to the right of it), w its width, z its floor"""
     def __init__(s, p, x, y, d, w, z, kind, sign='s_black', text='', ink='white', deep=7.0, head=2.70, fas=.66, more=.06, frame='front_dark', floor='shop_floor', seed=None):
-        s.p, s.G, s.w, s.z, s.deep, s.head = p, along(x, y, *d), w, z, deep, head; s.q = random.Random(seed if seed is not None else text + str(round(x * 7 + y * 3))); s.B('wall_white' if kind in ('hoard',) else sign, 0.0, w, -.10, .16, head, head + fas + more)
+        s.p, s.G, s.w, s.z, s.deep, s.head = p, along(x, y, *d), w, z, deep, head; COUNT[kind not in ('shut', 'dark', 'hoard')] += 1; s.q = random.Random(seed if seed is not None else text + str(round(x * 7 + y * 3))); s.B('wall_white' if kind in ('hoard',) else sign, 0.0, w, -.10, .16, head, head + fas + more)
         if text:
             big = min(.30, (w - .5) / max(1, len(text)) / .68); s.T(ink, w / 2, -.10, head + fas / 2 - .01, big, text)
         if kind in ('shut', 'dark', 'hoard'): s.B('wall_white', -.035, w + .035, .085, .11, -.33, head + .03)          # a board behind, a little wider: no light between two fronts
@@ -349,13 +371,13 @@ def upstairs():
     def dark(x0, y0, x1, y1, door):
         d = math.dist((x0, y0), (x1, y1)); G = along(x0, y0, (x1 - x0) / d, (y1 - y0) / d); B = lambda m, a0, a1, b0, b1, c0, c1: X.box(p, m, G, a0, a1, b0, b1, c0 + Z0, c1 + Z0); B('dark_glass', .008, d - .008, .02, .104, UP - .03, 8.02); B('front_dark', .0, d, -.02, .11, 7.92, 8.06); B('front_dark', .0, d, -.01, .11, UP - .02, UP + .13); n = max(1, round(d / 2.6)); [B('front_dark', a - .03, a + .03, -.012, .05, UP, 8.0) for a in [d * i / n for i in range(1, n)] + [.03, d - .03]]
         if door: B('front_dark', door - 1.0, door + 1.0, -.03, .03, UP + .0, UP + 2.35); B('dark_glass', door - .93, door - .03, -.036, .0, UP + .08, UP + 2.27); B('dark_glass', door + .03, door + .93, -.036, .0, UP + .08, UP + 2.27); [B('brushed', door + e * .12 - .015, door + e * .12 + .015, -.09, -.06, UP + .8, UP + 1.5) for e in (-1, 1)]
-    wall(w, 'wall_white', W_UP - .1, NE_UP + .1, N_UP + .12, N_UP + .2, UP - .05, 8.1)
+    wall(w, 'wall_white', W_UP - .1, NE_UP + .1, N_UP + .12, N_UP + .2, UP - .05, 8.1); wall(w, 'wall_white', NE_UP - .13, NE_UP + .16, N_UP - .13, N_UP + .16, UP - .07, 8.12)          # a post where the two dark fronts meet
     for x0, x1, door in zip([-5.4] + [x + .24 for x in COLS[::2]], [x - .24 for x in COLS[::2]] + [39.5], (0, 6.2, 0, 0, 0)): dark(x1, N_UP, x0, N_UP, door)
     X.write(p, 'white', at(14.5, N_UP + .02 - PAINT, 7.1), dirn(1, 0), (0, 0, 1), .46, 'GYM'); dark(NE_UP, 11.35, NE_UP, 30.3, 0); wall(w, 'wall_white', NE_UP, NE_UP + .2, 11.0, N_UP + .2, 8.00, top); wall(w, 'wall_white', NE_UP + .12, NE_UP + .2, 11.0, N_UP + .2, UP - .05, 8.1)
 def block():
     """the white block in the east, with windows, that juts into the lantern; beside it the way to the lifts upstairs"""
     p = 'block'; x = E_UP; Unit('shops_up', x, 3.75, E, 7.0, UP, 'cards', 'front_white', '', head=2.54, fas=.55, more=.1); wall(p, 'wall_white', x - .02, x + .3, 3.35, 3.76, UP - .05, 8.6); wall(p, 'wall_white', x - .02, x + .3, 10.74, 11.2, UP - .05, 8.6); wall(p, 'wall_white', x + .2, NE_UP + .1, 10.95, 11.2, UP - .05, 11.8)
-    wall(p, 'wall_white', x, x + .3, -3.15, 11.2, 8.5, 10.06); wall(p, 'wall_white', x, x + .3, -3.15, 3.5, 7.93, 8.55); wall(p, 's_black', x - .10, x + .02, 4.2, 10.3, 8.62, 9.42); words(p, 'white', x - .10 - PAINT, 7.25, 9.02, (-1, 0), .34, 'PICTURES AND PRINTS'); wall(p, 'wall_white', x - .14, NE_UP, -3.15, 11.34, 10.03, 10.16)
+    wall(p, 'wall_white', x, x + .3, -3.15, 11.2, 8.5, 10.06); wall(p, 'wall_white', x, x + .3, -3.15, 3.5, 8.03, 8.55); wall(p, 's_black', x - .10, x + .02, 4.2, 10.3, 8.62, 9.42); words(p, 'white', x - .10 - PAINT, 7.25, 9.02, (-1, 0), .34, 'PICTURES AND PRINTS'); wall(p, 'wall_white', x - .14, NE_UP, -3.15, 11.34, 10.03, 10.16)
     wall(p, 'shop_floor', x + .2, 41.99, -3.08, 11.08, 9.9, 10.05); wall(p, 'shop_wall', 41.88, 41.98, -3.07, 11.07, 10.0, 11.7)
     for y in np.linspace(-3.06, 11.11, 15): wall(p, 'front_white', x + .02, x + .12, y - .045, y + .045, 10.14, 11.66)
     for a in (x + .9,): wall(p, 'front_white', a - .04, a + .04, 11.10, 11.18, 10.14, 11.66)
@@ -364,8 +386,8 @@ def block():
     for y in np.linspace(-3.04, 13.24, 14): wall(p, 'front_white', 36.53, 36.64, y - .05, y + .05, 12.9, 14.75)
     for a in (37.55, 38.55, 39.52): wall(p, 'front_white', a - .05, a + .05, 13.16, 13.28, 12.9, 14.75)
     [wall(p, 'lamp', 37.6, 38.8, y, y + .1, 14.64, 14.72) for y in np.arange(-1.5, 13.0, 2.4)]; wall(p, 'wall_white', x, NE_UP + .2, -4.1, -3.05, UP - .05, CEIL)
-    for y0, y1 in ((-3.1, -2.88), (3.38, 3.55)): wall(p, 's_lime', x + .25, 46.1, y0, y1, UP - .04, 8.0)
-    wall(p, 'wall_white', x + .2, 46.11, -3.11, 3.56, 7.93, 8.1); wall(p, 's_lime', 46.0, 46.15, -3.09, 3.54, UP - .03, 7.99); [spot(p, a, .25, 7.93) for a in (39.5, 41.5, 43.5, 45.0)]; lifts(46.0, .2, UP, p); hang(40.6, .25, 7.45, (-1, 0), 'LIFTS  TOILETS', top=7.93)
+    for y0, y1 in ((-3.1, -2.88), (3.38, 3.55)): wall(p, 's_lime', x + .25, 46.1, y0, y1, UP - .04, 8.1)
+    wall(p, 'wall_white', x + .2, 46.11, -3.11, 3.56, 8.03, 8.2); wall(p, 's_lime', 46.0, 46.15, -3.09, 3.54, UP - .03, 8.09); [spot(p, a, .25, 8.03) for a in (39.5, 41.5, 43.5, 45.0)]; lifts(46.0, .2, UP, p); hang(40.6, .25, 7.68, (-1, 0), 'LIFTS  TOILETS', top=8.03)
 def lifts(x, y, z, p):
     for c in (y - 1.15, y + 1.15): wall(p, 'brushed', x - .07, x + .05, c - .72, c + .72, z - .01, z + 2.32); wall(p, 'lift_steel', x - .085, x - .05, c - .55, c - .008, z + .01, z + 2.12); wall(p, 'lift_steel', x - .085, x - .05, c + .008, c + .55, z + .01, z + 2.12)
     wall(p, 'front_dark', x - .03, x + .02, y - .09, y + .09, z + 1.0, z + 1.35); wall(p, 'led', x - .04, x - .02, y - .03, y + .03, z + 1.14, z + 1.20)
@@ -381,11 +403,11 @@ def below():
     for c in cuts[1:]: wall(w, 'wall_white', c - .27, c + .27, N_LO, N_LO + .2, -.05, LOW + .05); pilaster(c, N_LO, (0, -1), 0.0, LOW - .10)
     Unit(p, 33.0 - .28, N_LO, N, 5.74, z, 'phones', 's_lime', 'PHONES', 'black'); Unit(p, 14.2 - .28, N_LO, N, 5.59, z, 'shut', 's_cream', 'TO LET', 'black'); [Unit(p, c - .28, N_LO, N, d, z, 'hoard') for c, d in ((26.7, 5.74), (20.4, 5.64))]
     for a, b, m in ((20.9, 26.2, 's_plum'), (14.7, 19.9, 's_green')): wall('signs', m, a, b, N_LO - .03, N_LO, .5, 2.4); leaves_on((a + b) / 2, N_LO - .03, b - a - .3, .55, 1.8, -1)
-    ends = [DOOR_E - .25, 57.3, 51.2, 45.1, 39.1, 33.0]
-    for (b, a), kind, sign, text, ink in zip(zip(ends, ends[1:]), ('cafe', 'store', 'phones', 'clothes', 'clothes'), ('s_green', 's_plum', 's_blue', 's_black', 's_cream'), ('COFFEE', 'LUGGAGE', 'MOBILES', 'FASHION', 'CLOTHES'), ('white', 'white', 'white', 'white', 'black')): Unit(p, b - .2, N_LO, N, b - a - .4, z, kind, sign, text, ink)
+    ends = [DOOR_E - .25, 66.6, 59.6, 53.2, 46.6, 39.1, 33.0]
+    for (b, a), kind, sign, text, ink in zip(zip(ends, ends[1:]), ('cafe', 'store', 'store', 'phones', 'clothes', 'clothes'), ('s_green', 's_orange', 's_plum', 's_blue', 's_black', 's_cream'), ('COFFEE', 'TOYS', 'LUGGAGE', 'MOBILES', 'FASHION', 'CLOTHES'), ('white', 'white', 'white', 'white', 'white', 'black')): Unit(p, b - .2, N_LO, N, b - a - .4, z, kind, sign, text, ink)
     for c in ends: wall(w, 'wall_white', c - .22, c + .22, N_LO, N_LO + .25, -.05, LOW + .05); pilaster(c, N_LO, (0, -1), 0.0, LOW - .02, w=.34) if c not in (33.0,) else None
-    y = MALL_E[0]; ends = [E_LO + .3, 41.8, 48.9, 56.6, DOOR_E - .25]
-    for (a, b), kind, sign, text in zip(zip(ends, ends[1:]), ('shut', 'cards', 'shoes', 'jewel'), ('s_black', 's_orange', 's_red', 's_plum'), ('', 'GAMES', 'SHOES', 'JEWELLER')): Unit(p, a + .2, y, S, b - a - .4, z, kind, sign, text, deep=6.0)
+    y = MALL_E[0]; ends = [E_LO + .3, 41.8, 48.9, 56.2, 65.4, DOOR_E - .25]
+    for (a, b), kind, sign, text in zip(zip(ends, ends[1:]), ('shut', 'cards', 'shoes', 'store', 'jewel'), ('s_black', 's_orange', 's_red', 's_teal', 's_plum'), ('', 'GAMES', 'SHOES', 'HAIR AND BEAUTY', 'JEWELLER')): Unit(p, a + .2, y, S, b - a - .4, z, kind, sign, text, deep=6.0)
     for c in ends: wall(w, 'wall_white', c - .22, c + .22, y - .25, y, -.05, LOW + .05); pilaster(c, y, (0, 1), 0.0, LOW - .02, w=.34)
     # east side of the hall: keys and phones, perfume; the dark wall of the lifts
     Unit(p, E_LO, 4.2, E, 6.3, z, 'keys', 's_red', 'KEYS AND REPAIRS', deep=4.6); Unit(p, E_LO, 10.95, E, 5.8, z, 'store', 's_cream', 'PERFUME', 'black', deep=4.6); wall(w, 'wall_white', E_LO, E_LO + .25, 10.45, 11.0, -.05, LOW + .05); wall(w, 'wall_white', E_LO, E_LO + .25, 3.91, 4.25, -.05, LOW + .05); wall(w, 'wall_white', E_LO, E_LO + .25, 16.7, 16.99, -.05, LOW + .05); pilaster(E_LO, 10.72, (-1, 0), 0.0, LOW - .02); pilaster(E_LO, 4.05, (-1, 0), 0.0, LOW - .02, w=.34)
@@ -408,29 +430,33 @@ def doors(x, y, d, w, z, open_=True, p='doors'):
     leaf(.13 + o, .13 + o + q, .035); leaf(w - .13 - o - q, w - .13 - o, .035)
 def mall_north():
     p = 'shops_down'; w = 'walls'; x0, x1 = MALL_N
-    for side, L in (('W', [(26.7, 33.3, 'shut', 's_cream', 'TO LET', 'black'), (33.7, 40.3, 'phones', 's_teal', 'OPTICIAN', 'white'), (40.7, 47.3, 'clothes', 's_plum', 'ACCESSORIES', 'white'), (47.7, 59.6, 'store', 's_red', 'CATALOGUE SHOP', 'white'), (60.0, 71.6, 'hoard', 's_cream', '', 'white')]), ('E', [(26.7, 33.3, 'hair', 's_black', 'BARBER', 'white'), (33.7, 40.3, 'clothes', 's_green', 'CHARITY SHOP', 'white'), (40.7, 47.3, 'shoes', 's_blue', 'SHOES', 'white'), (47.7, 54.3, 'shut', 's_cream', 'TO LET', 'black'), (54.7, 61.3, 'cafe', 's_orange', 'JUICE BAR', 'white'), (61.7, 71.6, 'hoard', 's_cream', '', 'white')])):
+    for side, L in (('W', [(26.7, 33.3, 'shut', 's_cream', 'TO LET', 'black'), (33.7, 42.1, 'phones', 's_teal', 'OPTICIAN', 'white'), (42.5, 50.9, 'clothes', 's_plum', 'ACCESSORIES', 'white'), (51.3, 65.4, 'store', 's_red', 'CATALOGUE SHOP', 'white'), (65.8, 75.2, 'hoard', 's_cream', '', 'white'), (75.6, MALL_N_END - .4, 'hoard', 's_cream', '', 'white')]), ('E', [(26.7, 33.3, 'hair', 's_black', 'BARBER', 'white'), (33.7, 42.1, 'clothes', 's_green', 'CHARITY SHOP', 'white'), (42.5, 50.9, 'shoes', 's_blue', 'SHOES', 'white'), (51.3, 58.9, 'shut', 's_cream', 'TO LET', 'black'), (59.3, 66.9, 'cafe', 's_orange', 'JUICE BAR', 'white'), (67.3, 72.6, 'hoard', 's_cream', '', 'white'), (73.0, 78.9, 'hair', 's_black', 'HAIR', 'white'), (79.3, MALL_N_END - .4, 'shut', 's_cream', 'TO LET', 'black')])):
         x = x0 if side == 'W' else x1; f = (1, 0) if side == 'W' else (-1, 0)
         for a, b, kind, sign, text, ink in L: Unit(p, x, b if side == 'W' else a, W if side == 'W' else E, b - a, zn((a + b) / 2), kind, sign, text, ink, more=.28)
-        for c in sorted({(a[1] + b[0]) / 2 for a, b in zip(L, L[1:])} | {26.45, 71.8}): h = .2 if c not in (26.45,) else .25; bx(w, 'wall_white', *((x - .25, x) if side == 'W' else (x, x + .25)), c - h, c + h, zn(c) - .2, zn(c) + LOW + .25); pilaster(x, c, f, zn(c), zn(c) + LOW - .03, w=.34)
+        for c in sorted({(a[1] + b[0]) / 2 for a, b in zip(L, L[1:])} | {26.45, MALL_N_END - .2}): h = .2 if c not in (26.45,) else .25; bx(w, 'wall_white', *((x - .25, x) if side == 'W' else (x, x + .25)), c - h, c + h, zn(c) - .2, zn(c) + LOW + .25); pilaster(x, c, f, zn(c), zn(c) + LOW - .03, w=.34)
         bx(w, 'wall_white', *((x - .25, x) if side == 'W' else (x, x + .25)), N_LO + .02, 26.3, -.1, LOW + .05)
-    X.along('malls', 'wall_white', GY, [(y, zn(y) + LOW + .2 + Z0) for y in (30.3, 32.0, 66.0, 70.0, MALL_N_END + .2)], .2, x0 - .2, x1 + .2)
+    X.along('malls', 'wall_white', GY, [(y, zn(y) + LOW + .2 + Z0) for y in (30.3, 32.0, 74.0, 78.0, MALL_N_END + .2)], .2, x0 - .2, x1 + .2)
     for y in np.arange(32.2, MALL_N_END - .5, 2.6): [spot('malls', x, y, zn(y) + LOW) for x in (3.1, 6.4)]
     for y in np.arange(25.6, 30.2, 2.2): [spot('malls', x, y, LOW) for x in (3.1, 6.4)]
     doors(x0 + .25, MALL_N_END, (1, 0), x1 - x0 - .5, RISE, False); [bx(w, 'wall_white', a, b, MALL_N_END - .12, MALL_N_END + .12, RISE - .1, RISE + LOW + .1) for a, b in ((x0 - .1, x0 + .26), (x1 - .26, x1 + .1))]; bx('floors', 'mat', x0 + .6, x1 - .6, MALL_N_END - 2.2, MALL_N_END - .3, RISE - .02, RISE + .008)
 def entrance():
-    w = 'walls'; x = DOOR_E; y0, y1 = MALL_E; c = (y0 + y1) / 2; doors(x, c - 2.6, (0, 1), 5.2, 0.0); [bx(w, 'wall_white', x - .12, x + .12, a, b, -.05, 3.7) for a, b in ((y0 - .1, c - 2.59), (c + 2.59, y1 + .1))]; bx(w, 'wall_white', x - .12, x + .12, y0 - .1, y1 + .1, 3.35, 3.75); bx('floors', 'mat', x - 2.6, x - .3, c - 2.3, c + 2.3, -.02, .008)
-    p = 'portal'; bx(p, 'larch', x + .11, 71.98, y0 - .21, y1 + .21, 3.62, 3.74); [spot(p, a, b, 3.62, .07) for a in (68.4, 70.6) for b in (18.2, 20.0, 21.8, 23.4)]; [bx(p, 'wall_white', x + .1, 72.0, a, b, -.05, 3.64) for a, b in ((y0 - .25, y0 - .05), (y1 + .05, y1 + .25))]
-    bx(p, 'portal_metal', 71.85, 72.10, 16.3, 25.1, 3.60, 10.60); bx(p, 'front_dark', 71.80, 72.16, 16.25, 25.15, 10.58, 10.72); [bx(p, 'front_dark', 72.09, 72.103, a - .006, a + .006, 3.62, 10.58) for a in (18.5, 20.7, 22.9)]; words(p, 'front_white', 72.10 + .012, 20.7, 4.18, (1, 0), .44, 'PRINCESS SQUARE')
-    bx(p, 'front_dark', 72.09, 72.36, 17.3, 24.1, 4.78, 10.15); n = 40; q = random.Random(2); s = 6.62 / n
+    """the doors on Braccan Walk, and before them the frame of pale metal, flush with the front the laser saw: 87.6 m high, 4 degrees askew"""
+    w = 'walls'; x = DOOR_E; y0, y1 = MALL_E; c = (y0 + y1) / 2; SOFFIT = 4.15; doors(x, c - 2.6, (0, 1), 5.2, 0.0); [bx(w, 'wall_white', x - .12, x + .12, a, b, -.05, 3.7) for a, b in ((y0 - .1, c - 2.59), (c + 2.59, y1 + .1))]; bx(w, 'wall_white', x - .12, x + .12, y0 - .1, y1 + .1, 3.35, SOFFIT + .2); bx('floors', 'mat', x - 2.6, x - .3, c - 2.3, c + 2.3, -.02, .008)
+    p = 'portal'; (xs, ys), (xn, yn) = FRONT; L = math.dist(*FRONT); d = ((xn - xs) / L, (yn - ys) / L); G = along(xs, ys, *d); out = (d[1], -d[0]); B = lambda m, a0, a1, b0, b1, z0, z1: X.box(p, m, G, a0, a1, b0, b1, z0 + Z0, z1 + Z0); fx = lambda y: xs + (y - ys) * d[0] / d[1]; S0, N0 = y0 - .05, yn - .12          # the sides of the porch
+    flat(p, Polygon([(x + .11, S0 - .1), (fx(S0) - .2, S0 - .1), (fx(N0) - .2, N0 + .08), (x + .11, N0 + .08)]), SOFFIT, SOFFIT + .12, 'larch'); [spot(p, a, b, SOFFIT, .07) for a in (76.3, 78.1) for b in (18.2, 19.9, 21.6, 23.2)]
+    for a, b in ((S0 - .2, S0), (N0, N0 + .2)): flat(p, Polygon([(x + .1, a), (fx(a) - .02, a), (fx(b) - .02, b), (x + .1, b)]), -.05, SOFFIT + .05, 'wall_white')
+    B('wall_white', .02, S0 - ys + .01, -.24, -.012, -.05, SOFFIT); B('portal_metal', 0, L, -.25, 0, SOFFIT - .02, 11.95); B('front_dark', -.05, L + .05, -.30, .06, 11.93, 12.08); [B('front_dark', a - .006, a + .006, -.01, .004, SOFFIT, 11.94) for a in (2.2, 4.4, 6.6)]
+    a = 3.95; words(p, 'front_white', xs + d[0] * a + out[0] * .012, ys + d[1] * a + out[1] * .012, 4.92, out, .50, 'PRINCESS SQUARE')
+    B('front_dark', .27, 7.70, -.01, .26, 5.52, 11.70); n = 40; q = random.Random(2); s = 7.25 / n
     for i in range(n):
-        a = 17.39 + i * s
-        if i % 4 == 2 and i not in (38,): bx(p, 'violet', 72.35, 72.375, a + s - .018, a + s + .012, 5.15, 9.80)
-        for z0, z1 in ((4.87, 7.43), (7.45, 10.06)): d = q.uniform(.055, .068); bx(p, 'larch', 72.35, 72.35 + d, a + .010, a + s - (.030 if i % 4 == 2 else .004), z0, z1)
+        a = .36 + i * s
+        if i % 4 == 2 and i not in (38,): B('violet', a + s - .018, a + s + .012, .25, .275, 5.90, 11.30)
+        for z0, z1 in ((5.61, 8.58), (8.60, 11.61)): B('larch', a + .010, a + s - (.030 if i % 4 == 2 else .004), .25, .25 + q.uniform(.055, .068), z0, z1)
 def south_west():
     w = 'walls'; x = SW_END; doors(x, S_LO + .35, (0, 1), 6.0, 0.0, False); [bx(w, 'wall_white', x - .12, x + .12, a, b, -.05, LOW + .1) for a, b in ((S_LO - .1, S_LO + .36), (S_LO + 6.34, 4.6))]; bx('floors', 'mat', x + .3, x + 2.2, S_LO + 1.2, 3.4, -.02, .008)
 def furniture():
     p = 'furniture'
-    for x, y in ((13.6, 4.6), (34.6, 15.4), (-3.4, 3.2), (52.0, 23.6)): bx(p, 'brushed', x - .30, x + .30, y - .30, y + .30, .0, .92); bx(p, 's_black', x - .31, x + .31, y - .31, y + .31, .90, .97); [bx(p, 'black_slot', x - .2, x + .2, *((y - .306, y - .29) if s < 0 else (y + .29, y + .306)), .62, .84) for s in (-1, 1)]
+    for x, y in ((13.6, 4.6), (34.6, 15.4), (-3.4, 3.2), (52.0, 23.6)): bx(p, 'brushed', x - .30, x + .30, y - .30, y + .30, .0, .92); bx(p, 's_black', x - .31, x + .31, y - .31, y + .31, .90, .97); [bx(p, 'black_slot', x - .2, x + .2, *((y - .309, y - .29) if s < 0 else (y + .29, y + .309)), .62, .84) for s in (-1, 1)]
     for y in (6.2, 15.4):          # two long benches of timber: made up; the owner's town has new seats there, but no photo shows them
         for k in range(6): bx(p, 'timber', 4.0, 8.6, y - .36 + k * .125, y - .36 + k * .125 + .10, .40, .45)
         [bx(p, 'front_dark', x - .04, x + .04, y - .33, y + .33, .0, .41) for x in (4.5, 6.3, 8.1)]
@@ -438,22 +464,24 @@ def furniture():
     for a in (-.30, .30): rod(p, 'timber', (x + SD[0] * a, y + SD[1] * a, .0), (x + SD[0] * a * 1.25, y + SD[1] * a * 1.25, 2.75), .055, 8)
     X.box(p, 's_black', G, -.50, .50, -.09, .09, .62 + Z0, 1.78 + Z0); X.box(p, 's_plum', G, -.50, .50, -.09, .09, 1.84 + Z0, 2.40 + Z0)
     for s in (1, -1): f = (-AX[0] * s, -AX[1] * s); u = lambda t, z, o=0.0: (x + f[0] * (.09 + PAINT) - f[1] * t, y + f[1] * (.09 + PAINT) + f[0] * t, z); [X.write(p, 'white', at(*u(0, z)), dirn(-f[1], f[0]), (0, 0, 1), h, t) for z, h, t in ((2.26, .085, 'PRINCESS'), (2.11, .085, 'SQUARE'), (1.95, .065, 'SHOPS  LIFTS'))]; q = random.Random(9); [X.add(p, 'poster', [at(*u(a + r * L * math.cos(g + e), z + r * L * math.sin(g + e))) for e, r in ((math.pi, .0), (-.75, .42), (-.38, .72), (0, 1.0), (.38, .72), (.75, .42))], [(0, i, i + 1) for i in range(1, 5)], [[0, 0]] * 6) for a, z, g, L in [(q.uniform(-.3, .3), q.uniform(.78, 1.55), q.uniform(0, 6.3), q.uniform(.14, .24)) for _ in range(7)]]
-    hang(36.0, 20.7, 2.86, (-1, 0), 'BRACCAN WALK'); hang(4.75, 25.3, 2.86, (0, -1), 'THE DECK'); hang(-.7, 1.0, 2.86, (1, 0), 'SHOPMOBILITY'); hang(54.0, 20.7, 2.86, (1, 0), 'SHOPS  CAR PARK  THE DECK'); hang(4.75, 50.0, zn(50) + 2.86, (0, -1), 'THE DECK'); hang(-11.0, 1.0, 2.86, (1, 0), 'SHOPMOBILITY  THE RING')
+    hang(36.0, 20.7, 2.86, (-1, 0), 'BRACCAN WALK'); hang(4.75, 25.3, 2.86, (0, -1), 'THE DECK'); hang(-.7, 1.0, 2.86, (1, 0), 'SHOPMOBILITY'); hang(54.0, 20.7, 2.86, (1, 0), 'SHOPS  CAR PARK  THE DECK'); [hang(4.75, y, zn(y) + 2.86, (0, -1), 'THE DECK') for y in (47.0, 69.0)]; hang(-11.0, 1.0, 2.86, (1, 0), 'SHOPMOBILITY  THE RING')
     f = (-AX[0], -AX[1]); c = (25.9, 20.9); G = along(c[0], c[1], *SD); X.box('signs', 'black_slot', G, -3.3, 3.3, -.022, .04, 3.44 + Z0, 3.90 + Z0); words('signs', 'white', c[0] + f[0] * (.022 + PAINT), c[1] + f[1] * (.022 + PAINT), 3.67, f, .27, 'BRACCAN WALK MALL')
 # ---------------------------------------------------------------- where one walks (the test goes these ways), lights, what the PC has to know
 def routes():
     e = lambda s, l: es(s, l, 0)[:2]; up = [e(-1.4, .8), e(15.4, .8)]; L = dict(
-        from_braccan_walk=(0.0, [(71.0, 20.7), (38.0, 21.3), (31.0, 21.6), (19.0, 18.0), (11.0, 11.0)]), up_the_left_escalator=(0.0, up), up_the_right_escalator=(0.0, [e(-1.4, -.8), e(15.4, -.8)]), round_the_gallery=(UP, [e(15.4, .8), (36.3, 16.4), (36.2, 4.0), (35.6, .6), (31.5, -2.0), (1.6, -2.0), (-2.4, 2.6), (-2.4, 21.8), (.6, 23.2), (.6, 27.6), (36.4, 27.6), (37.4, 19.0)]), upstairs_to_the_lifts=(UP, [(36.2, 4.0), (36.4, .3), (45.3, .3)]),
-        to_the_deck=(0.0, [(11.0, 11.0), (10.6, 18.0), (4.75, 22.5), (4.75, 71.0)]), to_the_ring=(0.0, [(11.0, 11.0), (11.0, 2.5), (2.0, 1.0), (-21.0, 1.0)]), to_the_lifts=(0.0, [(20.0, 1.0), (36.0, .9), (45.2, .8)]), into_the_store=(0.0, [(11.0, 1.0), (14.15, .5), (14.15, -4.1)]), into_the_bookshop=(UP, [(-2.4, 21.75), (-7.3, 21.75)]), into_the_nail_bar=(UP, [(2.25, -2.0), (2.25, -4.9)]), into_the_barber=(0.0, [(4.75, 26.0), (4.75, 30.0), (8.9, 30.0)]))
-    return [dict(name=k, z=round(z + Z0, 3), way=[[round(v, 3) for v in at(x, y, 0)[:2]] for x, y in w]) for k, (z, w) in L.items()]
+        from_braccan_walk=(0.0, [(81.0, 20.2), (DOOR_E, 20.7), (38.0, 21.3), (31.0, 21.6), (19.0, 18.0), (11.0, 11.0)]), up_the_left_escalator=(0.0, up), up_the_right_escalator=(0.0, [e(-1.4, -.8), e(15.4, -.8)]), round_the_gallery=(UP, [e(15.4, .8), (36.3, 16.4), (36.2, 4.0), (35.6, .6), (31.5, -2.0), (1.6, -2.0), (-2.4, 2.6), (-2.4, 21.8), (.6, 23.2), (.6, 27.6), (36.4, 27.6), (37.4, 19.0)]), upstairs_to_the_lifts=(UP, [(36.2, 4.0), (36.4, .3), (45.3, .3)]),
+        to_the_deck=(0.0, [(11.0, 11.0), (10.6, 18.0), (4.75, 22.5), (4.75, MALL_N_END - 1.0)]), to_the_ring=(0.0, [(11.0, 11.0), (11.0, 2.5), (2.0, 1.0), (SW_END + 1.0, 1.0)]), to_the_lifts=(0.0, [(20.0, 1.0), (36.0, .9), (45.2, .8)]), into_the_store=(0.0, [(11.0, 1.0), (14.15, .5), (14.15, -4.1)]), into_the_bookshop=(UP, [(-2.4, 21.75), (-7.3, 21.75)]), into_the_nail_bar=(UP, [(2.25, -2.0), (2.25, -4.9)]), into_the_barber=(0.0, [(4.75, 26.0), (4.75, 30.0), (8.9, 30.0)]))
+    return [dict(name=k, z=round(true(at(0, 0, z))[2], 3), way=[[round(v, 3) for v in true(at(x, y, 0))[:2]] for x, y in w]) for k, (z, w) in L.items()]
 def main():
     floors(); lamps_below(); band(); rails(); columns(); ceiling(); lantern_west(); lantern_east(); escalators(); upstairs(); block(); below(); mall_north(); entrance(); south_west(); furniture()
     os.makedirs(os.path.join(HERE, 'out'), exist_ok=True); X.save(os.path.join(HERE, 'out', 'princess_square.json.gz')); used = {m for q in X.P.values() for m in q}; M = materials(used)
     for m in M: m.update(PICTURES.get(m['name'], {})); m['name'] in GLOW and m.update(glow=GLOW[m['name']]); m['name'] in ('rail_glass', 'shop_glass', 'lantern_glass') and m.update(see_through=True); m['name'] in ('brushed', 'steel_tube', 'gold', 'lift_steel', 'esc_step', 'portal_metal') and m.update(metal=True)
-    dump = lambda n, d: json.dump(d, open(os.path.join(HERE, n), 'w', encoding='utf-8'), indent=1, ensure_ascii=False); dump('materials.json', M); json.dump(dict(what='ways on foot, for the test', foot=routes()), open(os.path.join(HERE, 'routes.json'), 'w')); P = lambda x, y, z: [round(v, 2) for v in at(x, y, z)]
-    LIGHTS[:0] = [dict(kind='lantern', at=P(LW[0], LW[1], 15.6), size=[8.9, 8.9]), dict(kind='lantern', at=P(36.0, 8.9, 15.6), size=[6.0, 13.0])]; json.dump(dict(what='where lamps hang: lantern = wide and soft, down from the glass roof, in the colour of the hour; shop = one wide light for a shop (metres: along its front, deep); spot = small round lamps that shine down; up = lamps at the foot of pilasters and columns.  Real lights: the two lanterns, the shops near him, and every third spot will do; the rest only glows', lights=LIGHTS), open(os.path.join(HERE, 'lights.json'), 'w'))
-    dump('places.json', dict(what='what your outside has to have for it: E, N, z in metres', placed='good to about 3 m; PLACE at the top of make_princess.py moves and turns everything', axes=PLACE, floor=Z0, doors=[dict(what=n, a=P(*a, z)[:2], b=P(*b, z)[:2], floor=round(z + Z0, 2), head=round(z + Z0 + 2.25, 2), open=o) for n, a, b, z, o in (('Braccan Walk', (DOOR_E, 18.1), (DOOR_E, 23.3), 0.0, True), ('The Deck', (MALL_N[0] + .25, MALL_N_END), (MALL_N[1] - .25, MALL_N_END), RISE, False), ('The Ring, past Shopmobility', (SW_END, S_LO + .35), (SW_END, S_LO + 6.35), 0.0, False))],
-        keep_free=dict(what='nothing of yours inside these outlines, from floor to top', ground=dict(floor=round(Z0 - .3, 2), top=round(Z0 + 3.6, 2), outline=[P(x, y, 0)[:2] for x, y in ((SW_END, -11.5), (LOBBY + .2, -11.5), (LOBBY + .2, 9.0), (DOOR_E + .2, 9.0), (DOOR_E + .2, 31.6), (15.0, 31.6), (15.0, MALL_N_END + .2), (-5.5, MALL_N_END + .2), (-5.5, 24.6), (-5.5, 4.8), (SW_END, 4.8))]), upper=dict(floor=round(Z0 + 3.3, 2), top=round(Z0 + 11.6, 2), outline=[P(x, y, 0)[:2] for x, y in ((-12.6, -11.2), (46.3, -11.2), (46.3, 30.8), (-12.6, 30.8))])),
-        glass_roofs=[dict(what='western lantern, a pyramid', middle=P(LW[0], LW[1], 0)[:2], side_at_the_ceiling=18.5, top=round(Z0 + 22.9, 2)), dict(what='eastern lantern', corners=[P(x, y, 0)[:2] for x, y in ((LE[0], LE[2]), (LE[1], LE[2]), (LE[1], LE[3]), (LE[0], LE[3]))], top=round(Z0 + 18.1, 2))]))
-    T = {p: sum(len(m['f']) for m in q.values()) for p, q in X.P.items()}; print('%d triangles in %d pieces, %d materials: %s' % (sum(T.values()), len(T), len(M), ', '.join('%s %d' % k for k in T.items()))); print('%d lamps, %d ways' % (len(LIGHTS), len(routes())))
+    dump = lambda n, d: json.dump(d, open(os.path.join(HERE, n), 'w', encoding='utf-8'), indent=1, ensure_ascii=False); dump('materials.json', M); json.dump(dict(what='ways on foot, for the test', foot=routes()), open(os.path.join(HERE, 'routes.json'), 'w')); P = lambda x, y, z: [round(v, 2) for v in true(at(x, y, z))]
+    for l in LIGHTS: l.update(at=[round(v, 2) for v in true(l['at'])]); 'size' in l and l.update(size=[round(v * K, 1) for v in l['size']])
+    LIGHTS[:0] = [dict(kind='lantern', at=P(LW[0], LW[1], 15.6), size=[8.3, 8.3]), dict(kind='lantern', at=P(36.0, 7.5, 15.6), size=[5.6, 14.0])]; json.dump(dict(what='where lamps hang: lantern = wide and soft, down from the glass roof, in the colour of the hour; shop = one wide light for a shop (metres: along its front, deep); spot = small round lamps that shine down; up = lamps at the foot of pilasters and columns.  Real lights: the two lanterns, the shops near him, and every third spot will do; the rest only glows', lights=LIGHTS), open(os.path.join(HERE, 'lights.json'), 'w'))
+    dump('places.json', dict(what='what your outside has to have for it: E, N, z in metres', placed='by the laser: the western lantern good to 0.05 m, everything else in the hall to about 0.3 m, the doors on Braccan Walk to 0.5 m, those to The Ring to 1 m, those to The Deck to about 5 m along their mall', axes=PLACE, floor=Z0, doors=[dict(what=n, a=P(*a, z)[:2], b=P(*b, z)[:2], floor=P(*a, z)[2], head=P(*a, z + 2.25)[2], open=o) for n, a, b, z, o in (('Braccan Walk', (DOOR_E, 18.1), (DOOR_E, 23.3), 0.0, True), ('The Deck', (MALL_N[0] + .25, MALL_N_END), (MALL_N[1] - .25, MALL_N_END), RISE, False), ('The Ring, past Shopmobility', (SW_END, S_LO + .35), (SW_END, S_LO + 6.35), 0.0, False))],
+        keep_free=dict(what='nothing of yours inside these outlines, from floor to top', ground=dict(floor=P(0, 0, -.35)[2], top=P(0, 0, 3.6)[2], outline=[P(x, y, 0)[:2] for x, y in ((SW_END, -11.5), (LOBBY + .2, -11.5), (LOBBY + .2, 9.0), (DOOR_E + .2, 9.0), (DOOR_E + .2, 31.6), (15.0, 31.6), (15.0, MALL_N_END + .2), (-5.5, MALL_N_END + .2), (-5.5, 24.6), (-5.5, 4.8), (SW_END, 4.8))]), upper=dict(floor=P(0, 0, 3.3)[2], top=P(0, 0, 11.6)[2], outline=[P(x, y, 0)[:2] for x, y in ((-12.6, -11.2), (46.3, -11.2), (46.3, 30.8), (-12.6, 30.8))])),
+        front=dict(what='outer face of the frame over the doors on Braccan Walk: your front wall ends at its two sides', a=P(*FRONT[0], 0)[:2], b=P(*FRONT[1], 0)[:2], top=P(0, 0, 12.08)[2]),
+        lanterns=[dict(what='western one: windows on four sides under a low roof', middle=P(LW[0], LW[1], 0)[:2], windows_out=round((4.45 + .14) * K, 2), sill=P(0, 0, 16.3)[2], eaves=94.65, eaves_out=5.15, top=97.35), dict(what='eastern one: a strip of glass in the roof on its west and north side, then windows to the west and north under a higher roof', glass_outer=[P(x, y, 0)[:2] for x, y in ((32.7, -2.5), (32.7, 15.1), (39.6, 15.1))], windows=[P(x, y, 0)[:2] for x, y in ((34.5, -2.5), (34.5, 11.5), (39.6, 11.5))], sill=P(0, 0, 18.1)[2], eaves=97.1, top=102.0)]))
+    T = {p: sum(len(m['f']) for m in q.values()) for p, q in X.P.items()}; print('%d triangles in %d pieces, %d materials: %s' % (sum(T.values()), len(T), len(M), ', '.join('%s %d' % k for k in T.items()))); print('%d lamps, %d ways, %d shop fronts, %d of them open' % (len(LIGHTS), len(routes()), sum(COUNT), COUNT[1]))
 if __name__ == '__main__': main()
