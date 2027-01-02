@@ -15,7 +15,7 @@
 
 **The recordings of the cars are now stored unpacked on the PC** (the installer does that, 354 MB instead of 160; the files here stay small). T reads the whole of one, and with six times as many cars the picture would have stood still for a quarter of a second. Now it is 12 to 100 ms here, 25 before. The contents are the same to the last byte, and no script has changed for it.
 
-**New, for before Sunday:** `python rough.py G2 T2` in `round4/install` plays the installed copies for fifty minutes in one minute, in an awkward way: long pictures, any key, every time of day, buses that come to an end, a car with the sat-nav, Play stopped and pressed again some thirty times. At the end it says what has given up; it should be "nothing" and "none". Here eight such sessions went through, 247 games, without a fault. With your real files it sees more than I can here (grass, all lamps).
+**New, for before Sunday:** `python rough.py G2 T2` in `round4/install` plays the installed copies for fifty minutes in one minute, in an awkward way: long pictures, any key, every time of day, buses that come to an end, a car with the sat-nav, Play stopped and pressed again some thirty times. At the end it says what has given up; it should be "nothing" and "none". Here eight such sessions went through, 229 games, without a fault. With your real files it sees more than I can here (grass, all lamps).
 
 ## The owner's answers of 1 January, 17:32
 1. **Shops** keep their real opening times, but most lights stay on, above all in supermarkets, where the staff work into the night. Step 12 of the installer does that now (`bench/open/RESULTS.md`). It isn't a question any more and goes in with steps 9 to 11.
