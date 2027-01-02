@@ -4,7 +4,7 @@
 
 These are jobs that need no eyes: pure code, where a test says whether the result is right. What has to be looked at (photos, laser, pictures of the town) stays with Claude on GitHub. Unreal and the PC stay with the Claude on the PC.
 
-| order | job | what comes out | good for | state |
+| | job | what comes out | good for | state |
 |---|---|---|---|---|
 | 1 | [A: a second look](A_second_look.md) | real mistakes in the scripts that go into the game on Sunday 3 January, each proved by a test | Sunday; best before Saturday evening | the owner said yes on 2 January; waits for him to start it |
 | 2 | [C: tests by themselves](C_tests_by_themselves.md) | GitHub runs the tests after every push, and a check that nothing private gets in | always | not started |
@@ -13,7 +13,7 @@ These are jobs that need no eyes: pure code, where a test says whether the resul
 | 5 | [D: shop fittings](D_fittings.md) | 16 counters, rails and shelves for Princess Square | later | not started |
 | 6 | [B: sound for less time](B_sound.md) | `sound_fast.py`, the same sounds for 30 % less time (job 13 of `TASKS.md`, left out so far) | later | not started |
 
-E and F were written by the Claude on the PC, the order is its proposal.
+E and F were written by the Claude on the PC. A comes first, the others in any order.
 
 **How one starts:** the owner starts each job himself. Claude on GitHub tried it on 2 January and may not: GitHub answers 401. The task is two sentences, with the branch `bracknell-check` as its base, never `main` (for the other jobs put their file's name in place of `A_second_look.md`):
 

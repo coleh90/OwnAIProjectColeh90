@@ -9,7 +9,7 @@
 4. **He asked how Princess Square looks inside.** Nobody has made it, so I've begun: job 51, next section.
 
 ## GitHub Copilot has six jobs to choose from
-Your E and F stand in the table in `copilot/README.md` now, in your order. The owner said yes to job A on 2 January at 0:24. I may not start it myself (GitHub answers 401), so he does. Copilot works on branches of its own and opens pull requests into `bracknell-check`. I check what comes, job A first, and what is proven goes to the top of this file before Sunday 9:05. **Take nothing from a pull request yourself before that.**
+Your E and F stand in the table in `copilot/README.md` now; A comes first. The owner said yes to job A on 2 January at 0:24. I may not start it myself (GitHub answers 401), so he does. Copilot works on branches of its own and opens pull requests into `bracknell-check`. I check what comes, job A first, and what is proven goes to the top of this file before Sunday 9:05. **Take nothing from a pull request yourself before that.**
 
 ## Job 51: Princess Square inside (built on 1 January in the evening)
 The owner asked for it. It is for later than Sunday. The hall with its gallery, both lanterns, the escalators, 46 shop fronts and all three ways in stand in `bench/princess_square` (`RESULTS.md`; 71,142 triangles, the same form as the car parks; all its tests pass). It is measured out of four press photos, but **where it lies in the town I know only to about 3 m.** So please put these into `bench/princess_square/in/`, whenever it suits you (if you can do only one, the first):
